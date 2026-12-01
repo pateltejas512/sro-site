@@ -13,6 +13,8 @@ import I3D from '@/components/I3D';
 import { ICal, IClock, IList, IGlobe, IPlay, ITelegram, IWhatsApp, IAward } from '@/components/Icons';
 import { plain, papers, getExam, getPaper, questionsForPaper, papersForExam, topicGroups, playable, paperUrl, examUrl, topicUrl, LANG_LABEL, SITE, formatDate, seoText, truncate, orderLangs, partsOf, partOfQ } from '@/lib/data';
 import { meta, graph, breadcrumbLd, quizLd, titles } from '@/lib/seo';
+import { lockOf, isLockedPaper, freePaperOf } from '@/lib/locks';
+import SolLock from '@/components/SolLock';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return papers.filter(playable).map((p) => ({ exam: p.examSlug, paper: p.slug })); }
@@ -35,6 +37,9 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
   const chapters = [...new Set(qs.map((q) => q.chapter))].map((c) => ({ c, n: qs.filter((q) => q.chapter === c).length })).sort((a, b) => b.n - a.n);
   const share = `${p.title} – solved with answers ${SITE.url}${paperUrl(p)}`;
   const parts = partsOf(p, qs);
+  const lock = lockOf(e.slug);
+  const locked = isLockedPaper(e.slug, p.slug);
+  const freeP = lock ? getPaper(e.slug, freePaperOf(e.slug) || '') : undefined;
 
   return (
     <div className="wrap">
@@ -43,7 +48,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
         <div className="phead-in">
           <ExamCover exam={e} tag="PYQ" sub={String(p.year)} />
           <div>
-            <span className="chip gold" style={{ marginBottom: 10 }}>{p.status === 'complete' ? 'Full paper' : 'Verified questions'} · Free</span>
+            <span className="chip gold" style={{ marginBottom: 10 }}>{p.status === 'complete' ? 'Full paper' : 'Verified questions'} · {locked ? 'Answers free · Full solutions in ' + lock!.pack : lock ? 'Free sample paper · full solutions' : 'Free'}</span>
             <h1>{p.title} with Answers</h1>
             <div className="facts" style={{ marginBottom: 14 }}>
               <span><ICal /> {p.heldOn ? formatDate(p.heldOn) : p.year}{p.shift ? ` · ${p.shift}` : ''}</span>
@@ -57,7 +62,8 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
             )}
             <div className="row">
               <Link className="btn btn-gold" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt in Real exam mode</Link>
-              <PrintButton what={`the ${p.shortTitle} PDF`} />
+              {!lock && <PrintButton what={`the ${p.shortTitle} PDF`} />}
+              {lock && <Link className="btn btn-primary" href={`/test-series/${e.slug}/`}>{lock.pack} →</Link>}
               <a className="btn btn-glass" href={`https://wa.me/?text=${encodeURIComponent(share)}`} rel="noopener nofollow"><IWhatsApp /> Share</a>
             </div>
           </div>
@@ -69,6 +75,12 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
 
       <div className="layout section" style={{ marginTop: 20 }}>
         <div>
+          {locked && (
+            <div className="card pad section no-print" style={{ marginTop: 0 }}>
+              <SolLock exam={e.slug} />
+              {freeP && <p className="small muted" style={{ margin: '10px 0 0' }}>Want to see the quality first? <Link href={paperUrl(freeP)}><b>{freeP.shortTitle}</b> — full solutions free</Link>.</p>}
+            </div>
+          )}
           <div className="practice-bar no-print">
             <I3D name="target" size={28} />
             <b>Practice mode</b>
@@ -89,7 +101,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
             </section>
           )}
           <h2 className="sr-only">All questions with answers</h2>
-          <div className="stack">{qs.map((q, i) => { const r = parts.length > 1 ? partOfQ(parts, q.qNo) : undefined; const first = r && (i === 0 || partOfQ(parts, qs[i - 1].qNo)?.slug !== r.slug); return (<Fragment key={q.id}>{first && <h2 id={`part-${r!.slug}`} className="part-title">{r!.name}{r!.sub ? <span className="muted small"> · {r!.sub}</span> : null}</h2>}<QuestionCard q={q} mode="paper" />{i % 5 === 4 && i < qs.length - 1 && <FeedPromo n={Math.floor(i / 5)} ctx={{ exam: e.short, url: paperUrl(p), title: p.title }} />}</Fragment>); })}</div>
+          <div className="stack">{qs.map((q, i) => { const r = parts.length > 1 ? partOfQ(parts, q.qNo) : undefined; const first = r && (i === 0 || partOfQ(parts, qs[i - 1].qNo)?.slug !== r.slug); return (<Fragment key={q.id}>{first && <h2 id={`part-${r!.slug}`} className="part-title">{r!.name}{r!.sub ? <span className="muted small"> · {r!.sub}</span> : null}</h2>}<QuestionCard q={q} mode="paper" />{i % 5 === 4 && i < qs.length - 1 && <FeedPromo n={Math.floor(i / 5)} ctx={{ exam: e.short, url: paperUrl(p), title: p.title, ...(lock ? { pack: e.slug } : {}) }} />}</Fragment>); })}</div>
           <div className="promo dark section">
             <div className="content"><h3>Ready for the real thing?</h3><p>Take this paper with a timer, palette and negative marking — then see your chapter-wise analysis.</p><Link className="btn btn-gold btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Start Real exam mode</Link></div>
             <I3D name="rocket" lg size={120} className="art" />

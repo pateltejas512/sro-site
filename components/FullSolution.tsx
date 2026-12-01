@@ -6,8 +6,9 @@ import { useEffect, useRef, useState } from 'react';
 import Md, { Inline } from './Md';
 import I3D, { asset } from './I3D';
 import { qui } from '@/lib/qui';
+import SolLock from './SolLock';
 
-type Sol = { p: string; d: Record<string, string>; q?: Record<string, string>; f?: Record<string, string[]>; t?: Record<string, string>; i?: string[] };
+type Sol = { p: string; d: Record<string, string>; q?: Record<string, string>; f?: Record<string, string[]>; t?: Record<string, string>; i?: string[]; L?: string };
 const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === '1';
 const cache = new Map<string, Promise<Sol | null>>();
 let all: Promise<Record<string, Sol>> | null = null;
@@ -61,6 +62,7 @@ export default function FullSolution({ id, lang, withQuick = false }: { id: stri
             </section>
           )}
           {sol.i?.map((src) => (<figure key={src} className="sol-img"><img src={src} alt={ui.diagramAlt} loading="lazy" decoding="async" width={720} height={405} /></figure>))}
+          {sol.L && <SolLock exam={sol.L} compact={!withQuick} />}
           {tip && <div className="callout tip"><I3D name="target" size={26} /><div><b>{ui.tip}</b><Inline text={tip} /></div></div>}
         </>
       )}

@@ -1,6 +1,6 @@
 // Batches: a mock test series sold as one product. Mirror of SRO_Studio_Bundles (sro-studio plugin) —
 // the server's prices are the only ones charged; keep these numbers in sync with class-studio-bundles.php.
-export type SeriesId = 'tier-1' | 'tier-2';
+export type SeriesId = 'tier-1' | 'tier-2' | 'full' | 'subject' | 'sectional';
 export interface Series { id: SeriesId; name: string; match: RegExp }
 export interface Bundle {
   id: string; exam: string; series: SeriesId[]; name: string; short: string; badge: string;
@@ -8,6 +8,12 @@ export interface Bundle {
 }
 
 export const SERIES: Record<string, Series[]> = {
+  // GSSSB CCE: one plan (SRO Jeet Exam) opens every group; groups only organise the test-series page.
+  'gsssb-cce': [
+    { id: 'full', name: 'Full-length', match: /^cce-(?:prelims-)?mock-test-\d+$/ },
+    { id: 'subject', name: 'Subject-wise PYQ', match: /-pyq-test-\d+$/ },
+    { id: 'sectional', name: 'Sectional', match: /^cce-[a-z]+-mock-test-\d+$/ },
+  ],
   'guvnl-vidyut-sahayak-je': [
     { id: 'tier-1', name: 'Tier 1', match: /tier-1-mock-test-\d+$/ },
     { id: 'tier-2', name: 'Tier 2', match: /tier-2-(?:electrical-)?mock-test-\d+$/ },

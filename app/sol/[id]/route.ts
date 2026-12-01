@@ -10,7 +10,7 @@ export const dynamicParams = false;
 // The shareable preview (file-count limit) gets one combined /sol/all.json instead.
 const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === '1';
 
-export type Sol = { p: string; d: Record<string, string>; q?: Record<string, string>; f?: Record<string, string[]>; t?: Record<string, string>; i?: string[] };
+export type Sol = { p: string; d: Record<string, string>; q?: Record<string, string>; f?: Record<string, string[]>; t?: Record<string, string>; i?: string[]; L?: string };
 const solOf = (q: Question): Sol => {
   const d: Record<string, string> = {}, t: Record<string, string> = {}, qk: Record<string, string> = {}, f: Record<string, string[]> = {};
   for (const [l, x] of Object.entries(q.text)) {
@@ -20,7 +20,7 @@ const solOf = (q: Question): Sol => {
     if (x.quick) qk[l] = x.quick;
     if (x.formula?.length) f[l] = x.formula;
   }
-  return { p: q.primaryLang, d, q: qk, ...(Object.keys(f).length ? { f } : {}), ...(Object.keys(t).length ? { t } : {}), ...(q.solutionImages?.length && !PREVIEW ? { i: q.solutionImages } : {}) };
+  return { p: q.primaryLang, d, q: qk, ...(Object.keys(f).length ? { f } : {}), ...(Object.keys(t).length ? { t } : {}), ...(q.solutionImages?.length && !PREVIEW ? { i: q.solutionImages } : {}), ...(q.locked ? { L: q.examSlug } : {}) };
 };
 
 export function generateStaticParams() {

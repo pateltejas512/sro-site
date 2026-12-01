@@ -3,13 +3,35 @@
 import I3D from './I3D';
 import { IZap, IWhatsApp, ITelegram, IArrowRight, IDownload } from './Icons';
 import { SITE } from '@/lib/data';
+import { lockOf } from '@/lib/locks';
+import { planById } from '@/lib/plans';
+import { ILock } from './Icons';
 
-type Ctx = { exam?: string; url: string; title: string };
+type Ctx = { exam?: string; url: string; title: string; pack?: string };
 const ORDER = ['jeet', 'challenge', 'telegram', 'jeet-mock', 'pdf', 'predictor'] as const;
 
 export default function FeedPromo({ n, ctx }: { n: number; ctx: Ctx }) {
   const kind = ORDER[n % ORDER.length];
   const ex = ctx.exam ?? 'your exam';
+  const lock = ctx.pack ? lockOf(ctx.pack) : null;
+  // Exams sold as a PYQ pack: the pack is the offer (no PDF, no all-exam Jeet pitch) on every other card.
+  if (lock && (kind === 'jeet' || kind === 'jeet-mock' || kind === 'pdf' || kind === 'predictor')) {
+    const plan = planById('jeet-exam')!;
+    const lines = [
+      [`Stuck on a question? Get the full solution`, `Step-by-step method + shortcut for every ${ex} PYQ in the ${lock.pack}.`, 'bulb'],
+      [`10 new ${ex} full mocks · 2026 pattern`, 'Real exam screen, −0.25 marking, All-India rank, Gujarati + English.', 'stopwatch'],
+      [`${ex} subject-wise PYQ tests`, 'Reasoning, Maths, GK, English, Gujarati — 34 timed tests with full solutions.', 'target'],
+      [`Last chance before the exam`, `${lock.perks.slice(0, 3).join(' · ')}.`, 'rocket'],
+    ] as const;
+    const [t, d, icon] = lines[n % lines.length];
+    return (
+      <aside className="fp fp-jeet" aria-label={lock.pack} data-own={`exam:${ctx.pack}`} data-own-label={lock.pack} data-own-variant="compact">
+        <I3D name={icon} size={56} />
+        <div className="fp-c"><b>{t}</b><span>{d}</span></div>
+        <div className="fp-cta"><span className="fp-price"><b>₹{plan.price}</b><s>₹{plan.was}</s>/yr</span><button type="button" className="btn btn-gold btn-sm" data-checkout="jeet-exam" data-direct="1" data-exam={ctx.pack}><ILock size={14} /> Unlock</button></div>
+      </aside>
+    );
+  }
   if (kind === 'jeet' || kind === 'jeet-mock') {
     const mock = kind === 'jeet-mock';
     return (

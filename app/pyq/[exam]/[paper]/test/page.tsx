@@ -3,6 +3,11 @@ import { type TPaper } from '@/components/TestEngine';
 import PaperTest from '@/components/PaperTest';
 import { papers, getExam, getPaper, questionsForPaper, playable, paperUrl, orderLangs, partsOf, partOfQ } from '@/lib/data';
 import { meta } from '@/lib/seo';
+import Link from '@/components/SmartLink';
+import I3D from '@/components/I3D';
+import SolLock from '@/components/SolLock';
+import { isLockedPaper, lockOf, freePaperOf } from '@/lib/locks';
+import { mocksForExam, mockUrl } from '@/lib/data';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return papers.filter(playable).map((p) => ({ exam: p.examSlug, paper: p.slug })); }
@@ -17,6 +22,28 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
   const p = getPaper(params.exam, params.paper);
   if (!p) notFound();
   const e = getExam(p.examSlug)!;
+  if (isLockedPaper(e.slug, p.slug)) {
+    // Real exam mode of a pack paper is for buyers: they attempt the CCE PYQs as premium tests (subject-wise + full mocks).
+    const l = lockOf(e.slug)!;
+    const free = getPaper(e.slug, freePaperOf(e.slug) || '');
+    const tests = mocksForExam(e.slug).slice(0, 6);
+    return (
+      <div className="wrap" style={{ maxWidth: 760 }}>
+        <div className="card pad-lg section" style={{ marginTop: 24, textAlign: 'center' }}>
+          <I3D name="crown" size={72} />
+          <span className="chip gold" style={{ margin: '10px auto' }}>{l.pack}</span>
+          <h1 style={{ fontSize: 'clamp(1.2rem,1rem + 0.8vw,1.55rem)' }}>{p.title} – Real Exam Mode</h1>
+          <p className="muted">Timed CBT with −{p.negative ?? 0.25} marking, rank and full solutions is part of the {l.pack}.</p>
+          <div style={{ textAlign: 'left', marginTop: 12 }}><SolLock exam={e.slug} /></div>
+          <div className="row" style={{ justifyContent: 'center', gap: 10, marginTop: 14 }}>
+            {free && <Link className="btn btn-ghost" href={`${paperUrl(free)}test/`} prefetch={false} rel="nofollow">Try {free.shortTitle} free</Link>}
+            <Link className="btn btn-ghost" href={paperUrl(p)}>Back to the paper</Link>
+          </div>
+          {tests.length > 0 && <p className="small muted" style={{ marginTop: 14 }}>Inside: {tests.map((m, i) => <span key={m.slug}>{i ? ' · ' : ''}<Link href={mockUrl(m)}>{m.shortTitle}</Link></span>)} …</p>}
+        </div>
+      </div>
+    );
+  }
   const qs = questionsForPaper(p);
   const parts = partsOf(p, qs);
   const perQ = p.minutes && p.totalQuestions ? (p.minutes * 60) / p.totalQuestions : 60;
