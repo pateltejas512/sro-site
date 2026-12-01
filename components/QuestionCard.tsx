@@ -70,7 +70,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
       {langs.map((l, i) => {
         // Long lists ship only the first language; the others load on demand (see LazyPane).
         if (i > 0 && mode !== 'page' && q.lazyLangs) {
-          return <LazyPane key={l} id={q.id} lang={l} answer={q.answer} />;
+          return <LazyPane key={l} id={q.id} lang={l} answer={q.answer} locked={q.locked} exam={q.examSlug} paper={q.paperSlug} />;
         }
         const t = q.text[l]!;
         const u = ui(l);
@@ -95,7 +95,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
                 <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: {q.answer}. <Inline text={correct} /></div>
                 {mode !== 'paper' && <div className="callout concept"><I3D name="brain" size={26} /><div><b>{u.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
                 {mode !== 'paper' && t.formula && <div className="formula" aria-label={u.formula}>{t.formula.map((f, i) => <div key={i}><Inline text={/\$|\\\(/.test(f) ? f : `$${f}$`} /></div>)}</div>}
-                {open ? (
+                {open && !q.locked ? (
                   <>
                     {borrowed && <p className="dh-note">{u.detailIn}</p>}
                     {detailed && <div lang={borrowed ? q.primaryLang : l}><Md text={detailed} /></div>}
@@ -105,7 +105,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
                     {t.tip && <div className="callout tip"><I3D name="target" size={26} /><div><b>{u.tip}</b><Inline text={t.tip} /></div></div>}
                   </>
                 ) : (
-                  <FullSolution id={q.id} lang={l} withQuick={mode === 'paper'} />
+                  <FullSolution id={q.id} lang={l} withQuick={mode === 'paper'} locked={q.locked} exam={q.examSlug} paper={q.paperSlug} />
                 )}
               </div>
             </details>

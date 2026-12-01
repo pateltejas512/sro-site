@@ -1569,3 +1569,16 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--brand); }
 @media (max-width: 900px) { .plans.plans-3 { grid-template-columns: minmax(0, 1fr); } .plans.plans-3 .plan.best { order: -1; } }
 .loyal-offer { border: 2px solid var(--gold, #e0a100); background: linear-gradient(180deg, #fff8e6, var(--surface)); margin-top: 4px; }
 .tier-h { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 10px; }
+.batch-strip { border: 2px solid var(--brand); border-radius: 16px; background: linear-gradient(180deg, var(--brand-50, #fff3ea), var(--surface)); padding: 14px; display: grid; gap: 12px; }
+.batch-strip.inline { margin: 4px 0; }
+.batch-strip .bs-head { display: flex; gap: 10px; align-items: flex-start; }
+.batch-strip .bs-lock { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; background: var(--brand); color: #fff; flex: none; }
+.batch-strip .bs-points { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.85rem; }
+.batch-strip .bs-points li { display: flex; gap: 6px; align-items: center; }
+.batch-strip .bs-points svg { color: var(--good-2, #0b7a45); flex: none; }
+.batch-strip .bs-was { opacity: 0.75; margin-left: 4px; font-weight: 600; }
+.batch-strip .bs-alt { display: flex; gap: 8px; margin-top: 8px; }
+.batch-strip .bs-alt .btn { flex: 1; }
+.batch-strip.is-owned .bs-head, .batch-strip.is-owned .bs-buy { display: none; }
+@media (min-width: 900px) { .batch-strip.card { grid-template-columns: 1.3fr 1fr; align-items: center; } }
+.sol-lock { display: grid; gap: 10px; margin-top: 10px; }

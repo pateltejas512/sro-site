@@ -13,6 +13,10 @@ import {
   playable, paperUrl, topicUrl, examUrl, LANG_LABEL, SITE, formatDate, orderLangs,
 } from '@/lib/data';
 import { meta, graph, breadcrumbLd, itemListLd, faqLd, titles } from '@/lib/seo';
+import { isLockedPyq, bundlesFor, seriesOf } from '@/lib/bundles';
+import { mocksForExam } from '@/lib/data';
+import BatchStrip from '@/components/BatchStrip';
+import BatchPlans from '@/components/BatchPlans';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return exams.map((e) => ({ exam: e.slug })); }
@@ -40,6 +44,9 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
   const related = exams.filter((x) => x.slug !== e.slug).slice(0, 5);
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Previous Year Papers', path: '/pyq/' }, { name: `${e.short} PYQ`, path: examUrl(e) }];
   const h1 = titles.exam(e, Math.min(...years), Math.max(...years));
+  const locked = isLockedPyq(e.slug) && bundlesFor(e.slug).length > 0;
+  const tierCounts: Record<string, number> = {};
+  for (const m of mocksForExam(e.slug)) { const sr = m.premium ? seriesOf(e.slug, m.slug) : null; if (sr) tierCounts[sr.id] = (tierCounts[sr.id] || 0) + 1; }
 
   return (
     <div className="wrap">
@@ -65,6 +72,8 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
           <div className="kpi"><I3D name="speak" size={30} /><span><b>{langs.length}</b><span>{langs.map((l) => LANG_LABEL[l]).join(' · ')}</span></span></div>
         </div>
       </header>
+
+      {locked && <BatchPlans exam={e.slug} counts={tierCounts} />}
 
       <nav className="tabs" aria-label="On this page">
         <a href="#papers" aria-current="true">Papers</a>
@@ -164,10 +173,11 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
             </div>
           )}
           <div className="card pad"><h3 className="row" style={{ gap: 8 }}><I3D name="stopwatch" size={24} /> {e.short} mock test {SITE.updated.slice(0, 4)}</h3><p className="small muted" style={{ margin: '4px 0 10px' }}>Free full tests, real exam screen, All-India rank.</p><Link className="btn btn-primary btn-sm btn-block" href={`/test-series/${e.slug}/`}>Open test series</Link></div>
-          <div className="promo">
+          {locked && <BatchStrip exam={e.slug} title={`Full solutions of all ${e.short} papers + mock tests`} />}
+          {!locked && <div className="promo">
             <div className="content"><h3>SRO Jeet ₹349/yr</h3><p>Full solution of every {e.short} PYQ, All-India rank and PDFs.</p><button type="button" className="btn btn-white btn-sm" data-checkout="jeet-yr">Get SRO Jeet</button></div>
             <I3D name="gem" lg size={100} className="art" />
-          </div>
+          </div>}
           <div className="card pad">
             <h3>Other exams</h3>
             <ul className="list-plain">{related.map((r) => (<li key={r.slug}><Link href={examUrl(r)}><ExamIcon exam={r} size={26} /><span className="grow">{r.short}</span><IArrowRight /></Link></li>))}</ul>

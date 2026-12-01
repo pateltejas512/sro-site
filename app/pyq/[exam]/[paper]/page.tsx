@@ -13,6 +13,8 @@ import I3D from '@/components/I3D';
 import { ICal, IClock, IList, IGlobe, IPlay, ITelegram, IWhatsApp, IAward } from '@/components/Icons';
 import { plain, papers, getExam, getPaper, questionsForPaper, papersForExam, topicGroups, playable, paperUrl, examUrl, topicUrl, LANG_LABEL, SITE, formatDate, seoText, truncate, orderLangs, partsOf, partOfQ } from '@/lib/data';
 import { meta, graph, breadcrumbLd, quizLd, titles } from '@/lib/seo';
+import { isLockedPyq, PDF_DOWNLOAD, bundlesFor } from '@/lib/bundles';
+import BatchStrip from '@/components/BatchStrip';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return papers.filter(playable).map((p) => ({ exam: p.examSlug, paper: p.slug })); }
@@ -21,7 +23,7 @@ export function generateMetadata({ params }: { params: { exam: string; paper: st
   const p = getPaper(params.exam, params.paper);
   if (!p) return {};
   const qs = questionsForPaper(p);
-  return meta({ title: titles.paper(p), description: p.seoDescription || truncate(`${p.title}: ${qs.length} solved questions with verified answers and step-by-step explanations. Practise free, attempt in real CBT mode or download the PDF. Q1: ${plain(seoText(qs[0]).stem)}`, 158), path: paperUrl(p) });
+  return meta({ title: titles.paper(p), description: p.seoDescription || truncate(`${p.title}: ${qs.length} solved questions with verified answers and step-by-step explanations. ${isLockedPyq(p.examSlug) ? 'Answers free; full solutions and real CBT mode in the batch.' : 'Practise free and attempt in real CBT mode.'} Q1: ${plain(seoText(qs[0]).stem)}`, 158), path: paperUrl(p) });
 }
 
 export default function PaperPage({ params }: { params: { exam: string; paper: string } }) {
@@ -35,6 +37,8 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
   const chapters = [...new Set(qs.map((q) => q.chapter))].map((c) => ({ c, n: qs.filter((q) => q.chapter === c).length })).sort((a, b) => b.n - a.n);
   const share = `${p.title} – solved with answers ${SITE.url}${paperUrl(p)}`;
   const parts = partsOf(p, qs);
+  const locked = isLockedPyq(e.slug) && bundlesFor(e.slug).length > 0;
+  const lockPoints = ['Full step-by-step solution of every question', 'This paper + every GETCO · MGVCL · UGVCL · DGVCL paper in Real exam mode', 'Full-length Tier 1 / Tier 2 mock tests with analysis'];
 
   return (
     <div className="wrap">
@@ -43,7 +47,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
         <div className="phead-in">
           <ExamCover exam={e} tag="PYQ" sub={String(p.year)} />
           <div>
-            <span className="chip gold" style={{ marginBottom: 10 }}>{p.status === 'complete' ? 'Full paper' : 'Verified questions'} · Free</span>
+            <span className="chip gold" style={{ marginBottom: 10 }}>{p.status === 'complete' ? 'Full paper' : 'Verified questions'} · {locked ? 'Answers free · Full solutions in batch' : 'Free'}</span>
             <h1>{p.title} with Answers</h1>
             <div className="facts" style={{ marginBottom: 14 }}>
               <span><ICal /> {p.heldOn ? formatDate(p.heldOn) : p.year}{p.shift ? ` · ${p.shift}` : ''}</span>
@@ -57,13 +61,15 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
             )}
             <div className="row">
               <Link className="btn btn-gold" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt in Real exam mode</Link>
-              <PrintButton what={`the ${p.shortTitle} PDF`} />
+              {PDF_DOWNLOAD && <PrintButton what={`the ${p.shortTitle} PDF`} />}
               <a className="btn btn-glass" href={`https://wa.me/?text=${encodeURIComponent(share)}`} rel="noopener nofollow"><IWhatsApp /> Share</a>
             </div>
           </div>
           <I3D name="stopwatch" size={120} className="side-art" />
         </div>
       </header>
+
+      {locked && <div className="section no-print" style={{ marginTop: 16 }}><BatchStrip exam={e.slug} title={`Unlock the full solutions of ${p.shortTitle}`} points={lockPoints} /></div>}
 
       <PrintBrand title={`${p.title} — questions with answers`} path={paperUrl(p)} kind={p.year ? `PYQ ${p.year}` : 'PYQ PDF'} meta={`${e.authority} · ${qs.length} questions${p.minutes ? ` · ${p.minutes} min` : ''}${p.heldOn ? ` · held on ${formatDate(p.heldOn)}` : ''}`} />
 
@@ -89,14 +95,15 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
             </section>
           )}
           <h2 className="sr-only">All questions with answers</h2>
-          <div className="stack">{qs.map((q, i) => { const r = parts.length > 1 ? partOfQ(parts, q.qNo) : undefined; const first = r && (i === 0 || partOfQ(parts, qs[i - 1].qNo)?.slug !== r.slug); return (<Fragment key={q.id}>{first && <h2 id={`part-${r!.slug}`} className="part-title">{r!.name}{r!.sub ? <span className="muted small"> · {r!.sub}</span> : null}</h2>}<QuestionCard q={q} mode="paper" />{i % 5 === 4 && i < qs.length - 1 && <FeedPromo n={Math.floor(i / 5)} ctx={{ exam: e.short, url: paperUrl(p), title: p.title }} />}</Fragment>); })}</div>
-          <div className="promo dark section">
+          <div className="stack">{qs.map((q, i) => { const r = parts.length > 1 ? partOfQ(parts, q.qNo) : undefined; const first = r && (i === 0 || partOfQ(parts, qs[i - 1].qNo)?.slug !== r.slug); return (<Fragment key={q.id}>{first && <h2 id={`part-${r!.slug}`} className="part-title">{r!.name}{r!.sub ? <span className="muted small"> · {r!.sub}</span> : null}</h2>}<QuestionCard q={q} mode="paper" />{i % 5 === 4 && i < qs.length - 1 && (locked ? <BatchStrip exam={e.slug} variant="inline" title={Math.floor(i / 5) % 2 ? 'Stuck on a question? Get every step explained' : 'Unlock full solutions + Real exam mode'} /> : <FeedPromo n={Math.floor(i / 5)} ctx={{ exam: e.short, url: paperUrl(p), title: p.title }} />)}</Fragment>); })}</div>
+          {locked ? <div className="section"><BatchStrip exam={e.slug} title="Ready for the real thing? Take the full batch" points={lockPoints} /></div> : <div className="promo dark section">
             <div className="content"><h3>Ready for the real thing?</h3><p>Take this paper with a timer, palette and negative marking — then see your chapter-wise analysis.</p><Link className="btn btn-gold btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Start Real exam mode</Link></div>
             <I3D name="rocket" lg size={120} className="art" />
-          </div>
+          </div>}
         </div>
 
         <aside className="aside">
+          {locked && <BatchStrip exam={e.slug} title="Full solutions + full mock tests" />}
           <div className="card pad">
             <h3 className="row" style={{ gap: 8 }}><I3D name="chart" size={24} /> Questions by chapter</h3>
             <table className="tbl"><tbody>{chapters.map((c) => (<tr key={c.c}><td>{c.c}</td><td className="num"><b>{c.n}</b></td></tr>))}</tbody></table>

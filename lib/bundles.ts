@@ -49,3 +49,10 @@ export function bundleForMock(exam: string, slug: string): Bundle | null {
   const s = seriesOf(exam, slug);
   return s ? bundlesFor(exam).find((b) => b.series.length === 1 && b.series[0] === s.id) || null : null;
 }
+
+/** Exams whose previous year papers are locked: question + answer + one-line reason public, full solution and
+ *  Real exam mode in any batch (or SRO Jeet). Mirror of SRO_Studio_Bundles::LOCKED_PYQ. */
+export const LOCKED_PYQ = ['guvnl-vidyut-sahayak-je'];
+export const isLockedPyq = (exam: string) => LOCKED_PYQ.includes(exam);
+/** Paper PDFs ("Download PDF") are switched off for now. */
+export const PDF_DOWNLOAD = false;

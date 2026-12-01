@@ -1,3 +1,4 @@
+import { PDF_DOWNLOAD } from '@/lib/bundles';
 import Link from '@/components/SmartLink';
 import type { Paper } from '@/lib/types';
 import { orderLangs, LANG_SHORT, paperUrl, playable, questionsForPaper, formatDate, getExam, difficultySplit } from '@/lib/data';
@@ -82,7 +83,7 @@ export function PaperRow({ p }: { p: Paper }) {
           <>
             <Link className="btn btn-primary btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Real exam</Link>
             <Link className="btn btn-soft btn-sm" href={paperUrl(p)}>Practice</Link>
-            <Link className="btn btn-ghost btn-sm" href={`${paperUrl(p)}#pdf`} aria-label={`${p.title} PDF`}><IDownload /> PDF</Link>
+            {PDF_DOWNLOAD && <Link className="btn btn-ghost btn-sm" href={`${paperUrl(p)}#pdf`} aria-label={`${p.title} PDF`}><IDownload /> PDF</Link>}
           </>
         ) : (
           <span className="btn btn-ghost btn-sm" aria-disabled="true">Coming this week</span>

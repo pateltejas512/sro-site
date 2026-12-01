@@ -5,7 +5,8 @@ import { IZap, IWhatsApp, ITelegram, IArrowRight, IDownload } from './Icons';
 import { SITE } from '@/lib/data';
 
 type Ctx = { exam?: string; url: string; title: string };
-const ORDER = ['jeet', 'challenge', 'telegram', 'jeet-mock', 'pdf', 'predictor'] as const;
+// 'pdf' is left out while paper PDFs are switched off (lib/bundles PDF_DOWNLOAD)
+const ORDER = ['jeet', 'challenge', 'telegram', 'jeet-mock', 'predictor'] as const;
 
 export default function FeedPromo({ n, ctx }: { n: number; ctx: Ctx }) {
   const kind = ORDER[n % ORDER.length];
@@ -41,7 +42,7 @@ export default function FeedPromo({ n, ctx }: { n: number; ctx: Ctx }) {
       </aside>
     );
   }
-  if (kind === 'pdf') {
+  if ((kind as string) === 'pdf') {
     return (
       <aside className="fp" aria-label="Download PDF">
         <I3D name="pages" size={56} />

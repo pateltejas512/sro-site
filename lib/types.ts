@@ -35,6 +35,8 @@ export interface Question {
   year?: number;
   liveUrl?: string; // old WordPress URL (301s to /question/{slug}/)
   solutionImages?: string[];
+  /** batch exam (VS-JE): the public copy has only a one-line reason; the full solution comes from /pyq-sol */
+  locked?: boolean;
   updated?: string; // YYYY-MM-DD when this question was last published (SRO Studio)
   figure?: string; // figure/diagram image (uploaded in SRO Studio)
   lazyLangs?: boolean; // other languages load on demand on list pages (public/i18n/q/<id>.json)

@@ -3,6 +3,7 @@ import { type TPaper } from '@/components/TestEngine';
 import PaperTest from '@/components/PaperTest';
 import { papers, getExam, getPaper, questionsForPaper, playable, paperUrl, orderLangs, partsOf, partOfQ } from '@/lib/data';
 import { meta } from '@/lib/seo';
+import { isLockedPyq } from '@/lib/bundles';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return papers.filter(playable).map((p) => ({ exam: p.examSlug, paper: p.slug })); }
@@ -36,5 +37,5 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
       text: Object.fromEntries(Object.entries(q.text).map(([l, t]) => [l, { stem: t!.stem.replace(/\*\*/g, ''), options: t!.options.map((o) => o.replace(/\*\*/g, '')), quick: t!.quick.replace(/\*\*/g, '') }])),
     })),
   };
-  return <PaperTest paper={data} perQ={perQ} parts={parts.map(({ slug, name, from, to }) => ({ slug, name, from, to }))} />;
+  return <PaperTest paper={data} perQ={perQ} parts={parts.map(({ slug, name, from, to }) => ({ slug, name, from, to }))} locked={isLockedPyq(p.examSlug)} exam={p.examSlug} />;
 }

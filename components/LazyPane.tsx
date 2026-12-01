@@ -24,7 +24,7 @@ const load = (id: string) => {
   return cache.get(id)!;
 };
 
-export default function LazyPane({ id, lang, answer }: { id: string; lang: string; answer: string }) {
+export default function LazyPane({ id, lang, answer, locked, exam, paper }: { id: string; lang: string; answer: string; locked?: boolean; exam?: string; paper?: string }) {
   const ui = qui(lang);
   const ref = useRef<HTMLDivElement>(null);
   const [t, setT] = useState<T | null>(null);
@@ -62,7 +62,7 @@ export default function LazyPane({ id, lang, answer }: { id: string; lang: strin
               <div className="answer-line"><ICheckCircle size={18} /> {ui.ans}: {answer}. <Inline text={t.options[KEYS.indexOf(answer as 'A')] ?? ''} /></div>
               {t.quick && <div className="callout concept"><I3D name="brain" size={26} /><div><b>{ui.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
               {t.formula && <div className="formula" aria-label={ui.formula}>{t.formula.join('\n')}</div>}
-              <FullSolution id={id} lang={lang} />
+              <FullSolution id={id} lang={lang} locked={locked} exam={exam} paper={paper} />
             </div>
           </details>
         </>

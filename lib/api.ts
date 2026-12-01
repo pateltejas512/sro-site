@@ -146,6 +146,14 @@ export function ownedUntil(a: Access | null, kind: string, key: string): string 
   return ok(a.all); // SRO Jeet plans
 }
 
+/** Locked previous year papers (batch exams): may this student open full solutions / Real exam mode? Mirrors SRO_Studio_Bundles::pyq_open. */
+export function pyqOpen(a: Access | null, exam: string): boolean {
+  if (!a || !a.signedIn) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  const ok = (d?: string | null) => !!d && d >= today;
+  return Object.entries(a.bundles || {}).some(([id, until]) => bundleById(id)?.exam === exam && ok(until)) || ok(a.all) || ok(a.exams?.[exam]);
+}
+
 export async function checkCoupon(code: string, plan: PlanId): Promise<{ ok: boolean; off: number; message: string }> {
   if (DEMO) {
     await wait(300);
