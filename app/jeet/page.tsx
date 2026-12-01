@@ -9,13 +9,13 @@ import { meta, graph, breadcrumbLd, faqLd } from '@/lib/seo';
 
 export const metadata = meta({
   title: 'SRO Jeet – All Mock Tests, PDFs & All-India Rank from ₹349/year',
-  description: 'SRO Jeet: full mock test series for every exam, All-India rank, live tests, PDFs of every paper and topic, and a daily drill from your mistakes. ₹349/year launch price, no auto-renewal.',
+  description: 'SRO Jeet: full step-by-step solutions of every previous year question in every exam, PYQ timed tests with All-India rank, and a daily drill from your mistakes. ₹349/year, no auto-renewal. Mock test series are sold separately.',
   path: '/jeet/',
 });
 
 const FAQS = [
-  { q: 'Do I need SRO Jeet to practise previous year papers?', a: 'No. Every PYQ, its solution, practice mode and Real exam mode stay free forever. SRO Jeet adds full mock series, All-India rank, live tests, PDFs and a daily drill built from your mistakes.' },
-  { q: 'Which exams does SRO Jeet cover?', a: 'Every exam on SarkariResultOut — Railway, SSC, Engineering JE/AE, Banking, Police, Teaching and State exams. New series are included at no extra cost.' },
+  { q: 'Do I need SRO Jeet to practise previous year papers?', a: 'No. Every PYQ, its solution, practice mode and Real exam mode stay free forever. SRO Jeet adds the full step-by-step solutions, All-India rank on PYQ tests and a daily drill built from your mistakes. Mock test series are sold separately for each exam.' },
+  { q: 'Which exams does SRO Jeet cover?', a: 'Every exam on SarkariResultOut — Railway, SSC, Engineering JE/AE, Banking, Police, Teaching and State exams. New previous year papers are included at no extra cost.' },
   { q: 'How do I pay?', a: 'Tap Get SRO Jeet, sign in with Google in one tap and pay with any UPI app (Google Pay, PhonePe, Paytm, BHIM), card or net banking. SRO Jeet unlocks the moment payment succeeds.' },
   { q: 'Which languages are the tests in?', a: 'English and Hindi, plus Gujarati for Gujarat state papers. Switch language on any question inside the test.' },
   { q: 'Does SRO Jeet renew automatically?', a: 'No. You pay once for the period you choose. When it ends, your attempts and analysis stay in your account and free features keep working.' },
@@ -31,7 +31,7 @@ export default function JeetPage() {
           <div>
             <span className="eyebrow"><span className="live" /> Launch price · first 10,000 students</span>
             <h1>SRO <em>Jeet</em> — know your rank before the result does</h1>
-            <p className="lead">One plan for everything: full mock series for every exam, All-India rank on every test, live tests, PDFs of every paper and a daily drill built from your own mistakes.</p>
+            <p className="lead">One plan for every previous year paper: full step-by-step solutions, every PYQ as a timed test with All-India rank, and a daily drill built from your own mistakes. Mock test series are sold separately for each exam.</p>
             <div className="row">
               <button type="button" className="btn btn-gold btn-lg" data-checkout="jeet-yr"><IZap /> Get SRO Jeet · ₹349/year</button>
               <Link className="btn btn-glass btn-lg" href="/pyq/">Try free first</Link>
@@ -98,7 +98,7 @@ export default function JeetPage() {
         <div className="sec-head"><div><h2 id="inside-h"><I3D name="gift" size={30} /> Everything inside SRO Jeet</h2><p>One bucket, one price — rank is just one of the things you get.</p></div></div>
         <div className="grid g4">
           {[
-            ['stopwatch', 'Full mock tests', 'Every exam, exact pattern, timer and negative marking.'],
+            ['stopwatch', 'PYQ timed tests', 'Every previous year paper in the real exam screen with timer and negative marking.'],
             ['medal', 'All-India rank', 'Rank, percentile and topper comparison on every test.'],
             ['fire', 'Live tests', 'Same test, same time, real competition every week.'],
             ['pages', 'PDFs of everything', 'Every paper, chapter and month of current affairs.'],
@@ -117,7 +117,7 @@ export default function JeetPage() {
 
       <div className="buybar" data-own="jeet" data-own-variant="compact"><I3D name="crown" size={34} /><div className="grow"><b>SRO Jeet ₹349</b> <s className="muted small">₹499</s><div className="tiny muted">per year · every exam</div></div><button type="button" className="btn btn-primary" data-checkout="jeet-yr">Get SRO Jeet</button></div>
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(FAQS), {
-        '@type': 'Product', name: 'SRO Jeet', description: 'Full mock test series, All-India rank, live tests and PDFs for every government exam.', brand: { '@type': 'Brand', name: SITE.name },
+        '@type': 'Product', name: 'SRO Jeet', description: 'Full solutions of every previous year question, PYQ timed tests and All-India rank for every government exam.', brand: { '@type': 'Brand', name: SITE.name },
         offers: { '@type': 'Offer', price: '349', priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE.url}/jeet/` },
       })} />
     </div>

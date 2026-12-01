@@ -29,7 +29,7 @@ export default function BoardPage({ params }: { params: { board: string } }) {
   const all = boardExams(b);
   const faqs = [
     { q: `Which ${b.short} exams have solved papers on SRO?`, a: all.filter((e) => e.exam).length ? `${all.filter((e) => e.exam).map((e) => e.short).join(', ')} have solved previous year papers live now. The other ${b.short} exams are being added — request yours and you will be notified.` : `${b.short} papers are being added now. Request the exam you are preparing for and you will be notified when it is live.` },
-    { q: `Are ${b.short} previous year papers free?`, a: 'Yes. Reading every question with its answer and solution, and practising in Practice mode, is free. SRO Jeet adds full mock tests with All-India rank.' },
+    { q: `Are ${b.short} previous year papers free?`, a: 'Yes. Reading every question with its answer and solution, and practising in Practice mode, is free. SRO Jeet adds full step-by-step solutions and All-India rank; mock test series are sold per exam.' },
   ];
   return (
     <div className="wrap">

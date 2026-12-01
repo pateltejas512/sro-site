@@ -4,6 +4,7 @@
 // set (local dev / shareable preview) every call runs in a clearly labelled demo mode.
 import type { PlanId } from './plans';
 import { planById } from './plans';
+import { bundleById } from './bundles';
 
 export const API = process.env.NEXT_PUBLIC_SRO_API || '';
 export const DEMO = !API;
@@ -88,13 +89,28 @@ export async function logout() {
 
 /* ---------- what the signed-in student owns (SRO Studio: /sro-studio/v1/me/access) ---------- */
 export const STUDIO = API ? API.replace(/\/sro\/v1\/?$/, '/sro-studio/v1') : '';
-export interface OwnedItem { kind: 'jeet' | 'exam' | 'mock'; title: string; until: string; url: string }
+export interface OwnedItem { kind: 'jeet' | 'exam' | 'mock' | 'bundle'; title: string; until: string; url: string }
 export interface OldItem { title: string; until: string; active: boolean; url: string; date: string }
 export interface Payment { title: string; amount: number; date: string; payment: string }
 export interface Access {
   signedIn: boolean; name?: string; email?: string;
   all?: string | null; exams?: Record<string, string>; papers?: Record<string, string>;
+  /** till when every mock opens via SRO Jeet (null: Jeet bought from Dec 2026 opens PYQ only) */
+  mocks?: string | null;
+  /** batches owned: { "vsje-combo": till } */
+  bundles?: Record<string, string>;
+  /** "exam/paper" of separate-series mocks (e.g. Tier 2) this student cannot open, whatever exams/all say */
+  locked?: string[];
   items?: OwnedItem[]; old?: OldItem[]; orders?: Payment[];
+}
+export interface BundleOffer { id: string; exam: string; name: string; price: number; was: number | null; series: string[]; loyal: boolean; till: string | null; owned: string | null }
+/** Batches on sale for an exam, as the server sees this student (adds the loyalty price only for those it is for). */
+export async function bundleOffers(exam: string): Promise<BundleOffer[]> {
+  if (DEMO || !STUDIO) return [];
+  try {
+    const r = await fetch(`${STUDIO}/bundles?exam=${encodeURIComponent(exam)}`, { credentials: 'include', cache: 'no-store' });
+    return r.ok ? ((await r.json()).items as BundleOffer[]) : [];
+  } catch { return []; }
 }
 let accessP: Promise<Access | null> | null = null;
 /** Cached per page load; pass fresh=true after sign-in, sign-out or a payment. */
@@ -112,8 +128,21 @@ export function ownedUntil(a: Access | null, kind: string, key: string): string 
   if (!a || !a.signedIn) return null;
   const today = new Date().toISOString().slice(0, 10);
   const ok = (d?: string | null) => (d && d >= today ? d : null);
-  if (kind === 'mock') { const exam = key.split('/')[0]; return ok(a.papers?.[key]) || ok(a.exams?.[exam]) || ok(a.all); }
-  if (kind === 'exam') return ok(a.exams?.[key]) || ok(a.all);
+  const allMocks = a.mocks === undefined ? a.all : a.mocks; // older API: Jeet opened every mock
+  if (kind === 'mock') {
+    const exam = key.split('/')[0];
+    if (a.locked?.includes(key)) return ok(a.papers?.[key]);
+    return ok(a.papers?.[key]) || ok(a.exams?.[exam]) || ok(allMocks);
+  }
+  if (kind === 'bundle') { // owned when the batches this student has cover every series of it (Combo covers Tier 1 and Tier 2)
+    const want = bundleById(key);
+    if (!want) return null;
+    const per = want.series.map((sid) => Object.entries(a.bundles || {})
+      .filter(([id, until]) => bundleById(id)?.series.includes(sid) && ok(until))
+      .map(([, until]) => until).sort().pop() || '');
+    return per.every(Boolean) ? per.sort()[0] : null;
+  }
+  if (kind === 'exam') return ok(a.exams?.[key]) || ok(allMocks);
   return ok(a.all); // SRO Jeet plans
 }
 
@@ -125,11 +154,11 @@ export async function checkCoupon(code: string, plan: PlanId): Promise<{ ok: boo
   return call('/coupon', { code, plan });
 }
 
-/** plan 'mock' = one mock test (exam = "exam/paper", priced on the server by SRO Studio). */
-export async function createOrder(plan: PlanId | 'mock', phone: string, coupon?: string, ref?: string, exam?: string, demoPrice = 0): Promise<Order> {
+/** plan 'mock' = one mock test (exam = "exam/paper"); plan 'bundle' = a batch (exam = batch id). Both priced on the server by SRO Studio. */
+export async function createOrder(plan: PlanId | 'mock' | 'bundle', phone: string, coupon?: string, ref?: string, exam?: string, demoPrice = 0): Promise<Order> {
   if (DEMO) {
     await wait(500);
-    const price = plan === 'mock' ? demoPrice : planById(plan)!.price;
+    const price = plan === 'mock' || plan === 'bundle' ? demoPrice : planById(plan)!.price;
     return { orderId: 'order_DEMO', keyId: 'rzp_demo', amount: price * 100, currency: 'INR', plan: plan as PlanId, name: 'SRO Jeet', contact: cleanPhone(phone) };
   }
   return call('/pay/order', { plan, phone: cleanPhone(phone), coupon, ref, exam });

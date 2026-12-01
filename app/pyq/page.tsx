@@ -147,7 +147,7 @@ export default function PyqHub() {
           <div className="content" style={{ maxWidth: '68%' }}>
             <span className="chip gold" style={{ marginBottom: 10 }}>SRO Jeet · launch price</span>
             <h3 style={{ fontSize: '1.4rem' }}>Know your rank before the result does</h3>
-            <p>All-India rank and percentile on every paper, full mock series for every exam, live tests, PDFs and a daily drill built from your mistakes.</p>
+            <p>Full step-by-step solutions and All-India rank on every previous year paper, plus a daily drill built from your mistakes. Mock test series are sold per exam.</p>
             <div className="row" style={{ marginBottom: 12 }}><b style={{ fontSize: '2rem', color: '#fff' }}>₹349</b><s style={{ color: 'var(--on-dark-2)' }}>₹499</s><span className="chip good">per year · every exam</span></div>
             <button type="button" className="btn btn-gold" data-checkout="jeet-yr">Get SRO Jeet in 1 tap</button>
           </div>

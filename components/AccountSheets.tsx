@@ -7,6 +7,7 @@ import { useUser, active, type Sheet, type MockItem } from './Account';
 import * as api from '@/lib/api';
 import type { User } from '@/lib/api';
 import { asset } from './I3D';
+import { bundleById, bundlesFor, type Bundle } from '@/lib/bundles';
 import { ICheck, ILock, IShield, IZap } from './Icons';
 
 type Step = 'form' | 'paying' | 'otp' | 'done';
@@ -76,9 +77,11 @@ export default function AccountSheets({ sheet, onClose: close }: { sheet: NonNul
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
         <span className="grab" aria-hidden="true" />
         <button type="button" className="sheet-x" onClick={close} aria-label="Close">×</button>
-        {sheet.kind === 'checkout'
+        {sheet.kind === 'checkout' && sheet.plan === 'bundle' && sheet.bundle && bundleById(sheet.bundle)
+          ? <BundleCheckout key={sheet.bundle} initial={bundleById(sheet.bundle)!} direct={sheet.direct} user={user} onClose={close} />
+          : sheet.kind === 'checkout' && sheet.plan !== 'bundle'
           ? <Checkout key={sheet.plan} initial={sheet.plan} exam={sheet.exam} item={sheet.item} direct={sheet.direct} user={user} onClose={close} />
-          : <Login reason={sheet.reason} onDone={close} />}
+          : <Login reason={sheet.kind === 'login' ? sheet.reason : undefined} onDone={close} />}
         {api.DEMO && <p className="demo-note">Preview mode — no real OTP is sent and no money is charged.</p>}
       </div>
     </div>
@@ -271,6 +274,114 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
         <span>GPay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span><span>Card</span><span>NetBanking</span>
       </div>
       <div className="trust"><span><ILock size={13} /> 100% secure · Razorpay</span><span><IShield size={13} /> Unlocks instantly on your account</span></div>
+    </div>
+  );
+}
+
+/* ---------- batch checkout (Tier 1 / Tier 2 / Combo) ---------- */
+type RzpResp = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
+function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; direct?: boolean; user: User | null; onClose: () => void }) {
+  // the loyalty price is offered on its own; public batches can be switched (Combo shown as the best value)
+  const choices = initial.loyal ? [initial] : bundlesFor(initial.exam);
+  const [id, setId] = useState(initial.id);
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [step, setStep] = useState<Step>('form');
+  const [err, setErr] = useState('');
+  const cfg = useConfig();
+  const b = choices.find((x) => x.id === id) || initial;
+  const needSignIn = !user && !api.DEMO && cfg !== null; // a batch always unlocks on a Google account
+  const onSignedIn = useCallback(() => setErr(''), []);
+  const onGErr = useCallback((m: string) => setErr(m), []);
+  const autoPaid = useRef(false);
+  useEffect(() => {
+    if (!direct || autoPaid.current || step !== 'form' || !(user || api.DEMO)) return;
+    autoPaid.current = true;
+    pay();
+  }, [direct, user]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function pay() {
+    setErr('');
+    if (phone && !api.validPhone(phone)) { setErr('Enter a valid 10-digit mobile number, or leave it empty.'); return; }
+    setStep('paying');
+    try {
+      const order = await api.createOrder('bundle', phone, undefined, undefined, b.id, b.price);
+      if (api.DEMO) { setStep('done'); return; }
+      if (!(await api.loadRazorpay())) throw new Error('Could not open payment. Check your internet and try again.');
+      const RZP = (window as unknown as { Razorpay: new (o: unknown) => { open(): void; on(ev: string, f: (r: { error?: { description?: string } }) => void): void } }).Razorpay;
+      const rzp = new RZP({
+        key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
+        name: 'SarkariResultOut', description: b.short, image: '/icon.svg',
+        prefill: { ...(phone ? { contact: '+91' + api.cleanPhone(phone) } : {}), email: user?.email, name: user?.name },
+        readonly: { contact: !!phone }, remember_customer: true, theme: { color: '#c9480f' },
+        config: { display: { blocks: { upi: { name: 'Pay with any UPI app', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: true } } },
+        modal: { ondismiss: () => setStep('form'), confirm_close: true },
+        handler: async (r: RzpResp) => {
+          try { await api.verifyPayment(r); window.dispatchEvent(new Event('sro:paid')); setStep('done'); }
+          catch (e) { setErr((e as Error).message + ' Your money is safe — the batch unlocks on your account within 2 minutes.'); setStep('form'); }
+        },
+      });
+      rzp.on('payment.failed', (r) => { setErr(r.error?.description || 'Payment failed. No money was taken.'); setStep('form'); });
+      rzp.open();
+    } catch (e) {
+      const m = (e as Error).message;
+      setErr(/choose a plan/i.test(m) ? 'This batch is already on your account, or this offer is not available for your email.' : m);
+      setStep('form');
+    }
+  }
+
+  if (step === 'done') {
+    return (
+      <div className="sheet-body center">
+        <div className="burst" aria-hidden="true"><img src={asset('/i3d/party.webp')} width={96} height={96} alt="" /></div>
+        <h2 id="sheet-h">Batch unlocked 🎉</h2>
+        <p className="muted"><b>{b.short}</b> is yours for one year. {user?.email ? <>A receipt is on its way to <b>{user.email}</b>.</> : null} See it any time in <a href="/my/#purchases">My purchases</a>.</p>
+        <ul className="sheet-list">{b.perks.slice(0, 4).map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
+        <button type="button" className="btn btn-primary btn-block btn-lg" onClick={() => { onClose(); location.href = `/test-series/${b.exam}/#mock-h`; }}>Start my first test</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="sheet-body">
+      <h2 id="sheet-h" style={{ margin: 0 }}>{initial.loyal ? 'Your Tier 2 offer' : 'Choose your batch'}</h2>
+      <p className="muted small" style={{ margin: '2px 0 0' }}>MGVCL / Vidyut Sahayak JE Electrical · 1 year · no auto-renewal</p>
+      <div className="plan-pick" role="radiogroup" aria-label="Choose batch">
+        {choices.map((x) => (
+          <button key={x.id} type="button" role="radio" aria-checked={x.id === id} className={`pp${x.id === id ? ' on' : ''}`} onClick={() => setId(x.id)}>
+            {x.best && <span className="pp-tag">Best value</span>}
+            <b>{x.badge}</b>
+            <span className="pp-amt">₹{x.price}</span>
+            <span className="pp-per">{x.was ? <s>₹{x.was}</s> : '1 year'}</span>
+          </button>
+        ))}
+      </div>
+      <ul className="sheet-list">{b.perks.map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
+      <label className="fld">
+        <span>Mobile number <small className="muted">(optional)</small></span>
+        <span className="fld-in"><span className="pre">+91</span>
+          <input inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="98765 43210" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} onKeyDown={(e) => e.key === 'Enter' && pay()} />
+        </span>
+      </label>
+      <div className="sum">
+        <div className="row between"><span>{b.short}</span><span>₹{b.price}{b.was ? <s className="muted"> ₹{b.was}</s> : null}</span></div>
+        {b.was ? <div className="row between ok"><span>You save</span><span>₹{b.was - b.price}</span></div> : null}
+        <div className="row between tot"><span>To pay</span><span>₹{b.price}</span></div>
+      </div>
+      {err && <p className="err" role="alert">{err}</p>}
+      {needSignIn ? (
+        <div className="pay-signin">
+          <p className="small" style={{ margin: '0 0 8px', fontWeight: 600 }}>Step 1 · Sign in so the batch unlocks on your account</p>
+          <GoogleButton cfg={cfg} onSignedIn={onSignedIn} onError={onGErr} />
+        </div>
+      ) : (
+        <button type="button" className="btn btn-primary btn-block btn-lg pay" onClick={pay} disabled={step === 'paying' || (!user && !api.DEMO)}>
+          {step === 'paying' ? <span className="spin" aria-hidden="true" /> : <IZap />} {step === 'paying' ? 'Opening payment…' : `Pay ₹${b.price} with UPI`}
+        </button>
+      )}
+      <div className="upi-row" aria-label="Pay with Google Pay, PhonePe, Paytm, BHIM, cards or net banking">
+        <span>GPay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span><span>Card</span><span>NetBanking</span>
+      </div>
+      <div className="trust"><span><ILock size={13} /> 100% secure · Razorpay</span><span><IShield size={13} /> Unlocks after payment is verified</span></div>
     </div>
   );
 }

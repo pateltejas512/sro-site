@@ -1,6 +1,7 @@
 'use client';
 // Global account layer, mounted once in the layout (~2 KB):
 //   [data-checkout="jeet-yr"] [data-exam]  → one-tap checkout sheet
+//   [data-checkout="bundle"] [data-bundle="vsje-combo"] → batch checkout (Tier 1 / Tier 2 / Combo)
 //   [data-login="reason"]                       → sign-in sheet
 //   [data-wa="text"] [data-url="/path/"]         → WhatsApp share with the sender's referral code
 //   [data-pdf]                                  → the page's Download PDF button
@@ -15,7 +16,7 @@ import { applyOwned, watchOwned } from './owned';
 
 /** item = one mock test sold on its own ([data-checkout="mock"] [data-paper="exam/paper"] [data-price] [data-title]). */
 export type MockItem = { key: string; title: string; price: number; exam: string; examShort: string };
-export type Sheet = null | { kind: 'login'; reason?: string } | { kind: 'checkout'; plan: PlanId | 'mock'; exam?: string; item?: MockItem; direct?: boolean };
+export type Sheet = null | { kind: 'login'; reason?: string } | { kind: 'checkout'; plan: PlanId | 'mock' | 'bundle'; exam?: string; item?: MockItem; bundle?: string; direct?: boolean };
 
 const AccountSheets = dynamic(() => import('./AccountSheets'), { ssr: false });
 
@@ -81,7 +82,9 @@ export default function AccountHost() {
       const el = t.closest<HTMLElement>('[data-checkout],[data-login]');
       if (!el) return;
       e.preventDefault();
-      if (el.dataset.checkout === 'mock' && el.dataset.paper) {
+      if (el.dataset.checkout === 'bundle' && el.dataset.bundle) {
+        setSheet({ kind: 'checkout', plan: 'bundle', bundle: el.dataset.bundle, direct: el.dataset.direct === '1' });
+      } else if (el.dataset.checkout === 'mock' && el.dataset.paper) {
         const d = el.dataset;
         setSheet({ kind: 'checkout', plan: 'mock', exam: d.exam, direct: d.direct === '1', item: { key: d.paper!, title: d.title || 'Mock test', price: Number(d.price) || 0, exam: d.exam || '', examShort: d.examShort || '' } });
       } else if (el.dataset.checkout !== undefined) setSheet({ kind: 'checkout', plan: (planById(el.dataset.checkout)?.id as PlanId) || 'jeet-yr', exam: el.dataset.exam, direct: el.dataset.direct === '1' });

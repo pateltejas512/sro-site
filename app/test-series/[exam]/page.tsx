@@ -9,6 +9,8 @@ import { exams, getExam, papersForExam, questionsForPaper, playable, paperUrl, e
 import { planById } from '@/lib/plans';
 import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs } from '@/lib/seo';
 import { coverOf } from '@/lib/covers';
+import { bundlesFor, seriesOf, bundleForMock, SERIES } from '@/lib/bundles';
+import BatchPlans from '@/components/BatchPlans';
 
 const YEAR = Number(SITE.updated.slice(0, 4));
 export const dynamicParams = false;
@@ -48,11 +50,27 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
   const langs = orderLangs([...new Set([...ps, ...ms].flatMap((p) => p.languages))]);
   const totalQs = ms.reduce((s, m) => s + mockSize(m), 0);
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Test Series', path: '/test-series/' }, { name: `${e.short} Mock Test`, path }];
-  const buy = { 'data-checkout': 'jeet-exam', 'data-direct': '1', 'data-exam': e.slug } as const;
+  // Exams sold as batches (VS-JE: Tier 1 / Tier 2 / Combo) instead of one "all tests" plan
+  const batches = bundlesFor(e.slug);
+  const combo = batches.find((b) => b.best) || batches[0];
+  const tiers = SERIES[e.slug] || [];
+  const num = (slug: string) => Number(slug.match(/(\d+)$/)?.[1] || 0);
+  const tierCounts: Record<string, number> = {};
+  for (const m of allMs) { const sr = m.premium ? seriesOf(e.slug, m.slug) : null; if (sr) tierCounts[sr.id] = (tierCounts[sr.id] || 0) + 1; }
+  const groups = tiers.length
+    ? tiers.map((t) => ({ id: t.id, name: t.name, list: ms.filter((m) => (seriesOf(e.slug, m.slug)?.id ?? (t.id === tiers[0].id && !m.premium ? t.id : null)) === t.id).sort((a, b) => Number(!!a.premium) - Number(!!b.premium) || num(a.slug) - num(b.slug)) }))
+      .filter((g) => g.list.length)
+    : [{ id: 'all', name: '', list: ms }];
+  const buy = (combo
+    ? { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': combo.id }
+    : { 'data-checkout': 'jeet-exam', 'data-direct': '1', 'data-exam': e.slug }) as Record<string, string>;
 
   const faqs = [
     { q: `What is included in the ${e.short} mock test series ${YEAR}?`, a: `${ms.length} full-length mock tests (${totalQs.toLocaleString('en-IN')} questions) in the latest ${e.short} pattern${pyqs.length ? `, plus ${pyqs.length} previous year paper${pyqs.length === 1 ? '' : 's'} as timed tests` : ''}. Every test has step-by-step solutions, All-India rank and a weak-topic report.` },
-    { q: `How much does the ${e.short} test series cost?`, a: `₹${price} for one year for every ${e.short} test${save ? ` (buying the tests one by one would cost ₹${separate})` : ''}. Single tests are also sold separately. No auto-renewal, pay once by UPI.` },
+    combo
+      ? { q: `How much does the ${e.short} test series cost?`, a: `${batches.map((b) => `${b.name}: ₹${b.price}`).join('; ')}${combo.was ? ` (₹${combo.was - combo.price} less than buying Tier 1 and Tier 2 separately)` : ''}. Each batch is valid for one year. No auto-renewal, pay once by UPI.` }
+      : { q: `How much does the ${e.short} test series cost?`, a: `₹${price} for one year for every ${e.short} test${save ? ` (buying the tests one by one would cost ₹${separate})` : ''}. Single tests are also sold separately. No auto-renewal, pay once by UPI.` },
+    ...(combo ? [{ q: `What is the difference between the Tier 1 and Tier 2 batches?`, a: `The Tier 1 batch has the Tier 1 full mock tests (reasoning, quantitative aptitude, English, Gujarati, general knowledge and computer). The Tier 2 batch has the Tier 2 Electrical Engineering technical mock tests with step-by-step numerical solutions. The Combo includes both. Always check the subjects and marks in the latest official notification.` }] : []),
     { q: `Can I try the ${e.short} mock test before paying?`, a: freeMock ? `Yes. ${freeMock.title} is completely free — all ${mockSize(freeMock)} questions with result and rank. The other ${e.short} mock tests are premium.` : `Yes. Practise the ${e.short} previous year papers free${pyqs.length ? ' — they also run as timed tests in the same exam screen' : ''}. The full mock tests are premium.` },
     { q: `Is the ${e.short} mock test based on the latest pattern?`, a: `Yes. Tests follow the official ${e.short} pattern${e.pattern ? ` (${e.pattern.map((p) => `${p.label.toLowerCase()}: ${p.value}`).join('; ')})` : ''}. Always confirm details in the latest official notification.` },
     { q: `In which languages can I attempt the ${e.short} tests?`, a: `${langs.map((l) => LANG_LABEL[l]).join(', ')}. You can switch the language of any question during the test.` },
@@ -92,6 +110,18 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
           </ul>
         </div>
 
+        {combo ? (
+        <aside className="sh-buy" data-own={`bundle:${combo.id}`} data-own-label={combo.short}>
+          <div className="sb-tag">Best value</div>
+          <div className="sb-title">{combo.badge} Combo · {(tierCounts['tier-1'] || 0) + (tierCounts['tier-2'] || 0)} full mocks</div>
+          <div className="sb-price"><b>₹{combo.price}</b>{combo.was ? <s>₹{combo.was}</s> : null}<span>/ year</span></div>
+          {combo.was ? <div className="sb-save">You save ₹{combo.was - combo.price} vs buying Tier 1 and Tier 2 separately</div> : null}
+          <button type="button" className="btn btn-primary btn-lg btn-block" {...buy}><ILock size={15} /> Get Complete Combo @ ₹{combo.price}</button>
+          <a className="bb-free" href="#batches">Only need one tier? See Tier 1 ₹{batches.find((b) => b.series.join() === 'tier-1')?.price} · Tier 2 ₹{batches.find((b) => b.series.join() === 'tier-2')?.price}</a>
+          {freeMock ? <Link className="bb-free" href={mockUrl(freeMock)}><IPlay /> Attempt the free mock test first</Link> : freePyq ? <Link className="bb-free" href={paperUrl(freePyq)}><IPlay /> Practise free previous year papers</Link> : null}
+          <div className="bb-trust"><span>UPI in 10 seconds</span><span>Instant unlock</span><span>Secure Razorpay</span></div>
+        </aside>
+        ) : (
         <aside className="sh-buy" data-own={`exam:${e.slug}`} data-own-label={e.short}>
           <div className="sb-tag">Best value</div>
           <div className="sb-title">All {ms.length + pyqs.length} {e.short} tests</div>
@@ -101,13 +131,19 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
           {freeMock ? <Link className="bb-free" href={mockUrl(freeMock)}><IPlay /> Attempt the free mock test first</Link> : freePyq ? <Link className="bb-free" href={paperUrl(freePyq)}><IPlay /> Practise free previous year papers</Link> : null}
           <div className="bb-trust"><span>UPI in 10 seconds</span><span>Instant unlock</span><span>Secure Razorpay</span></div>
         </aside>
+        )}
       </header>
+
+      {combo && <BatchPlans exam={e.slug} counts={tierCounts} />}
 
       {ms.length > 0 && (
         <section className="section" aria-labelledby="mock-h">
           <div className="sec-head"><div><h2 id="mock-h">{e.short} full mock tests {YEAR}</h2><p>Each test: real exam screen, timer, negative marking, rank and solutions.</p></div></div>
+          {groups.map((g) => (<div key={g.id}>
+          {g.name && <h3 className="tier-h">{g.name} mock tests <span className="chip">{g.list.length}</span></h3>}
           <div className="series-grid">
-            {ms.map((m, i) => {
+            {g.list.map((m, i) => {
+              const tierBundle = bundleForMock(e.slug, m.slug);
               const cv = coverOf(m);
               return (
                 <article key={m.slug} className="sg-card">
@@ -120,7 +156,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
                     <h3><Link href={mockUrl(m)}>{m.title}</Link></h3>
                     <div className="ts-facts small muted"><span><IList /> {mockSize(m)} Qs</span>{m.minutes && <span><IClock /> {m.minutes} min</span>}<span><IAward /> {neg(m.negative)}</span><span><IGlobe /> {orderLangs(m.languages).map((l) => LANG_SHORT[l]).join(' · ')}</span></div>
                     <div className="sg-foot">
-                      {!m.premium ? <Link className="btn btn-gold btn-sm" href={`${mockUrl(m)}test/`} prefetch={false} rel="nofollow"><IPlay /> Start free test</Link> : m.price ? <button type="button" className="btn btn-primary btn-sm" data-checkout="mock" data-direct="1" data-paper={`${m.examSlug}/${m.slug}`} data-price={m.price} data-title={m.title} data-exam={e.slug} data-exam-short={e.short}>Unlock · ₹{m.price}</button> : <button type="button" className="btn btn-primary btn-sm" {...buy}>Unlock</button>}
+                      {!m.premium ? <Link className="btn btn-gold btn-sm" href={`${mockUrl(m)}test/`} prefetch={false} rel="nofollow"><IPlay /> Start free test</Link> : tierBundle && !m.price ? <button type="button" className="btn btn-primary btn-sm" data-checkout="bundle" data-direct="1" data-bundle={tierBundle.id}>Unlock {tierBundle.badge} · ₹{tierBundle.price}</button> : m.price ? <button type="button" className="btn btn-primary btn-sm" data-checkout="mock" data-direct="1" data-paper={`${m.examSlug}/${m.slug}`} data-price={m.price} data-title={m.title} data-exam={e.slug} data-exam-short={e.short}>Unlock · ₹{m.price}</button> : <button type="button" className="btn btn-primary btn-sm" {...buy}>Unlock</button>}
                       <Link className="btn btn-ghost btn-sm" href={mockUrl(m)}>Details</Link>
                     </div>
                   </div>
@@ -128,6 +164,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
               );
             })}
           </div>
+          </div>))}
         </section>
       )}
 
@@ -158,7 +195,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
             ['bulb', 'Solution for every question', 'Step-by-step explanations, short tricks and formulas, in your language.'],
             ['target', 'Weak-topic report', 'After every test you see which chapters cost you marks and what to revise next.'],
             ['speak', 'Gujarati + English', 'Switch the language of any question during the test.'],
-            ['gift', 'Pay once, no auto-renewal', `₹${price} a year for every ${e.short} test. UPI in 10 seconds, instant unlock.`],
+            ['gift', 'Pay once, no auto-renewal', combo ? `Tier 1 ₹${batches.find((b) => b.series.join() === 'tier-1')?.price}, Tier 2 ₹${batches.find((b) => b.series.join() === 'tier-2')?.price} or both for ₹${combo.price}. UPI in 10 seconds.` : `₹${price} a year for every ${e.short} test. UPI in 10 seconds, instant unlock.`],
           ].map(([i, t, d]) => (<div key={t} className="feat"><I3D name={i} size={40} /><div><b>{t}</b><p>{d}</p></div></div>))}
         </div>
       </section>
@@ -195,15 +232,25 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
         <div className="row" style={{ gap: 8 }}>{exams.filter((x) => x.slug !== e.slug).map((x) => <Link key={x.slug} className="chip brand" href={`/test-series/${x.slug}/`}>{x.short} Mock Test</Link>)}</div>
       </section>
 
+      {combo ? (
+      <div className="buybar" data-own={`bundle:${combo.id}`} data-own-label={combo.short} data-own-variant="compact">
+        <I3D name="crown" size={34} />
+        <div className="grow"><b>Tier 1 + Tier 2 Combo · ₹{combo.price}</b><div className="tiny muted">{combo.was ? `save ₹${combo.was - combo.price} · ` : ''}1 year · pay once</div></div>
+        <button type="button" className="btn btn-primary" {...buy}>Unlock</button>
+      </div>
+      ) : (
       <div className="buybar" data-own={`exam:${e.slug}`} data-own-label={e.short} data-own-variant="compact">
         <I3D name="crown" size={34} />
         <div className="grow"><b>All {ms.length + pyqs.length} {e.short} tests · ₹{price}</b><div className="tiny muted">{save ? `save ₹${save} · ` : ''}1 year · instant unlock</div></div>
         <button type="button" className="btn btn-primary" {...buy}>Unlock</button>
       </div>
+      )}
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(faqs), ...(ms.length ? [itemListLd(ms.map((m) => ({ name: m.title, path: mockUrl(m) })))] : []), {
         '@type': 'Product', name: `${e.short} Mock Test Series ${YEAR}`, description: `${ms.length} full-length ${e.short} mock tests${pyqs.length ? ` and ${pyqs.length} previous year papers` : ''} with All-India rank and solutions.`, brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series',
         ...(ms[0] && coverOf(ms[0]) ? { image: abs(coverOf(ms[0])!) } : {}),
-        offers: { '@type': 'Offer', price: String(price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path) },
+        offers: combo
+          ? batches.map((b) => ({ '@type': 'Offer', name: b.name, price: String(b.price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path) + '#batches' }))
+          : { '@type': 'Offer', price: String(price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path) },
       })} />
     </div>
   );
