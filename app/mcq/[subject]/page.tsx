@@ -68,7 +68,7 @@ export default function SubjectPage({ params }: { params: { subject: string } })
       </div>
 
       <section className="section promo dark" style={{ padding: 24 }}>
-        <div className="content"><h3>Chapter tests with All-India rank</h3><p>SRO Jeet adds timed chapter tests, full mocks and a PDF of every {s.short} chapter.</p><button type="button" className="btn btn-gold btn-sm" data-checkout="jeet-yr">Get SRO Jeet · ₹349/yr</button></div>
+        <div className="content"><h3>Chapter tests with All-India rank</h3><p>SRO Jeet adds timed chapter tests, full PYQ solutions and a PDF of every {s.short} chapter.</p><button type="button" className="btn btn-gold btn-sm" data-checkout="jeet-yr">Get SRO Jeet · ₹349/yr</button></div>
         <I3D name="crown" lg size={120} className="art" />
       </section>
 

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import MockRunner from '@/components/MockRunner';
+import { bundleForMock } from '@/lib/bundles';
 import type { TPaper } from '@/components/TestEngine';
 import { mocks, getExam, getMock, questionsForMock, mockUrl, mockSize, orderLangs } from '@/lib/data';
 import { toTQ } from '@/lib/tpaper';
@@ -36,5 +37,6 @@ export default function MockTestPage({ params }: { params: { exam: string; mock:
     cover: { t1: e.cover.t1, t2: e.cover.t2, t3: p.shortTitle.slice(0, 18), cls: `c-${e.category}` },
     questions: qs.map((q) => toTQ(q, false)),
   };
-  return <MockRunner paper={data} premium={!!p.premium} exam={p.examSlug} slug={p.slug} total={total} perQ={perQ} price={planById('jeet-exam')?.price ?? 149} testPrice={p.price ?? 0} />;
+  const tb = bundleForMock(p.examSlug, p.slug);
+  return <MockRunner paper={data} premium={!!p.premium} exam={p.examSlug} slug={p.slug} total={total} perQ={perQ} price={planById('jeet-exam')?.price ?? 149} testPrice={p.price ?? 0} bundle={tb ? { id: tb.id, label: tb.badge, price: tb.price } : undefined} />;
 }

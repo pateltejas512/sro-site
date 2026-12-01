@@ -1563,3 +1563,9 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--brand); }
 }
 .md-why { display: block; font-size: .86em; line-height: 1.55; color: var(--muted, #6b7280); margin-top: 2px; }
 .detail .sk .md-figure, .detail .sk figure { margin: 6px 0 8px; }
+
+/* Batches (Tier 1 / Tier 2 / Combo) */
+.plans.plans-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; }
+@media (max-width: 900px) { .plans.plans-3 { grid-template-columns: minmax(0, 1fr); } .plans.plans-3 .plan.best { order: -1; } }
+.loyal-offer { border: 2px solid var(--gold, #e0a100); background: linear-gradient(180deg, #fff8e6, var(--surface)); margin-top: 4px; }
+.tier-h { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 10px; }

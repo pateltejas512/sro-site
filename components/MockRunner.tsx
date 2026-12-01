@@ -11,7 +11,7 @@ import { asset } from './I3D';
 const STUDIO = api.API ? api.API.replace(/\/sro\/v1\/?$/, '/sro-studio/v1') : '';
 type Gate = 'checking' | 'full' | 'login' | 'locked' | 'preview' | 'error';
 
-export default function MockRunner({ paper, premium, exam, slug, total, perQ, price, testPrice = 0 }: { paper: TPaper; premium: boolean; exam: string; slug: string; total: number; perQ: number; price: number; testPrice?: number }) {
+export default function MockRunner({ paper, premium, exam, slug, total, perQ, price, testPrice = 0, bundle }: { paper: TPaper; premium: boolean; exam: string; slug: string; total: number; perQ: number; price: number; testPrice?: number; bundle?: { id: string; label: string; price: number } }) {
   const [gate, setGate] = useState<Gate>(premium ? 'checking' : 'full');
   const [full, setFull] = useState<TPaper | null>(premium ? null : paper);
   const [msg, setMsg] = useState('');
@@ -49,7 +49,7 @@ export default function MockRunner({ paper, premium, exam, slug, total, perQ, pr
     <div className="wrap" style={{ maxWidth: 760 }}>
       <div className="card pad-lg section mock-gate" style={{ marginTop: 24, textAlign: 'center' }}>
         <img src={asset('/i3d/crown.webp')} width={72} height={72} alt="" className="i3d" />
-        <span className="chip gold" style={{ margin: '10px auto' }}>SRO Jeet mock test</span>
+        <span className="chip gold" style={{ margin: '10px auto' }}>{bundle ? `${bundle.label} batch mock test` : 'SRO Jeet mock test'}</span>
         <h1 style={{ fontSize: 'clamp(1.2rem,1rem + 0.8vw,1.55rem)' }}>{paper.title}</h1>
         <p className="muted">{total} questions · {Math.round((perQ * total) / 60)} minutes · All-India rank and full solutions</p>
         {gate === 'checking' ? <p className="muted small">Checking your access…</p> : (
@@ -58,7 +58,9 @@ export default function MockRunner({ paper, premium, exam, slug, total, perQ, pr
             <div className="row" style={{ justifyContent: 'center', gap: 10, marginTop: 8 }}>
               {gate === 'login' && <button type="button" className="btn btn-primary btn-lg" data-login="Sign in to start this mock test. If you bought it on the old site, use the same Google account.">Sign in to start</button>}
               {(gate === 'locked' || gate === 'login') && testPrice > 0 && <button type="button" className="btn btn-primary btn-lg" data-checkout="mock" data-direct="1" data-paper={`${exam}/${slug}`} data-price={testPrice} data-title={paper.title} data-exam={exam} data-exam-short={paper.examShort}>Buy this test · ₹{testPrice}</button>}
-              {(gate === 'locked' || gate === 'login') && <button type="button" className="btn btn-gold btn-lg" data-checkout="jeet-exam" data-direct="1" data-exam={exam}>All {paper.examShort} tests · ₹{price}/yr</button>}
+              {(gate === 'locked' || gate === 'login') && (bundle
+                ? <button type="button" className="btn btn-gold btn-lg" data-checkout="bundle" data-direct="1" data-bundle={bundle.id}>{bundle.label} batch · ₹{bundle.price}</button>
+                : <button type="button" className="btn btn-gold btn-lg" data-checkout="jeet-exam" data-direct="1" data-exam={exam}>All {paper.examShort} tests · ₹{price}/yr</button>)}
               {gate === 'error' && <button type="button" className="btn btn-primary" onClick={load}>Try again</button>}
             </div>
             {n > 0 && <button type="button" className="btn btn-ghost" style={{ marginTop: 12 }} onClick={() => setGate('preview')}>Attempt the free preview ({n} question{n === 1 ? '' : 's'})</button>}

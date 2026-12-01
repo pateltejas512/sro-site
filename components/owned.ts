@@ -4,6 +4,7 @@
 // data-own="mock:exam/paper" | "exam:slug" | "jeet" is replaced by a "You own this" panel. Idempotent, so it simply
 // runs again when the page changes (client navigation, late-rendered parts).
 import { ownedUntil, type Access } from '@/lib/api';
+import { bundleById } from '@/lib/bundles';
 
 const fmt = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const tick = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -12,6 +13,7 @@ const tick = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke
 function target(kind: string, key: string): [string, string, string] {
   if (kind === 'mock') return ['mock', key, `/test-series/${key}/test/`];
   if (kind === 'exam') return ['exam', key, key ? `/test-series/${key}/#mock-h` : '/test-series/'];
+  if (kind === 'bundle') { const b = bundleById(key); return ['bundle', key, b ? `/test-series/${b.exam}/#mock-h` : '/my/']; }
   return ['jeet', '', '/test-series/'];
 }
 
@@ -24,8 +26,8 @@ function el(tag: string, cls: string, html?: string) {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 function panel(kind: string, until: string, href: string, compact: boolean, label?: string) {
-  const what = kind === 'mock' ? 'You own this test' : kind === 'exam' ? `All ${label || 'exam'} tests are unlocked` : 'SRO Jeet is active';
-  const cta = kind === 'mock' ? 'Start test' : kind === 'exam' ? 'Open my tests' : 'Open mock tests';
+  const what = kind === 'mock' ? 'You own this test' : kind === 'exam' ? `All ${label || 'exam'} tests are unlocked` : kind === 'bundle' ? `${label || 'This batch'} is unlocked` : 'SRO Jeet is active';
+  const cta = kind === 'mock' ? 'Start test' : kind === 'exam' || kind === 'bundle' ? 'Open my tests' : 'Open mock tests';
   const p = el('div', 'owned-panel' + (compact ? ' compact' : ''));
   p.innerHTML = `<span class="op-badge">${tick} Purchased</span><span class="op-txt"><b>${esc(what)}</b><small>Access till ${esc(fmt(until))}</small></span><a class="btn btn-primary${compact ? '' : ' btn-lg btn-block'}" href="${esc(href)}">${esc(cta)}</a>`;
   return p;
@@ -52,9 +54,9 @@ export function applyOwned(a: Access | null) {
   document.querySelectorAll<HTMLElement>('[data-checkout]').forEach((b) => {
     if (b.closest('.is-owned')) return;
     const c = b.dataset.checkout || '';
-    const kind = c === 'mock' ? 'mock' : c === 'jeet-exam' ? 'exam' : 'jeet';
-    const key = c === 'mock' ? b.dataset.paper || '' : c === 'jeet-exam' ? b.dataset.exam || '' : '';
-    if (kind === 'mock' && !key) return;
+    const kind = c === 'mock' ? 'mock' : c === 'jeet-exam' ? 'exam' : c === 'bundle' ? 'bundle' : 'jeet';
+    const key = c === 'mock' ? b.dataset.paper || '' : c === 'jeet-exam' ? b.dataset.exam || '' : c === 'bundle' ? b.dataset.bundle || '' : '';
+    if ((kind === 'mock' || kind === 'bundle') && !key) return;
     const until = ownedUntil(a, kind, key);
     const next = b.nextElementSibling as HTMLElement | null;
     const mine = next?.classList.contains('owned-btn') ? next : null;

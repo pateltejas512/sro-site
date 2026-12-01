@@ -165,7 +165,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
           )}
           <div className="card pad"><h3 className="row" style={{ gap: 8 }}><I3D name="stopwatch" size={24} /> {e.short} mock test {SITE.updated.slice(0, 4)}</h3><p className="small muted" style={{ margin: '4px 0 10px' }}>Free full tests, real exam screen, All-India rank.</p><Link className="btn btn-primary btn-sm btn-block" href={`/test-series/${e.slug}/`}>Open test series</Link></div>
           <div className="promo">
-            <div className="content"><h3>SRO Jeet ₹349/yr</h3><p>All-India rank, full {e.short} mocks, live tests and PDFs.</p><button type="button" className="btn btn-white btn-sm" data-checkout="jeet-yr">Get SRO Jeet</button></div>
+            <div className="content"><h3>SRO Jeet ₹349/yr</h3><p>Full solution of every {e.short} PYQ, All-India rank and PDFs.</p><button type="button" className="btn btn-white btn-sm" data-checkout="jeet-yr">Get SRO Jeet</button></div>
             <I3D name="gem" lg size={100} className="art" />
           </div>
           <div className="card pad">

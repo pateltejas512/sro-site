@@ -35,7 +35,7 @@ const QUICK: { href: string; label: string; icon: ActionIconName; tint: string; 
 
 const FAQS = [
   { q: 'What is SarkariResultOut?', a: 'SarkariResultOut (SRO) publishes the latest government job notifications, results, admit cards and answer keys, together with solved previous year papers, mock tests, chapter-wise MCQs and daily current affairs in English, Hindi and Gujarati.' },
-  { q: 'Are previous year papers on SRO free?', a: 'Yes. Every previous year paper, its solutions, Practice mode and Real exam mode are free. SRO Jeet adds full mock tests, All-India rank, live tests and PDFs from ₹349 a year.' },
+  { q: 'Are previous year papers on SRO free?', a: 'Yes. Every previous year paper, its solutions, Practice mode and Real exam mode are free. SRO Jeet adds full step-by-step solutions, All-India rank and PYQ timed tests for ₹349 a year; mock test series are sold per exam.' },
   { q: 'How do I get job alerts?', a: 'Join the SRO Telegram channel. New central and state notifications, results and answer keys are posted the day they are released.' },
 ];
 

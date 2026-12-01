@@ -1,0 +1,51 @@
+// Batches: a mock test series sold as one product. Mirror of SRO_Studio_Bundles (sro-studio plugin) —
+// the server's prices are the only ones charged; keep these numbers in sync with class-studio-bundles.php.
+export type SeriesId = 'tier-1' | 'tier-2';
+export interface Series { id: SeriesId; name: string; match: RegExp }
+export interface Bundle {
+  id: string; exam: string; series: SeriesId[]; name: string; short: string; badge: string;
+  price: number; was?: number; best?: boolean; loyal?: boolean; perks: string[];
+}
+
+export const SERIES: Record<string, Series[]> = {
+  'guvnl-vidyut-sahayak-je': [
+    { id: 'tier-1', name: 'Tier 1', match: /tier-1-mock-test-\d+$/ },
+    { id: 'tier-2', name: 'Tier 2', match: /tier-2-(?:electrical-)?mock-test-\d+$/ },
+  ],
+};
+
+export const BUNDLES: Bundle[] = [
+  {
+    id: 'vsje-tier-1', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-1'], badge: 'Tier 1',
+    name: 'Tier 1 Power Preparation Batch', short: 'VS-JE Tier 1 Batch', price: 200,
+    perks: ['10 full-length Tier 1 mock tests', 'Reasoning, Quant, English, Gujarati, GK and Computer', 'Detailed solution of every question', 'Score, accuracy & subject-wise analysis', 'GETCO · MGVCL · UGVCL · DGVCL previous papers as timed tests'],
+  },
+  {
+    id: 'vsje-tier-2', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-2'], badge: 'Tier 2',
+    name: 'Tier 2 Technical Master Batch', short: 'VS-JE Tier 2 Batch', price: 349,
+    perks: ['10 full-length Tier 2 (Electrical) mock tests', 'Step-by-step numerical solutions with formulas & units', 'Electrical Engineering previous year questions', 'Subject-wise accuracy & weak-topic report', 'Real exam screen with timer and palette'],
+  },
+  {
+    id: 'vsje-combo', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-1', 'tier-2'], badge: 'Tier 1 + Tier 2', best: true,
+    name: 'Complete Selection Preparation Combo', short: 'VS-JE Tier 1 + Tier 2 Combo', price: 499, was: 549,
+    perks: ['Everything in the Tier 1 batch', 'Everything in the Tier 2 batch', '20 full-length mock tests in all', 'One login, one payment, one year', 'Save ₹50 vs buying both batches'],
+  },
+  {
+    id: 'vsje-tier-2-loyal', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-2'], badge: 'Tier 2 · your price', loyal: true,
+    name: 'Tier 2 Technical Master Batch (first-student price)', short: 'VS-JE Tier 2 Batch', price: 199, was: 349,
+    perks: ['10 full-length Tier 2 (Electrical) mock tests', 'Step-by-step numerical solutions', 'Only for students who bought Tier 1 earlier'],
+  },
+];
+
+export const bundleById = (id: string) => BUNDLES.find((b) => b.id === id);
+/** Batches on sale for an exam (the loyalty price is never shown publicly). */
+export const bundlesFor = (exam: string) => BUNDLES.filter((b) => b.exam === exam && !b.loyal);
+export const hasBundles = (exam: string) => bundlesFor(exam).length > 0;
+export function seriesOf(exam: string, slug: string): Series | null {
+  return (SERIES[exam] || []).find((s) => s.match.test(slug)) || null;
+}
+/** The cheapest batch that opens this mock (its own tier). */
+export function bundleForMock(exam: string, slug: string): Bundle | null {
+  const s = seriesOf(exam, slug);
+  return s ? bundlesFor(exam).find((b) => b.series.length === 1 && b.series[0] === s.id) || null : null;
+}
