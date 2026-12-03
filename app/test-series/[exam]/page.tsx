@@ -11,6 +11,8 @@ import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs } from '@/lib/seo';
 import { coverOf } from '@/lib/covers';
 import { bundlesFor, seriesOf, bundleForMock, SERIES } from '@/lib/bundles';
 import BatchPlans from '@/components/BatchPlans';
+import { lockOf } from '@/lib/locks';
+import PackLanding, { packMeta } from '@/components/PackLanding';
 
 const YEAR = Number(SITE.updated.slice(0, 4));
 export const dynamicParams = false;
@@ -24,6 +26,8 @@ export function generateMetadata({ params }: { params: { exam: string } }) {
   const ms = mocksForExam(e.slug);
   const pyq = papersForExam(e.slug).filter(playable).length;
   const n = ms.length + pyq;
+  const pm = packMeta(e);
+  if (pm) return pm;
   return meta({
     title: `${e.short} Mock Test Series ${YEAR} – ${n ? `${n} Tests${ms.some((m) => !m.premium) ? ' (1 Free)' : ''}, ` : ''}All-India Rank & Solutions`,
     description: `${e.short} mock test series ${YEAR}: ${ms.length ? `${ms.length} full-length mock tests` : 'full mock tests'}${pyq ? ` + ${pyq} previous year papers as timed tests` : ''}, latest pattern, Gujarati & English, All-India rank and step-by-step solutions. Try 3 questions free. Updated ${formatDate(SITE.updated)}.`,
@@ -35,9 +39,12 @@ export function generateMetadata({ params }: { params: { exam: string } }) {
 export default function ExamTestSeries({ params }: { params: { exam: string } }) {
   const e = getExam(params.exam);
   if (!e) notFound();
+  if (lockOf(e.slug)) return <PackLanding e={e} />; // exam sold as a pack: dedicated sales page
   const path = `/test-series/${e.slug}/`;
   const ps = papersForExam(e.slug);
   const pyqs = ps.filter(playable);
+  const lockedEx = !!lockOf(e.slug);
+  const pyqN = lockedEx ? 0 : pyqs.length; // pack exams: PYQ real exam mode is not a separate test (answers stay free on the paper pages)
   const allMs = mocksForExam(e.slug);
   const ms = [...allMs.filter((m) => !m.premium), ...allMs.filter((m) => m.premium)]; // the free test first
   const freeMock = ms.find((m) => !m.premium);
@@ -58,20 +65,21 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
   const tierCounts: Record<string, number> = {};
   for (const m of allMs) { const sr = m.premium ? seriesOf(e.slug, m.slug) : null; if (sr) tierCounts[sr.id] = (tierCounts[sr.id] || 0) + 1; }
   const groups = tiers.length
-    ? tiers.map((t) => ({ id: t.id, name: t.name, list: ms.filter((m) => (seriesOf(e.slug, m.slug)?.id ?? (t.id === tiers[0].id && !m.premium ? t.id : null)) === t.id).sort((a, b) => Number(!!a.premium) - Number(!!b.premium) || num(a.slug) - num(b.slug)) }))
+    ? tiers.map((t) => ({ id: t.id, name: t.name, list: ms.filter((m) => (seriesOf(e.slug, m.slug)?.id ?? (t.id === tiers[0].id && !m.premium ? t.id : null)) === t.id).sort((a, b) => Number(!!a.premium) - Number(!!b.premium) || num(a.slug) - num(b.slug) || a.title.localeCompare(b.title, 'en', { numeric: true })) }))
       .filter((g) => g.list.length)
     : [{ id: 'all', name: '', list: ms }];
+  const fullN = tiers.length ? groups.filter((g) => g.id !== 'subject' && g.id !== 'sectional').reduce((s, g) => s + g.list.length, 0) : ms.length;
   const buy = (combo
     ? { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': combo.id }
     : { 'data-checkout': 'jeet-exam', 'data-direct': '1', 'data-exam': e.slug }) as Record<string, string>;
 
   const faqs = [
-    { q: `What is included in the ${e.short} mock test series ${YEAR}?`, a: `${ms.length} full-length mock tests (${totalQs.toLocaleString('en-IN')} questions) in the latest ${e.short} pattern${pyqs.length ? `, plus ${pyqs.length} previous year paper${pyqs.length === 1 ? '' : 's'} as timed tests` : ''}. Every test has step-by-step solutions, All-India rank and a weak-topic report.` },
+    { q: `What is included in the ${e.short} mock test series ${YEAR}?`, a: `${ms.length} full-length mock tests (${totalQs.toLocaleString('en-IN')} questions) in the latest ${e.short} pattern${pyqN ? `, plus ${pyqN} previous year paper${pyqN === 1 ? '' : 's'} as timed tests` : ''}. Every test has step-by-step solutions, All-India rank and a weak-topic report.` },
     combo
       ? { q: `How much does the ${e.short} test series cost?`, a: `${batches.map((b) => `${b.name}: ₹${b.price}`).join('; ')}${combo.was ? ` (₹${combo.was - combo.price} less than buying Tier 1 and Tier 2 separately)` : ''}. Each batch is valid for one year. No auto-renewal, pay once by UPI.` }
       : { q: `How much does the ${e.short} test series cost?`, a: `₹${price} for one year for every ${e.short} test${save ? ` (buying the tests one by one would cost ₹${separate})` : ''}. Single tests are also sold separately. No auto-renewal, pay once by UPI.` },
     ...(combo ? [{ q: `What is the difference between the Tier 1 and Tier 2 batches?`, a: `The Tier 1 batch has the Tier 1 full mock tests (reasoning, quantitative aptitude, English, Gujarati, general knowledge and computer). The Tier 2 batch has the Tier 2 Electrical Engineering technical mock tests with step-by-step numerical solutions. The Combo includes both. Always check the subjects and marks in the latest official notification.` }] : []),
-    { q: `Can I try the ${e.short} mock test before paying?`, a: freeMock ? `Yes. ${freeMock.title} is completely free — all ${mockSize(freeMock)} questions with result and rank. The other ${e.short} mock tests are premium.` : `Yes. Practise the ${e.short} previous year papers free${pyqs.length ? ' — they also run as timed tests in the same exam screen' : ''}. The full mock tests are premium.` },
+    { q: `Can I try the ${e.short} mock test before paying?`, a: freeMock ? `Yes. ${freeMock.title} is completely free — all ${mockSize(freeMock)} questions with result and rank. The other ${e.short} mock tests are premium.` : `Yes. Practise the ${e.short} previous year papers free${pyqN ? ' — they also run as timed tests in the same exam screen' : lockedEx && lockOf(e.slug)?.free[0] ? ' with answers, and attempt one full paper with complete solutions free' : ''}. The full mock tests are premium.` },
     { q: `Is the ${e.short} mock test based on the latest pattern?`, a: `Yes. Tests follow the official ${e.short} pattern${e.pattern ? ` (${e.pattern.map((p) => `${p.label.toLowerCase()}: ${p.value}`).join('; ')})` : ''}. Always confirm details in the latest official notification.` },
     { q: `In which languages can I attempt the ${e.short} tests?`, a: `${langs.map((l) => LANG_LABEL[l]).join(', ')}. You can switch the language of any question during the test.` },
     { q: 'Will I get my All-India rank?', a: 'Yes. Your first attempt of every test is scored on our server and ranked among every student who took it, with percentile and topper comparison.' },
@@ -97,9 +105,9 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
             </div>
           </div>
           <div className="sh-stats">
-            <div><b>{ms.length + pyqs.length}</b><span>total tests</span></div>
-            <div><b>{ms.length}</b><span>full mocks</span></div>
-            <div><b>{pyqs.length}</b><span>PYQ tests</span></div>
+            <div><b>{ms.length + pyqN}</b><span>total tests</span></div>
+            <div><b>{fullN}</b><span>full mocks</span></div>
+            <div><b>{lockedEx ? pyqs.length : pyqN}</b><span>{lockedEx ? 'PYQ papers' : 'PYQ tests'}</span></div>
             {attempts >= 20 ? <div><b>{attempts.toLocaleString('en-IN')}+</b><span>attempts</span></div> : <div><b>{langs.map((l) => LANG_SHORT[l]).join(' · ')}</b><span>languages</span></div>}
           </div>
           <ul className="mh-points sh-points">
@@ -124,7 +132,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
         ) : (
         <aside className="sh-buy" data-own={`exam:${e.slug}`} data-own-label={e.short}>
           <div className="sb-tag">Best value</div>
-          <div className="sb-title">All {ms.length + pyqs.length} {e.short} tests</div>
+          <div className="sb-title">All {ms.length + pyqN} {e.short} tests</div>
           <div className="sb-price"><b>₹{price}</b>{save ? <s>₹{separate}</s> : was ? <s>₹{was}</s> : null}<span>/ year</span></div>
           {save ? <div className="sb-save">You save ₹{save} vs buying tests one by one</div> : null}
           <button type="button" className="btn btn-primary btn-lg btn-block" {...buy}><ILock size={15} /> Unlock full series</button>
@@ -170,7 +178,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
 
       {pyqs.length > 0 && (
         <section className="section" aria-labelledby="pyq-h">
-          <div className="sec-head"><div><h2 id="pyq-h">{e.short} previous year papers as timed tests</h2><p>The real papers in exam mode — shift-wise rank and analysis.</p></div></div>
+          <div className="sec-head"><div><h2 id="pyq-h">{lockedEx ? `${e.short} previous year papers with answers` : `${e.short} previous year papers as timed tests`}</h2><p>{lockedEx ? 'Question, options, correct answer and a one-line reason are free on every paper. Full solutions are inside the pack tests.' : 'The real papers in exam mode — shift-wise rank and analysis.'}</p></div></div>
           <div className="stack">
             {pyqs.map((p) => (
               <div key={p.slug} className="card ts-row">
@@ -179,12 +187,13 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
                   <Link href={paperUrl(p)}><b>{p.title}</b></Link>
                   <div className="ts-facts small muted"><span><IList /> {questionsForPaper(p).length}{p.totalQuestions ? ` of ${p.totalQuestions}` : ''} questions</span>{p.minutes && <span><IClock /> {p.minutes} min</span>}<span><IGlobe /> {orderLangs(p.languages).map((l) => LANG_SHORT[l]).join(' · ')}</span></div>
                 </div>
-                <Link className="btn btn-ghost btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt</Link>
+                {lockedEx ? <Link className="btn btn-ghost btn-sm" href={paperUrl(p)}>Answers</Link> : <Link className="btn btn-ghost btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt</Link>}
               </div>
             ))}
           </div>
         </section>
       )}
+
 
       <section className="section card pad-lg" aria-labelledby="why-h">
         <h2 id="why-h">Why students choose the SRO {e.short} test series</h2>
@@ -206,7 +215,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
         <h3>Test structure</h3>
         <div className="tbl-wrap"><table className="tbl"><thead><tr><th scope="col">Test type</th><th scope="col">Tests</th><th scope="col">What it does</th></tr></thead><tbody>
           <tr><th scope="row">Full-length mock tests</th><td className="num">{ms.length}</td><td>Complete paper in the exact pattern and difficulty, with rank</td></tr>
-          <tr><th scope="row">Previous year papers</th><td className="num">{pyqs.length}</td><td>Real questions asked in earlier {e.short} exams, as timed tests</td></tr>
+          <tr><th scope="row">Previous year papers</th><td className="num">{pyqs.length}</td><td>{lockedEx ? `Real questions asked in earlier ${e.short} exams, with answers (free)` : `Real questions asked in earlier ${e.short} exams, as timed tests`}</td></tr>
           {freeMock ? <tr><th scope="row">Free mock test</th><td className="num">1</td><td>The complete {freeMock.title} free — try the exam screen before you buy</td></tr> : <tr><th scope="row">Free practice</th><td className="num">{ps.length} PYQ</td><td>Previous year papers with answers, free on the {e.short} papers page</td></tr>}
         </tbody></table></div>
         {e.pattern && (<>
@@ -241,7 +250,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
       ) : (
       <div className="buybar" data-own={`exam:${e.slug}`} data-own-label={e.short} data-own-variant="compact">
         <I3D name="crown" size={34} />
-        <div className="grow"><b>All {ms.length + pyqs.length} {e.short} tests · ₹{price}</b><div className="tiny muted">{save ? `save ₹${save} · ` : ''}1 year · instant unlock</div></div>
+        <div className="grow"><b>All {ms.length + pyqN} {e.short} tests · ₹{price}</b><div className="tiny muted">{save ? `save ₹${save} · ` : ''}1 year · instant unlock</div></div>
         <button type="button" className="btn btn-primary" {...buy}>Unlock</button>
       </div>
       )}

@@ -137,6 +137,7 @@ export function ownedUntil(a: Access | null, kind: string, key: string): string 
   if (kind === 'bundle') { // owned when the batches this student has cover every series of it (Combo covers Tier 1 and Tier 2)
     const want = bundleById(key);
     if (!want) return null;
+    if (want.examWide) return ok(a.exams?.[want.exam]) || ok(allMocks);
     const per = want.series.map((sid) => Object.entries(a.bundles || {})
       .filter(([id, until]) => bundleById(id)?.series.includes(sid) && ok(until))
       .map(([, until]) => until).sort().pop() || '');
@@ -144,6 +145,19 @@ export function ownedUntil(a: Access | null, kind: string, key: string): string 
   }
   if (kind === 'exam') return ok(a.exams?.[key]) || ok(allMocks);
   return ok(a.all); // SRO Jeet plans
+}
+
+export type PyqSol = { p: string; d: Record<string, string>; t?: Record<string, string>; f?: Record<string, string[]>; i?: string[] };
+/** Full solution of a locked PYQ for a student who owns its exam (null when not owned / not available). */
+export async function pyqSolution(exam: string, key: string): Promise<PyqSol | null> {
+  if (DEMO || !STUDIO) return null;
+  const a = await myAccess();
+  if (!ownedUntil(a, 'exam', exam)) return null;
+  const [paper, q] = [key.slice(0, key.lastIndexOf('/')), key.slice(key.lastIndexOf('/') + 1)];
+  try {
+    const r = await fetch(`${STUDIO}/pyq/solution?exam=${encodeURIComponent(exam)}&paper=${encodeURIComponent(paper)}&q=${encodeURIComponent(q)}`, { credentials: 'include', cache: 'no-store' });
+    return r.ok ? ((await r.json()) as PyqSol) : null;
+  } catch { return null; }
 }
 
 export async function checkCoupon(code: string, plan: PlanId): Promise<{ ok: boolean; off: number; message: string }> {

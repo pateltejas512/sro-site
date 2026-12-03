@@ -103,6 +103,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
                       <figure key={src} className="sol-img"><img src={src} alt={`Solution diagram – ${truncate(stemText(q, l), 80)}`} loading="lazy" decoding="async" width={720} height={405} /></figure>
                     ))}
                     {t.tip && <div className="callout tip"><I3D name="target" size={26} /><div><b>{u.tip}</b><Inline text={t.tip} /></div></div>}
+                    {q.locked && <FullSolution id={q.id} lang={l} eager />}
                   </>
                 ) : (
                   <FullSolution id={q.id} lang={l} withQuick={mode === 'paper'} />

@@ -7,6 +7,7 @@ import liveI18n from '@/data/live/i18n.json';
 import type { Exam, Lang, Paper, Question, QuestionText } from './types';
 import { slugify, plain } from './slug';
 import { chapterOf, chapterSlug, getSubject, type Chapter } from './taxonomy';
+import { isLockedPaper } from './locks';
 export { slugify, plain };
 
 export const SITE = {
@@ -82,7 +83,20 @@ const normSubject = (q: Question): Question => {
   return hit ? { ...q, subject: hit[1], section: q.section && q.section === q.subject ? hit[1] : q.section } : q;
 };
 const studioQuestions = (ST.questions ?? []).filter((q) => !baseIds.has(q.id) && !isMockQ(q)).map(normSubject).map((q) => (takenSlug.has(q.id) ? { ...q, slug: takenSlug.get(q.id)! } : baseSlugs.has(q.slug) ? { ...q, slug: `${q.slug}-${q.id.slice(-4).toLowerCase()}` } : q));
-export const allQuestions: Question[] = [...baseQuestions, ...studioQuestions];
+/* Locked PYQ packs (lib/locks.ts): the public site keeps question, options, answer and the one-line reason only. */
+const solvedLocked: Record<string, number> = {};
+// A question is locked only when it has a full solution to sell; one still being solved stays as it is.
+const lockQ = (q: Question): Question => {
+  if (!isLockedPaper(q.examSlug, q.paperSlug) || !Object.values(q.text).some((t) => t?.detailed)) return q;
+  solvedLocked[q.examSlug] = (solvedLocked[q.examSlug] || 0) + 1;
+  solvedLocked[`${q.examSlug}/${q.paperSlug}`] = (solvedLocked[`${q.examSlug}/${q.paperSlug}`] || 0) + 1;
+  const text: Question['text'] = {};
+  for (const [l, t] of Object.entries(q.text) as [Lang, QuestionText][]) if (t) text[l] = { stem: t.stem, options: t.options, quick: t.quick };
+  return { ...q, text, solutionImages: undefined, locked: true };
+};
+export const allQuestions: Question[] = [...baseQuestions, ...studioQuestions].map(lockQ);
+/** Locked PYQs (of an exam, or of "exam/paper") that have a full solution for buyers. */
+export const lockedSolvedCount = (key: string) => solvedLocked[key] || 0;
 const mockQs: Question[] = (ST.questions ?? []).filter(isMockQ);
 export const exams: Exam[] = mergeBy(baseExams, ST.exams ?? [], (e) => e.slug, hiddenExams);
 export const papers: Paper[] = mergeBy(basePapers, (ST.papers ?? []).filter((p) => p.kind !== 'mock'), (p) => `${p.examSlug}/${p.slug}`, hiddenPapers)
