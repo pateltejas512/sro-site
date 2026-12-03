@@ -1,4 +1,5 @@
 import Link from '@/components/SmartLink';
+import { lockOf } from '@/lib/locks';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import QuestionCard from '@/components/QuestionCard';
@@ -97,7 +98,7 @@ export default function QuestionView({ q, lang }: { q: Question; lang: Lang }) {
               <tr><td className="muted">Updated</td><td>{formatDate(q.updated ?? SITE.updated)}</td></tr>
             </tbody></table>
           </div>
-          <div className="card pad"><h3 className="row" style={{ gap: 8 }}><I3D name="stopwatch" size={24} /> {e.short} mock test</h3><p className="small muted" style={{ margin: '4px 0 10px' }}>Free full tests from real papers with All-India rank.</p><Link className="btn btn-primary btn-sm btn-block" href={`/test-series/${e.slug}/`}>Start free mock test</Link></div>
+          <div className="card pad"><h3 className="row" style={{ gap: 8 }}><I3D name="stopwatch" size={24} /> {e.short} mock test</h3><p className="small muted" style={{ margin: '4px 0 10px' }}>{lockOf(e.slug) ? `15 full mocks + 34 topic-wise PYQ tests · real exam screen · All-India rank · ${lockOf(e.slug)!.pack}` : 'Free full tests from real papers with All-India rank.'}</p><Link className="btn btn-primary btn-sm btn-block" href={`/test-series/${e.slug}/`}>Start free mock test</Link></div>
           <div className="promo dark"><div className="content"><h3>Full {e.short} paper</h3><p>All questions, timer, analysis and rank.</p><Link className="btn btn-gold btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow">Start now</Link></div><I3D name="trophy" size={100} className="art" /></div>
           <div className="promo tg"><div className="content"><h3>Daily PYQ on Telegram</h3><p>One solved question every morning.</p><a className="btn btn-white btn-sm" href={SITE.telegram} rel="noopener"><ITelegram /> Join</a></div></div>
         </aside>

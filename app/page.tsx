@@ -1,4 +1,5 @@
 import Link from '@/components/SmartLink';
+import { packFor, bundlesFor } from '@/lib/bundles';
 import JsonLd from '@/components/JsonLd';
 import I3D from '@/components/I3D';
 import ExamIcon from '@/components/ExamIcon';
@@ -182,8 +183,22 @@ export default async function Home() {
                 <li><ICheck size={14} /> {orderLangs([...new Set(papersForExam(e.slug).flatMap((p) => p.languages))]).map((l) => LANG_LABEL[l]).join(' · ')}</li>
               </ul>
               <div className="rp-foot">
-                <div><b className="amt">₹{examPlan.price}</b> <s className="muted small">₹{examPlan.was}</s><div className="tiny muted">per year</div></div>
-                <button type="button" className="btn btn-primary btn-sm" data-checkout={examPlan.id} data-exam={e.slug}>Buy now</button>
+                {packFor(e.slug) ? (
+                  <>
+                    <div><b className="amt">₹{packFor(e.slug)!.price}</b><div className="tiny muted">{packFor(e.slug)!.short} · 1 year</div></div>
+                    <button type="button" className="btn btn-primary btn-sm" data-checkout="bundle" data-direct="1" data-bundle={packFor(e.slug)!.id}>Buy now</button>
+                  </>
+                ) : bundlesFor(e.slug).length ? (
+                  <>
+                    <div><b className="amt">from ₹{Math.min(...bundlesFor(e.slug).map((b) => b.price))}</b><div className="tiny muted">batches · 1 year</div></div>
+                    <Link className="btn btn-primary btn-sm" href={`/test-series/${e.slug}/#batches`}>See batches</Link>
+                  </>
+                ) : (
+                  <>
+                    <div><b className="amt">₹{examPlan.price}</b> <s className="muted small">₹{examPlan.was}</s><div className="tiny muted">per year</div></div>
+                    <button type="button" className="btn btn-primary btn-sm" data-checkout={examPlan.id} data-exam={e.slug}>Buy now</button>
+                  </>
+                )}
               </div>
             </div>
           ))}

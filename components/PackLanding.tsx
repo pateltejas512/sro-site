@@ -18,14 +18,15 @@ const nf = (n: number) => n.toLocaleString('en-IN');
 export type PackCopy = { title: string; desc: string; h1: string; kicker: string; lead: string; gu: { h: string; p: string[] }; pattern: [string, number][]; faqs: { q: string; a: string }[] };
 export const PACK_COPY: Record<string, PackCopy> = {
   'gsssb-cce': {
-    title: 'GSSSB CCE 2.0 Mock Test 2026 + All PYQ Solutions in Gujarati | ₹249',
-    desc: 'CCE 2.0 Selection Pack: 15 full GSSSB CCE Prelims mock tests (150 Q, 2026 pattern), CCE 2026 & 2024 previous year papers with step-by-step solutions, 34 topic-wise PYQ tests, All-India rank. Gujarati + English. ₹249 for 1 year.',
+    title: 'GSSSB CCE Mock Test 2026 – 15 Full Mocks + 111 PYQ Papers (2024 & 2026) | ₹249',
+    desc: 'GSSSB CCE 2.0 Selection Pack: 15 full mock tests (150 Q, 2026 pattern), 111 CCE PYQ papers (40 of 2026 + 71 of 2024) with step-by-step solutions, 34 topic-wise PYQ tests, All-India rank. Gujarati + English. Only ₹249 for 1 year.',
     h1: 'GSSSB CCE 2.0 Selection Pack',
     kicker: 'CCE 2.0 Prelims · 2026 pattern · Gujarati + English',
-    lead: 'Everything you need to clear the CCE Prelims in one pack: full mocks in the real exam screen, every previous year paper fully solved, and topic-wise PYQ tests — for less than ₹2 per test.',
+    lead: '15 full mock tests + 111 previous year papers (40 of 2026 + 71 of 2024) + 34 topic-wise PYQ tests — everything for the CCE Prelims in one pack, in Gujarati + English, for less than ₹2 per test.',
     gu: {
       h: 'CCE 2.0 સિલેક્શન પેક — એક જ પેકમાં આખી તૈયારી',
       p: [
+        '111 PYQ પેપર — 2026 ના બધા 40 શિફ્ટ + 2024 ના બધા 71 શિફ્ટ, રીયલ એક્ઝામ મોડ સાથે.',
         'GSSSB CCE (સીસીઈ) પ્રિલીમ્સ માટે 15 ફુલ મોક ટેસ્ટ — 2026 ના 40 શિફ્ટના પેપર જોઈને એ જ પેટર્ન (150 પ્રશ્ન, 120 મિનિટ, −0.25) અને એ જ લેવલ પર તૈયાર કરેલ.',
         'CCE 2026 ના બધા 40 શિફ્ટ અને 2024 ના પેપરનું પૂરું સોલ્યુશન (દર અઠવાડિયે નવા ઉમેરાય છે) — સ્ટેપ-બાય-સ્ટેપ રીત, શોર્ટકટ, ક્યાં ભૂલ થાય અને યાદ રાખવાની ટ્રિક સાથે, ગુજરાતી + અંગ્રેજીમાં.',
         'રીઝનિંગ, ગણિત, GK-કરંટ અફેર્સ, અંગ્રેજી અને ગુજરાતી વ્યાકરણના 34 ટોપિકવાર PYQ ટેસ્ટ. દરેક ટેસ્ટ પછી ઓલ ઇન્ડિયા રેન્ક અને નબળા ટોપિકનો રિપોર્ટ.',
@@ -34,12 +35,12 @@ export const PACK_COPY: Record<string, PackCopy> = {
     },
     pattern: [['Reasoning & Data Interpretation', 60], ['Quantitative Aptitude', 30], ['General Knowledge & Current Affairs', 30], ['English', 15], ['Gujarati', 15]],
     faqs: [
-      { q: 'What is in the CCE 2.0 Selection Pack?', a: '15 full-length GSSSB CCE Prelims mock tests in the 2026 pattern, the full step-by-step solutions of the CCE 2026 papers (all 40 shifts) and the CCE 2024 papers (more added every week), 34 topic-wise PYQ tests (Reasoning, Maths, GK & Current Affairs, English, Gujarati), real exam mode for every PYQ paper, and All-India rank with a weak-topic report after every test. New tests are added free during your year.' },
+      { q: 'What is in the CCE 2.0 Selection Pack?', a: '15 full-length GSSSB CCE Prelims mock tests in the 2026 pattern, all 111 CCE previous year papers (40 shifts of 2026 + 71 shifts of 2024) in real exam mode, the full step-by-step solutions of the CCE 2026 papers (all 40 shifts) and the CCE 2024 papers (more added every week), 34 topic-wise PYQ tests (Reasoning, Maths, GK & Current Affairs, English, Gujarati), real exam mode for every PYQ paper, and All-India rank with a weak-topic report after every test. New tests are added free during your year.' },
       { q: 'What is the GSSSB CCE Prelims exam pattern?', a: 'The CCE 2026 Prelims papers had 150 objective questions in 120 minutes with −0.25 for a wrong answer: Reasoning & data interpretation 60, Quantitative Aptitude 30, General Knowledge & Current Affairs 30, English 15 and Gujarati 15. Our full mocks follow exactly this pattern. Always confirm the pattern in the latest GSSSB notice.' },
       { q: 'Are the mock tests and solutions in Gujarati?', a: 'Yes. Every question and every solution is in Gujarati and English, and you can switch language on any question during the test. English and Gujarati grammar questions stay in their own language, with the explanation in both.' },
       { q: 'How do I pay and how fast is it unlocked?', a: 'Sign in with Google, pay ₹249 by any UPI app (or card / net banking) and the pack unlocks on your account instantly. A receipt is emailed to you. It is a one-time payment for 1 year — no auto-renewal.' },
       { q: 'Can I see the quality before buying?', a: 'Yes. The GSSSB CCE 16 September 2026 Shift 1 paper is completely free with full solutions and real exam mode, and every other paper shows the questions, options, correct answer and a one-line reason free.' },
-      { q: 'CCE 2.0 mate kai test series saari che?', a: 'SRO CCE 2.0 Selection Pack: 15 full mock test (2026 pattern), CCE 2026 + 2024 PYQ nu full solution, 34 topic-wise PYQ test — Gujarati + English ma, All-India rank sathe, fakt ₹249 ma 1 varsh mate.' },
+      { q: 'CCE 2.0 mate kai test series saari che?', a: 'SRO CCE 2.0 Selection Pack: 15 full mock test (2026 pattern), 111 PYQ paper (2026 na 40 + 2024 na 71) solution sathe, 34 topic-wise PYQ test — Gujarati + English ma, All-India rank sathe, fakt ₹249 ma 1 varsh mate.' },
     ],
   },
 };
@@ -73,6 +74,8 @@ export default function PackLanding({ e }: { e: Exam }) {
   const years = [...new Set(pyqs.map(yearOf))].sort((a, b2) => b2 - a);
   const pyqQ = pyqs.reduce((s, p) => s + questionsForPaper(p).length, 0);
   const solved = lockedSolvedCount(e.slug);
+  const perYear = years.map((y) => [y, pyqs.filter((p) => yearOf(p) === y).length] as const);
+  const yearsText = perYear.map(([y, n]) => `${n} of ${y}`).join(' + ');
   const isSolved = (p: Paper) => { const n = questionsForPaper(p).length; return n > 0 && lockedSolvedCount(`${e.slug}/${p.slug}`) >= n * 0.95; };
   const solvedPapers = pyqs.filter((p) => isSolved(p) || p.slug === freePaperOf(e.slug));
   const free = pyqs.find((p) => p.slug === freePaperOf(e.slug));
@@ -96,10 +99,11 @@ export default function PackLanding({ e }: { e: Exam }) {
           <div className="pk-hero-copy">
             <span className="pk-kicker"><IZap size={14} /> {c.kicker}</span>
             <h1>{c.h1}</h1>
+            <p className="pk-big">{FULL_TARGET} Full Mocks <i>+</i> {pyqs.length} PYQ Papers <i>+</i> {subj.length} Topic Tests</p>
             <p className="pk-lead">{c.lead}</p>
             <ul className="pk-stats" aria-label="What you get">
               <li><b>{FULL_TARGET}</b><span>full mocks</span></li>
-              <li><b>{solvedPapers.length}</b><span>PYQ papers fully solved</span></li>
+              <li><b>{pyqs.length}</b><span>PYQ papers · {perYear.map(([y, n]) => `${n} (${y})`).join(' + ')}</span></li>
               <li><b>{subj.length}</b><span>topic-wise tests</span></li>
               <li><b>{nf(solved)}+</b><span>questions solved step by step</span></li>
             </ul>
@@ -131,8 +135,8 @@ export default function PackLanding({ e }: { e: Exam }) {
             </div>
             <div className="pk-card">
               <I3D name="books" size={52} />
-              <h3>CCE PYQs, fully solved</h3>
-              <p>{solvedPapers.length} CCE papers already have the complete step-by-step solution of every question — concept, method, shortcut, common mistake and memory trick — and the remaining {e.short} 2024 papers are being added every week at no extra cost. Real exam mode for all {pyqs.length} papers.</p>
+              <h3>{pyqs.length} PYQ papers ({yearsText})</h3>
+              <p>Every CCE Prelims shift of 2026 and 2024 in the real exam screen. {solvedPapers.length} papers already have the complete step-by-step solution of every question — concept, method, shortcut, common mistake and memory trick — and the remaining {e.short} 2024 papers are being added every week at no extra cost. Real exam mode for all {pyqs.length} papers.</p>
               <p className="pk-meta"><b>{nf(solved)} solved questions</b> · of {nf(pyqQ)} PYQs · answers matched with the official keys</p>
             </div>
             <div className="pk-card">
@@ -154,7 +158,7 @@ export default function PackLanding({ e }: { e: Exam }) {
                 {([
                   ['PYQ questions, options & correct answer', 'Yes', 'Yes'],
                   ['Full step-by-step PYQ solutions', `1 sample paper`, `${solvedPapers.length} papers now, more every week`],
-                  ['Real exam mode (timed CBT) on PYQ papers', '1 sample paper', `All ${pyqs.length} papers`],
+                  ['Real exam mode (timed CBT) on PYQ papers', '1 sample paper', `All ${pyqs.length} papers (${yearsText})`],
                   [`${FULL_TARGET} full mock tests (2026 pattern)`, 'Free preview questions', 'All'],
                   [`${subj.length} topic-wise PYQ tests`, 'Free preview questions', 'All'],
                   ['All-India rank & weak-topic report', '—', 'Yes'],
@@ -249,7 +253,7 @@ export default function PackLanding({ e }: { e: Exam }) {
         <section className="section pk-final" {...own}>
           <I3D name="trophy" size={72} />
           <h2>Your CCE 2.0 selection starts today</h2>
-          <p>{FULL_TARGET} mocks · {solvedPapers.length} solved papers · {subj.length} topic tests · ₹{b.price} for 1 year</p>
+          <p>{FULL_TARGET} full mocks · {pyqs.length} PYQ papers ({yearsText}) · {subj.length} topic tests · ₹{b.price} for 1 year</p>
           <CtaBtn big />
         </section>
       </div>

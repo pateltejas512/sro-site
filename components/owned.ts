@@ -66,11 +66,11 @@ export function applyOwned(a: Access | null) {
     const prev = b.previousElementSibling as HTMLElement | null;
     b.style.display = 'none';
     if (prev?.classList.contains('owned-btn')) return;
-    const [, , href] = target(kind, key);
+    const href = b.dataset.ownedHref || target(kind, key)[2]; // e.g. a locked PYQ's "Real exam" opens that test for owners
     const small = /\bbtn-sm\b/.test(b.className);
     const link = el('a', `btn btn-success owned-btn${small ? ' btn-sm' : /\bbtn-lg\b/.test(b.className) ? ' btn-lg' : ''}`);
     (link as HTMLAnchorElement).href = href;
-    link.innerHTML = `${tick} ${kind === 'jeet' ? `Active till ${esc(fmt(until))}` : small ? 'Purchased · Start' : 'Purchased · Start test'}`;
+    link.innerHTML = `${tick} ${b.dataset.ownedLabel ? esc(b.dataset.ownedLabel) : kind === 'jeet' ? `Active till ${esc(fmt(until))}` : small ? 'Purchased · Start' : 'Purchased · Start test'}`;
     b.after(link);
   });
 }
