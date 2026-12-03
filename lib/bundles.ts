@@ -27,7 +27,7 @@ export const BUNDLES: Bundle[] = [
     id: 'cce-pack', exam: 'gsssb-cce', series: ['full', 'subject', 'sectional'], badge: 'CCE 2.0 Selection', best: true, examWide: true,
     name: 'CCE 2.0 Selection Pack', short: 'CCE 2.0 Selection Pack', price: 249,
     sub: 'GSSSB CCE 2.0 Prelims · Gujarati + English · 1 year · no auto-renewal',
-    perks: ['15 full-length CCE 2.0 mock tests (2026 pattern)', 'Full step-by-step solutions: all 40 CCE 2026 shifts + 2024 papers (more added every week)', '34 topic-wise PYQ tests (Reasoning, Maths, GK, English, Gujarati)', 'All-India rank, weak-topic report, real exam screen', 'New tests added free till your exam'],
+    perks: ['15 full-length CCE 2.0 mock tests · 150 Q · 2026 pattern', '111 CCE PYQ papers: all 40 of 2026 + all 71 of 2024, in real exam mode', 'Step-by-step solutions in Gujarati + English (2026 fully solved, 2024 added every week)', '34 topic-wise PYQ tests: Reasoning 10 · Maths 8 · GK 6 · English 5 · Gujarati 5', 'All-India rank, weak-topic report · new tests free till your exam'],
   },
   {
     id: 'vsje-tier-1', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-1'], badge: 'Tier 1',
@@ -52,6 +52,8 @@ export const BUNDLES: Bundle[] = [
 ];
 
 export const bundleById = (id: string) => BUNDLES.find((b) => b.id === id);
+/** The pack that sells every test of an exam (e.g. CCE 2.0 Selection Pack), if the exam has one. */
+export const packFor = (exam: string) => BUNDLES.find((b) => b.exam === exam && b.examWide);
 /** Batches on sale for an exam (the loyalty price is never shown publicly). */
 export const bundlesFor = (exam: string) => BUNDLES.filter((b) => b.exam === exam && !b.loyal);
 export const hasBundles = (exam: string) => bundlesFor(exam).length > 0;

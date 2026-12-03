@@ -20,7 +20,7 @@ export default function FeedPromo({ n, ctx }: { n: number; ctx: Ctx }) {
     const lines = [
       [`Stuck on a question? Get the full solution`, `Step-by-step method + shortcut for every ${ex} PYQ in the ${lock.pack}.`, 'bulb'],
       [`15 ${ex} 2.0 full mocks · 2026 pattern`, 'Real exam screen, −0.25 marking, All-India rank, Gujarati + English.', 'stopwatch'],
-      [`${ex} subject-wise PYQ tests`, 'Reasoning, Maths, GK, English, Gujarati — 34 timed tests with full solutions.', 'target'],
+      [`111 ${ex} PYQ papers · 40 of 2026 + 71 of 2024`, 'Every shift in real exam mode + 34 topic-wise PYQ tests with full solutions.', 'target'],
       [`Last chance before the exam`, `${lock.perks.slice(0, 3).join(' · ')}.`, 'rocket'],
     ] as const;
     const [t, d, icon] = lines[n % lines.length];

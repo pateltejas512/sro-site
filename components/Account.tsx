@@ -6,6 +6,7 @@
 //   [data-wa="text"] [data-url="/path/"]         → WhatsApp share with the sender's referral code
 //   [data-pdf]                                  → the page's Download PDF button
 // The sheets themselves (AccountSheets.tsx) are code-split and fetched on the first tap.
+import { packFor } from '@/lib/bundles';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 import { planById, type PlanId } from '@/lib/plans';
@@ -82,8 +83,9 @@ export default function AccountHost() {
       const el = t.closest<HTMLElement>('[data-checkout],[data-login]');
       if (!el) return;
       e.preventDefault();
-      if (el.dataset.checkout === 'bundle' && el.dataset.bundle) {
-        setSheet({ kind: 'checkout', plan: 'bundle', bundle: el.dataset.bundle, direct: el.dataset.direct === '1' });
+      const pack = el.dataset.checkout === 'jeet-exam' && el.dataset.exam ? packFor(el.dataset.exam) : undefined; // exams sold as a pack are not in Jeet Exam
+      if ((el.dataset.checkout === 'bundle' && el.dataset.bundle) || pack) {
+        setSheet({ kind: 'checkout', plan: 'bundle', bundle: pack ? pack.id : el.dataset.bundle!, direct: el.dataset.direct === '1' || !!pack });
       } else if (el.dataset.checkout === 'mock' && el.dataset.paper) {
         const d = el.dataset;
         setSheet({ kind: 'checkout', plan: 'mock', exam: d.exam, direct: d.direct === '1', item: { key: d.paper!, title: d.title || 'Mock test', price: Number(d.price) || 0, exam: d.exam || '', examShort: d.examShort || '' } });
