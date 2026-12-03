@@ -1,7 +1,9 @@
 import Link from '@/components/SmartLink';
 import type { Paper } from '@/lib/types';
 import { orderLangs, LANG_SHORT, paperUrl, playable, questionsForPaper, formatDate, getExam, difficultySplit } from '@/lib/data';
-import { ICal, IClock, IList, IGlobe, IPlay, IDownload, IGauge, IAward } from './Icons';
+import { ICal, IClock, IList, IGlobe, IPlay, IDownload, IGauge, IAward, ILock } from './Icons';
+import { lockOf, isLockedPaper } from '@/lib/locks';
+import { bundleById } from '@/lib/bundles';
 import ExamCover from './ExamCover';
 
 function level(p: Paper) {
@@ -42,9 +44,11 @@ export function SeriesCard({ p, ribbon }: { p: Paper; ribbon?: 'hot' | 'new' | '
         </div>
       ) : null}
       <div className="series-foot">
-        {live ? <span className="free-tag">FREE</span> : <span className="muted small">Importing this week</span>}
+        {live ? (lockOf(p.examSlug) ? (isLockedPaper(p.examSlug, p.slug) ? <span className="chip gold"><ILock size={12} /> {lockOf(p.examSlug)!.pack}</span> : <span className="free-tag">FREE SAMPLE</span>) : <span className="free-tag">FREE</span>) : <span className="muted small">Importing this week</span>}
         {live ? (
-          <Link className="btn btn-primary btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt</Link>
+          isLockedPaper(p.examSlug, p.slug)
+            ? <button type="button" className="btn btn-primary btn-sm" data-checkout="bundle" data-direct="1" data-bundle={lockOf(p.examSlug)!.bundle} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Real exam"><ILock size={13} /> Unlock · ₹{bundleById(lockOf(p.examSlug)!.bundle)!.price}</button>
+            : <Link className="btn btn-primary btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt</Link>
         ) : (
           <span className="btn btn-ghost btn-sm" aria-disabled="true">Notify me</span>
         )}
@@ -74,15 +78,19 @@ export function PaperRow({ p }: { p: Paper }) {
           {p.status === 'partial' && <span className="chip warn">Partial · being completed</span>}
           {p.status === 'import-pending' && <span className="chip">Moving to new system</span>}
           {live && <span className="chip brand">{level(p)}</span>}
-          <span className="chip good">Free</span>
+          {lockOf(p.examSlug) ? (isLockedPaper(p.examSlug, p.slug) ? <span className="chip gold"><ILock size={12} /> Full solutions in {lockOf(p.examSlug)!.pack}</span> : <span className="chip good">Free sample · full solutions</span>) : <span className="chip good">Free</span>}
         </div>
       </div>
       <div className="paper-actions">
         {live ? (
           <>
-            <Link className="btn btn-primary btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Real exam</Link>
-            <Link className="btn btn-soft btn-sm" href={paperUrl(p)}>Practice</Link>
-            <Link className="btn btn-ghost btn-sm" href={`${paperUrl(p)}#pdf`} aria-label={`${p.title} PDF`}><IDownload /> PDF</Link>
+            {isLockedPaper(p.examSlug, p.slug)
+              ? <button type="button" className="btn btn-primary btn-sm" data-checkout="bundle" data-direct="1" data-bundle={lockOf(p.examSlug)!.bundle} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Real exam"><ILock size={13} /> Real exam</button>
+              : <Link className="btn btn-primary btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Real exam</Link>}
+            <Link className="btn btn-soft btn-sm" href={paperUrl(p)}>{isLockedPaper(p.examSlug, p.slug) ? 'Answers' : 'Practice'}</Link>
+            {lockOf(p.examSlug)
+              ? isLockedPaper(p.examSlug, p.slug) ? <button type="button" className="btn btn-gold btn-sm" data-checkout="bundle" data-direct="1" data-bundle={lockOf(p.examSlug)!.bundle} data-owned-href={paperUrl(p)} data-owned-label="Solutions"><ILock size={13} /> Solutions · ₹{bundleById(lockOf(p.examSlug)!.bundle)!.price}</button> : null
+              : <Link className="btn btn-ghost btn-sm" href={`${paperUrl(p)}#pdf`} aria-label={`${p.title} PDF`}><IDownload /> PDF</Link>}
           </>
         ) : (
           <span className="btn btn-ghost btn-sm" aria-disabled="true">Coming this week</span>

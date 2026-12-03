@@ -17,7 +17,7 @@ export const PYQ_LOCKS: Record<string, PyqLock> = {
     free: ['2026-09-16-shift-1'],
     bundle: 'cce-pack',
     pack: 'CCE 2.0 Selection Pack',
-    perks: ['15 full mock tests (2026 pattern)', 'CCE 2026 + 2024 PYQs fully solved', '34 topic-wise PYQ tests', 'All-India rank · Gujarati + English'],
+    perks: ['15 full mock tests (2026 pattern)', '111 PYQ papers: 40 of 2026 + 71 of 2024', '34 topic-wise PYQ tests', 'All-India rank · Gujarati + English'],
   },
 };
 

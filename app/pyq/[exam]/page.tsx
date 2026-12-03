@@ -7,13 +7,13 @@ import ExamCover from '@/components/ExamCover';
 import I3D from '@/components/I3D';
 import ExamIcon from '@/components/ExamIcon';
 import Donut from '@/components/Donut';
-import { ITelegram, IPlay, IArrowRight } from '@/components/Icons';
+import { ITelegram, IPlay, IArrowRight, ILock } from '@/components/Icons';
 import {
   exams, getExam, papersForExam, questionsForExam, chapterWeightage, difficultySplit, topicGroups,
   playable, paperUrl, topicUrl, examUrl, LANG_LABEL, SITE, formatDate, orderLangs,
 } from '@/lib/data';
 import { meta, graph, breadcrumbLd, itemListLd, faqLd, titles } from '@/lib/seo';
-import { lockOf } from '@/lib/locks';
+import { lockOf, freePaperOf } from '@/lib/locks';
 import SolLock from '@/components/SolLock';
 import { bundleById } from '@/lib/bundles';
 
@@ -55,7 +55,12 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
             <h1>{h1}</h1>
             <p>{e.description}</p>
             <div className="row">
-              {firstLive && <Link className="btn btn-gold" href={`${paperUrl(firstLive)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt latest paper</Link>}
+              {lockOf(e.slug) ? (
+                <>
+                  <button type="button" className="btn btn-gold" data-checkout="bundle" data-direct="1" data-bundle={lockOf(e.slug)!.bundle} data-owned-label="Open my CCE tests"><ILock size={15} /> 15 Mocks + {ps.length} PYQ Papers · ₹{bundleById(lockOf(e.slug)!.bundle)!.price}</button>
+                  {freePaperOf(e.slug) && <Link className="btn btn-glass" href={`/pyq/${e.slug}/${freePaperOf(e.slug)}/`}><IPlay /> Free sample paper</Link>}
+                </>
+              ) : firstLive && <Link className="btn btn-gold" href={`${paperUrl(firstLive)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt latest paper</Link>}
               {topics[0] && <Link className="btn btn-glass" href={topicUrl(topics[0].questions[0])}>Practise by topic</Link>}
             </div>
           </div>
@@ -171,7 +176,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
               <ul className="list-plain">{topics.slice(0, 6).map((t) => (<li key={t.topicSlug}><Link href={topicUrl(t.questions[0])}><span className="grow">{t.topic}</span><span className="chip brand">{t.questions.length} Qs</span></Link></li>))}</ul>
             </div>
           )}
-          <div className="card pad"><h3 className="row" style={{ gap: 8 }}><I3D name="stopwatch" size={24} /> {e.short} mock test {SITE.updated.slice(0, 4)}</h3><p className="small muted" style={{ margin: '4px 0 10px' }}>Free full tests, real exam screen, All-India rank.</p><Link className="btn btn-primary btn-sm btn-block" href={`/test-series/${e.slug}/`}>Open test series</Link></div>
+          <div className="card pad"><h3 className="row" style={{ gap: 8 }}><I3D name="stopwatch" size={24} /> {e.short} mock test {SITE.updated.slice(0, 4)}</h3><p className="small muted" style={{ margin: '4px 0 10px' }}>{lockOf(e.slug) ? `15 full mocks + 34 topic-wise PYQ tests · real exam screen · All-India rank · ${lockOf(e.slug)!.pack}` : 'Free full tests, real exam screen, All-India rank.'}</p><Link className="btn btn-primary btn-sm btn-block" href={`/test-series/${e.slug}/`}>Open test series</Link></div>
           <div className="promo">
             {lockOf(e.slug) ? <div className="content"><h3>{lockOf(e.slug)!.pack} ₹{bundleById(lockOf(e.slug)!.bundle)!.price}</h3><p>{lockOf(e.slug)!.perks.slice(0, 3).join(' · ')}.</p><button type="button" className="btn btn-white btn-sm" data-checkout="bundle" data-direct="1" data-bundle={lockOf(e.slug)!.bundle}>Unlock now</button></div> : <div className="content"><h3>SRO Jeet ₹349/yr</h3><p>Full solution of every {e.short} PYQ, All-India rank and PDFs.</p><button type="button" className="btn btn-white btn-sm" data-checkout="jeet-yr">Get SRO Jeet</button></div>}
             <I3D name="gem" lg size={100} className="art" />

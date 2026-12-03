@@ -12,7 +12,7 @@ import { planById } from '@/lib/plans';
 import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs } from '@/lib/seo';
 import type { Paper, Question } from '@/lib/types';
 import { coverOf } from '@/lib/covers';
-import { bundleForMock } from '@/lib/bundles';
+import { bundleForMock, packFor } from '@/lib/bundles';
 
 const YEAR = Number(SITE.updated.slice(0, 4));
 const KEYS = ['A', 'B', 'C', 'D'] as const;
@@ -72,7 +72,8 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
   // Free: 10 full questions with solutions (the free tests are the funnel and the SEO content).
   const sample = p.premium ? qs : qs.slice(0, 10); // premium: only the free questions Studio exports (usually none)
   const f = facts(p);
-  const price = planById('jeet-exam')?.price ?? 149;
+  const pack = packFor(e.slug); // exam sold as a pack: its price everywhere on the page
+  const price = pack ? pack.price : planById('jeet-exam')?.price ?? 149;
   const others = mocksForExam(e.slug).filter((x) => x.slug !== p.slug);
   const pyqs = papersForExam(e.slug).filter(playable);
   const sections = p.sections?.length ? p.sections : [...new Set(qs.map((q) => q.subject))].map((name) => ({ name, n: qs.filter((q) => q.subject === name).length }));
@@ -88,7 +89,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
   // VS-JE: Tier 1 / Tier 2 mocks are sold as their tier's batch instead of "all tests of the exam"
   const tb = bundleForMock(e.slug, p.slug);
   const allAttrs = (tb ? { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': tb.id } : { 'data-checkout': 'jeet-exam', 'data-direct': '1', 'data-exam': e.slug }) as Record<string, string>;
-  const allLabel = tb ? `${tb.badge} batch · ₹${tb.price}` : `All ${examMocks.length} ${e.short} tests · ₹${price}/yr`;
+  const allLabel = pack ? `All ${examMocks.length}+ ${e.short} tests + PYQ solutions · ₹${pack.price}` : tb ? `${tb.badge} batch · ₹${tb.price}` : `All ${examMocks.length} ${e.short} tests · ₹${price}/yr`;
   const buyAttrs = { 'data-direct': '1', 'data-checkout': 'mock', 'data-paper': `${p.examSlug}/${p.slug}`, 'data-price': String(p.price ?? 0), 'data-title': p.title, 'data-exam': e.slug, 'data-exam-short': e.short };
   const points = p.highlights?.length ? p.highlights : [
     `${f.total} questions in the latest ${e.short} pattern`,
@@ -163,7 +164,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
             <div className="buybox">
               <Link className="btn btn-gold btn-lg btn-block" href={start} prefetch={false} rel="nofollow"><IPlay /> Start free test</Link>
               <div className="bb-trust"><span>No sign-up to start</span><span>Instant result</span><span>Rank after sign-in</span></div>
-              {jeetMocks > 0 && <button type="button" className="bb-up" {...allAttrs}><I3D name="crown" size={22} /> <span><b>{jeetMocks} more {e.short} Jeet mock tests</b> — all for ₹{price}/year</span></button>}
+              {jeetMocks > 0 && <button type="button" className="bb-up" {...allAttrs}><I3D name="crown" size={22} /> <span><b>{jeetMocks} more {e.short} {pack ? "pack" : "Jeet"} mock tests</b> — all for ₹{price}/year</span></button>}
             </div>
           )}
         </div>
