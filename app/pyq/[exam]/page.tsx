@@ -15,7 +15,7 @@ import {
 import { meta, graph, breadcrumbLd, itemListLd, faqLd, titles } from '@/lib/seo';
 import { lockOf } from '@/lib/locks';
 import SolLock from '@/components/SolLock';
-import { planById } from '@/lib/plans';
+import { bundleById } from '@/lib/bundles';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return exams.map((e) => ({ exam: e.slug })); }
@@ -173,7 +173,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
           )}
           <div className="card pad"><h3 className="row" style={{ gap: 8 }}><I3D name="stopwatch" size={24} /> {e.short} mock test {SITE.updated.slice(0, 4)}</h3><p className="small muted" style={{ margin: '4px 0 10px' }}>Free full tests, real exam screen, All-India rank.</p><Link className="btn btn-primary btn-sm btn-block" href={`/test-series/${e.slug}/`}>Open test series</Link></div>
           <div className="promo">
-            {lockOf(e.slug) ? <div className="content"><h3>{lockOf(e.slug)!.pack} ₹{planById('jeet-exam')!.price}</h3><p>{lockOf(e.slug)!.perks.slice(0, 3).join(' · ')}.</p><button type="button" className="btn btn-white btn-sm" data-checkout="jeet-exam" data-direct="1" data-exam={e.slug}>Unlock now</button></div> : <div className="content"><h3>SRO Jeet ₹349/yr</h3><p>Full solution of every {e.short} PYQ, All-India rank and PDFs.</p><button type="button" className="btn btn-white btn-sm" data-checkout="jeet-yr">Get SRO Jeet</button></div>}
+            {lockOf(e.slug) ? <div className="content"><h3>{lockOf(e.slug)!.pack} ₹{bundleById(lockOf(e.slug)!.bundle)!.price}</h3><p>{lockOf(e.slug)!.perks.slice(0, 3).join(' · ')}.</p><button type="button" className="btn btn-white btn-sm" data-checkout="bundle" data-direct="1" data-bundle={lockOf(e.slug)!.bundle}>Unlock now</button></div> : <div className="content"><h3>SRO Jeet ₹349/yr</h3><p>Full solution of every {e.short} PYQ, All-India rank and PDFs.</p><button type="button" className="btn btn-white btn-sm" data-checkout="jeet-yr">Get SRO Jeet</button></div>}
             <I3D name="gem" lg size={100} className="art" />
           </div>
           <div className="card pad">

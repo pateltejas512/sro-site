@@ -7,19 +7,28 @@ import Md, { Inline } from './Md';
 import I3D, { asset } from './I3D';
 import { qui } from '@/lib/qui';
 import SolLock from './SolLock';
+import { pyqSolution, myAccess } from '@/lib/api';
 
-type Sol = { p: string; d: Record<string, string>; q?: Record<string, string>; f?: Record<string, string[]>; t?: Record<string, string>; i?: string[]; L?: string };
+type Sol = { p: string; d: Record<string, string>; q?: Record<string, string>; f?: Record<string, string[]>; t?: Record<string, string>; i?: string[]; L?: string; k?: string };
 const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === '1';
 const cache = new Map<string, Promise<Sol | null>>();
 let all: Promise<Record<string, Sol>> | null = null;
 const json = (u: string) => fetch(asset(u)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-export const loadSol = (id: string): Promise<Sol | null> => {
+const loadPublic = (id: string): Promise<Sol | null> => {
   if (PREVIEW) { all ??= json('/sol/all.json').then((a) => a ?? {}); return all.then((a) => a[id] ?? null); }
   if (!cache.has(id)) cache.set(id, json(`/sol/${id}.json`));
   return cache.get(id)!;
 };
+/** Public solution file; for a locked PYQ (sol.L) whose exam the student owns, the full solution comes from the server. */
+export const loadSol = async (id: string): Promise<Sol | null> => {
+  const s = await loadPublic(id);
+  if (!s?.L || !s.k) return s;
+  const full = await pyqSolution(s.L, s.k);
+  if (!full || !Object.keys(full.d || {}).length) return s;
+  return { ...s, p: full.p || s.p, d: full.d, t: full.t, f: full.f, i: full.i, L: undefined };
+};
 
-export default function FullSolution({ id, lang, withQuick = false }: { id: string; lang: string; withQuick?: boolean }) {
+export default function FullSolution({ id, lang, withQuick = false, eager = false }: { id: string; lang: string; withQuick?: boolean; eager?: boolean }) {
   const ui = qui(lang);
   const ref = useRef<HTMLDivElement>(null);
   const [sol, setSol] = useState<Sol | null | undefined>(undefined); // undefined = not requested yet
@@ -27,17 +36,20 @@ export default function FullSolution({ id, lang, withQuick = false }: { id: stri
 
   useEffect(() => {
     const d = ref.current?.closest('details');
-    if (!d) return;
+    if (!d && !eager) return;
     let done = false;
     const go = () => {
-      if (done || !d.open) return;
+      if (done || (d && !d.open)) return;
       done = true; setBusy(true);
       loadSol(id).then((s) => { setSol(s); setBusy(false); if (!s) { done = false; cache.delete(id); if (PREVIEW) all = null; } });
     };
     go();
-    d.addEventListener('toggle', go);
-    return () => d.removeEventListener('toggle', go);
-  }, [id]);
+    d?.addEventListener('toggle', go);
+    const again = () => { myAccess(true).then(() => { done = false; go(); }); }; // just bought or signed in → load the full solution
+    window.addEventListener('sro:paid', again);
+    window.addEventListener('sro:user', again);
+    return () => { d?.removeEventListener('toggle', go); window.removeEventListener('sro:paid', again); window.removeEventListener('sro:user', again); };
+  }, [id, eager]);
 
   const own = sol?.d[lang];
   const detailed = own ?? (sol ? sol.d[sol.p] ?? Object.values(sol.d)[0] : undefined);

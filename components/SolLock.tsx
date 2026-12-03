@@ -3,12 +3,12 @@
 import I3D from './I3D';
 import { ILock, ICheck } from './Icons';
 import { lockOf } from '@/lib/locks';
-import { planById } from '@/lib/plans';
+import { bundleById } from '@/lib/bundles';
 
 export default function SolLock({ exam, compact = false }: { exam: string; compact?: boolean }) {
   const l = lockOf(exam);
-  if (!l) return null;
-  const plan = planById('jeet-exam')!;
+  const b = l ? bundleById(l.bundle) : undefined;
+  if (!l || !b) return null;
   return (
     <div className="sol-lock-box no-print" data-own={`exam:${exam}`} data-own-label={l.pack} data-own-variant="compact">
       <div className="slb-top">
@@ -20,8 +20,8 @@ export default function SolLock({ exam, compact = false }: { exam: string; compa
       </div>
       {!compact && <ul className="slb-perks">{l.perks.map((p) => <li key={p}><ICheck size={14} /> {p}</li>)}</ul>}
       <div className="slb-cta">
-        <button type="button" className="btn btn-gold btn-sm" data-checkout="jeet-exam" data-direct="1" data-exam={exam}><ILock size={14} /> Unlock · ₹{plan.price}</button>
-        <span className="tiny muted"><s>₹{plan.was}</s> · 1 year · UPI · instant</span>
+        <button type="button" className="btn btn-gold btn-sm" data-checkout="bundle" data-direct="1" data-bundle={b.id}><ILock size={14} /> Unlock all · ₹{b.price}</button>
+        <span className="tiny muted">1 year · UPI · instant unlock</span>
         <a className="tiny" href={`/test-series/${exam}/`}>What's inside →</a>
       </div>
     </div>

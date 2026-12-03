@@ -5,6 +5,8 @@ export interface Series { id: SeriesId; name: string; match: RegExp }
 export interface Bundle {
   id: string; exam: string; series: SeriesId[]; name: string; short: string; badge: string;
   price: number; was?: number; best?: boolean; loyal?: boolean; perks: string[];
+  /** a pack that opens every premium test of its exam (server grants exam access; owned = exams[exam]) */
+  examWide?: boolean; sub?: string;
 }
 
 export const SERIES: Record<string, Series[]> = {
@@ -21,6 +23,12 @@ export const SERIES: Record<string, Series[]> = {
 };
 
 export const BUNDLES: Bundle[] = [
+  {
+    id: 'cce-pack', exam: 'gsssb-cce', series: ['full', 'subject', 'sectional'], badge: 'CCE 2.0 Selection', best: true, examWide: true,
+    name: 'CCE 2.0 Selection Pack', short: 'CCE 2.0 Selection Pack', price: 249,
+    sub: 'GSSSB CCE 2.0 Prelims · Gujarati + English · 1 year · no auto-renewal',
+    perks: ['15 full-length CCE 2.0 mock tests (2026 pattern)', 'Full step-by-step solutions: all 40 CCE 2026 shifts + 2024 papers (more added every week)', '34 topic-wise PYQ tests (Reasoning, Maths, GK, English, Gujarati)', 'All-India rank, weak-topic report, real exam screen', 'New tests added free till your exam'],
+  },
   {
     id: 'vsje-tier-1', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-1'], badge: 'Tier 1',
     name: 'Tier 1 Power Preparation Batch', short: 'VS-JE Tier 1 Batch', price: 200,

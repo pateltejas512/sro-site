@@ -333,7 +333,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
     return (
       <div className="sheet-body center">
         <div className="burst" aria-hidden="true"><img src={asset('/i3d/party.webp')} width={96} height={96} alt="" /></div>
-        <h2 id="sheet-h">Batch unlocked 🎉</h2>
+        <h2 id="sheet-h">{b.examWide ? 'Pack unlocked 🎉' : 'Batch unlocked 🎉'}</h2>
         <p className="muted"><b>{b.short}</b> is yours for one year. {user?.email ? <>A receipt is on its way to <b>{user.email}</b>.</> : null} See it any time in <a href="/my/#purchases">My purchases</a>.</p>
         <ul className="sheet-list">{b.perks.slice(0, 4).map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
         <button type="button" className="btn btn-primary btn-block btn-lg" onClick={() => { onClose(); location.href = `/test-series/${b.exam}/#mock-h`; }}>Start my first test</button>
@@ -343,9 +343,9 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
 
   return (
     <div className="sheet-body">
-      <h2 id="sheet-h" style={{ margin: 0 }}>{initial.loyal ? 'Your Tier 2 offer' : 'Choose your batch'}</h2>
-      <p className="muted small" style={{ margin: '2px 0 0' }}>MGVCL / Vidyut Sahayak JE Electrical · 1 year · no auto-renewal</p>
-      <div className="plan-pick" role="radiogroup" aria-label="Choose batch">
+      <h2 id="sheet-h" style={{ margin: 0 }}>{initial.loyal ? 'Your Tier 2 offer' : choices.length === 1 ? b.name : 'Choose your batch'}</h2>
+      <p className="muted small" style={{ margin: '2px 0 0' }}>{b.sub ?? 'MGVCL / Vidyut Sahayak JE Electrical · 1 year · no auto-renewal'}</p>
+      {choices.length > 1 && <div className="plan-pick" role="radiogroup" aria-label="Choose batch">
         {choices.map((x) => (
           <button key={x.id} type="button" role="radio" aria-checked={x.id === id} className={`pp${x.id === id ? ' on' : ''}`} onClick={() => setId(x.id)}>
             {x.best && <span className="pp-tag">Best value</span>}
@@ -354,7 +354,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
             <span className="pp-per">{x.was ? <s>₹{x.was}</s> : '1 year'}</span>
           </button>
         ))}
-      </div>
+      </div>}
       <ul className="sheet-list">{b.perks.map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
       <label className="fld">
         <span>Mobile number <small className="muted">(optional)</small></span>

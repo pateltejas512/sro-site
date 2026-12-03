@@ -5,7 +5,8 @@
 export interface PyqLock {
   /** papers that stay fully open (sample) */
   free: string[];
-  /** checkout = SRO Jeet Exam plan for this exam (price comes from lib/plans.ts, charged by the server) */
+  /** checkout = this batch (lib/bundles.ts); the server snippet "SRO · CCE 2.0 Selection Pack" charges and grants it */
+  bundle: string;
   pack: string;
   /** short list of what the pack has, shown on every lock */
   perks: string[];
@@ -14,8 +15,9 @@ export interface PyqLock {
 export const PYQ_LOCKS: Record<string, PyqLock> = {
   'gsssb-cce': {
     free: ['2026-09-16-shift-1'],
-    pack: 'CCE Selection Pack',
-    perks: ['10 new full mocks (2026 pattern)', '34 subject-wise PYQ tests', '1,220 CCE PYQs with full solutions', 'All-India rank · Gujarati + English'],
+    bundle: 'cce-pack',
+    pack: 'CCE 2.0 Selection Pack',
+    perks: ['15 full mock tests (2026 pattern)', 'CCE 2026 + 2024 PYQs fully solved', '34 topic-wise PYQ tests', 'All-India rank · Gujarati + English'],
   },
 };
 

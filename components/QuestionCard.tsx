@@ -7,7 +7,6 @@ import I3D from './I3D';
 import LazyPane from './LazyPane';
 import FullSolution from './FullSolution';
 import { qui as ui } from '@/lib/qui';
-import SolLock from './SolLock';
 
 const KEYS = ['A', 'B', 'C', 'D'] as const;
 const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === '1';
@@ -104,7 +103,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
                       <figure key={src} className="sol-img"><img src={src} alt={`Solution diagram – ${truncate(stemText(q, l), 80)}`} loading="lazy" decoding="async" width={720} height={405} /></figure>
                     ))}
                     {t.tip && <div className="callout tip"><I3D name="target" size={26} /><div><b>{u.tip}</b><Inline text={t.tip} /></div></div>}
-                    {q.locked && <SolLock exam={q.examSlug} />}
+                    {q.locked && <FullSolution id={q.id} lang={l} eager />}
                   </>
                 ) : (
                   <FullSolution id={q.id} lang={l} withQuick={mode === 'paper'} />

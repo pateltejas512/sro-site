@@ -12,31 +12,12 @@ import { coverOf } from '@/lib/covers';
 import { bundlesFor, seriesOf, bundleForMock, SERIES } from '@/lib/bundles';
 import BatchPlans from '@/components/BatchPlans';
 import { lockOf } from '@/lib/locks';
+import PackLanding, { packMeta } from '@/components/PackLanding';
 
 const YEAR = Number(SITE.updated.slice(0, 4));
 export const dynamicParams = false;
 export function generateStaticParams() { return exams.map((e) => ({ exam: e.slug })); }
 
-/* Hand-written SEO + sales copy for exams sold as a pack (keywords students actually type, English + Gujarati). */
-const PACK_SEO: Record<string, { title: string; desc: string; h1: string; sub: string; gu: string[]; faqs: { q: string; a: string }[] }> = {
-  'gsssb-cce': {
-    title: 'GSSSB CCE Mock Test 2026 in Gujarati – 10 Full Mocks + 34 PYQ Tests',
-    desc: 'GSSSB CCE 2.0 Prelims mock test series 2026: 10 new full mocks (150 Q, 120 min, latest pattern), 34 subject-wise PYQ tests, 1,220 CCE PYQs with full solutions in Gujarati & English, All-India rank. All for ₹149.',
-    h1: 'GSSSB CCE Mock Test Series 2026 (CCE 2.0 Prelims)',
-    sub: 'Gujarat Subordinate Service Selection Board · Class-3 Group A & B · 150 Q · 120 min · −0.25 · Gujarati + English',
-    gu: [
-      'GSSSB CCE (સીસીઈ) પ્રિલીમ્સ માટે ગુજરાતી + અંગ્રેજીમાં 10 નવી ફુલ મોક ટેસ્ટ — 2026 ના 40 શિફ્ટના પેપર જોઈને એ જ પેટર્ન અને લેવલ પર તૈયાર કરેલ.',
-      'રીઝનિંગ, ગણિત, જનરલ નોલેજ અને કરંટ અફેર્સ, અંગ્રેજી અને ગુજરાતી વ્યાકરણ — 34 વિષયવાર PYQ ટેસ્ટ, દરેક પ્રશ્નનું સ્ટેપ-બાય-સ્ટેપ સોલ્યુશન, શોર્ટકટ અને યાદ રાખવાની ટ્રિક સાથે.',
-      'દરેક ટેસ્ટ પછી ઓલ ઇન્ડિયા રેન્ક, નબળા ટોપિકનો રિપોર્ટ અને નેગેટિવ માર્કિંગ સાથે રીયલ CBT સ્ક્રીન. માત્ર ₹149 માં આખું વર્ષ.',
-    ],
-    faqs: [
-      { q: 'What is the GSSSB CCE Prelims exam pattern 2026?', a: 'The CCE 2026 Prelims papers had 150 objective questions in 120 minutes with −0.25 for a wrong answer: Reasoning & data interpretation 60, Quantitative Aptitude 30, General Knowledge & Current Affairs 30, English 15 and Gujarati 15. Our full mocks follow exactly this pattern. Always confirm the pattern in the latest GSSSB notice.' },
-      { q: 'Are the CCE mock tests in Gujarati?', a: 'Yes. Every question and every solution is in Gujarati and English, and you can switch the language of any question during the test. English and Gujarati grammar questions stay in their own language, with the explanation in both.' },
-      { q: 'CCE 2.0 mate kai test series saari che?', a: 'SRO CCE Selection Pack: 10 navi full mock test (2026 pattern), 34 subject-wise PYQ test ane 1,220 PYQ nu full solution — Gujarati + English ma, All-India rank sathe, fakt ₹149 ma 1 varsh mate.' },
-      { q: 'Can I see the full solutions of CCE previous year papers?', a: 'Every CCE previous year paper page shows the question, options, correct answer and a one-line reason free. The complete step-by-step solutions, shortcuts and memory tricks are inside the CCE Selection Pack tests. One paper (16 September 2026, Shift 1) is fully free as a sample.' },
-    ],
-  },
-};
 const neg = (n?: number) => (!n ? 'No negative' : `−${Math.abs(n - 1 / 3) < 1e-6 ? '1/3' : n}`);
 
 export function generateMetadata({ params }: { params: { exam: string } }) {
@@ -45,8 +26,8 @@ export function generateMetadata({ params }: { params: { exam: string } }) {
   const ms = mocksForExam(e.slug);
   const pyq = papersForExam(e.slug).filter(playable).length;
   const n = ms.length + pyq;
-  const x = PACK_SEO[e.slug];
-  if (x) return meta({ title: x.title, description: x.desc, path: `/test-series/${e.slug}/`, image: ms[0] ? coverOf(ms[0]) : undefined });
+  const pm = packMeta(e);
+  if (pm) return pm;
   return meta({
     title: `${e.short} Mock Test Series ${YEAR} – ${n ? `${n} Tests${ms.some((m) => !m.premium) ? ' (1 Free)' : ''}, ` : ''}All-India Rank & Solutions`,
     description: `${e.short} mock test series ${YEAR}: ${ms.length ? `${ms.length} full-length mock tests` : 'full mock tests'}${pyq ? ` + ${pyq} previous year papers as timed tests` : ''}, latest pattern, Gujarati & English, All-India rank and step-by-step solutions. Try 3 questions free. Updated ${formatDate(SITE.updated)}.`,
@@ -58,6 +39,7 @@ export function generateMetadata({ params }: { params: { exam: string } }) {
 export default function ExamTestSeries({ params }: { params: { exam: string } }) {
   const e = getExam(params.exam);
   if (!e) notFound();
+  if (lockOf(e.slug)) return <PackLanding e={e} />; // exam sold as a pack: dedicated sales page
   const path = `/test-series/${e.slug}/`;
   const ps = papersForExam(e.slug);
   const pyqs = ps.filter(playable);
@@ -87,13 +69,11 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
       .filter((g) => g.list.length)
     : [{ id: 'all', name: '', list: ms }];
   const fullN = tiers.length ? groups.filter((g) => g.id !== 'subject' && g.id !== 'sectional').reduce((s, g) => s + g.list.length, 0) : ms.length;
-  const x = PACK_SEO[e.slug];
   const buy = (combo
     ? { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': combo.id }
     : { 'data-checkout': 'jeet-exam', 'data-direct': '1', 'data-exam': e.slug }) as Record<string, string>;
 
   const faqs = [
-    ...(x ? x.faqs : []),
     { q: `What is included in the ${e.short} mock test series ${YEAR}?`, a: `${ms.length} full-length mock tests (${totalQs.toLocaleString('en-IN')} questions) in the latest ${e.short} pattern${pyqN ? `, plus ${pyqN} previous year paper${pyqN === 1 ? '' : 's'} as timed tests` : ''}. Every test has step-by-step solutions, All-India rank and a weak-topic report.` },
     combo
       ? { q: `How much does the ${e.short} test series cost?`, a: `${batches.map((b) => `${b.name}: ₹${b.price}`).join('; ')}${combo.was ? ` (₹${combo.was - combo.price} less than buying Tier 1 and Tier 2 separately)` : ''}. Each batch is valid for one year. No auto-renewal, pay once by UPI.` }
@@ -120,8 +100,8 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
           <div className="sh-title">
             <ExamCover exam={e} tag="TEST" />
             <div style={{ minWidth: 0 }}>
-              <h1>{x ? x.h1 : `${e.short} Mock Test Series ${YEAR}`}</h1>
-              <p className="muted" style={{ margin: 0 }}>{x ? x.sub : `${e.authority}. Latest pattern, real exam screen, All-India rank and solutions for every question.`}</p>
+              <h1>{e.short} Mock Test Series {YEAR}</h1>
+              <p className="muted" style={{ margin: 0 }}>{e.authority}. Latest pattern, real exam screen, All-India rank and solutions for every question.</p>
             </div>
           </div>
           <div className="sh-stats">
@@ -214,13 +194,6 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
         </section>
       )}
 
-      {x && (
-        <section className="section card pad-lg prose-sec" aria-labelledby="gu-h" lang="gu">
-          <h2 id="gu-h">GSSSB CCE મોક ટેસ્ટ 2026 — ગુજરાતીમાં</h2>
-          {x.gu.map((t) => <p key={t}>{t}</p>)}
-          <button type="button" className="btn btn-primary" {...buy}><ILock size={15} /> હમણાં અનલૉક કરો · ₹{price}</button>
-        </section>
-      )}
 
       <section className="section card pad-lg" aria-labelledby="why-h">
         <h2 id="why-h">Why students choose the SRO {e.short} test series</h2>
