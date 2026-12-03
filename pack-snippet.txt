@@ -27,7 +27,7 @@ if ( ! function_exists( 'sro_packs' ) ) {
 				'url'   => '/test-series/gsssb-cce/',
 				'perks' => array(
 					'15 full-length CCE 2.0 Prelims mock tests (2026 pattern)',
-					'Every CCE 2024 + 2026 previous year paper with full step-by-step solutions',
+					'Full step-by-step solutions: all 40 CCE 2026 shifts + 2024 papers (more added every week)',
 					'Topic-wise PYQ tests: Reasoning, Maths, GK, English, Gujarati',
 					'All-India rank, Gujarati + English, new tests added free till the exam',
 				),
