@@ -1645,3 +1645,32 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--brand); }
 .q.is-locked:not(.is-own) button.opt { cursor: pointer; }
 .q.is-locked:not(.is-own) .opts::after { content: '🔒 Answer & solution: CCE 2.0 Selection Pack'; display: block; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
 a.is-owned-link { background: var(--good-2) !important; border-color: var(--good-2) !important; color: #fff !important; }
+
+/* Home offer slide · CCE 2.0 Selection Pack (banner image + sales copy) */
+.s-cce { background: radial-gradient(110% 130% at 90% 10%, #c81e1e 0%, #7a1220 28%, var(--navy) 70%); grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: clamp(14px, 2.4vw, 28px); padding: clamp(14px, 2.4vw, 26px); }
+.s-cce-img { position: relative; display: block; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); transition: transform 0.2s; background: #fff; }
+.s-cce-img:hover { transform: translateY(-2px) scale(1.01); }
+.s-cce-img img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; }
+.s-cce-shine { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%); transform: translateX(-120%); animation: cceShine 3.6s ease-in-out infinite 1s; pointer-events: none; }
+@keyframes cceShine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.s-cce-copy h2 { font-size: clamp(1.2rem, 2.6vw, 1.85rem); }
+.s-cce-price { white-space: nowrap; display: inline-block; }
+.s-cce-price s { color: rgba(255, 255, 255, 0.6); font-size: 0.7em; font-weight: 600; }
+.s-cce-price em { font-style: normal; color: #ffd400; }
+.s-cce-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; font-size: 0.92rem; color: rgba(255, 255, 255, 0.9); }
+.s-cce-list li { display: flex; gap: 8px; align-items: flex-start; }
+.s-cce-list svg { color: #ffd400; flex: none; margin-top: 3px; }
+.s-cce-list b { color: #fff; }
+.s-cce-cta { gap: 10px; flex-wrap: wrap; }
+.s-cce-buy { animation: ccePulse 2.2s ease-in-out infinite; }
+@keyframes ccePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 212, 0, 0.55); } 50% { box-shadow: 0 0 0 10px rgba(255, 212, 0, 0); } }
+.s-cce-trust { color: rgba(255, 255, 255, 0.75) !important; margin: 10px 0 0 !important; }
+@media (max-width: 720px) {
+  .s-cce { grid-template-columns: 1fr; align-items: start; padding: 10px 10px 14px; }
+  .s-cce-copy { padding: 0 6px; }
+  .s-cce-copy .eyebrow, .s-cce-list { display: none; }
+  .s-cce-copy h2 { font-size: 1.1rem; margin-bottom: 8px; }
+  .s-cce-cta .btn { flex: 1; justify-content: center; }
+  .s-cce-trust { font-size: 0.72rem; }
+}
+@media (prefers-reduced-motion: reduce) { .s-cce-shine, .s-cce-buy { animation: none; } }

@@ -93,7 +93,32 @@ export default async function Home() {
 
       {/* 2 · banner carousel */}
       <section className="section" style={{ marginTop: 16 }} aria-label="Offers and highlights">
-        <Banner count={4}>
+        <Banner count={topJob ? 5 : 4} firstMs={9000}>
+          {/* 1st: CCE 2.0 Selection Pack (the exam is weeks away — the best-selling offer leads) */}
+          <div className="slide s-cce">
+            <a className="s-cce-img" href="/test-series/gsssb-cce/" aria-label="GSSSB CCE 2.0 Mega Test Series – see the pack">
+              <picture>
+                <source media="(max-width: 720px)" srcSet="/promo/cce-mega-720.webp" />
+                <img src="/promo/cce-mega-1200.webp" width={1200} height={800} alt="GSSSB CCE 2.0 Mega Test Series – 40 CCE 2026 PYQ papers, 71 CCE 2024 PYQ papers, 15 full-length mock tests, topic-wise tests, detailed solutions, offer price ₹249" fetchPriority="high" decoding="async" />
+              </picture>
+              <span className="s-cce-shine" aria-hidden="true" />
+            </a>
+            <div className="s-copy s-cce-copy">
+              <span className="eyebrow"><span className="live" /> CCE 2.0 · Limited time offer</span>
+              <h2>CCE 2.0 Selection Pack <span className="s-cce-price"><s>₹299</s> <em>₹249</em></span></h2>
+              <ul className="s-cce-list">
+                <li><ICheck size={15} /> <b>111 PYQ papers</b> · 40 of 2026 + 71 of 2024 (all shifts)</li>
+                <li><ICheck size={15} /> <b>15 full mocks</b> · 2026 pattern · All-Gujarat rank</li>
+                <li><ICheck size={15} /> <b>Topic-wise tests</b> · Reasoning, Maths, GK, English, Gujarati</li>
+                <li><ICheck size={15} /> <b>Step-by-step solutions + shortcuts</b> · ગુજરાતી + English</li>
+              </ul>
+              <div className="row s-cce-cta">
+                <button type="button" className="btn btn-gold btn-lg s-cce-buy" data-checkout="bundle" data-direct="1" data-bundle="cce-pack"><IZap /> Buy now · ₹249</button>
+                <Link className="btn btn-glass" href="/test-series/gsssb-cce/">See what&apos;s inside →</Link>
+              </div>
+              <p className="tiny s-cce-trust">✓ Instant access after UPI payment · 1 year · No auto-renewal · 1 paper free to try</p>
+            </div>
+          </div>
           <div className="slide s-brand">
             <div className="s-copy">
               <span className="eyebrow"><span className="live" /> Launch offer · first 10,000 students</span>
