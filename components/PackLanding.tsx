@@ -39,7 +39,7 @@ export const PACK_COPY: Record<string, PackCopy> = {
       { q: 'What is the GSSSB CCE Prelims exam pattern?', a: 'The CCE 2026 Prelims papers had 150 objective questions in 120 minutes with −0.25 for a wrong answer: Reasoning & data interpretation 60, Quantitative Aptitude 30, General Knowledge & Current Affairs 30, English 15 and Gujarati 15. Our full mocks follow exactly this pattern. Always confirm the pattern in the latest GSSSB notice.' },
       { q: 'Are the mock tests and solutions in Gujarati?', a: 'Yes. Every question and every solution is in Gujarati and English, and you can switch language on any question during the test. English and Gujarati grammar questions stay in their own language, with the explanation in both.' },
       { q: 'How do I pay and how fast is it unlocked?', a: 'Sign in with Google, pay ₹249 by any UPI app (or card / net banking) and the pack unlocks on your account instantly. A receipt is emailed to you. It is a one-time payment for 1 year — no auto-renewal.' },
-      { q: 'Can I see the quality before buying?', a: 'Yes. The GSSSB CCE 16 September 2026 Shift 1 paper is completely free with full solutions and real exam mode, and every other paper shows the questions, options, correct answer and a one-line reason free.' },
+      { q: 'Can I see the quality before buying?', a: 'Yes. The GSSSB CCE 16 September 2026 Shift 1 paper is completely free with answers, full solutions and real exam mode. On every other paper you can read the questions free; the answers, solutions and tests open with the pack.' },
       { q: 'CCE 2.0 mate kai test series saari che?', a: 'SRO CCE 2.0 Selection Pack: 15 full mock test (2026 pattern), 111 PYQ paper (2026 na 40 + 2024 na 71) solution sathe, 34 topic-wise PYQ test — Gujarati + English ma, All-India rank sathe, fakt ₹249 ma 1 varsh mate.' },
     ],
   },
@@ -156,11 +156,12 @@ export default function PackLanding({ e }: { e: Exam }) {
               <thead><tr><th scope="col" /><th scope="col">Free</th><th scope="col" className="us">{l.pack} · ₹{b.price}</th></tr></thead>
               <tbody>
                 {([
-                  ['PYQ questions, options & correct answer', 'Yes', 'Yes'],
+                  ['PYQ questions & options', 'Yes', 'Yes'],
+                  ['Correct answer + one-line reason (PYQ)', '1 sample paper', `All ${pyqs.length} papers`],
                   ['Full step-by-step PYQ solutions', `1 sample paper`, `${solvedPapers.length} papers now, more every week`],
                   ['Real exam mode (timed CBT) on PYQ papers', '1 sample paper', `All ${pyqs.length} papers (${yearsText})`],
-                  [`${FULL_TARGET} full mock tests (2026 pattern)`, 'Free preview questions', 'All'],
-                  [`${subj.length} topic-wise PYQ tests`, 'Free preview questions', 'All'],
+                  [`${FULL_TARGET} full mock tests (2026 pattern)`, '—', 'All'],
+                  [`${subj.length} topic-wise PYQ tests`, '—', 'All'],
                   ['All-India rank & weak-topic report', '—', 'Yes'],
                   ['Gujarati + English on every question', 'Yes', 'Yes'],
                 ] as const).map(([k, a, p]) => <tr key={k}><th scope="row">{k}</th><td>{a}</td><td className="us">{p}</td></tr>)}
@@ -200,7 +201,7 @@ export default function PackLanding({ e }: { e: Exam }) {
           <h2 id="mock-h" style={{ marginTop: 0 }}>{e.short} 2.0 full mock tests</h2>
           <ul className="pk-tests">
             {full.map((m) => (
-              <li key={m.slug}><Link href={mockUrl(m)}><b>{m.title}</b></Link><span className="tiny muted"><IClock size={12} /> {m.minutes || 120} min · {mockSize(m)} Q{m.freeQuestions ? ` · ${m.freeQuestions} free preview` : ''}</span></li>
+              <li key={m.slug}><Link href={mockUrl(m)}><b>{m.title}</b></Link><span className="tiny muted"><IClock size={12} /> {m.minutes || 120} min · {mockSize(m)} Q</span></li>
             ))}
             {Array.from({ length: soon }, (_, i) => <li key={`s${i}`} className="soon"><b>{e.short} 2.0 Prelims Mock Test {fresh.length + i + 1}</b><span className="tiny muted">Releasing soon · free for pack owners</span></li>)}
           </ul>
@@ -234,7 +235,7 @@ export default function PackLanding({ e }: { e: Exam }) {
         {/* PYQ papers */}
         <section className="section card pad-lg" aria-labelledby="pyq-h">
           <h2 id="pyq-h" style={{ marginTop: 0 }}>{e.short} previous year papers with solutions</h2>
-          <p className="muted small">Questions, options, correct answer and a one-line reason are free on every paper. Full solutions and real exam mode come with the pack.</p>
+          <p className="muted small">Read any paper's questions free. Answers, full solutions and real exam mode open with the pack — the 16 Sep 2026 Shift 1 paper is a full free sample.</p>
           {years.map((y) => (
             <details key={y} className="pk-year" open={y === years[0]}>
               <summary>{e.short} {y} · {pyqs.filter((p) => yearOf(p) === y).length} papers · {pyqs.filter((p) => yearOf(p) === y && isSolved(p)).length} fully solved</summary>

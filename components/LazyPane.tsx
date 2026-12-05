@@ -8,6 +8,7 @@ import I3D, { asset } from './I3D';
 import { ICheckCircle } from './Icons';
 import FullSolution from './FullSolution';
 import { qui } from '@/lib/qui';
+import SolLock from './SolLock';
 
 type T = { stem: string; options: string[]; quick?: string; formula?: string[] };
 const KEYS = ['A', 'B', 'C', 'D'] as const;
@@ -24,7 +25,7 @@ const load = (id: string) => {
   return cache.get(id)!;
 };
 
-export default function LazyPane({ id, lang, answer }: { id: string; lang: string; answer: string }) {
+export default function LazyPane({ id, lang, answer, lock = '' }: { id: string; lang: string; answer: string; lock?: string }) {
   const ui = qui(lang);
   const ref = useRef<HTMLDivElement>(null);
   const [t, setT] = useState<T | null>(null);
@@ -58,7 +59,8 @@ export default function LazyPane({ id, lang, answer }: { id: string; lang: strin
           </ul>
           <details className="sol">
             <summary><I3D name="bulb" size={22} /> {ui.view}</summary>
-            <div className="sol-body">
+            {lock ? <div className="sol-body lock-only"><SolLock exam={lock} compact /></div> : null}
+            <div className={`sol-body${lock ? ' own-only' : ''}`}>
               <div className="answer-line"><ICheckCircle size={18} /> {ui.ans}: {answer}. <Inline text={t.options[KEYS.indexOf(answer as 'A')] ?? ''} /></div>
               {t.quick && <div className="callout concept"><I3D name="brain" size={26} /><div><b>{ui.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
               {t.formula && <div className="formula" aria-label={ui.formula}>{t.formula.join('\n')}</div>}

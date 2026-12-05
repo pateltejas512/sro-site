@@ -12,8 +12,9 @@ export function toTQ(q: Question, withSlug = true): TQ {
     text: Object.fromEntries(Object.entries(q.text).map(([l, t]) => [l, {
       stem: strip(t!.stem),
       options: t!.options.map(strip),
-      // mocks have no solution page, so the engine shows the whole explanation
-      quick: strip(withSlug ? t!.quick : [t!.quick, t!.detailed, t!.tip ? `Tip: ${t!.tip}` : ''].filter(Boolean).join('\n\n')),
+      quick: strip(t!.quick || ''),
+      // mocks have no solution page, so the engine shows the whole step-by-step explanation (markdown, rendered by Md)
+      ...(!withSlug && (t!.detailed || t!.tip) ? { detailed: [t!.detailed, t!.tip ? `**Tip:** ${t!.tip}` : ''].filter(Boolean).join('\n\n') } : {}),
     }])),
   };
 }

@@ -186,7 +186,7 @@ export default async function Home() {
                 {packFor(e.slug) ? (
                   <>
                     <div><b className="amt">₹{packFor(e.slug)!.price}</b><div className="tiny muted">{packFor(e.slug)!.short} · 1 year</div></div>
-                    <button type="button" className="btn btn-primary btn-sm" data-checkout="bundle" data-direct="1" data-bundle={packFor(e.slug)!.id}>Buy now</button>
+                    <Link className="btn btn-primary btn-sm" href={`/test-series/${e.slug}/`}>Buy now</Link>
                   </>
                 ) : bundlesFor(e.slug).length ? (
                   <>

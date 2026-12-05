@@ -37,6 +37,25 @@ export function applyOwned(a: Access | null) {
   if (typeof document === 'undefined') return;
   const signed = !!a?.signedIn;
   document.documentElement.classList.toggle('is-signed', signed);
+  // 0. locked PYQ cards (QuestionCard data-lock="exam"): answers and solutions show for owners only
+  let changed = false;
+  document.querySelectorAll<HTMLElement>('article[data-lock]').forEach((c) => {
+    const own = !!ownedUntil(a, 'exam', c.dataset.lock || '');
+    if (c.classList.contains('is-own') !== own) { c.classList.toggle('is-own', own); changed = true; }
+  });
+  if (changed) window.dispatchEvent(new Event('sro:owned'));
+  // 0b. links that lead a non-buyer to the pack page and a buyer to the paper / test itself
+  //     (<a href="/test-series/exam/" data-own-link="exam:slug" data-owned-href="…" data-owned-label="…">)
+  document.querySelectorAll<HTMLAnchorElement>('a[data-own-link]').forEach((l) => {
+    const [kind, key = ''] = (l.dataset.ownLink || '').split(':');
+    const own = !!ownedUntil(a, kind, key);
+    if (!l.dataset.buyHref) { l.dataset.buyHref = l.getAttribute('href') || ''; l.dataset.buyHtml = l.innerHTML; }
+    const want = own ? l.dataset.ownedHref || l.dataset.buyHref : l.dataset.buyHref;
+    if (l.getAttribute('href') === want) return;
+    l.setAttribute('href', want);
+    l.innerHTML = own && l.dataset.ownedLabel ? `${tick} ${esc(l.dataset.ownedLabel)}` : l.dataset.buyHtml!;
+    l.classList.toggle('is-owned-link', own);
+  });
   // 1. whole buy boxes
   document.querySelectorAll<HTMLElement>('[data-own]').forEach((box) => {
     const [kind, key = ''] = (box.dataset.own || '').split(':');

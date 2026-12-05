@@ -15,7 +15,7 @@ const KEYS = ['A', 'B', 'C', 'D'] as const;
 export default function MockQuestion({ q, n, locked }: { q: Question; n: number; locked?: React.ReactNode }) {
   const langs = langsOf(q);
   return (
-    <article className="q card" id={`q${n}`} data-q={q.id} data-ans={q.answer}>
+    <article className="q card" id={`q${n}`} data-q={q.id} data-ans={q.answer} translate="no">
       <div className="q-head">
         <span className="q-no">Q{n}</span>
         <span className="chip">{q.subject}</span>

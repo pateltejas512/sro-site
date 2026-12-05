@@ -37,8 +37,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${inter.variable} ${jakarta.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" translate="no" className={`${inter.variable} ${jakarta.variable} notranslate`} suppressHydrationWarning>
       <head>
+        {/* Questions are stored in Gujarati / Hindi / English exactly as set in the exam: never let the browser
+            (Chrome / Google Translate) machine-translate them — a translated option can change the meaning. */}
+        <meta name="google" content="notranslate" />
         {/* Saved theme before first paint (no flash). */}
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('sro:theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}" }} />
       </head>

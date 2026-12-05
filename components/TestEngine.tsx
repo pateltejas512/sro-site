@@ -2,12 +2,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { logAttempt, markActive, touchRecent } from '@/lib/local';
 import { asset } from './I3D';
-import { Inline, Stem } from './Md';
+import Md, { Inline, Stem } from './Md';
 import * as api from '@/lib/api';
 
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
-export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; slug: string; figure?: string; text: Record<string, { stem: string; options: string[]; quick: string }> }
+export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; slug: string; figure?: string; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
 export interface TPaper { key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */ }
 
 const KEYS: K[] = ['A', 'B', 'C', 'D'];
@@ -369,6 +369,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
                   {x.figure && <figure className="q-fig"><img src={x.figure} alt={`Figure for question ${x.qNo}`} loading="lazy" /></figure>}
                   <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = k === x.answer ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: k === x.answer ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>
                   <div className="callout concept" style={{ marginTop: 12 }}>{I('brain', 24)}<div><b>Solution</b><div><Inline text={tx.quick} /></div></div></div>
+                  {tx.detailed && <div className="steps" style={{ marginTop: 10 }}><Md text={tx.detailed} /></div>}
                   {x.slug && <div className="q-foot"><a href={`/question/${x.slug}/`}>Full solution →</a></div>}
                 </div>); })}
               {list.length === 0 && <div className="empty card">Nothing in this filter.</div>}

@@ -14,7 +14,7 @@ export default function SolLock({ exam, compact = false }: { exam: string; compa
       <div className="slb-top">
         <I3D name="lock" size={compact ? 30 : 40} />
         <div className="grow">
-          <b>Full solution is in the {l.pack}</b>
+          <b>Answer &amp; full solution: {l.pack}</b>
           <span className="tiny muted">Step-by-step method, shortcut, common mistake and memory trick — Gujarati + English</span>
         </div>
       </div>
