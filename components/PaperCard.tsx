@@ -2,7 +2,7 @@ import Link from '@/components/SmartLink';
 import type { Paper } from '@/lib/types';
 import { orderLangs, LANG_SHORT, paperUrl, playable, questionsForPaper, formatDate, getExam, difficultySplit } from '@/lib/data';
 import { ICal, IClock, IList, IGlobe, IPlay, IDownload, IGauge, IAward, ILock } from './Icons';
-import { lockOf, isLockedPaper } from '@/lib/locks';
+import { lockOf, isLockedPaper, buyUrlOf } from '@/lib/locks';
 import { bundleById } from '@/lib/bundles';
 import ExamCover from './ExamCover';
 
@@ -12,6 +12,11 @@ function level(p: Paper) {
   if (!n) return '—';
   const score = (d.Moderate + d.Hard * 2) / n;
   return score > 0.9 ? 'Hard' : score > 0.45 ? 'Moderate' : 'Easy';
+}
+
+/** Link of a locked paper: the pack page for a non-buyer, `owned` (paper / its test) once the student owns the exam. */
+function LockLink({ p, owned, label, className, children }: { p: Paper; owned: string; label?: string; className?: string; children: React.ReactNode }) {
+  return <a href={buyUrlOf(p.examSlug)} className={className} data-own-link={`exam:${p.examSlug}`} data-owned-href={owned} data-owned-label={label}>{children}</a>;
 }
 
 /** Grid card in the style of the SRO mock-test listing (cover, facts, price/CTA). */
@@ -25,7 +30,7 @@ export function SeriesCard({ p, ribbon }: { p: Paper; ribbon?: 'hot' | 'new' | '
       <div className="series-top">
         <ExamCover exam={e} tag="PYQ" sub={String(p.year)} />
         <div style={{ minWidth: 0 }}>
-          <h3>{live ? <Link href={paperUrl(p)}>{p.title}</Link> : p.title}</h3>
+          <h3>{live ? (isLockedPaper(p.examSlug, p.slug) ? <LockLink p={p} owned={paperUrl(p)}>{p.title}</LockLink> : <Link href={paperUrl(p)}>{p.title}</Link>) : p.title}</h3>
           <div className="muted tiny">{e.authority}</div>
         </div>
       </div>
@@ -47,7 +52,7 @@ export function SeriesCard({ p, ribbon }: { p: Paper; ribbon?: 'hot' | 'new' | '
         {live ? (lockOf(p.examSlug) ? (isLockedPaper(p.examSlug, p.slug) ? <span className="chip gold"><ILock size={12} /> {lockOf(p.examSlug)!.pack}</span> : <span className="free-tag">FREE SAMPLE</span>) : <span className="free-tag">FREE</span>) : <span className="muted small">Importing this week</span>}
         {live ? (
           isLockedPaper(p.examSlug, p.slug)
-            ? <button type="button" className="btn btn-primary btn-sm" data-checkout="bundle" data-direct="1" data-bundle={lockOf(p.examSlug)!.bundle} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Real exam"><ILock size={13} /> Unlock · ₹{bundleById(lockOf(p.examSlug)!.bundle)!.price}</button>
+            ? <LockLink p={p} owned={`${paperUrl(p)}test/`} label="Attempt" className="btn btn-primary btn-sm"><ILock size={13} /> Unlock · ₹{bundleById(lockOf(p.examSlug)!.bundle)!.price}</LockLink>
             : <Link className="btn btn-primary btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt</Link>
         ) : (
           <span className="btn btn-ghost btn-sm" aria-disabled="true">Notify me</span>
@@ -66,7 +71,7 @@ export function PaperRow({ p }: { p: Paper }) {
     <div className="card paper-row">
       <ExamCover exam={e} tag="PYQ" sub={String(p.year)} />
       <div style={{ minWidth: 0 }}>
-        <h3>{live ? <Link href={paperUrl(p)}>{p.title}</Link> : p.title}</h3>
+        <h3>{live ? (isLockedPaper(p.examSlug, p.slug) ? <LockLink p={p} owned={paperUrl(p)}>{p.title}</LockLink> : <Link href={paperUrl(p)}>{p.title}</Link>) : p.title}</h3>
         <div className="facts" style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
           <span><ICal /> {p.heldOn ? formatDate(p.heldOn) : p.year}{p.shift ? ` · ${p.shift}` : ''}</span>
           <span><IList /> {live ? `${qs.length}${p.totalQuestions ? ` of ${p.totalQuestions}` : ''} questions` : `${p.importedQuestions} questions`}</span>
@@ -85,11 +90,13 @@ export function PaperRow({ p }: { p: Paper }) {
         {live ? (
           <>
             {isLockedPaper(p.examSlug, p.slug)
-              ? <button type="button" className="btn btn-primary btn-sm" data-checkout="bundle" data-direct="1" data-bundle={lockOf(p.examSlug)!.bundle} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Real exam"><ILock size={13} /> Real exam</button>
+              ? <LockLink p={p} owned={`${paperUrl(p)}test/`} label="Real exam" className="btn btn-primary btn-sm"><ILock size={13} /> Real exam</LockLink>
               : <Link className="btn btn-primary btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Real exam</Link>}
-            <Link className="btn btn-soft btn-sm" href={paperUrl(p)}>{isLockedPaper(p.examSlug, p.slug) ? 'Answers' : 'Practice'}</Link>
+            {isLockedPaper(p.examSlug, p.slug)
+              ? <LockLink p={p} owned={paperUrl(p)} label="Practice" className="btn btn-soft btn-sm"><ILock size={13} /> Practice</LockLink>
+              : <Link className="btn btn-soft btn-sm" href={paperUrl(p)}>Practice</Link>}
             {lockOf(p.examSlug)
-              ? isLockedPaper(p.examSlug, p.slug) ? <button type="button" className="btn btn-gold btn-sm" data-checkout="bundle" data-direct="1" data-bundle={lockOf(p.examSlug)!.bundle} data-owned-href={paperUrl(p)} data-owned-label="Solutions"><ILock size={13} /> Solutions · ₹{bundleById(lockOf(p.examSlug)!.bundle)!.price}</button> : null
+              ? isLockedPaper(p.examSlug, p.slug) ? <LockLink p={p} owned={paperUrl(p)} label="Solutions" className="btn btn-gold btn-sm"><ILock size={13} /> Solutions · ₹{bundleById(lockOf(p.examSlug)!.bundle)!.price}</LockLink> : null
               : <Link className="btn btn-ghost btn-sm" href={`${paperUrl(p)}#pdf`} aria-label={`${p.title} PDF`}><IDownload /> PDF</Link>}
           </>
         ) : (

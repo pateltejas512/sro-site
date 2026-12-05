@@ -1,5 +1,5 @@
 import Link from '@/components/SmartLink';
-import { lockOf } from '@/lib/locks';
+import { lockOf, isLockedPaper, buyUrlOf } from '@/lib/locks';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import QuestionCard from '@/components/QuestionCard';
@@ -29,7 +29,9 @@ export function questionMeta(q: Question, lang: Lang) {
     // Question text first (what students paste into Google), then exam + year for the "<exam> <year> question" searches.
     title: `${solved} ${truncate(plain(t.stem), 56)} | ${examOf(q).short} ${q.year ?? p.year}`,
     image: coverOf(p) ?? '/icon-512.png',
-    description: truncate(plain(`${ans}: ${q.answer}. ${t.options['ABCD'.indexOf(q.answer)]}. ${t.quick} ${asked}: ${paperOf(q).title}.`), 158),
+    description: isLockedPaper(q.examSlug, q.paperSlug)
+      ? truncate(plain(`${t.options.map((o, i) => `(${'ABCD'[i]}) ${o}`).join(' ')} — ${asked}: ${paperOf(q).title}. Answer + step-by-step solution in Gujarati & English.`), 158)
+      : truncate(plain(`${ans}: ${q.answer}. ${t.options['ABCD'.indexOf(q.answer)]}. ${t.quick} ${asked}: ${paperOf(q).title}.`), 158),
     path, type: 'article', languages: hreflangs(q), locale: LANG_INFO[lang].locale.replace('-', '_'),
   });
 }
@@ -69,7 +71,9 @@ export default function QuestionView({ q, lang }: { q: Question; lang: Lang }) {
           <div className="practice-bar no-print" style={{ position: 'static' }}><I3D name="target" size={26} /><span className="small muted grow">Try it before reading the solution — tap an option.</span><Practice storageKey={`q/${q.slug}`} total={1} /></div>
           <nav className="row between" aria-label="Question navigation">
             {nb.prev ? <Link className="btn btn-ghost" href={questionUrl(nb.prev)}>← Q{nb.prev.qNo}</Link> : <span />}
-            <Link className="btn btn-primary" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt full paper</Link>
+            {isLockedPaper(q.examSlug, q.paperSlug)
+              ? <a className="btn btn-primary" href={buyUrlOf(q.examSlug)} data-own-link={`exam:${q.examSlug}`} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Attempt full paper"><IPlay /> Attempt full paper</a>
+              : <Link className="btn btn-primary" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt full paper</Link>}
             {nb.next ? <Link className="btn btn-ghost" href={questionUrl(nb.next)}>Q{nb.next.qNo} →</Link> : <span />}
           </nav>
           {rel.length > 0 && (
@@ -99,7 +103,7 @@ export default function QuestionView({ q, lang }: { q: Question; lang: Lang }) {
             </tbody></table>
           </div>
           <div className="card pad"><h3 className="row" style={{ gap: 8 }}><I3D name="stopwatch" size={24} /> {e.short} mock test</h3><p className="small muted" style={{ margin: '4px 0 10px' }}>{lockOf(e.slug) ? `15 full mocks + 34 topic-wise PYQ tests · real exam screen · All-India rank · ${lockOf(e.slug)!.pack}` : 'Free full tests from real papers with All-India rank.'}</p><Link className="btn btn-primary btn-sm btn-block" href={`/test-series/${e.slug}/`}>Start free mock test</Link></div>
-          <div className="promo dark"><div className="content"><h3>Full {e.short} paper</h3><p>All questions, timer, analysis and rank.</p><Link className="btn btn-gold btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow">Start now</Link></div><I3D name="trophy" size={100} className="art" /></div>
+          <div className="promo dark"><div className="content"><h3>Full {e.short} paper</h3><p>All questions, timer, analysis and rank.</p>{isLockedPaper(q.examSlug, q.paperSlug) ? <a className="btn btn-gold btn-sm" href={buyUrlOf(q.examSlug)}>Unlock · ₹249</a> : <Link className="btn btn-gold btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow">Start now</Link>}</div><I3D name="trophy" size={100} className="art" /></div>
           <div className="promo tg"><div className="content"><h3>Daily PYQ on Telegram</h3><p>One solved question every morning.</p><a className="btn btn-white btn-sm" href={SITE.telegram} rel="noopener"><ITelegram /> Join</a></div></div>
         </aside>
       </div>

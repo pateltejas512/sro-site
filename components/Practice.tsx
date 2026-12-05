@@ -15,16 +15,19 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
     const key = `sro:practice:${storageKey}`;
     let saved: Record<string, string> = {};
     try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('article[data-ans]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('article[data-ans],article[data-ansl]'));
+    // locked PYQ (QuestionCard data-lock): the answer counts only once the student owns the exam (.is-own)
+    const ansOf = (c: HTMLElement) => c.dataset.ans || (c.classList.contains('is-own') ? c.dataset.ansl || '' : '');
 
     const recount = () => {
       let right = 0, wrong = 0;
-      cards.forEach((c) => { const p = saved[c.dataset.q!]; if (p) p === c.dataset.ans ? right++ : wrong++; });
+      cards.forEach((c) => { const p = saved[c.dataset.q!]; const a = ansOf(c); if (p && a) p === a ? right++ : wrong++; });
       setScore({ right, wrong });
       if (recent && right + wrong > 0) touchRecent({ ...recent, done: right + wrong, total });
     };
     const paint = (card: HTMLElement, pick: string) => {
-      const ans = card.dataset.ans!;
+      const ans = ansOf(card);
+      if (!ans) return;
       card.querySelectorAll<HTMLButtonElement>('button.opt').forEach((b) => {
         const k = b.dataset.k!;
         b.classList.toggle('is-correct', k === ans);
@@ -63,8 +66,9 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       }
       const opt = t.closest<HTMLButtonElement>('button.opt');
       if (!opt) return;
-      const card = opt.closest<HTMLElement>('article[data-ans]');
+      const card = opt.closest<HTMLElement>('article[data-ans],article[data-ansl]');
       if (!card) return;
+      if (!ansOf(card)) { if (card.dataset.buy) location.href = card.dataset.buy; return; } // locked and not bought → the pack page
       const id = card.dataset.q!;
       const reviseNow = card.dataset.revise === '1';
       if (saved[id] && !reviseNow) return; // first attempt counts, like the exam
@@ -72,7 +76,7 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}
       paint(card, opt.dataset.k!);
       const b = card.querySelector<HTMLButtonElement>('button[data-bm]');
-      const correct = opt.dataset.k === card.dataset.ans;
+      const correct = opt.dataset.k === ansOf(card);
       if (b) recordRevision({ id, url: b.dataset.url!, text: b.dataset.text!, topic: b.dataset.topic! }, correct);
       if (reviseNow) { delete card.dataset.revise; toast(correct ? 'Correct — next revision scheduled' : 'Back to revision box 1 — read the solution once more'); }
       else if (!correct) toast('Added to My Revision — it will come back tomorrow');
@@ -104,8 +108,10 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       if (c && saved[id]) paint(c, saved[id]);
     };
     window.addEventListener('sro:pane', onPane);
+    const onOwned = () => { cards.forEach((c) => { if (saved[c.dataset.q!]) paint(c, saved[c.dataset.q!]); }); recount(); };
+    window.addEventListener('sro:owned', onOwned);
     (window as unknown as { sroReset?: () => void }).sroReset = () => { try { localStorage.removeItem(key); } catch {} location.reload(); };
-    return () => { document.removeEventListener('click', onClick); window.removeEventListener('sro:pane', onPane); };
+    return () => { document.removeEventListener('click', onClick); window.removeEventListener('sro:pane', onPane); window.removeEventListener('sro:owned', onOwned); };
   }, [storageKey, total, recent]);
 
   const done = score.right + score.wrong;

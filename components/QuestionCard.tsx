@@ -7,6 +7,8 @@ import I3D from './I3D';
 import LazyPane from './LazyPane';
 import FullSolution from './FullSolution';
 import { qui as ui } from '@/lib/qui';
+import SolLock from './SolLock';
+import { isLockedPaper, buyUrlOf } from '@/lib/locks';
 
 const KEYS = ['A', 'B', 'C', 'D'] as const;
 const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === '1';
@@ -26,8 +28,12 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
   const p = paperOf(q);
   const e = examOf(q);
   const ch = chapterInfo(q);
+  // Locked PYQ (lib/locks.ts): answer, reason and solution only for buyers. The card is marked data-lock; once the
+  // student is known to own the exam (components/owned.ts) it gets .is-own and the .own-only parts show.
+  const lock = isLockedPaper(q.examSlug, q.paperSlug) ? q.examSlug : '';
+  const ansAttr = lock ? { 'data-lock': lock, 'data-ansl': q.answer, 'data-buy': buyUrlOf(lock) } : { 'data-ans': q.answer };
   return (
-    <article className="q card" id={mode === 'paper' ? `q${q.qNo}` : `q-${q.slug}`} data-q={q.id} data-ans={q.answer}>
+    <article className={`q card${lock ? ' is-locked' : ''}`} id={mode === 'paper' ? `q${q.qNo}` : `q-${q.slug}`} data-q={q.id} {...ansAttr} translate="no">
       <div className="q-head">
         <span className="q-no">Q{number ?? q.qNo}</span>
         <span className={`chip ${q.difficulty === 'Easy' ? 'good' : q.difficulty === 'Hard' ? 'bad' : 'warn'}`}>{q.difficulty}</span>
@@ -70,7 +76,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
       {langs.map((l, i) => {
         // Long lists ship only the first language; the others load on demand (see LazyPane).
         if (i > 0 && mode !== 'page' && q.lazyLangs) {
-          return <LazyPane key={l} id={q.id} lang={l} answer={q.answer} />;
+          return <LazyPane key={l} id={q.id} lang={l} answer={q.answer} lock={lock} />;
         }
         const t = q.text[l]!;
         const u = ui(l);
@@ -83,7 +89,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
             <ul className="opts">
               {t.options.map((o, k) => (
                 <li key={k}>
-                  <button type="button" className={`opt${open && KEYS[k] === q.answer ? ' is-correct' : ''}`} data-k={KEYS[k]}>
+                  <button type="button" className={`opt${open && KEYS[k] === q.answer ? (lock ? ' own-correct' : ' is-correct') : ''}`} data-k={KEYS[k]}>
                     <span className="k">{KEYS[k]}</span><span><Inline text={o} /></span>
                   </button>
                 </li>
@@ -91,7 +97,8 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
             </ul>
             <details className="sol" open={open}>
               <summary><I3D name="bulb" size={22} /> {open ? u.full : u.view}</summary>
-              <div className="sol-body">
+              {lock ? <div className="sol-body lock-only"><SolLock exam={lock} compact /></div> : null}
+              <div className={`sol-body${lock ? ' own-only' : ''}`}>
                 <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: {q.answer}. <Inline text={correct} /></div>
                 {mode !== 'paper' && <div className="callout concept"><I3D name="brain" size={26} /><div><b>{u.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
                 {mode !== 'paper' && t.formula && <div className="formula" aria-label={u.formula}>{t.formula.map((f, i) => <div key={i}><Inline text={/\$|\\\(/.test(f) ? f : `$${f}$`} /></div>)}</div>}

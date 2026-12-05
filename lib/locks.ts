@@ -24,3 +24,5 @@ export const PYQ_LOCKS: Record<string, PyqLock> = {
 export const lockOf = (exam: string): PyqLock | null => PYQ_LOCKS[exam] ?? null;
 export const isLockedPaper = (exam: string, paper: string) => !!PYQ_LOCKS[exam] && !PYQ_LOCKS[exam].free.includes(paper);
 export const freePaperOf = (exam: string) => PYQ_LOCKS[exam]?.free[0];
+/** The pack's sales page: every locked link (paper, test, answer) of a non-buyer goes here. */
+export const buyUrlOf = (exam: string) => `/test-series/${exam}/`;

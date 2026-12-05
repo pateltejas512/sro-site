@@ -4,7 +4,7 @@ import JsonLd from '@/components/JsonLd';
 import I3D from '@/components/I3D';
 import { ICheck, IShield, ILock, IZap } from '@/components/Icons';
 import { SITE } from '@/lib/data';
-import { PLANS, MONTHLY } from '@/lib/plans';
+import { PLANS } from '@/lib/plans';
 import { meta, graph, breadcrumbLd, faqLd } from '@/lib/seo';
 
 export const metadata = meta({
@@ -78,8 +78,8 @@ export default function JeetPage() {
           ))}
         </div>
         <div className="card pad row between" style={{ marginTop: 14 }}>
-          <div className="row" style={{ gap: 12 }}><I3D name={MONTHLY.i3d} size={40} /><div><b>Just want to try?</b><div className="muted small">{MONTHLY.name} · ₹{MONTHLY.price} {MONTHLY.per}</div></div></div>
-          <button type="button" className="btn btn-ghost" data-checkout={MONTHLY.id}>Try 1 month · ₹{MONTHLY.price}</button>
+          <div className="row" style={{ gap: 12 }}><I3D name="trophy" size={40} /><div><b>Preparing for GSSSB CCE 2.0?</b><div className="muted small">CCE 2.0 Selection Pack · 15 full mocks + 111 PYQ papers with solutions · ₹249</div></div></div>
+          <Link className="btn btn-gold" href="/test-series/gsssb-cce/">See the CCE pack →</Link>
         </div>
       </section>
 

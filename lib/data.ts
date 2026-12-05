@@ -7,7 +7,7 @@ import liveI18n from '@/data/live/i18n.json';
 import type { Exam, Lang, Paper, Question, QuestionText } from './types';
 import { slugify, plain } from './slug';
 import { chapterOf, chapterSlug, getSubject, type Chapter } from './taxonomy';
-import { isLockedPaper } from './locks';
+import { isLockedPaper, lockOf } from './locks';
 export { slugify, plain };
 
 export const SITE = {
@@ -85,11 +85,14 @@ const normSubject = (q: Question): Question => {
 const studioQuestions = (ST.questions ?? []).filter((q) => !baseIds.has(q.id) && !isMockQ(q)).map(normSubject).map((q) => (takenSlug.has(q.id) ? { ...q, slug: takenSlug.get(q.id)! } : baseSlugs.has(q.slug) ? { ...q, slug: `${q.slug}-${q.id.slice(-4).toLowerCase()}` } : q));
 /* Locked PYQ packs (lib/locks.ts): the public site keeps question, options, answer and the one-line reason only. */
 const solvedLocked: Record<string, number> = {};
-// A question is locked only when it has a full solution to sell; one still being solved stays as it is.
+// Every question of a locked paper is locked: answer, reason and solution are for buyers only (the page keeps the
+// question text for Google). Solved ones are counted for the "N solved" copy.
 const lockQ = (q: Question): Question => {
-  if (!isLockedPaper(q.examSlug, q.paperSlug) || !Object.values(q.text).some((t) => t?.detailed)) return q;
-  solvedLocked[q.examSlug] = (solvedLocked[q.examSlug] || 0) + 1;
-  solvedLocked[`${q.examSlug}/${q.paperSlug}`] = (solvedLocked[`${q.examSlug}/${q.paperSlug}`] || 0) + 1;
+  if (!isLockedPaper(q.examSlug, q.paperSlug)) return q;
+  if (Object.values(q.text).some((t) => t?.detailed)) {
+    solvedLocked[q.examSlug] = (solvedLocked[q.examSlug] || 0) + 1;
+    solvedLocked[`${q.examSlug}/${q.paperSlug}`] = (solvedLocked[`${q.examSlug}/${q.paperSlug}`] || 0) + 1;
+  }
   const text: Question['text'] = {};
   for (const [l, t] of Object.entries(q.text) as [Lang, QuestionText][]) if (t) text[l] = { stem: t.stem, options: t.options, quick: t.quick };
   return { ...q, text, solutionImages: undefined, locked: true };
@@ -110,7 +113,7 @@ export const STUDIO_VERSION = ST.version ?? 0;
 
 /* ---------- mock tests ---------- */
 /** Public questions of a mock: all of a free mock, the free preview of a premium one. */
-export const questionsForMock = (p: Paper) => mockQs.filter((q) => q.examSlug === p.examSlug && q.paperSlug === p.slug).sort((a, b) => a.qNo - b.qNo);
+export const questionsForMock = (p: Paper) => (p.premium && lockOf(p.examSlug) ? [] : mockQs.filter((q) => q.examSlug === p.examSlug && q.paperSlug === p.slug).sort((a, b) => a.qNo - b.qNo));
 /** Published mock tests that have questions, newest numbers last (Mock Test 1, 2, 3…). */
 export const mocks: Paper[] = (ST.papers ?? [])
   .filter((p) => p.kind === 'mock' && exams.some((e) => e.slug === p.examSlug) && (p.liveQuestions ?? 0) > 0 && (questionsForMock(p).length > 0 || !!p.premium))

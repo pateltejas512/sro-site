@@ -1636,3 +1636,12 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--brand); }
 }
 .pk-big { margin: -2px 0 12px; font-weight: 800; font-size: clamp(1.05rem, .9rem + .7vw, 1.4rem); color: var(--gold); }
 .pk-big i { font-style: normal; color: #fff; opacity: .7; margin: 0 4px; }
+
+/* Locked PYQ cards (QuestionCard data-lock): answer + solution for buyers only; .is-own is set by components/owned.ts */
+.q.is-locked:not(.is-own) .own-only { display: none !important; }
+.q.is-locked.is-own .lock-only { display: none !important; }
+.q.is-locked.is-own .opt.own-correct { border-color: var(--good-2); background: var(--good-50); }
+.q.is-locked.is-own .opt.own-correct .k { background: var(--good-2); color: #fff; border-color: transparent; }
+.q.is-locked:not(.is-own) button.opt { cursor: pointer; }
+.q.is-locked:not(.is-own) .opts::after { content: '🔒 Answer & solution: CCE 2.0 Selection Pack'; display: block; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
+a.is-owned-link { background: var(--good-2) !important; border-color: var(--good-2) !important; color: #fff !important; }

@@ -2,7 +2,7 @@
 // One-tap Jeet checkout + sign-in UI. Loaded only when someone taps a [data-checkout] / [data-login]
 // element (see components/Account.tsx), so it adds 0 KB to the first page load.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PLANS, MONTHLY, planById, LAUNCH_COUPON, type PlanId } from '@/lib/plans';
+import { PLANS, planById, LAUNCH_COUPON, type PlanId } from '@/lib/plans';
 import { useUser, active, type Sheet, type MockItem } from './Account';
 import * as api from '@/lib/api';
 import type { User } from '@/lib/api';
@@ -12,7 +12,7 @@ import { ICheck, ILock, IShield, IZap } from './Icons';
 
 type Step = 'form' | 'paying' | 'otp' | 'done';
 
-const PAID = [...PLANS.filter((p) => p.price > 0), MONTHLY];
+const PAID = PLANS.filter((p) => p.price > 0); // Jeet Monthly is no longer sold
 const fmt = (d?: string) => (d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 /* ---------- server config (Google client id, whether SMS OTP is switched on) ---------- */
