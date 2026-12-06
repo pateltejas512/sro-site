@@ -144,19 +144,29 @@ export function ownedUntil(a: Access | null, kind: string, key: string): string 
     return per.every(Boolean) ? per.sort()[0] : null;
   }
   if (kind === 'exam') return ok(a.exams?.[key]) || ok(allMocks);
+  if (kind === 'pyq') { // previous year papers of an exam: its pack / any batch of it, Jeet Exam for it, or SRO Jeet
+    const viaBundle = Object.entries(a.bundles || {}).filter(([id, until]) => bundleById(id)?.exam === key && ok(until)).map(([, u]) => u).sort().pop();
+    return ok(a.exams?.[key]) || ok(viaBundle) || ok(a.all) || ok(allMocks);
+  }
   return ok(a.all); // SRO Jeet plans
 }
 
-export type PyqSol = { p: string; d: Record<string, string>; t?: Record<string, string>; f?: Record<string, string[]>; i?: string[] };
+export type PyqSol = { p: string; d: Record<string, string>; q?: Record<string, string>; t?: Record<string, string>; f?: Record<string, string[]>; i?: string[] };
 /** Full solution of a locked PYQ for a student who owns its exam (null when not owned / not available). */
 export async function pyqSolution(exam: string, key: string): Promise<PyqSol | null> {
   if (DEMO || !STUDIO) return null;
   const a = await myAccess();
-  if (!ownedUntil(a, 'exam', exam)) return null;
+  if (!ownedUntil(a, 'pyq', exam)) return null;
   const [paper, q] = [key.slice(0, key.lastIndexOf('/')), key.slice(key.lastIndexOf('/') + 1)];
+  const qs = `exam=${encodeURIComponent(exam)}&paper=${encodeURIComponent(paper)}`;
   try {
-    const r = await fetch(`${STUDIO}/pyq/solution?exam=${encodeURIComponent(exam)}&paper=${encodeURIComponent(paper)}&q=${encodeURIComponent(q)}`, { credentials: 'include', cache: 'no-store' });
-    return r.ok ? ((await r.json()) as PyqSol) : null;
+    // SRO Studio batch route (every exam); older servers only have /pyq/solution
+    const r = await fetch(`${STUDIO}/pyq-sol?${qs}&ids=${encodeURIComponent(q)}`, { credentials: 'include', cache: 'no-store' });
+    if (r.ok) { const j = (await r.json()) as { items?: Record<string, PyqSol> }; if (j.items?.[q]) return j.items[q]; }
+    if (r.status === 401 || r.status === 429) return null;
+    // packs sold before the batch route (CCE 2.0 Selection Pack) are served by /pyq/solution
+    const o = await fetch(`${STUDIO}/pyq/solution?${qs}&q=${encodeURIComponent(q)}`, { credentials: 'include', cache: 'no-store' });
+    return o.ok ? ((await o.json()) as PyqSol) : null;
   } catch { return null; }
 }
 
@@ -188,7 +198,7 @@ export const refCode = (): string | undefined => { try { return localStorage.get
 
 export async function demoActivate(plan: PlanId, phone: string): Promise<User> {
   await wait(1100);
-  const days = plan === 'jeet-2yr' ? 730 : plan === 'jeet-mo' ? 30 : 365;
+  const days = ({ 'jeet-2yr': 730, 'jeet-mo': 30, 'jeet-3mo': 90, 'jeet-6mo': 182 } as Record<string, number>)[plan] ?? 365;
   const until = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
   const u: User = { ...(readDemo() ?? { id: 1, name: 'Student', refCode: 'SRO' + cleanPhone(phone).slice(-4) }), phone: cleanPhone(phone), plan, planUntil: until } as User;
   writeDemo(u);

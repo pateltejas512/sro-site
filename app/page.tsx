@@ -11,6 +11,7 @@ import TabSet from '@/components/home/TabSet';
 import { BOARDS, boardExams, boardOfExam, boardSlugFor, getBoard as boardBySlug, requestUrl, type Board } from '@/data/boards';
 import { IMAGE_BANNERS } from '@/data/banners';
 import { BUNDLES, packFor, bundlesFor } from '@/lib/bundles';
+import { offerOf, isLockedPaper } from '@/lib/locks';
 import { PLANS, LAUNCH_COUPON } from '@/lib/plans';
 import { SITE, exams, getExam, playable, papersForExam, paperUrl, questionsForPaper } from '@/lib/data';
 import { allSubjectStats } from '@/lib/practice';
@@ -42,7 +43,7 @@ const QUICK = [
 const FAQS = [
   { q: `What is ${SITE.name}?`, a: `${SITE.name} is a practice platform for government exams across India: solved previous year papers, mock tests with All-India rank, chapter-wise MCQs and daily current affairs in English, Hindi and Gujarati, plus the latest jobs, results and admit cards.` },
   { q: 'What does SRO Jeet include?', a: 'SRO Jeet opens the full step-by-step solution of every previous year question for every exam, every paper as a timed test with All-India rank, and daily practice built from your mistakes. Mock test series are sold per exam.' },
-  { q: 'Are previous year papers free?', a: 'Yes. Every published previous year paper can be attempted free in real exam mode, with the answer key. Full step-by-step solutions open with SRO Jeet.' },
+  { q: 'Is anything free?', a: 'Yes — one full previous year paper of every exam, with every solution and real exam mode, so you can check the quality first. Answers, full solutions and real exam mode of all other papers open with SRO Jeet (₹349 for a year).' },
   { q: 'Which language can I practise in?', a: 'English, हिन्दी and ગુજરાતી — switch with one tap, even during a test.' },
 ];
 
@@ -69,7 +70,7 @@ function examCards(): { cards: ExamCard[]; boards: PickerBoard[] } {
           key, short: e.short, name: e.name, board: boardName(b), logo: logoOf(b), live,
           tsUrl: ex ? `/test-series/${ex.slug}/` : undefined, pyqUrl: ex ? `/pyq/${ex.slug}/` : undefined, mcqUrl: live ? '/mcq/' : undefined,
           reqUrl: requestUrl(b, e),
-          papers: ex ? papersForExam(ex.slug).filter(playable).sort((x, y) => y.year - x.year).slice(0, 3).map((p) => ({ t: p.title, u: paperUrl(p), y: p.year, n: questionsForPaper(p).length })) : [],
+          papers: ex ? papersForExam(ex.slug).filter(playable).sort((x, y) => y.year - x.year).slice(0, 3).map((p) => ({ t: p.title, u: paperUrl(p), y: p.year, n: questionsForPaper(p).length, free: !isLockedPaper(p.examSlug, p.slug) })) : [],
           packs: [...packs].sort((x, y) => Number(!!y.best) - Number(!!x.best)).slice(0, 2).map((p) => ({ id: p.id, badge: p.badge, price: p.price, was: p.was, best: p.best })),
         });
       }
@@ -110,15 +111,17 @@ export default function Home() {
         <div className="min-w-0 flex-1">
           <b className="block truncate text-[0.98rem] leading-tight sm:whitespace-normal">{x.e.short}</b>
           <span className="mt-0.5 hidden text-[0.8rem] leading-snug text-muted sm:line-clamp-2">{x.e.name}</span>
-          <span className="mt-0.5 block text-[0.8rem] text-muted sm:hidden"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · {x.qs.toLocaleString('en-IN')} Qs · {x.years.slice(0, 3).join(', ')}</span>
+          <span className="mt-0.5 block text-[0.8rem] text-muted sm:hidden"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · {x.qs.toLocaleString('en-IN')} Qs · <b className="text-pass">1 free</b></span>
         </div>
       </div>
       <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
         {x.years.slice(0, 4).map((y) => <span key={y} className="rounded-md bg-[#f2f3f8] px-1.5 py-0.5 text-[0.75rem] font-semibold text-text">{y}</span>)}
       </div>
       <div className="flex shrink-0 items-center justify-between gap-2 sm:mt-auto sm:pt-3">
-        <span className="hidden text-[0.85rem] text-muted sm:inline"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · <b className="text-text">{x.qs.toLocaleString('en-IN')}</b> Qs</span>
-        <span className="rounded-lg bg-ink-soft px-2.5 py-1.5 text-[0.82rem] font-bold text-ink group-hover:bg-ink group-hover:text-paper">Practise free</span>
+        <span className="hidden text-[0.85rem] text-muted sm:inline"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · <b className="text-text">{x.qs.toLocaleString('en-IN')}</b> Qs · <b className="text-pass">1 free</b></span>
+        {x.papers > 1
+          ? <span className="rounded-lg bg-ink px-2.5 py-1.5 text-[0.82rem] font-bold text-paper group-hover:bg-ink-deep">Unlock ₹{offerOf(x.e.slug).price}</span>
+          : <span className="rounded-lg bg-pass-soft px-2.5 py-1.5 text-[0.82rem] font-bold text-pass">Free paper</span>}
       </div>
     </Link>
   );
@@ -244,7 +247,7 @@ export default function Home() {
         {/* 6 · Previous papers by board */}
         <section aria-labelledby="pyq-h" className="mt-8">
           <H2 id="pyq-h" href="/pyq/">Previous year papers</H2>
-          <p className="m-0 mt-1 text-[0.95rem] text-muted">{totalPapers} solved papers · {totalQs.toLocaleString('en-IN')} questions · free in real exam mode</p>
+          <p className="m-0 mt-1 text-[0.95rem] text-muted">{totalPapers} solved papers · {totalQs.toLocaleString('en-IN')} questions · 1 paper of every exam free</p>
           <TabSet id="pyq" label="Papers by board" className="mt-3"
             tabs={[{ key: 'all', label: 'All' }, ...pyqBoards.map(({ b }) => ({ key: b.slug, label: <><BoardLogo board={logoOf(b)} size={26} />{boardName(b)}</> }))]}>
             <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">

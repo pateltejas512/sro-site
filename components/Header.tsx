@@ -117,7 +117,7 @@ export function Footer() {
         <div className="ftr-grid">
           <div>
             <Link href="/pyq/" className="logo"><Logo sub="Jobs · PYQ · Mock · Rank" /></Link>
-            <p style={{ marginTop: 14, maxWidth: 380 }}>Real previous year papers with verified answers in English, हिन्दी and ગુજરાતી. Practise free, attempt like the real CBT, see your All-India rank.</p>
+            <p style={{ marginTop: 14, maxWidth: 380 }}>Real previous year papers with verified answers in English, हिन्दी and ગુજરાતી. One paper of every exam free; attempt like the real CBT, see your All-India rank.</p>
             <div className="row" style={{ marginTop: 12 }}>
               <a className="btn btn-sm btn-glass" href="https://t.me/nataregistration" rel="noopener"><I3D name="phone" size={20} /> Telegram channel</a>
             </div>

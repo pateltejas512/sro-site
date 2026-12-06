@@ -4,22 +4,33 @@ import JsonLd from '@/components/JsonLd';
 import I3D from '@/components/I3D';
 import { ICheck, IShield, ILock, IZap } from '@/components/Icons';
 import { SITE } from '@/lib/site';
-import { PLANS } from '@/lib/plans';
+import { JEET_PLANS, FREE, saving } from '@/lib/plans';
+import BoardLogo from '@/components/BoardLogo';
+import { BOARDS, boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
+import { papers, playable, questionsForPaper, getExam } from '@/lib/data';
 import { meta, graph, breadcrumbLd, faqLd } from '@/lib/seo';
 
 export const metadata = meta({
-  title: 'SRO Jeet – All Mock Tests, PDFs & All-India Rank from ₹349/year',
-  description: 'SRO Jeet: full step-by-step solutions of every previous year question in every exam, PYQ timed tests with All-India rank, and a daily drill from your mistakes. ₹349/year, no auto-renewal. Mock test series are sold separately.',
+  title: 'SRO Jeet – Every Previous Year Paper with Solutions, ₹349/year',
+  description: 'SRO Jeet unlocks every previous year paper of every exam — answers, step-by-step solutions in Gujarati, Hindi & English, real exam mode with All-India rank and PDFs. ₹349 for a year (₹29/month), no auto-renewal.',
   path: '/jeet/',
 });
 
 const FAQS = [
-  { q: 'Do I need SRO Jeet to practise previous year papers?', a: 'No. Every PYQ, its solution, practice mode and Real exam mode stay free forever. SRO Jeet adds the full step-by-step solutions, All-India rank on PYQ tests and a daily drill built from your mistakes. Mock test series are sold separately for each exam.' },
+  { q: 'What is free and what needs SRO Jeet?', a: 'One full previous year paper of every exam is free — with every solution and real exam mode — so you can check the quality first. The answers, step-by-step solutions, real exam mode and PDFs of every other paper open with SRO Jeet. Mock test series are sold separately for each exam.' },
+  { q: 'Which plan should I take?', a: 'Most students take 1 year: it is ₹29 a month, less than a third of the monthly plan, and covers the whole exam season including new papers added during the year.' },
   { q: 'Which exams does SRO Jeet cover?', a: `Every exam on ${SITE.name} — Railway, SSC, Engineering JE/AE, Banking, Police, Teaching and State exams. New previous year papers are included at no extra cost.` },
   { q: 'How do I pay?', a: 'Tap Get SRO Jeet, sign in with Google in one tap and pay with any UPI app (Google Pay, PhonePe, Paytm, BHIM), card or net banking. SRO Jeet unlocks the moment payment succeeds.' },
   { q: 'Which languages are the tests in?', a: 'English and Hindi, plus Gujarati for Gujarat state papers. Switch language on any question inside the test.' },
   { q: 'Does SRO Jeet renew automatically?', a: 'No. You pay once for the period you choose. When it ends, your attempts and analysis stay in your account and free features keep working.' },
 ];
+
+const live = papers.filter(playable);
+const qs = live.reduce((n, p) => n + questionsForPaper(p).length, 0);
+/** Exams with solved papers, biggest first, with their board (for the logo wall). */
+const exams = [...new Set(live.map((p) => p.examSlug))]
+  .map((slug) => ({ e: getExam(slug)!, b: boardOfExam(slug) ?? getBoard(boardSlugFor({ slug, ...getExam(slug) }) ?? ''), n: live.filter((p) => p.examSlug === slug).length }))
+  .filter((x) => x.e).sort((a, b) => b.n - a.n);
 
 export default function JeetPage() {
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'SRO Jeet', path: '/jeet/' }];
@@ -30,11 +41,11 @@ export default function JeetPage() {
         <div className="hero-in">
           <div>
             <span className="eyebrow"><span className="live" /> Launch price · first 10,000 students</span>
-            <h1>SRO <em>Jeet</em> — know your rank before the result does</h1>
-            <p className="lead">One plan for every previous year paper: full step-by-step solutions, every PYQ as a timed test with All-India rank, and a daily drill built from your own mistakes. Mock test series are sold separately for each exam.</p>
+            <h1>Every previous year paper. <em>One plan.</em></h1>
+            <p className="lead">{live.length} solved papers and {qs.toLocaleString('en-IN')} questions from {exams.length} exams — answers, step-by-step solutions, real exam mode with All-India rank and PDFs. New papers are added free while your plan runs.</p>
             <div className="row">
               <button type="button" className="btn btn-gold btn-lg" data-checkout="jeet-yr"><IZap /> Get SRO Jeet · ₹349/year</button>
-              <Link className="btn btn-glass btn-lg" href="/pyq/">Try free first</Link>
+              <Link className="btn btn-glass btn-lg" href="#plans">See all plans</Link>
             </div>
             <div className="row tiny" style={{ marginTop: 12, color: 'var(--on-dark)', gap: 14 }}>
               <span className="row" style={{ gap: 6 }}><ILock size={14} /> Secure UPI payment</span>
@@ -57,30 +68,35 @@ export default function JeetPage() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="plans-h" style={{ marginTop: 40 }}>
-        <div className="sec-head"><div><h2 id="plans-h"><I3D name="ticket" size={30} /> Choose your plan</h2><p>One tap to pay with any UPI app. Free stays free.</p></div></div>
-        <div className="plans">
-          {PLANS.map((p) => (
-            <div key={p.id} className={`card plan${p.best ? ' best' : ''}`}>
-              {p.best && <span className="badge-top">{p.tagline}</span>}
-              <div className="row between"><h3 style={{ margin: 0 }}>{p.name}</h3><I3D name={p.i3d} size={44} /></div>
-              <div><span className="amt">{p.price ? `₹${p.price}` : '₹0'}</span>{p.was && <s className="muted" style={{ marginLeft: 8 }}>₹{p.was}</s>}<div className="muted small">{p.per}</div></div>
-              <ul>
-                {p.yes.map((f) => (<li key={f}><ICheck size={15} /> {f}</li>))}
-                {(p.no ?? []).map((f) => (<li key={f} className="off"><span aria-hidden="true" style={{ width: 15, textAlign: 'center', flex: 'none' }}>–</span> {f}</li>))}
-              </ul>
-              {p.price ? (
-                <button type="button" className={`btn ${p.best ? 'btn-primary' : 'btn-soft'} btn-block`} data-checkout={p.id} style={{ marginTop: 'auto' }}>Get {p.name} · ₹{p.price}</button>
-              ) : (
-                <Link className="btn btn-ghost btn-block" href="/pyq/" style={{ marginTop: 'auto' }}>Start practising</Link>
-              )}
+      <section id="plans" className="section" aria-labelledby="plans-h" style={{ marginTop: 40, scrollMarginTop: 90 }}>
+        <div className="sec-head"><div><h2 id="plans-h"><I3D name="ticket" size={30} /> Choose your plan</h2><p>Same SRO Jeet in every plan — only the length changes. Pay once with UPI, no auto-renewal.</p></div></div>
+        <div className="jp-grid">
+          {[...JEET_PLANS].reverse().map((p) => (
+            <div key={p.id} className={`card jp${p.best ? ' best' : ''}`}>
+              {p.best && <span className="jp-tag">Most students choose this</span>}
+              <b className="jp-len">{p.short}</b>
+              <div className="jp-price">₹{p.price}{p.was ? <s>₹{p.was}</s> : null}</div>
+              <div className="jp-per">{p.per}</div>
+              {saving(p) > 0 ? <span className="jp-save">Save {saving(p)}%</span> : <span className="jp-save muted">—</span>}
+              <button type="button" className={`btn ${p.best ? 'btn-gold' : 'btn-soft'} btn-block`} data-checkout={p.id}>{p.best ? 'Get 1 year' : `Get ${p.short}`}</button>
             </div>
           ))}
         </div>
-        <div className="card pad row between" style={{ marginTop: 14 }}>
-          <div className="row" style={{ gap: 12 }}><I3D name="trophy" size={40} /><div><b>Preparing for GSSSB CCE 2.0?</b><div className="muted small">CCE 2.0 Selection Pack · 15 full mocks + 111 PYQ papers with solutions · ₹249</div></div></div>
-          <Link className="btn btn-gold" href="/test-series/gsssb-cce/">See the CCE pack →</Link>
+        <ul className="jp-yes">{JEET_PLANS[3].yes.map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
+        <p className="small muted" style={{ marginTop: 8 }}>Free without a plan: {FREE.yes[0].toLowerCase()}.</p>
+      </section>
+
+      <section className="section" aria-labelledby="exams-h">
+        <div className="sec-head"><div><h2 id="exams-h"><I3D name="books2" size={30} /> What you unlock</h2><p>Every paper below, with every new one we add.</p></div></div>
+        <div className="jp-exams">
+          {exams.map(({ e, b, n }) => (
+            <Link key={e.slug} href={`/pyq/${e.slug}/`} className="card jp-ex">
+              {b ? <BoardLogo board={b} size={40} /> : <I3D name="books2" size={40} />}
+              <span className="grow"><b>{e.short}</b><small>{n} {n === 1 ? 'paper' : 'papers'}</small></span>
+            </Link>
+          ))}
         </div>
+        <p className="small muted" style={{ marginTop: 8 }}>Boards: {BOARDS.map((b) => b.short === 'Police' ? 'Gujarat Police' : b.short).join(' · ')}.</p>
       </section>
 
       <section className="section card pad-lg" aria-labelledby="how-h">
@@ -95,17 +111,17 @@ export default function JeetPage() {
       </section>
 
       <section className="section" aria-labelledby="inside-h">
-        <div className="sec-head"><div><h2 id="inside-h"><I3D name="gift" size={30} /> Everything inside SRO Jeet</h2><p>One bucket, one price — rank is just one of the things you get.</p></div></div>
+        <div className="sec-head"><div><h2 id="inside-h"><I3D name="gift" size={30} /> Everything inside SRO Jeet</h2><p>Everything here is about previous year papers — the questions boards actually ask.</p></div></div>
         <div className="grid g4">
           {[
-            ['stopwatch', 'PYQ timed tests', 'Every previous year paper in the real exam screen with timer and negative marking.'],
-            ['medal', 'All-India rank', 'Rank, percentile and topper comparison on every test.'],
-            ['fire', 'Live tests', 'Same test, same time, real competition every week.'],
-            ['pages', 'PDFs of everything', 'Every paper, chapter and month of current affairs.'],
-            ['books', 'Chapter & sectional tests', 'Short tests for every chapter of your syllabus.'],
-            ['robot', 'Smart revision drill', 'Your wrong answers come back until you get them right.'],
-            ['chart', 'Deep analysis', 'Weak chapters, time per question and what to do next.'],
-            ['shield', 'Ad-free, verified', 'No ads; every answer checked against the official key.'],
+            ['key', 'Every answer', 'Verified against the official final key of each paper.'],
+            ['light-bulb', 'Step-by-step solutions', 'Method, shortcut, common mistake and memory trick for every question.'],
+            ['stopwatch', 'Real exam mode', 'Every paper with timer, palette and negative marking — like the CBT.'],
+            ['medal', 'All-India rank', 'Rank and percentile among everyone who took the same paper.'],
+            ['pages', 'PDF of every paper', 'Questions with solutions — revise offline.'],
+            ['speak', 'Your language', 'English, हिन्दी and ગુજરાતી — switch any time, even mid-test.'],
+            ['chart', 'Topic-wise practice', 'Every PYQ sorted by chapter and topic for revision.'],
+            ['sparkles', 'New papers free', 'Every paper we add during your plan is included.'],
           ].map(([i, t, d]) => (<div key={t} className="card feat"><I3D name={i} size={44} /><div><b>{t}</b><p>{d}</p></div></div>))}
         </div>
       </section>
@@ -115,9 +131,9 @@ export default function JeetPage() {
         {FAQS.map((f) => (<details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}
       </section>
 
-      <div className="buybar" data-own="jeet" data-own-variant="compact"><I3D name="crown" size={34} /><div className="grow"><b>SRO Jeet ₹349</b> <s className="muted small">₹499</s><div className="tiny muted">per year · every exam</div></div><button type="button" className="btn btn-primary" data-checkout="jeet-yr">Get SRO Jeet</button></div>
+      <div className="buybar" data-own="jeet" data-own-variant="compact"><I3D name="crown" size={34} /><div className="grow"><b>SRO Jeet ₹349</b> <s className="muted small">₹499</s><div className="tiny muted">1 year · ₹29/month · every exam</div></div><button type="button" className="btn btn-primary" data-checkout="jeet-yr">Get SRO Jeet</button></div>
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(FAQS), {
-        '@type': 'Product', name: 'SRO Jeet', description: 'Full solutions of every previous year question, PYQ timed tests and All-India rank for every government exam.', brand: { '@type': 'Brand', name: SITE.name },
+        '@type': 'Product', name: 'SRO Jeet', description: 'Every previous year paper of every exam with answers, full solutions, real exam mode and PDFs.', brand: { '@type': 'Brand', name: SITE.name },
         offers: { '@type': 'Offer', price: '349', priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE.url}/jeet/` },
       })} />
     </div>

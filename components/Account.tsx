@@ -86,11 +86,11 @@ export default function AccountHost() {
       e.preventDefault();
       const pack = el.dataset.checkout === 'jeet-exam' && el.dataset.exam ? packFor(el.dataset.exam) : undefined; // exams sold as a pack are not in Jeet Exam
       if ((el.dataset.checkout === 'bundle' && el.dataset.bundle) || pack) {
-        setSheet({ kind: 'checkout', plan: 'bundle', bundle: pack ? pack.id : el.dataset.bundle!, direct: el.dataset.direct === '1' || !!pack });
+        setSheet({ kind: 'checkout', plan: 'bundle', bundle: pack ? pack.id : el.dataset.bundle!, direct: el.dataset.direct !== '0' || !!pack });
       } else if (el.dataset.checkout === 'mock' && el.dataset.paper) {
         const d = el.dataset;
-        setSheet({ kind: 'checkout', plan: 'mock', exam: d.exam, direct: d.direct === '1', item: { key: d.paper!, title: d.title || 'Mock test', price: Number(d.price) || 0, exam: d.exam || '', examShort: d.examShort || '' } });
-      } else if (el.dataset.checkout !== undefined) setSheet({ kind: 'checkout', plan: (planById(el.dataset.checkout)?.id as PlanId) || 'jeet-yr', exam: el.dataset.exam, direct: el.dataset.direct === '1' });
+        setSheet({ kind: 'checkout', plan: 'mock', exam: d.exam, direct: d.direct !== '0', item: { key: d.paper!, title: d.title || 'Mock test', price: Number(d.price) || 0, exam: d.exam || '', examShort: d.examShort || '' } });
+      } else if (el.dataset.checkout !== undefined) setSheet({ kind: 'checkout', plan: (planById(el.dataset.checkout)?.id as PlanId) || 'jeet-yr', exam: el.dataset.exam, direct: el.dataset.direct === '1' }); // SRO Jeet: the offer (plan ladder) first, one tap to pay
       else setSheet({ kind: 'login', reason: el.dataset.login || undefined });
     };
     // Warm the sheet chunk the moment a finger/mouse lands on a buy button, so the tap opens instantly.

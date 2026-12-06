@@ -6,7 +6,7 @@ import { myAccess, ownedUntil } from '@/lib/api';
 export default function OwnSwap({ exam, owned, locked }: { exam: string; owned: ReactNode; locked: ReactNode }) {
   const [own, setOwn] = useState(false);
   useEffect(() => {
-    const check = (fresh = false) => myAccess(fresh).then((a) => setOwn(!!ownedUntil(a, 'exam', exam)));
+    const check = (fresh = false) => myAccess(fresh).then((a) => setOwn(!!ownedUntil(a, 'pyq', exam)));
     check();
     const again = () => check(true);
     window.addEventListener('sro:paid', again);

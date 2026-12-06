@@ -32,8 +32,10 @@ jobs:
     steps:
       - name: Anything new in Studio?
         id: check
+        env:
+          SRO_DEPLOY_KEY: ${{ secrets.SRO_DEPLOY_KEY }}
         run: |
-          NEW=$(curl -fsS "${SITE}wp-json/sro-studio/v1/export" | jq -r '.stamp // ""' || echo "")
+          NEW=$(curl -fsS -H "X-SRO-Deploy-Key: $SRO_DEPLOY_KEY" "${SITE}wp-json/sro-studio/v1/export" | jq -r '.stamp // ""' || echo "")
           LIVE=$(curl -fsS "${SITE}studio-build.json?t=$(date +%s)" | jq -r '.stamp // ""' || echo "")
           echo "studio=$NEW website=$LIVE event=${{ github.event_name }}"
           if [ "${{ github.event_name }}" != "schedule" ] || [ -z "$LIVE" ] || [ "$NEW" != "$LIVE" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "Website is up to date."; fi
@@ -60,6 +62,8 @@ jobs:
 
       - name: Get Studio content
         if: steps.check.outputs.go == '1'
+        env:
+          SRO_DEPLOY_KEY: ${{ secrets.SRO_DEPLOY_KEY }}
         run: node scripts/pull-studio.mjs
 
       - name: Build

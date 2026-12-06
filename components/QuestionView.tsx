@@ -72,7 +72,7 @@ export default function QuestionView({ q, lang }: { q: Question; lang: Lang }) {
           <nav className="row between" aria-label="Question navigation">
             {nb.prev ? <Link className="btn btn-ghost" href={questionUrl(nb.prev)}>← Q{nb.prev.qNo}</Link> : <span />}
             {isLockedPaper(q.examSlug, q.paperSlug)
-              ? <a className="btn btn-primary" href={buyUrlOf(q.examSlug)} data-own-link={`exam:${q.examSlug}`} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Attempt full paper"><IPlay /> Attempt full paper</a>
+              ? <a className="btn btn-primary" href={buyUrlOf(q.examSlug)} data-own-link={`pyq:${q.examSlug}`} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Attempt full paper"><IPlay /> Attempt full paper</a>
               : <Link className="btn btn-primary" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt full paper</Link>}
             {nb.next ? <Link className="btn btn-ghost" href={questionUrl(nb.next)}>Q{nb.next.qNo} →</Link> : <span />}
           </nav>

@@ -2,27 +2,24 @@
 // data-checkout handler, so it works inside server pages and inside the lazily loaded solution panel alike.
 import I3D from './I3D';
 import { ILock, ICheck } from './Icons';
-import { lockOf } from '@/lib/locks';
-import { bundleById } from '@/lib/bundles';
+import { offerOf, checkoutAttrs } from '@/lib/locks';
 
 export default function SolLock({ exam, compact = false }: { exam: string; compact?: boolean }) {
-  const l = lockOf(exam);
-  const b = l ? bundleById(l.bundle) : undefined;
-  if (!l || !b) return null;
+  const o = offerOf(exam);
   return (
-    <div className="sol-lock-box no-print" data-own={`exam:${exam}`} data-own-label={l.pack} data-own-variant="compact">
+    <div className="sol-lock-box no-print" data-own={`pyq:${exam}`} data-own-label={o.name} data-own-variant="compact">
       <div className="slb-top">
         <I3D name="lock" size={compact ? 30 : 40} />
         <div className="grow">
-          <b>Answer &amp; full solution: {l.pack}</b>
+          <b>Answer &amp; full solution: {o.name}</b>
           <span className="tiny muted">Step-by-step method, shortcut, common mistake and memory trick — Gujarati + English</span>
         </div>
       </div>
-      {!compact && <ul className="slb-perks">{l.perks.map((p) => <li key={p}><ICheck size={14} /> {p}</li>)}</ul>}
+      {!compact && <ul className="slb-perks">{o.perks.map((p) => <li key={p}><ICheck size={14} /> {p}</li>)}</ul>}
       <div className="slb-cta">
-        <button type="button" className="btn btn-gold btn-sm" data-checkout="bundle" data-direct="1" data-bundle={b.id}><ILock size={14} /> Unlock all · ₹{b.price}</button>
+        <button type="button" className="btn btn-gold btn-sm" {...checkoutAttrs(exam)}><ILock size={14} /> Unlock all · ₹{o.price}</button>
         <span className="tiny muted">1 year · UPI · instant unlock</span>
-        <a className="tiny" href={`/test-series/${exam}/`}>What's inside →</a>
+        <a className="tiny" href={o.url}>What&apos;s inside →</a>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import { openExamPicker, setExamPref, useExamPref } from './exam-pref';
 export type ExamCard = {
   key: string; short: string; name: string; board: string; logo: LogoBoard; live: boolean;
   tsUrl?: string; pyqUrl?: string; mcqUrl?: string; reqUrl: string;
-  papers: { t: string; u: string; y: number; n: number }[];
+  papers: { t: string; u: string; y: number; n: number; free?: boolean }[];
   packs: { id: string; badge: string; price: number; was?: number; best?: boolean }[];
 };
 
@@ -92,13 +92,13 @@ export default function ForYou({ cards, quick }: { cards: ExamCard[]; quick: str
 
           {c.papers.length > 0 && (
             <div className="mt-4">
-              <h3 className="m-0 text-[1.05rem] font-bold">Latest papers — free</h3>
+              <h3 className="m-0 text-[1.05rem] font-bold">Latest papers</h3>
               <ul className="m-0 mt-2 list-none divide-y divide-line p-0">
                 {c.papers.map((p) => (
                   <li key={p.u}>
                     <Link href={p.u} className="flex min-h-12 items-center gap-3 py-2.5">
                       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lilac text-sm font-bold text-[#5b2fd0]">{p.y}</span>
-                      <span className="min-w-0 flex-1"><b className="block truncate text-[0.95rem]">{p.t}</b><span className="text-sm text-muted">{p.n} questions · solved</span></span>
+                      <span className="min-w-0 flex-1"><b className="block truncate text-[0.95rem]">{p.t}</b><span className="text-sm text-muted">{p.n} questions{p.free ? ' · FREE' : ' · locked'}</span></span>
                       <span aria-hidden="true" className="text-xl text-muted">›</span>
                     </Link>
                   </li>

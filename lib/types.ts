@@ -64,6 +64,7 @@ export interface Paper {
   kind?: 'pyq' | 'mock';
   premium?: boolean; // SRO Jeet: only the first freeQuestions are in the static site, the rest come from the API
   freeQuestions?: number;
+  free?: boolean; // the exam's free sample PYQ (SRO Studio); every other PYQ of the exam is sold (lib/locks.ts)
   liveQuestions?: number; // questions live in Studio (premium: more than the public ones)
   sections?: { name: string; n: number }[]; // subject-wise question count of the full test
   about?: string;

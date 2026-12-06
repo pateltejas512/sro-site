@@ -13,9 +13,8 @@ import {
   playable, paperUrl, topicUrl, examUrl, LANG_LABEL, SITE, formatDate, orderLangs,
 } from '@/lib/data';
 import { meta, graph, breadcrumbLd, itemListLd, faqLd, titles } from '@/lib/seo';
-import { lockOf, freePaperOf } from '@/lib/locks';
+import { lockOf, freePaperOf, offerOf, checkoutAttrs } from '@/lib/locks';
 import SolLock from '@/components/SolLock';
-import { bundleById } from '@/lib/bundles';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return exams.map((e) => ({ exam: e.slug })); }
@@ -39,7 +38,6 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
   const diff = difficultySplit(qs);
   const topics = topicGroups(qs);
   const langs = orderLangs([...new Set(ps.flatMap((p) => p.languages))]);
-  const firstLive = ps.find(playable);
   const related = exams.filter((x) => x.slug !== e.slug).slice(0, 5);
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Previous Year Papers', path: '/pyq/' }, { name: `${e.short} PYQ`, path: examUrl(e) }];
   const h1 = titles.exam(e, Math.min(...years), Math.max(...years));
@@ -55,12 +53,8 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
             <h1>{h1}</h1>
             <p>{e.description}</p>
             <div className="row">
-              {lockOf(e.slug) ? (
-                <>
-                  <button type="button" className="btn btn-gold" data-checkout="bundle" data-direct="1" data-bundle={lockOf(e.slug)!.bundle} data-owned-label="Open my CCE tests"><ILock size={15} /> 15 Mocks + {ps.length} PYQ Papers · ₹{bundleById(lockOf(e.slug)!.bundle)!.price}</button>
-                  {freePaperOf(e.slug) && <Link className="btn btn-glass" href={`/pyq/${e.slug}/${freePaperOf(e.slug)}/`}><IPlay /> Free sample paper</Link>}
-                </>
-              ) : firstLive && <Link className="btn btn-gold" href={`${paperUrl(firstLive)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt latest paper</Link>}
+              <button type="button" className="btn btn-gold" {...checkoutAttrs(e.slug)}><ILock size={15} /> Unlock all {ps.length} papers · ₹{offerOf(e.slug).price}</button>
+              {freePaperOf(e.slug) && <Link className="btn btn-glass" href={`/pyq/${e.slug}/${freePaperOf(e.slug)}/`}><IPlay /> 1 free paper</Link>}
               {topics[0] && <Link className="btn btn-glass" href={topicUrl(topics[0].questions[0])}>Practise by topic</Link>}
             </div>
           </div>
@@ -73,11 +67,9 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
           <div className="kpi"><I3D name="speak" size={30} /><span><b>{langs.length}</b><span>{langs.map((l) => LANG_LABEL[l]).join(' · ')}</span></span></div>
         </div>
       </header>
-      {lockOf(e.slug) && (
-        <div className="card pad section no-print">
-          <SolLock exam={e.slug} />
-        </div>
-      )}
+      <div className="card pad section no-print">
+        <SolLock exam={e.slug} />
+      </div>
 
       <nav className="tabs" aria-label="On this page">
         <a href="#papers" aria-current="true">Papers</a>
@@ -178,7 +170,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
           )}
           <div className="card pad"><h3 className="row" style={{ gap: 8 }}><I3D name="stopwatch" size={24} /> {e.short} mock test {SITE.updated.slice(0, 4)}</h3><p className="small muted" style={{ margin: '4px 0 10px' }}>{lockOf(e.slug) ? `15 full mocks + 34 topic-wise PYQ tests · real exam screen · All-India rank · ${lockOf(e.slug)!.pack}` : 'Free full tests, real exam screen, All-India rank.'}</p><Link className="btn btn-primary btn-sm btn-block" href={`/test-series/${e.slug}/`}>Open test series</Link></div>
           <div className="promo">
-            {lockOf(e.slug) ? <div className="content"><h3>{lockOf(e.slug)!.pack} ₹{bundleById(lockOf(e.slug)!.bundle)!.price}</h3><p>{lockOf(e.slug)!.perks.slice(0, 3).join(' · ')}.</p><button type="button" className="btn btn-white btn-sm" data-checkout="bundle" data-direct="1" data-bundle={lockOf(e.slug)!.bundle}>Unlock now</button></div> : <div className="content"><h3>SRO Jeet ₹349/yr</h3><p>Full solution of every {e.short} PYQ, All-India rank and PDFs.</p><button type="button" className="btn btn-white btn-sm" data-checkout="jeet-yr">Get SRO Jeet</button></div>}
+            <div className="content"><h3>{offerOf(e.slug).name} ₹{offerOf(e.slug).price}</h3><p>{offerOf(e.slug).perks.slice(0, 3).join(' · ')}.</p><button type="button" className="btn btn-white btn-sm" {...checkoutAttrs(e.slug)}>Unlock now</button></div>
             <I3D name="gem" lg size={100} className="art" />
           </div>
           <div className="card pad">

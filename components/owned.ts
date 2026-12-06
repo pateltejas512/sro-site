@@ -13,6 +13,7 @@ const tick = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke
 function target(kind: string, key: string): [string, string, string] {
   if (kind === 'mock') return ['mock', key, `/test-series/${key}/test/`];
   if (kind === 'exam') return ['exam', key, key ? `/test-series/${key}/#mock-h` : '/test-series/'];
+  if (kind === 'pyq') return ['pyq', key, key ? `/pyq/${key}/` : '/pyq/'];
   if (kind === 'bundle') { const b = bundleById(key); return ['bundle', key, b ? `/test-series/${b.exam}/#mock-h` : '/my/']; }
   return ['jeet', '', '/test-series/'];
 }
@@ -26,8 +27,8 @@ function el(tag: string, cls: string, html?: string) {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 function panel(kind: string, until: string, href: string, compact: boolean, label?: string) {
-  const what = kind === 'mock' ? 'You own this test' : kind === 'exam' ? `All ${label || 'exam'} tests are unlocked` : kind === 'bundle' ? `${label || 'This batch'} is unlocked` : 'SRO Jeet is active';
-  const cta = kind === 'mock' ? 'Start test' : kind === 'exam' || kind === 'bundle' ? 'Open my tests' : 'Open mock tests';
+  const what = kind === 'pyq' ? `All ${label || 'previous'} papers are unlocked` : kind === 'mock' ? 'You own this test' : kind === 'exam' ? `All ${label || 'exam'} tests are unlocked` : kind === 'bundle' ? `${label || 'This batch'} is unlocked` : 'SRO Jeet is active';
+  const cta = kind === 'pyq' ? 'Open papers' : kind === 'mock' ? 'Start test' : kind === 'exam' || kind === 'bundle' ? 'Open my tests' : 'Open mock tests';
   const p = el('div', 'owned-panel' + (compact ? ' compact' : ''));
   p.innerHTML = `<span class="op-badge">${tick} Purchased</span><span class="op-txt"><b>${esc(what)}</b><small>Access till ${esc(fmt(until))}</small></span><a class="btn btn-primary${compact ? '' : ' btn-lg btn-block'}" href="${esc(href)}">${esc(cta)}</a>`;
   return p;
@@ -40,7 +41,7 @@ export function applyOwned(a: Access | null) {
   // 0. locked PYQ cards (QuestionCard data-lock="exam"): answers and solutions show for owners only
   let changed = false;
   document.querySelectorAll<HTMLElement>('article[data-lock]').forEach((c) => {
-    const own = !!ownedUntil(a, 'exam', c.dataset.lock || '');
+    const own = !!ownedUntil(a, 'pyq', c.dataset.lock || '');
     if (c.classList.contains('is-own') !== own) { c.classList.toggle('is-own', own); changed = true; }
   });
   if (changed) window.dispatchEvent(new Event('sro:owned'));

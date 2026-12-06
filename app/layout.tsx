@@ -5,7 +5,11 @@ import { Header, BottomNav, Footer } from '@/components/Header';
 import NavHighlighter from '@/components/NavHighlighter';
 import AccountHost from '@/components/Account';
 import JsonLd from '@/components/JsonLd';
-import { SITE } from '@/lib/data';
+import { SITE, papers, playable, questionsForPaper } from '@/lib/data';
+
+/** Library size shown in the SRO Jeet offer (components/AccountSheets.tsx reads <meta name="sro-stats">). */
+const live = papers.filter(playable);
+const STATS = JSON.stringify({ p: live.length, q: live.reduce((n, p) => n + questionsForPaper(p).length, 0), e: new Set(live.map((p) => p.examSlug)).size });
 import { graph, orgLd } from '@/lib/seo';
 
 // Two self-hosted Latin variable fonts, both preloaded: Inter for reading text and UI (≈48 KB, built for small screens),
@@ -49,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style dangerouslySetInnerHTML={{ __html: `@media print{@page{@top-left{content:'${SITE.name}';font:700 9pt system-ui,sans-serif;color:#2f3bdb}@top-right{content:'${SITE.host} · Free PDF';font:500 8pt system-ui,sans-serif;color:#64748b}@bottom-left{content:'Practise online with answers & All-India rank: ${SITE.host}';font:500 7.5pt system-ui,sans-serif;color:#64748b}}}` }} />
         {/* Saved theme before first paint (no flash). */}
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('sro:theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}" }} />
+        <meta name="sro-stats" content={STATS} />
       </head>
       <body>
         <Header />

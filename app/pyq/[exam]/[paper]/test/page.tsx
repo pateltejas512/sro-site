@@ -6,7 +6,7 @@ import { meta } from '@/lib/seo';
 import Link from '@/components/SmartLink';
 import I3D from '@/components/I3D';
 import SolLock from '@/components/SolLock';
-import { isLockedPaper, lockOf, freePaperOf } from '@/lib/locks';
+import { isLockedPaper, offerOf, freePaperOf } from '@/lib/locks';
 import { mocksForExam, mockUrl } from '@/lib/data';
 import OwnSwap from '@/components/OwnSwap';
 
@@ -44,17 +44,17 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
   };
   const test = <PaperTest paper={data} perQ={perQ} parts={parts.map(({ slug, name, from, to }) => ({ slug, name, from, to }))} />;
   if (!isLockedPaper(e.slug, p.slug)) return test;
-  // Real exam mode of a pack paper opens for buyers of the pack (OwnSwap); everyone else sees the pack offer.
-  const l = lockOf(e.slug)!;
+  // Real exam mode of a sold paper opens for buyers of the exam (OwnSwap); everyone else sees the offer.
+  const l = offerOf(e.slug);
   const free = getPaper(e.slug, freePaperOf(e.slug) || '');
   const tests = mocksForExam(e.slug).slice(0, 6);
   const gate = (
     <div className="wrap" style={{ maxWidth: 760 }}>
       <div className="card pad-lg section" style={{ marginTop: 24, textAlign: 'center' }}>
         <I3D name="crown" size={72} />
-        <span className="chip gold" style={{ margin: '10px auto' }}>{l.pack}</span>
+        <span className="chip gold" style={{ margin: '10px auto' }}>{l.name}</span>
         <h1 style={{ fontSize: 'clamp(1.2rem,1rem + 0.8vw,1.55rem)' }}>{p.title} – Real Exam Mode</h1>
-        <p className="muted">Timed CBT with −{p.negative ?? 0.25} marking, rank and full solutions is part of the {l.pack}. Already bought? Sign in with the same Google account.</p>
+        <p className="muted">Timed CBT with −{p.negative ?? 0.25} marking, rank and full solutions is part of {l.name} (₹{l.price}). Already bought? Sign in with the same Google account.</p>
         <div style={{ textAlign: 'left', marginTop: 12 }}><SolLock exam={e.slug} /></div>
         <div className="row" style={{ justifyContent: 'center', gap: 10, marginTop: 14 }}>
           {free && <Link className="btn btn-ghost" href={`${paperUrl(free)}test/`} prefetch={false} rel="nofollow">Try {free.shortTitle} free</Link>}

@@ -3,7 +3,7 @@
 // element (see components/Account.tsx), so it adds 0 KB to the first page load.
 import { SITE } from '@/lib/site';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PLANS, planById, LAUNCH_COUPON, type PlanId } from '@/lib/plans';
+import { JEET_PLANS, planById, saving, LAUNCH_COUPON, type PlanId } from '@/lib/plans';
 import { useUser, active, type Sheet, type MockItem } from './Account';
 import * as api from '@/lib/api';
 import type { User } from '@/lib/api';
@@ -13,7 +13,8 @@ import { ICheck, ILock, IShield, IZap } from './Icons';
 
 type Step = 'form' | 'paying' | 'otp' | 'done';
 
-const PAID = PLANS.filter((p) => p.price > 0); // Jeet Monthly is no longer sold
+/** Library size for the offer header (app/layout.tsx writes it into <meta name="sro-stats">). */
+const libStats = (): { p: number; q: number; e: number } | null => { try { return JSON.parse(document.querySelector('meta[name="sro-stats"]')?.getAttribute('content') || 'null'); } catch { return null; } };
 const fmt = (d?: string) => (d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 /* ---------- server config (Google client id, whether SMS OTP is switched on) ---------- */
@@ -92,7 +93,8 @@ export default function AccountSheets({ sheet, onClose: close }: { sheet: NonNul
 /* ---------- checkout ---------- */
 /** direct: tapped on a lock — skip the form; payment opens at once (after a one-tap sign-in when needed). */
 function Checkout({ initial, exam, item, direct, user, onClose }: { initial: PlanId | 'mock'; exam?: string; item?: MockItem; direct?: boolean; user: User | null; onClose: () => void }) {
-  const [planId, setPlanId] = useState<PlanId | 'mock'>(initial === 'mock' && !item ? 'jeet-exam' : initial);
+  const [planId, setPlanId] = useState<PlanId | 'mock'>(initial === 'mock' && !item ? 'jeet-exam' : initial === 'jeet-exam' && !item ? 'jeet-exam' : initial);
+  const stats = useState(libStats)[0];
   const [phone, setPhone] = useState(user?.phone || '');
   const [coupon, setCoupon] = useState('');
   const [couponOpen, setCouponOpen] = useState(false);
@@ -193,13 +195,30 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
 
   return (
     <div className="sheet-body">
+      {item || planId === 'jeet-exam' ? (
       <div className="row" style={{ gap: 12, flexWrap: 'nowrap' }}>
         <img src={asset(`/i3d/${plan.i3d}.webp`)} width={52} height={52} alt="" />
         <div style={{ minWidth: 0 }}>
-          <h2 id="sheet-h" style={{ margin: 0 }}>{item ? 'Unlock this mock test' : 'Get SRO Jeet'}</h2>
-          <p className="muted small" style={{ margin: 0 }}>{item ? item.title : 'Unlocks instantly · no auto-renewal'}</p>
+          <h2 id="sheet-h" style={{ margin: 0 }}>{item ? 'Unlock this mock test' : plan.name}</h2>
+          <p className="muted small" style={{ margin: 0 }}>{item ? item.title : plan.per}</p>
         </div>
       </div>
+      ) : (
+        <div className="jo-head">
+          <img src={asset('/i3d/crown2.webp')} width={56} height={56} alt="" />
+          <div style={{ minWidth: 0 }}>
+            <h2 id="sheet-h">SRO Jeet</h2>
+            <p>Every previous year paper of every exam — answers, full solutions, real exam mode, PDFs.</p>
+          </div>
+        </div>
+      )}
+      {!item && planId !== 'jeet-exam' && stats && (
+        <div className="jo-stats" aria-label="What SRO Jeet unlocks">
+          <span><b>{stats.p}</b>solved papers</span>
+          <span><b>{stats.q.toLocaleString('en-IN')}</b>questions</span>
+          <span><b>{stats.e}</b>exams</span>
+        </div>
+      )}
 
       {item ? (
         // one test, or every test of the exam for a little more (the better deal is shown as the better deal)
@@ -213,33 +232,36 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
             <span className="pp-tag">Best value</span>
             <b>All {item.examShort || 'exam'} tests</b>
             <span className="pp-amt">₹{planById('jeet-exam')!.price}</span>
-            <span className="pp-per">every mock + PYQ test · 1 yr</span>
-          </button>
-          <button type="button" role="radio" aria-checked={planId === 'jeet-yr'} className={`pp${planId === 'jeet-yr' ? ' on' : ''}`} onClick={() => setPlanId('jeet-yr')}>
-            <b>Every exam</b>
-            <span className="pp-amt">₹{planById('jeet-yr')!.price}</span>
-            <span className="pp-per">all exams · 1 yr</span>
+            <span className="pp-per">every mock of the exam · 1 yr</span>
           </button>
         </div>
-      ) : (
-      <div className="plan-pick" role="radiogroup" aria-label="Choose plan">
-        {PAID.map((p) => (
-          <button key={p.id} type="button" role="radio" aria-checked={p.id === planId} className={`pp${p.id === planId ? ' on' : ''}`} onClick={() => setPlanId(p.id)}>
-            {p.best && <span className="pp-tag">Popular</span>}
-            <b>{p.short}</b>
-            <span className="pp-amt">₹{p.price}</span>
-            <span className="pp-per">{p.id === 'jeet-mo' ? '1 month' : p.id === 'jeet-2yr' ? '2 years' : p.id === 'jeet-exam' ? '1 exam · 1 yr' : '1 year'}</span>
-          </button>
-        ))}
-      </div>
+      ) : planId === 'jeet-exam' ? null : (
+        <div className="jo-plans" role="radiogroup" aria-label="Choose how long">
+          {[...JEET_PLANS].reverse().map((p) => {
+            const on = p.id === planId;
+            const save = saving(p);
+            return (
+              <button key={p.id} type="button" role="radio" aria-checked={on} className={`jo-plan${on ? ' on' : ''}${p.best ? ' best' : ''}`} onClick={() => setPlanId(p.id)}>
+                {p.best && <span className="jo-tag">Most students choose this</span>}
+                <span className="jo-dot" aria-hidden="true" />
+                <span className="jo-name"><b>{p.short}</b><small>{p.per}</small></span>
+                {save > 0 && <span className="jo-save">Save {save}%</span>}
+                <span className="jo-amt"><b>₹{p.price}</b>{p.was ? <s>₹{p.was}</s> : null}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!item && planId !== 'jeet-exam' && (
+        <ul className="jo-yes">{planById(planId)!.yes.slice(0, 4).map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
       )}
 
-      <label className="fld">
-        <span>Mobile number{user ? <small className="muted"> (optional)</small> : null}</span>
+      {!user && (cfg?.otp || api.DEMO) && <label className="fld">
+        <span>Mobile number</span>
         <span className="fld-in"><span className="pre">+91</span>
           <input ref={phoneRef} inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="98765 43210" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} onKeyDown={(e) => e.key === 'Enter' && pay()} aria-invalid={!!err && !api.validPhone(phone)} />
         </span>
-      </label>
+      </label>}
 
       {isMock ? null : couponOpen ? (
         <div className="fld">
