@@ -89,6 +89,7 @@ export interface Exam {
   faqs?: { q: string; a: string }[];
   icon: string; // short text badge, e.g. "RRB"
   iconUrl?: string; // uploaded icon image (SRO Studio); shown instead of the 3D icon
+  seriesImage?: string; // test series feature image, 1200×630 (SRO Studio); page hero + share previews
   board?: string; // data/boards.ts slug this exam belongs to (SRO Studio)
   seeded?: boolean;
   i3d: string; // 3D icon name in /public/i3d

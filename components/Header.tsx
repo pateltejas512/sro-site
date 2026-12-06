@@ -78,6 +78,7 @@ export function Header({ active }: { active?: string }) {
             <section className="drawer-sec"><h3>Question language</h3><LangSwitch full /></section>
             <section className="drawer-sec"><h3>Study</h3><ul className="drawer-list">{PRIMARY.map((m) => <DrawerLink key={m.href} m={m} />)}</ul></section>
             <a className="drawer-jeet" href="/jeet/"><I3D name="crown" size={44} /><span className="grow"><b>SRO Jeet · ₹349/year</b><small>Every PYQ, full solutions, All-India rank. Code JEET50 = ₹50 off.</small></span></a>
+            <a className="drawer-jeet drawer-partner" href="/partner/"><I3D name="money" size={44} /><span className="grow"><b>Earn up to 45%</b><small>Share test series with friends — MockExam Partner, paid to your UPI.</small></span></a>
             <section className="drawer-sec"><h3>Sarkari updates</h3><DrawerTiles items={UPDATES} /></section>
             <section className="drawer-sec"><h3>Popular exams</h3><DrawerTiles items={MENU_EXAMS} /><ul className="drawer-list" style={{ marginTop: 8 }}><DrawerLink m={REQUEST} /></ul></section>
             <section className="drawer-sec"><h3>Practice by subject</h3><DrawerTiles items={MENU_SUBJECTS} /></section>
@@ -125,7 +126,7 @@ export function Footer() {
           </div>
           <div>
             <h2 className="ftr-h">Practice</h2>
-            <ul><li><Link href="/pyq/">Previous year papers</Link></li><li><Link href="/test-series/">Mock test series</Link></li><li><Link href="/mcq/">Practice MCQs</Link></li><li><Link href="/current-affairs/">Current affairs</Link></li><li><a href="/rank-predictor/">Rank predictor</a></li><li><Link href="/jeet/">SRO Jeet</Link></li><li><a href="/request-paper/">Request a paper</a></li></ul>
+            <ul><li><Link href="/pyq/">Previous year papers</Link></li><li><Link href="/test-series/">Mock test series</Link></li><li><Link href="/mcq/">Practice MCQs</Link></li><li><Link href="/current-affairs/">Current affairs</Link></li><li><a href="/rank-predictor/">Rank predictor</a></li><li><Link href="/jeet/">SRO Jeet</Link></li><li><a href="/request-paper/">Request a paper</a></li><li><a href="/partner/">Earn as a Partner (up to 45%)</a></li></ul>
           </div>
           <div>
             <h2 className="ftr-h">Exams</h2>

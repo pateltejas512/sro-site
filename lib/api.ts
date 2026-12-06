@@ -5,6 +5,7 @@
 import type { PlanId } from './plans';
 import { planById } from './plans';
 import { bundleById } from './bundles';
+import { firstSource, orderSource, partnerCode } from './attrib';
 
 export const API = process.env.NEXT_PUBLIC_SRO_API || '';
 export const DEMO = !API;
@@ -67,11 +68,11 @@ export async function verifyOtp(phone: string, code: string, ref?: string): Prom
     writeDemo({ ...u, phone: cleanPhone(phone) });
     return { ...u, phone: cleanPhone(phone) };
   }
-  return (await call<{ user: User }>('/auth/otp/verify', { phone: cleanPhone(phone), code, ref })).user;
+  return (await call<{ user: User }>('/auth/otp/verify', { phone: cleanPhone(phone), code, ref, src: firstSource() })).user;
 }
 
 export async function googleLogin(credential: string, ref?: string): Promise<User> {
-  return (await call<{ user: User }>('/auth/google', { credential, ref })).user;
+  return (await call<{ user: User }>('/auth/google', { credential, ref, src: firstSource() })).user;
 }
 
 export async function demoGoogle(): Promise<User> {
@@ -185,7 +186,7 @@ export async function createOrder(plan: PlanId | 'mock' | 'bundle', phone: strin
     const price = plan === 'mock' || plan === 'bundle' ? demoPrice : planById(plan)!.price;
     return { orderId: 'order_DEMO', keyId: 'rzp_demo', amount: price * 100, currency: 'INR', plan: plan as PlanId, name: 'SRO Jeet', contact: cleanPhone(phone) };
   }
-  return call('/pay/order', { plan, phone: cleanPhone(phone), coupon, ref, exam });
+  return call('/pay/order', { plan, phone: cleanPhone(phone), coupon, ref, exam, src: orderSource() });
 }
 
 /** Verifies the Razorpay signature server-side. Signed-in buyers get Jeet at once; a guest buyer's order is
@@ -194,7 +195,7 @@ export async function verifyPayment(p: { razorpay_order_id: string; razorpay_pay
   return call<{ user: User | null }>('/pay/verify', p);
 }
 
-export const refCode = (): string | undefined => { try { return localStorage.getItem('sro:ref') || undefined; } catch { return undefined; } };
+export const refCode = (): string | undefined => partnerCode();
 
 export async function demoActivate(plan: PlanId, phone: string): Promise<User> {
   await wait(1100);
@@ -229,4 +230,43 @@ export function loadRazorpay(): Promise<boolean> {
     s.onerror = () => resolve(false);
     document.body.appendChild(s);
   });
+}
+
+/* ---------- MockExam Partner (affiliate) ---------- */
+export interface AffTier { key: 'starter' | 'elite' | 'super' | 'legend'; name: string; rate: number; from?: number; at?: number; left?: number }
+export interface AffSale { at: string; title: string; buyer: string; amount: number; commission: number; rate: number; status: 'pending' | 'approved' | 'paid' | 'reversed' }
+export interface AffPayout { id: number; gross: number; tds: number; net: number; status: 'requested' | 'paid' | 'rejected'; utr: string | null; at: string; paidAt: string | null }
+export interface AffMe {
+  code: string; blocked: boolean; tier: AffTier; next: AffTier | null; tiers: AffTier[];
+  totals: { pending: number; available: number; processing: number; paid: number; lifetime: number; revenue: number; sales: number; clicks: number };
+  min: number; hold: number; gst: number; canWithdraw: boolean; open: boolean;
+  profile: { name: string; upi: string; pan: string; hasPan: boolean } | null;
+  sales: AffSale[]; payouts: AffPayout[];
+}
+const TIERS: AffTier[] = [{ at: 1000, key: 'legend', name: 'Legend', rate: 45 }, { at: 500, key: 'super', name: 'Super Elite', rate: 35 }, { at: 100, key: 'elite', name: 'Elite', rate: 30 }, { at: 0, key: 'starter', name: 'Starter', rate: 20 }];
+function demoAff(): AffMe {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('sro:demo-aff') || 'null'); } catch { return null; } })();
+  const names = ['Ra**** P.', 'Ni**** S.', 'Kr**** M.', 'Ha**** D.', 'Po**** J.', 'Ja**** R.'];
+  const sales: AffSale[] = Array.from({ length: 6 }, (_, i) => ({ at: new Date(Date.now() - i * 86400000 * 1.7).toISOString().slice(0, 19).replace('T', ' '), title: i % 2 ? 'VS-JE Tier 1 + Tier 2 Combo' : 'GSSSB CCE 2.0 Selection Pack', buyer: names[i], amount: i % 2 ? 399 : 249, commission: i % 2 ? 67.63 : 42.2, rate: 20, status: i < 2 ? 'pending' : i < 5 ? 'approved' : 'paid' }));
+  return {
+    code: readDemo()?.refCode || 'SRODEMO', blocked: false, tier: { key: 'starter', name: 'Starter', rate: 20, from: 0 }, next: { key: 'elite', name: 'Elite', rate: 30, at: 100, left: 76 }, tiers: TIERS,
+    totals: { pending: 109.83, available: 552.4, processing: 0, paid: 42.2, lifetime: 704.43, revenue: 6880, sales: 24, clicks: 318 },
+    min: 500, hold: 7, gst: 18, canWithdraw: !!saved, open: false, profile: saved, sales, payouts: [{ id: 1, gross: 42.2, tds: 0, net: 42.2, status: 'paid', utr: '••••4821', at: '2026-11-20 10:00:00', paidAt: '2026-11-21 09:30:00' }],
+  };
+}
+export async function affMe(): Promise<AffMe> {
+  if (DEMO) { await wait(300); return demoAff(); }
+  return call<AffMe>('/aff/me');
+}
+export async function affProfile(p: { name: string; upi: string; pan: string }): Promise<AffMe> {
+  if (DEMO) { await wait(400); try { localStorage.setItem('sro:demo-aff', JSON.stringify({ name: p.name, upi: p.upi, pan: p.pan ? p.pan.slice(0, 2) + '•••••' + p.pan.slice(-3) : '', hasPan: !!p.pan })); } catch {} return demoAff(); }
+  return call<AffMe>('/aff/profile', p);
+}
+export async function affWithdraw(): Promise<AffMe> {
+  if (DEMO) { await wait(500); const m = demoAff(); return { ...m, open: true, canWithdraw: false, totals: { ...m.totals, processing: m.totals.available, available: 0 }, payouts: [{ id: 2, gross: m.totals.available, tds: 0, net: m.totals.available, status: 'requested', utr: null, at: new Date().toISOString().slice(0, 19).replace('T', ' '), paidAt: null }, ...m.payouts] }; }
+  return call<AffMe>('/aff/withdraw', {});
+}
+export function affClick(code: string, item: string) {
+  if (DEMO) return Promise.resolve();
+  return call('/aff/click', { code, item }).catch(() => {});
 }

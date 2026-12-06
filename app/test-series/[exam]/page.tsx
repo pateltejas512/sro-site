@@ -9,6 +9,7 @@ import { exams, getExam, papersForExam, questionsForPaper, playable, paperUrl, e
 import { planById } from '@/lib/plans';
 import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs } from '@/lib/seo';
 import { coverOf } from '@/lib/covers';
+import ShareBar from '@/components/ShareBar';
 import { bundlesFor, seriesOf, bundleForMock, SERIES } from '@/lib/bundles';
 import BatchPlans from '@/components/BatchPlans';
 import { lockOf } from '@/lib/locks';
@@ -32,7 +33,7 @@ export function generateMetadata({ params }: { params: { exam: string } }) {
     title: `${e.short} Mock Test Series ${YEAR} – ${n ? `${n} Tests${ms.some((m) => !m.premium) ? ' (1 Free)' : ''}, ` : ''}All-India Rank & Solutions`,
     description: `${e.short} mock test series ${YEAR}: ${ms.length ? `${ms.length} full-length mock tests` : 'full mock tests'}${pyq ? ` + ${pyq} previous year papers as timed tests` : ''}, latest pattern, Gujarati & English, All-India rank and step-by-step solutions. Try 3 questions free. Updated ${formatDate(SITE.updated)}.`,
     path: `/test-series/${e.slug}/`,
-    image: ms[0] ? coverOf(ms[0]) : undefined,
+    image: e.seriesImage || (ms[0] ? coverOf(ms[0]) : undefined),
   });
 }
 
@@ -69,6 +70,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
       .filter((g) => g.list.length)
     : [{ id: 'all', name: '', list: ms }];
   const fullN = tiers.length ? groups.filter((g) => g.id !== 'subject' && g.id !== 'sectional').reduce((s, g) => s + g.list.length, 0) : ms.length;
+  const feature = e.seriesImage || (ms[0] ? coverOf(ms[0]) : undefined);
   const buy = (combo
     ? { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': combo.id }
     : { 'data-checkout': 'jeet-exam', 'data-direct': '1', 'data-exam': e.slug }) as Record<string, string>;
@@ -110,6 +112,12 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
             <div><b>{lockedEx ? pyqs.length : pyqN}</b><span>{lockedEx ? 'PYQ papers' : 'PYQ tests'}</span></div>
             {attempts >= 20 ? <div><b>{attempts.toLocaleString('en-IN')}+</b><span>attempts</span></div> : <div><b>{langs.map((l) => LANG_SHORT[l]).join(' · ')}</b><span>languages</span></div>}
           </div>
+          {feature && (
+            <figure className="sh-feature">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={feature} alt={`${e.short} mock test series ${YEAR} — what is inside`} width={1200} height={630} fetchPriority="high" decoding="async" />
+            </figure>
+          )}
           <ul className="mh-points sh-points">
             <li><ICheck size={15} /> {totalQs.toLocaleString('en-IN')} exam-level questions with step-by-step solutions</li>
             <li><ICheck size={15} /> All-India rank, percentile and topper comparison on every test</li>
@@ -141,6 +149,8 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
         </aside>
         )}
       </header>
+
+      <ShareBar path={`/test-series/${e.slug}/`} text={`${e.short} Mock Test Series ${YEAR} — ${ms.length + pyqN} tests with solutions and All-India rank on ${SITE.name}`} />
 
       {combo && <BatchPlans exam={e.slug} counts={tierCounts} />}
 
@@ -256,7 +266,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
       )}
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(faqs), ...(ms.length ? [itemListLd(ms.map((m) => ({ name: m.title, path: mockUrl(m) })))] : []), {
         '@type': 'Product', name: `${e.short} Mock Test Series ${YEAR}`, description: `${ms.length} full-length ${e.short} mock tests${pyqs.length ? ` and ${pyqs.length} previous year papers` : ''} with All-India rank and solutions.`, brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series',
-        ...(ms[0] && coverOf(ms[0]) ? { image: abs(coverOf(ms[0])!) } : {}),
+        ...(e.seriesImage ? { image: abs(e.seriesImage) } : ms[0] && coverOf(ms[0]) ? { image: abs(coverOf(ms[0])!) } : {}),
         offers: combo
           ? batches.map((b) => ({ '@type': 'Offer', name: b.name, price: String(b.price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path) + '#batches' }))
           : { '@type': 'Offer', price: String(price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path) },

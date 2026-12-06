@@ -1726,3 +1726,18 @@ a.is-owned-link { background: var(--good-2) !important; border-color: var(--good
 .pa.is-own .pa-lock { display: none; }
 /* Desktop header fits 1180–1460px: Rank Predictor lives in the menu there */
 @media (min-width: 1181px) and (max-width: 1460px) { .nav a[data-k='rank'] { display: none; } .logo-text > span { letter-spacing: 0.05em; } }
+
+/* Test series feature image + share bar */
+.sh-feature { margin: 14px 0 4px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); aspect-ratio: 1200 / 630; }
+.sh-feature img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.share-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.share-bar.compact { padding: 0; border: 0; background: none; margin: 0; }
+.share-bar .sbx-l { font-weight: 750; margin-right: 4px; }
+.share-bar .sbx { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+.share-bar .sbx:hover { background: var(--surface-2); }
+.share-bar .sbx.wa { background: #0e7a3e; border-color: #0e7a3e; color: #fff; }
+.share-bar .sbx.tg { background: #1673a8; border-color: #1673a8; color: #fff; }
+.drawer-jeet.drawer-partner { margin-top: 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.drawer-jeet.drawer-partner:hover { color: var(--ink); }
+.drawer-jeet.drawer-partner b { color: var(--brand); }
+.drawer-jeet.drawer-partner small { color: var(--muted); }

@@ -15,6 +15,7 @@ import * as api from '@/lib/api';
 import type { User } from '@/lib/api';
 import { ICrown } from './Icons';
 import { applyOwned, watchOwned } from './owned';
+import { captureSource } from '@/lib/attrib';
 
 /** item = one mock test sold on its own ([data-checkout="mock"] [data-paper="exam/paper"] [data-price] [data-title]). */
 export type MockItem = { key: string; title: string; price: number; exam: string; examShort: string };
@@ -103,8 +104,7 @@ export default function AccountHost() {
     document.addEventListener('click', onClick);
     document.addEventListener('pointerdown', warm, { passive: true, once: true });
     try {
-      const ref = new URLSearchParams(location.search).get('ref');
-      if (ref && /^[A-Za-z0-9]{4,16}$/.test(ref)) localStorage.setItem('sro:ref', ref.toUpperCase());
+      captureSource(); // utm / referrer / partner link (lib/attrib.ts)
       if (location.hash === '#get-jeet') setSheet({ kind: 'checkout', plan: 'jeet-yr' });
     } catch {}
     return () => { document.removeEventListener('click', onClick); document.removeEventListener('pointerdown', warm); };
