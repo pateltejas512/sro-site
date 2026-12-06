@@ -39,7 +39,7 @@ export function generateMetadata({ params }: { params: { exam: string } }) {
 export default function ExamTestSeries({ params }: { params: { exam: string } }) {
   const e = getExam(params.exam);
   if (!e) notFound();
-  if (lockOf(e.slug)) return <PackLanding e={e} />; // exam sold as a pack: dedicated sales page
+  if (lockOf(e.slug) && !lockOf(e.slug)!.batches) return <PackLanding e={e} />; // exam sold as a pack: dedicated sales page
   const path = `/test-series/${e.slug}/`;
   const ps = papersForExam(e.slug);
   const pyqs = ps.filter(playable);

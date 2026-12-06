@@ -37,7 +37,7 @@ export const BUNDLES: Bundle[] = [
   {
     id: 'vsje-tier-2', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-2'], badge: 'Tier 2',
     name: 'Tier 2 Technical Master Batch', short: 'VS-JE Tier 2 Batch', price: 349,
-    perks: ['10 full-length Tier 2 (Electrical) mock tests', 'Step-by-step numerical solutions with formulas & units', 'Full solutions of Electrical (technical) PYQs', 'Subject-wise accuracy & weak-topic report', 'Real exam screen with timer and palette'],
+    perks: ['10 full-length Tier 2 (Electrical) mock tests', 'Step-by-step numerical solutions with formulas & units', 'Full solutions of every VS-JE PYQ paper (technical + non-technical)', 'Subject-wise accuracy & weak-topic report', 'Real exam screen with timer and palette'],
   },
   {
     id: 'vsje-combo', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-1', 'tier-2'], badge: 'Tier 1 + Tier 2', best: true,
