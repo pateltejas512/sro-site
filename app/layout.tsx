@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import './globals.css';
+import './styles.css';
 import { Header, BottomNav, Footer } from '@/components/Header';
 import NavHighlighter from '@/components/NavHighlighter';
 import AccountHost from '@/components/Account';
@@ -12,6 +12,9 @@ import { graph, orgLd } from '@/lib/seo';
 // Plus Jakarta Sans for headings and numbers that carry the brand (≈28 KB). Gujarati/Hindi use self-hosted Noto Sans
 // (globals.css), fetched only on pages with that script.
 const inter = localFont({ src: './fonts/inter-latin.woff2', weight: '100 900', display: 'swap', variable: '--font-inter', preload: true, fallback: ['system-ui', 'Segoe UI', 'Roboto', 'sans-serif'], adjustFontFallback: 'Arial' });
+const anek = localFont({ src: './fonts/anek-latin.woff2', weight: '100 800', display: 'swap', variable: '--font-anek', preload: true, fallback: ['system-ui', 'sans-serif'] });
+const anekGu = localFont({ src: './fonts/anek-gujarati.woff2', weight: '100 800', display: 'swap', variable: '--font-anek-gu', preload: false });
+const anekHi = localFont({ src: './fonts/anek-devanagari.woff2', weight: '100 800', display: 'swap', variable: '--font-anek-hi', preload: false });
 const jakarta = localFont({ src: './fonts/jakarta-latin.woff2', weight: '200 800', display: 'swap', variable: '--font-jakarta', preload: true, fallback: ['system-ui', 'Segoe UI', 'Roboto', 'sans-serif'], adjustFontFallback: 'Arial' });
 
 export const metadata: Metadata = {
@@ -37,13 +40,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" translate="no" className={`${inter.variable} ${jakarta.variable} notranslate`} suppressHydrationWarning>
+    <html lang="en-IN" translate="no" className={`${inter.variable} ${jakarta.variable} ${anek.variable} ${anekGu.variable} ${anekHi.variable} notranslate`} suppressHydrationWarning>
       <head>
         {/* Questions are stored in Gujarati / Hindi / English exactly as set in the exam: never let the browser
             (Chrome / Google Translate) machine-translate them — a translated option can change the meaning. */}
         <meta name="google" content="notranslate" />
         {/* Printed / saved-PDF page header and footer (brand + domain from lib/site.ts). */}
-        <style dangerouslySetInnerHTML={{ __html: `@media print{@page{@top-left{content:'${SITE.name}';font:700 9pt system-ui,sans-serif;color:#c9480f}@top-right{content:'${SITE.host} · Free PDF';font:500 8pt system-ui,sans-serif;color:#64748b}@bottom-left{content:'Practise online with answers & All-India rank: ${SITE.host}';font:500 7.5pt system-ui,sans-serif;color:#64748b}}}` }} />
+        <style dangerouslySetInnerHTML={{ __html: `@media print{@page{@top-left{content:'${SITE.name}';font:700 9pt system-ui,sans-serif;color:#1a2b9b}@top-right{content:'${SITE.host} · Free PDF';font:500 8pt system-ui,sans-serif;color:#64748b}@bottom-left{content:'Practise online with answers & All-India rank: ${SITE.host}';font:500 7.5pt system-ui,sans-serif;color:#64748b}}}` }} />
         {/* Saved theme before first paint (no flash). */}
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('sro:theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}" }} />
       </head>
