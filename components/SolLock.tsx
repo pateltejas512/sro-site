@@ -17,7 +17,7 @@ export default function SolLock({ exam, compact = false }: { exam: string; compa
       </div>
       {!compact && <ul className="slb-perks">{o.perks.map((p) => <li key={p}><ICheck size={14} /> {p}</li>)}</ul>}
       <div className="slb-cta">
-        <button type="button" className="btn btn-gold btn-sm" {...checkoutAttrs(exam)}><ILock size={14} /> Unlock all · ₹{o.price}</button>
+        <button type="button" className="btn btn-gold btn-sm" {...checkoutAttrs(exam)}><ILock size={14} /> Unlock all papers</button>
         <span className="tiny muted">1 year · UPI · instant unlock</span>
         <a className="tiny" href={o.url}>What&apos;s inside →</a>
       </div>

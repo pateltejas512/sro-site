@@ -51,7 +51,7 @@ export function SeriesCard({ p, ribbon }: { p: Paper; ribbon?: 'hot' | 'new' | '
         {live ? (isLockedPaper(p.examSlug, p.slug) ? <span className="chip gold"><ILock size={12} /> {offerOf(p.examSlug).name}</span> : <span className="free-tag">FREE SAMPLE</span>) : <span className="muted small">Importing this week</span>}
         {live ? (
           isLockedPaper(p.examSlug, p.slug)
-            ? <LockLink p={p} owned={`${paperUrl(p)}test/`} label="Attempt" className="btn btn-primary btn-sm"><ILock size={13} /> Unlock · ₹{offerOf(p.examSlug).price}</LockLink>
+            ? <LockLink p={p} owned={`${paperUrl(p)}test/`} label="Attempt" className="btn btn-primary btn-sm"><ILock size={13} /> Unlock</LockLink>
             : <Link className="btn btn-primary btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt</Link>
         ) : (
           <span className="btn btn-ghost btn-sm" aria-disabled="true">Notify me</span>
@@ -95,7 +95,7 @@ export function PaperRow({ p }: { p: Paper }) {
               ? <LockLink p={p} owned={paperUrl(p)} label="Practice" className="btn btn-soft btn-sm"><ILock size={13} /> Practice</LockLink>
               : <Link className="btn btn-soft btn-sm" href={paperUrl(p)}>Practice</Link>}
             {isLockedPaper(p.examSlug, p.slug)
-              ? <LockLink p={p} owned={paperUrl(p)} label="Solutions" className="btn btn-gold btn-sm"><ILock size={13} /> Unlock · ₹{offerOf(p.examSlug).price}</LockLink>
+              ? <LockLink p={p} owned={paperUrl(p)} label="Solutions" className="btn btn-gold btn-sm"><ILock size={13} /> Unlock</LockLink>
               : <Link className="btn btn-ghost btn-sm" href={`${paperUrl(p)}#pdf`} aria-label={`${p.title} PDF`}><IDownload /> PDF</Link>}
           </>
         ) : (

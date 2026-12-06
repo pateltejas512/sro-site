@@ -74,8 +74,9 @@ export function applyOwned(a: Access | null) {
   document.querySelectorAll<HTMLElement>('[data-checkout]').forEach((b) => {
     if (b.closest('.is-owned')) return;
     const c = b.dataset.checkout || '';
-    const kind = c === 'mock' ? 'mock' : c === 'jeet-exam' ? 'exam' : c === 'bundle' ? 'bundle' : 'jeet';
-    const key = c === 'mock' ? b.dataset.paper || '' : c === 'jeet-exam' ? b.dataset.exam || '' : c === 'bundle' ? b.dataset.bundle || '' : '';
+    // data-own-pyq="exam": an "Unlock" of a sold paper — owners of that exam's papers (Jeet, pack, batch) get the link
+    const kind = b.dataset.ownPyq ? 'pyq' : c === 'mock' ? 'mock' : c === 'jeet-exam' ? 'exam' : c === 'bundle' ? 'bundle' : 'jeet';
+    const key = b.dataset.ownPyq || (c === 'mock' ? b.dataset.paper || '' : c === 'jeet-exam' ? b.dataset.exam || '' : c === 'bundle' ? b.dataset.bundle || '' : '');
     if ((kind === 'mock' || kind === 'bundle') && !key) return;
     const until = ownedUntil(a, kind, key);
     const next = b.nextElementSibling as HTMLElement | null;

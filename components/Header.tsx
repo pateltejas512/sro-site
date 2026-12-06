@@ -22,14 +22,15 @@ const NAV: { href: string; label: string; key: string; app: boolean; isNew?: boo
   
 ];
 
-export function Logo({ sub = 'PYQ · Mock · Rank' }: { sub?: string }) {
+export function Logo({ sub = 'Prepare · Practice · Succeed' }: { sub?: string }) {
+  const [a, b] = SITE.short === 'MockExam' ? ['Mock', 'Exam'] : ['Sarkari', 'ResultOut'];
   return (
     <>
       <span className="logo-mark" aria-hidden="true">
-        {/* MockExam mark: a marked OMR bubble on ink blue */}
-        <svg viewBox="0 0 64 64" width="38" height="38"><rect width="64" height="64" rx="16" fill="#2f3bdb" /><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" strokeWidth="4.5" /><circle cx="32" cy="32" r="9.5" fill="#fff" /><circle cx="49.5" cy="14.5" r="5.5" fill="#d42a45" /></svg>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand-mark.webp" width={44} height={44} alt="" decoding="async" />
       </span>
-      <span className="logo-text"><b>{SITE.name}</b><span>{sub}</span></span>
+      <span className="logo-text"><b><span className="lw-a">{a}</span><span className="lw-b">{b}</span>{SITE.host.endsWith('.in') && <span className="lw-c">.in</span>}</b><span>{sub}</span></span>
     </>
   );
 }

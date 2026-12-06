@@ -11,7 +11,7 @@ import TabSet from '@/components/home/TabSet';
 import { BOARDS, boardExams, boardOfExam, boardSlugFor, getBoard as boardBySlug, requestUrl, type Board } from '@/data/boards';
 import { IMAGE_BANNERS } from '@/data/banners';
 import { BUNDLES, packFor, bundlesFor } from '@/lib/bundles';
-import { offerOf, isLockedPaper } from '@/lib/locks';
+import { isLockedPaper } from '@/lib/locks';
 import { PLANS, LAUNCH_COUPON } from '@/lib/plans';
 import { SITE, exams, getExam, playable, papersForExam, paperUrl, questionsForPaper } from '@/lib/data';
 import { allSubjectStats } from '@/lib/practice';
@@ -120,8 +120,8 @@ export default function Home() {
       <div className="flex shrink-0 items-center justify-between gap-2 sm:mt-auto sm:pt-3">
         <span className="hidden text-[0.85rem] text-muted sm:inline"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · <b className="text-text">{x.qs.toLocaleString('en-IN')}</b> Qs · <b className="text-pass">1 free</b></span>
         {x.papers > 1
-          ? <span className="rounded-lg bg-ink px-2.5 py-1.5 text-[0.82rem] font-bold text-paper group-hover:bg-ink-deep">Unlock ₹{offerOf(x.e.slug).price}</span>
-          : <span className="rounded-lg bg-pass-soft px-2.5 py-1.5 text-[0.82rem] font-bold text-pass">Free paper</span>}
+          ? <span className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffb21a] px-3 py-1.5 text-[0.84rem] font-bold text-[#2b1600] shadow-[0_6px_14px_-7px_rgba(242,138,26,.8)] group-hover:brightness-105"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>Unlock</span>
+          : <span className="rounded-xl bg-pass px-3 py-1.5 text-[0.84rem] font-bold text-paper">Free paper</span>}
       </div>
     </Link>
   );
@@ -269,9 +269,9 @@ export default function Home() {
             {GROUPS.map((g) => (
               <div key={g.id}>
                 <p className="m-0 mb-3 text-[0.92rem] text-muted">{g.blurb}</p>
-                <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4">
+                <ul className="no-scrollbar -mx-4 m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
                   {subjects.filter((s) => s.subject.group === g.id).map(({ subject: s, count, chapters }, k) => (
-                    <li key={s.slug}>
+                    <li key={s.slug} className="w-[42%] shrink-0 snap-start md:w-auto">
                       <Link href={`/mcq/${s.slug}/`} className="flex h-full flex-col gap-2 rounded-[20px] border border-line bg-paper p-3.5 transition-shadow hover:shadow-[var(--shadow-lift)]">
                         <span className={`grid size-12 place-items-center rounded-2xl ${BG[(k + 1) % BG.length]}`}><I3D name={s.i3d} size={34} /></span>
                         <b className="text-[0.98rem] leading-tight">{s.name}</b>

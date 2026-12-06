@@ -48,5 +48,8 @@ export function offerOf(_exam?: string): Offer {
 }
 /** Data attributes for a buy button of a sold paper (global checkout handler in components/Account.tsx). */
 export const checkoutAttrs = (exam?: string): Record<string, string> => ({ 'data-checkout': DEFAULT_PLAN, ...(exam ? { 'data-exam': exam } : {}) });
+/** "Unlock" button of a sold paper: opens the SRO Jeet offer; for owners it turns into a link to `ownedHref`. */
+export const unlockAttrs = (exam: string, ownedHref: string, ownedLabel = 'Attempt'): Record<string, string> =>
+  ({ 'data-checkout': DEFAULT_PLAN, 'data-own-pyq': exam, 'data-owned-href': ownedHref, 'data-owned-label': ownedLabel });
 /** Sales page for every locked link (paper, test, answer) of a non-buyer. */
 export const buyUrlOf = (_exam?: string) => '/jeet/';

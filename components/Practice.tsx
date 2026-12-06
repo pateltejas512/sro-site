@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { markActive, touchRecent, toggleBookmark, bookmarks, toast, revision, recordRevision } from '@/lib/local';
 import { applyLang, getLang } from '@/lib/langPref';
+import { allowAnswer } from '@/lib/meter';
 
 /**
  * Progressive enhancement for server-rendered question cards (~2 KB):
@@ -72,6 +73,7 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       const id = card.dataset.q!;
       const reviseNow = card.dataset.revise === '1';
       if (saved[id] && !reviseNow) return; // first attempt counts, like the exam
+      if (!saved[id] && !allowAnswer(id, card.classList.contains('is-own'))) return; // free answers used up → sign in / SRO Jeet
       saved[id] = opt.dataset.k!;
       try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}
       paint(card, opt.dataset.k!);
@@ -102,6 +104,15 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
     if (pref) applyLang(pref, false);
     recount();
     document.addEventListener('click', onClick);
+    // "View answer & solution" opened without picking an option counts on the same free-answers meter
+    const onToggle = (ev: Event) => {
+      const d = ev.target as HTMLDetailsElement;
+      if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('sol')) return;
+      const card = d.closest<HTMLElement>('article[data-ans],article[data-ansl]');
+      if (!card || saved[card.dataset.q!] || !ansOf(card)) return;
+      if (!allowAnswer(card.dataset.q!, card.classList.contains('is-own'))) d.open = false;
+    };
+    document.addEventListener('toggle', onToggle, true);
     const onPane = (ev: Event) => {
       const id = (ev as CustomEvent<string>).detail;
       const c = cards.find((x) => x.dataset.q === id);
@@ -111,7 +122,7 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
     const onOwned = () => { cards.forEach((c) => { if (saved[c.dataset.q!]) paint(c, saved[c.dataset.q!]); }); recount(); };
     window.addEventListener('sro:owned', onOwned);
     (window as unknown as { sroReset?: () => void }).sroReset = () => { try { localStorage.removeItem(key); } catch {} location.reload(); };
-    return () => { document.removeEventListener('click', onClick); window.removeEventListener('sro:pane', onPane); window.removeEventListener('sro:owned', onOwned); };
+    return () => { document.removeEventListener('click', onClick); document.removeEventListener('toggle', onToggle, true); window.removeEventListener('sro:pane', onPane); window.removeEventListener('sro:owned', onOwned); };
   }, [storageKey, total, recent]);
 
   const done = score.right + score.wrong;

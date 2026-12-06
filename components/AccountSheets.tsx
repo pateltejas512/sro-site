@@ -160,7 +160,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
       const RZP = (window as unknown as { Razorpay: new (o: unknown) => { open(): void; on(ev: string, f: (r: { error?: { description?: string } }) => void): void } }).Razorpay;
       const rzp = new RZP({
         key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
-        name: SITE.name, description: `${plan.name} · ${plan.per}`, image: '/icon.svg',
+        name: SITE.name, description: `${plan.name} · ${plan.per}`, image: '/icon-192.png',
         prefill: { ...(phone ? { contact: '+91' + api.cleanPhone(phone) } : {}), email: user?.email, name: user?.name },
         readonly: { contact: !!phone }, remember_customer: true, theme: { color: '#c9480f' },
         config: { display: { blocks: { upi: { name: 'Pay with any UPI app', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: true } } },
@@ -333,7 +333,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
       const RZP = (window as unknown as { Razorpay: new (o: unknown) => { open(): void; on(ev: string, f: (r: { error?: { description?: string } }) => void): void } }).Razorpay;
       const rzp = new RZP({
         key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
-        name: SITE.name, description: b.short, image: '/icon.svg',
+        name: SITE.name, description: b.short, image: '/icon-192.png',
         prefill: { ...(phone ? { contact: '+91' + api.cleanPhone(phone) } : {}), email: user?.email, name: user?.name },
         readonly: { contact: !!phone }, remember_customer: true, theme: { color: '#c9480f' },
         config: { display: { blocks: { upi: { name: 'Pay with any UPI app', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: true } } },
@@ -433,7 +433,7 @@ function Login({ reason, onDone }: { reason?: string; onDone: () => void }) {
     <div className="sheet-body">
       <div className="row" style={{ gap: 12, flexWrap: 'nowrap' }}>
         <img src={asset('/i3d/medal.webp')} width={52} height={52} alt="" />
-        <div><h2 id="sheet-h" style={{ margin: 0 }}>Sign in to SRO</h2><p className="muted small" style={{ margin: 0 }}>{reason || 'See your rank, sync progress on every device.'}</p></div>
+        <div><h2 id="sheet-h" style={{ margin: 0 }}>Sign in to {SITE.short}</h2><p className="muted small" style={{ margin: 0 }}>{reason || 'See your rank, sync progress on every device.'}</p></div>
       </div>
       <GoogleButton cfg={cfg} onSignedIn={onSignedIn} onError={onGErr} />
       {otp && (

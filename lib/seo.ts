@@ -72,7 +72,7 @@ export const orgLd = () => ({
   '@id': `${SITE.url}/#org`,
   name: SITE.name,
   url: SITE.url,
-  logo: abs('/icon.svg'),
+  logo: abs('/icon-512.png'),
   sameAs: [SITE.telegram],
 });
 

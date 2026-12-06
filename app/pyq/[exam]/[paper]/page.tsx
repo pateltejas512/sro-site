@@ -10,10 +10,10 @@ import PrintButton from '@/components/PrintButton';
 import PrintBrand, { PrintEnd } from '@/components/PrintBrand';
 import ExamCover from '@/components/ExamCover';
 import I3D from '@/components/I3D';
-import { ICal, IClock, IList, IGlobe, IPlay, ITelegram, IWhatsApp, IAward } from '@/components/Icons';
+import { ICal, IClock, IList, IGlobe, IPlay, ITelegram, IWhatsApp, IAward, ILock } from '@/components/Icons';
 import { plain, papers, getExam, getPaper, questionsForPaper, papersForExam, topicGroups, playable, paperUrl, examUrl, topicUrl, LANG_LABEL, SITE, formatDate, seoText, truncate, orderLangs, partsOf, partOfQ } from '@/lib/data';
 import { meta, graph, breadcrumbLd, quizLd, titles } from '@/lib/seo';
-import { lockOf, isLockedPaper, freePaperOf, buyUrlOf, offerOf } from '@/lib/locks';
+import { lockOf, isLockedPaper, freePaperOf, buyUrlOf, offerOf, unlockAttrs } from '@/lib/locks';
 import SolLock from '@/components/SolLock';
 
 export const dynamicParams = false;
@@ -62,9 +62,9 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
               <div className="notice" style={{ marginBottom: 14 }}><I3D name="hourglass" size={22} /><span><b>{qs.length} verified questions are live{p.totalQuestions ? ` of ${p.totalQuestions}` : ''}.</b> The rest are being checked against the official key. Real exam mode uses the published questions with the same time per question.</span></div>
             )}
             <div className="row">
-              {locked ? <a className="btn btn-gold" href={buyUrlOf(e.slug)} data-own-link={`pyq:${e.slug}`} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Attempt in Real exam mode"><IPlay /> Attempt in Real exam mode</a> : <Link className="btn btn-gold" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt in Real exam mode</Link>}
+              {locked ? <button type="button" className="btn btn-gold" {...unlockAttrs(e.slug, `${paperUrl(p)}test/`, 'Attempt in Real exam mode')}><ILock size={15} /> Unlock this paper</button> : <Link className="btn btn-gold" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt in Real exam mode</Link>}
               {!locked && <PrintButton what={`the ${p.shortTitle} PDF`} />}
-              {locked && <a className="btn btn-primary" href={offer.url}>{offer.name} · ₹{offer.price}</a>}
+              {locked && <a className="btn btn-primary hide-jeet" href={offer.url}>What you get in {offer.name}</a>}
               <a className="btn btn-glass" href={`https://wa.me/?text=${encodeURIComponent(share)}`} rel="noopener nofollow"><IWhatsApp /> Share</a>
             </div>
           </div>

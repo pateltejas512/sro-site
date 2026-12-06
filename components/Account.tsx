@@ -44,7 +44,12 @@ export function shareWa(text: string, path: string) {
 
 export function AccountButton() {
   const user = useUser();
-  if (!user) return <button type="button" className="btn btn-primary btn-sm" data-login="">Sign in</button>;
+  if (!user) return (
+    <button type="button" className="signin-btn" data-login="">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+      <span>Login<span className="hide-xs"> / Register</span></span>
+    </button>
+  );
   const initial = (user.name || 'S').trim().charAt(0).toUpperCase();
   return (
     <a className={`acct${active(user) ? ' plus' : ''}`} href="/my/" aria-label={`My account${active(user) ? ', Jeet active' : ''}`}>
