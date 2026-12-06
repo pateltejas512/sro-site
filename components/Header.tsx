@@ -27,7 +27,7 @@ export function Logo({ sub = 'PYQ · Mock · Rank' }: { sub?: string }) {
     <>
       <span className="logo-mark" aria-hidden="true">
         {/* MockExam mark: a marked OMR bubble on ink blue */}
-        <svg viewBox="0 0 64 64" width="38" height="38"><rect width="64" height="64" rx="16" fill="#1a2b9b" /><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" strokeWidth="4.5" /><circle cx="32" cy="32" r="9.5" fill="#fff" /><circle cx="49.5" cy="14.5" r="5.5" fill="#d42a45" /></svg>
+        <svg viewBox="0 0 64 64" width="38" height="38"><rect width="64" height="64" rx="16" fill="#2f3bdb" /><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" strokeWidth="4.5" /><circle cx="32" cy="32" r="9.5" fill="#fff" /><circle cx="49.5" cy="14.5" r="5.5" fill="#d42a45" /></svg>
       </span>
       <span className="logo-text"><b>{SITE.name}</b><span>{sub}</span></span>
     </>
