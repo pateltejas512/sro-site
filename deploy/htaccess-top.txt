@@ -71,6 +71,9 @@ Options -Indexes
   RewriteRule ^mock-test/gsssb-iti-supervisor-instructor-electrical-group-free-mock-test-2026/?$ /test-series/gssb-supervisor-instructor-electrical/supervisor-instructor-electrical-free-mock-test/ [R=301,L,QSD]
   RewriteRule ^mock-test/gsssb-iti-supervisor-instructor-electrical-mock-test-series-2026/?$ /test-series/gssb-supervisor-instructor-electrical/ [R=301,L,QSD]
   RewriteRule ^mock-test/?$ /test-series/ [R=301,L,QSD]
+  # Old CCE free-mock posts and the old test list compete with the CCE pack for "cce mock test": one page wins.
+  RewriteRule ^(cce-free-mock-test-[0-9]+|cce-gujarat-free-mock-test(-[0-9]+)?|gujarat-cce-free-mock-test(-[0-9]+)?)/?$ /test-series/gsssb-cce/ [R=301,L,QSD]
+  RewriteRule ^mock-tests/?$ /test-series/ [R=301,L,QSD]
   RewriteRule ^category/mock-test/?$ /test-series/ [R=301,L,QSD]
 </IfModule>
 

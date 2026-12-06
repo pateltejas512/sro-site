@@ -18,13 +18,13 @@ const nf = (n: number) => n.toLocaleString('en-IN');
 export type PackCopy = { title: string; desc: string; h1: string; kicker: string; lead: string; gu: { h: string; p: string[] }; pattern: [string, number][]; faqs: { q: string; a: string }[] };
 export const PACK_COPY: Record<string, PackCopy> = {
   'gsssb-cce': {
-    title: 'GSSSB CCE Mock Test 2026 – 15 Full Mocks + 111 PYQ Papers (2024 & 2026) | ₹249',
-    desc: 'GSSSB CCE 2.0 Selection Pack: 15 full mock tests (150 Q, 2026 pattern), 111 CCE PYQ papers (40 of 2026 + 71 of 2024) with step-by-step solutions, 34 topic-wise PYQ tests, All-India rank. Gujarati + English. Only ₹249 for 1 year.',
+    title: 'CCE Mock Test 2026 Free in Gujarati – 15 GSSSB CCE Full Mocks + 111 PYQs',
+    desc: 'GSSSB CCE mock test 2026 in Gujarati + English: 1 full paper free, then the CCE 2.0 Selection Pack — 15 full mock tests (150 Q, 2026 pattern), 111 CCE PYQ papers (40 of 2026 + 71 of 2024) with step-by-step solutions, 34 topic-wise PYQ tests, All-India rank. Gujarati + English. Only ₹249 for 1 year.',
     h1: 'GSSSB CCE 2.0 Selection Pack',
     kicker: 'CCE 2.0 Prelims · 2026 pattern · Gujarati + English',
     lead: '15 full mock tests + 111 previous year papers (40 of 2026 + 71 of 2024) + 34 topic-wise PYQ tests — everything for the CCE Prelims in one pack, in Gujarati + English, for less than ₹2 per test.',
     gu: {
-      h: 'CCE 2.0 સિલેક્શન પેક — એક જ પેકમાં આખી તૈયારી',
+      h: 'CCE મોક ટેસ્ટ 2026 ગુજરાતીમાં — CCE 2.0 સિલેક્શન પેક',
       p: [
         '111 PYQ પેપર — 2026 ના બધા 40 શિફ્ટ + 2024 ના બધા 71 શિફ્ટ, રીયલ એક્ઝામ મોડ સાથે.',
         'GSSSB CCE (સીસીઈ) પ્રિલીમ્સ માટે 15 ફુલ મોક ટેસ્ટ — 2026 ના 40 શિફ્ટના પેપર જોઈને એ જ પેટર્ન (150 પ્રશ્ન, 120 મિનિટ, −0.25) અને એ જ લેવલ પર તૈયાર કરેલ.',
@@ -40,6 +40,8 @@ export const PACK_COPY: Record<string, PackCopy> = {
       { q: 'Are the mock tests and solutions in Gujarati?', a: 'Yes. Every question and every solution is in Gujarati and English, and you can switch language on any question during the test. English and Gujarati grammar questions stay in their own language, with the explanation in both.' },
       { q: 'How do I pay and how fast is it unlocked?', a: 'Sign in with Google, pay ₹249 by any UPI app (or card / net banking) and the pack unlocks on your account instantly. A receipt is emailed to you. It is a one-time payment for 1 year — no auto-renewal.' },
       { q: 'Can I see the quality before buying?', a: 'Yes. The GSSSB CCE 16 September 2026 Shift 1 paper is completely free with answers, full solutions and real exam mode. On every other paper you can read the questions free; the answers, solutions and tests open with the pack.' },
+      { q: 'Is the GSSSB CCE mock test free?', a: 'One full CCE paper (16 September 2026 Shift 1) is free with answers, full solutions, real exam mode and All-India rank — no payment needed. The 15 full mock tests, the other 110 PYQ papers and the topic-wise tests open with the ₹249 pack.' },
+      { q: 'Is there a CCE reasoning mock test?', a: 'Yes. The pack has 10 topic-wise reasoning tests built from real CCE previous year questions, plus maths, GK, English and Gujarati tests, each with solutions in Gujarati and English.' },
       { q: 'CCE 2.0 mate kai test series saari che?', a: 'SRO CCE 2.0 Selection Pack: 15 full mock test (2026 pattern), 111 PYQ paper (2026 na 40 + 2024 na 71) solution sathe, 34 topic-wise PYQ test — Gujarati + English ma, All-India rank sathe, fakt ₹249 ma 1 varsh mate.' },
     ],
   },
@@ -198,14 +200,14 @@ export default function PackLanding({ e }: { e: Exam }) {
 
         {/* tests */}
         <section className="section card pad-lg" aria-labelledby="mock-h">
-          <h2 id="mock-h" style={{ marginTop: 0 }}>{e.short} 2.0 full mock tests</h2>
+          <h2 id="mock-h" style={{ marginTop: 0 }}>CCE mock test 2026: {e.short} 2.0 full mock tests</h2>
           <ul className="pk-tests">
             {full.map((m) => (
               <li key={m.slug}><Link href={mockUrl(m)}><b>{m.title}</b></Link><span className="tiny muted"><IClock size={12} /> {m.minutes || 120} min · {mockSize(m)} Q</span></li>
             ))}
             {Array.from({ length: soon }, (_, i) => <li key={`s${i}`} className="soon"><b>{e.short} 2.0 Prelims Mock Test {fresh.length + i + 1}</b><span className="tiny muted">Releasing soon · free for pack owners</span></li>)}
           </ul>
-          <h3 style={{ marginTop: 22 }}>Topic-wise PYQ tests</h3>
+          <h3 style={{ marginTop: 22 }}>Topic-wise tests: CCE reasoning, maths, GK, English and Gujarati</h3>
           {Object.entries(subjBy).map(([k, v]) => (
             <p key={k} className="pk-chips"><b>{k}:</b> {v.map((m) => <Link key={m.slug} className="chip" href={mockUrl(m)}>Test {m.shortTitle.match(/\d+$/)?.[0]}</Link>)}</p>
           ))}

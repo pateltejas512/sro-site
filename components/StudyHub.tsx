@@ -58,19 +58,18 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
   return (
     <div className="mt-4 space-y-6">
       {/* who + plan */}
-      <section className="relative overflow-hidden rounded-[24px] bg-[#1d1660] p-5 text-paper md:p-6">
-        <div aria-hidden="true" className="absolute -right-12 -top-16 size-60 rounded-full bg-[#5b3df5]/45 blur-2xl" />
-        <div aria-hidden="true" className="absolute -bottom-20 left-10 size-48 rounded-full bg-[#f28a1a]/20 blur-2xl" />
+      <section className="relative overflow-hidden rounded-[24px] border border-[#e6e9f5] bg-paper p-5 shadow-[var(--shadow-lift)] md:p-6">
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(420px_200px_at_0%_0%,rgba(255,186,200,.45),transparent_65%),radial-gradient(460px_220px_at_100%_0%,rgba(186,202,255,.6),transparent_62%)]" />
         <div className="relative flex flex-wrap items-center gap-4">
-          <span className={`grid size-14 shrink-0 place-items-center rounded-2xl text-[1.3rem] font-bold shadow-lg ${jeet ? 'bg-gold text-[#2b1c00]' : 'bg-paper text-ink'}`} aria-hidden="true">{(user.name || 'S').trim().charAt(0).toUpperCase()}</span>
+          <span className={`grid size-14 shrink-0 place-items-center rounded-2xl text-[1.3rem] font-bold shadow-sm ${jeet ? 'bg-gold text-[#2b1c00]' : 'bg-ink-soft text-ink'}`} aria-hidden="true">{(user.name || 'S').trim().charAt(0).toUpperCase()}</span>
           <div className="min-w-0 grow">
-            <h2 className="m-0 truncate text-[1.15rem] font-bold md:text-[1.35rem]">{user.name || 'Student'}</h2>
-            <p className="m-0 truncate text-[0.85rem] text-[#d9d4ff]">{user.email || (user.phone ? '+91 ' + user.phone : '')}</p>
+            <h2 className="m-0 truncate text-[1.15rem] font-bold text-[#15226b] md:text-[1.35rem]">{user.name || 'Student'}</h2>
+            <p className="m-0 truncate text-[0.85rem] text-muted">{user.email || (user.phone ? '+91 ' + user.phone : '')}</p>
           </div>
           {jeet ? (
-            <div className="flex w-full items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 md:w-auto">
+            <div className="flex w-full items-center gap-3 rounded-2xl border border-[#f2d48a] bg-[#fff8e6] p-3 md:w-auto">
               <I3D name="crown2" size={34} />
-              <span><b className="block text-[0.95rem] text-gold">SRO Jeet</b><span className="text-[0.8rem] text-[#d9d4ff]">Active till {day(user.planUntil)}</span></span>
+              <span><b className="block text-[0.95rem] text-[#8a5a00]">SRO Jeet</b><span className="text-[0.8rem] text-muted">Active till {day(user.planUntil)}</span></span>
               {left <= 15 && <a href="/jeet/#plans" className="ml-auto rounded-xl bg-gold px-3 py-2 text-[0.82rem] font-bold text-[#2b1c00]">Renew · {left} days left</a>}
             </div>
           ) : <a href="/jeet/" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold px-4 font-bold text-[#2b1c00]"><I3D name="crown2" size={22} /> Get SRO Jeet</a>}
@@ -95,17 +94,17 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
       {/* next step */}
       <section className="grid gap-3 md:grid-cols-2">
         {last ? (
-          <div className="rounded-[22px] bg-night p-5 text-paper">
-            <p className="m-0 text-[0.85rem] font-semibold text-gold">Pick up where you left</p>
+          <div className="rounded-[22px] border border-[#dfe4f5] bg-gradient-to-br from-[#eef1ff] to-[#f8f9ff] p-5">
+            <p className="m-0 text-[0.85rem] font-semibold text-[#2f3bdb]">Pick up where you left</p>
             <b className="mt-1 block text-[1.05rem]">{ref(last.key).t}</b>
-            <p className="m-0 mt-1 text-[0.88rem] text-white/75">Last score {last.lastScore} · {day(last.last)}{last.rank ? ` · first attempt rank ${last.rank} of ${last.of}` : ''}</p>
-            <div className="mt-3 flex flex-wrap gap-2"><a className="inline-flex min-h-11 items-center rounded-xl bg-gold px-4 font-bold text-[#2b1c00]" href={ref(last.key).u}>Review answers</a><a className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 font-bold text-paper" href={testUrl(last.key)}>Re-attempt</a></div>
+            <p className="m-0 mt-1 text-[0.88rem] text-muted">Last score {last.lastScore} · {day(last.last)}{last.rank ? ` · first attempt rank ${last.rank} of ${last.of}` : ''}</p>
+            <div className="mt-3 flex flex-wrap gap-2"><a className="inline-flex min-h-11 items-center rounded-xl bg-gold px-4 font-bold text-[#2b1c00]" href={ref(last.key).u}>Review answers</a><a className="inline-flex min-h-11 items-center rounded-xl border border-[#c9d0ea] bg-paper px-4 font-bold text-[#15226b]" href={testUrl(last.key)}>Re-attempt</a></div>
           </div>
         ) : (
-          <div className="rounded-[22px] bg-night p-5 text-paper">
-            <p className="m-0 text-[0.85rem] font-semibold text-gold">Start here</p>
+          <div className="rounded-[22px] border border-[#dfe4f5] bg-gradient-to-br from-[#eef1ff] to-[#f8f9ff] p-5">
+            <p className="m-0 text-[0.85rem] font-semibold text-[#2f3bdb]">Start here</p>
             <b className="mt-1 block text-[1.05rem]">Take your first full paper in real exam mode</b>
-            <p className="m-0 mt-1 text-[0.88rem] text-white/75">Timer, palette and negative marking, then your All-India rank.</p>
+            <p className="m-0 mt-1 text-[0.88rem] text-muted">Timer, palette and negative marking, then your All-India rank.</p>
             <a className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-gold px-4 font-bold text-[#2b1c00]" href={owned[0] ? `/pyq/${owned[0].slug}/` : '/pyq/'}>Choose a paper</a>
           </div>
         )}

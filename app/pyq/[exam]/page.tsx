@@ -217,17 +217,15 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
             )}
 
             {seo && (
-              <section id="guide" aria-labelledby="gd-h" className="mt-6 scroll-mt-24 overflow-hidden rounded-[22px] bg-paper shadow-[var(--shadow-lift)]">
-                <div className="bg-gradient-to-r from-[#eef1ff] via-[#f6f0ff] to-[#fff4e8] px-5 py-4 md:px-6">
-                  <h2 id="gd-h" className="m-0 text-[1.08rem] font-bold md:text-[1.2rem]">{e.short} previous year question papers: complete guide</h2>
-                  {seo.native && <p className="m-0 mt-1 text-[0.88rem] font-semibold text-[#15226b]">{seo.native}</p>}
-                </div>
-                <div className="px-5 pb-5 pt-4 md:px-6">
+              <section id="guide" aria-labelledby="gd-h" className="mt-6 scroll-mt-24 rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)] md:p-6">
+                <h2 id="gd-h" className="m-0 text-[1.08rem] font-bold md:text-[1.2rem]">About {e.short} previous year papers</h2>
+                {seo.native && <p className="m-0 mt-1 text-[0.85rem] text-muted">{seo.native}</p>}
+                <div className="mt-3">
                   {seo.paras.map((t) => <p key={t.slice(0, 40)} className="m-0 mb-3 text-[0.92rem] leading-relaxed text-text md:text-[0.95rem]">{t}</p>)}
                   <h3 className="m-0 mt-4 text-[1rem] font-bold">How to use {e.short} previous papers</h3>
                   <ol className="m-0 mt-2 grid list-none gap-2 p-0">
                     {seo.steps.map((t, i) => (
-                      <li key={t.slice(0, 30)} className="flex gap-3 text-[0.9rem] leading-relaxed"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#15226b] text-[0.8rem] font-bold text-paper">{i + 1}</span><span className="pt-0.5">{t}</span></li>
+                      <li key={t.slice(0, 30)} className="flex gap-3 text-[0.9rem] leading-relaxed"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-soft text-[0.78rem] font-bold text-ink">{i + 1}</span><span className="pt-0.5">{t}</span></li>
                     ))}
                   </ol>
                 </div>
