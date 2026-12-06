@@ -31,18 +31,18 @@ export const BUNDLES: Bundle[] = [
   },
   {
     id: 'vsje-tier-1', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-1'], badge: 'Tier 1',
-    name: 'Tier 1 Power Preparation Batch', short: 'VS-JE Tier 1 Batch', price: 200,
-    perks: ['10 full-length Tier 1 mock tests', 'Reasoning, Quant, English, Gujarati, GK and Computer', 'Detailed solution of every question', 'Score, accuracy & subject-wise analysis', 'GETCO · MGVCL · UGVCL · DGVCL previous papers as timed tests'],
+    name: 'Tier 1 Power Preparation Batch', short: 'VS-JE Tier 1 Batch', price: 199,
+    perks: ['10 full-length Tier 1 mock tests on the latest MGVCL JE pattern', 'Old GETCO · MGVCL · UGVCL · DGVCL papers as PYQ tests', 'Real exam experience: same CBT screen, timer & negative marking', 'Detailed solutions of every mock + non-technical PYQ question', 'All-India rank, score & subject-wise analysis'],
   },
   {
     id: 'vsje-tier-2', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-2'], badge: 'Tier 2',
     name: 'Tier 2 Technical Master Batch', short: 'VS-JE Tier 2 Batch', price: 349,
-    perks: ['10 full-length Tier 2 (Electrical) mock tests', 'Step-by-step numerical solutions with formulas & units', 'Electrical Engineering previous year questions', 'Subject-wise accuracy & weak-topic report', 'Real exam screen with timer and palette'],
+    perks: ['10 full-length Tier 2 (Electrical) mock tests', 'Old GETCO · MGVCL · UGVCL · DGVCL papers as PYQ tests, full solutions', 'Real exam experience: same CBT screen, timer & negative marking', 'Step-by-step numerical solutions with formulas & units', 'All-India rank & weak-topic report'],
   },
   {
     id: 'vsje-combo', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-1', 'tier-2'], badge: 'Tier 1 + Tier 2', best: true,
-    name: 'Complete Selection Preparation Combo', short: 'VS-JE Tier 1 + Tier 2 Combo', price: 499, was: 549,
-    perks: ['Everything in the Tier 1 batch', 'Everything in the Tier 2 batch', '20 full-length mock tests in all', 'One login, one payment, one year', 'Save ₹50 vs buying both batches'],
+    name: 'Complete Selection Preparation Combo', short: 'VS-JE Tier 1 + Tier 2 Combo', price: 499, was: 548,
+    perks: ['Everything in Tier 1 + Tier 2: 20 full mock tests', 'Every old GETCO · MGVCL · UGVCL · DGVCL paper as a PYQ test, full solutions', 'Feel the real exam before exam day: CBT screen, timer & negative marking', 'One payment, access till exam date', 'Save ₹49 vs buying both batches'],
   },
   {
     id: 'vsje-tier-2-loyal', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-2'], badge: 'Tier 2 · your price', loyal: true,
@@ -50,6 +50,9 @@ export const BUNDLES: Bundle[] = [
     perks: ['10 full-length Tier 2 (Electrical) mock tests', 'Step-by-step numerical solutions', 'Only for students who bought Tier 1 earlier'],
   },
 ];
+
+/** Name used for an exam's test series page, where it differs from the exam's short name. */
+export const SERIES_NAME: Record<string, string> = { 'guvnl-vidyut-sahayak-je': 'MGVCL JE' };
 
 export const bundleById = (id: string) => BUNDLES.find((b) => b.id === id);
 /** The pack that sells every test of an exam (e.g. CCE 2.0 Selection Pack), if the exam has one. */

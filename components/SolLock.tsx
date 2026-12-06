@@ -10,7 +10,7 @@ export default function SolLock({ exam, compact = false }: { exam: string; compa
   const b = l ? bundleById(l.bundle) : undefined;
   if (!l || !b) return null;
   return (
-    <div className="sol-lock-box no-print" data-own={`exam:${exam}`} data-own-label={l.pack} data-own-variant="compact">
+    <div className="sol-lock-box no-print" data-own={`exam:${exam}`} /* exam or exam|tech */ data-own-label={l.pack} data-own-variant="compact">
       <div className="slb-top">
         <I3D name="lock" size={compact ? 30 : 40} />
         <div className="grow">
@@ -21,8 +21,8 @@ export default function SolLock({ exam, compact = false }: { exam: string; compa
       {!compact && <ul className="slb-perks">{l.perks.map((p) => <li key={p}><ICheck size={14} /> {p}</li>)}</ul>}
       <div className="slb-cta">
         <button type="button" className="btn btn-gold btn-sm" data-checkout="bundle" data-direct="1" data-bundle={b.id}><ILock size={14} /> Unlock all · ₹{b.price}</button>
-        <span className="tiny muted">1 year · UPI · instant unlock</span>
-        <a className="tiny" href={`/test-series/${exam}/`}>What's inside →</a>
+        <span className="tiny muted">{l.batches ? 'Till exam date' : '1 year'} · UPI · instant unlock</span>
+        <a className="tiny" href={`/test-series/${exam.split('|')[0]}/${l.batches ? '#batches' : ''}`}>What's inside →</a>
       </div>
     </div>
   );

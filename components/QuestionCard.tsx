@@ -8,7 +8,7 @@ import LazyPane from './LazyPane';
 import FullSolution from './FullSolution';
 import { qui as ui } from '@/lib/qui';
 import SolLock from './SolLock';
-import { isLockedPaper, buyUrlOf } from '@/lib/locks';
+import { isLockedPaper, buyUrlOf, lockKeyOf } from '@/lib/locks';
 
 const KEYS = ['A', 'B', 'C', 'D'] as const;
 const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === '1';
@@ -30,8 +30,8 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
   const ch = chapterInfo(q);
   // Locked PYQ (lib/locks.ts): answer, reason and solution only for buyers. The card is marked data-lock; once the
   // student is known to own the exam (components/owned.ts) it gets .is-own and the .own-only parts show.
-  const lock = isLockedPaper(q.examSlug, q.paperSlug) ? q.examSlug : '';
-  const ansAttr = lock ? { 'data-lock': lock, 'data-ansl': q.answer, 'data-buy': buyUrlOf(lock) } : { 'data-ans': q.answer };
+  const lock = isLockedPaper(q.examSlug, q.paperSlug) ? lockKeyOf(q.examSlug, q.subject) : ''; // "exam" or "exam|tech" (Tier batches)
+  const ansAttr = lock ? { 'data-lock': lock, 'data-ansl': q.answer, 'data-buy': buyUrlOf(q.examSlug) } : { 'data-ans': q.answer };
   return (
     <article className={`q card${lock ? ' is-locked' : ''}`} id={mode === 'paper' ? `q${q.qNo}` : `q-${q.slug}`} data-q={q.id} {...ansAttr} translate="no">
       <div className="q-head">

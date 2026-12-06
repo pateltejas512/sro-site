@@ -5,6 +5,7 @@
 import type { PlanId } from './plans';
 import { planById } from './plans';
 import { bundleById } from './bundles';
+import { lockOf } from './locks';
 
 export const API = process.env.NEXT_PUBLIC_SRO_API || '';
 export const DEMO = !API;
@@ -101,6 +102,8 @@ export interface Access {
   bundles?: Record<string, string>;
   /** "exam/paper" of separate-series mocks (e.g. Tier 2) this student cannot open, whatever exams/all say */
   locked?: string[];
+  /** locked PYQ solutions this student may read, per exam: every question, technical only or non-technical only */
+  pyq?: Record<string, 'all' | 'tech' | 'nontech'>;
   items?: OwnedItem[]; old?: OldItem[]; orders?: Payment[];
 }
 export interface BundleOffer { id: string; exam: string; name: string; price: number; was: number | null; series: string[]; loyal: boolean; till: string | null; owned: string | null }
@@ -143,17 +146,34 @@ export function ownedUntil(a: Access | null, kind: string, key: string): string 
       .map(([, until]) => until).sort().pop() || '');
     return per.every(Boolean) ? per.sort()[0] : null;
   }
-  if (kind === 'exam') return ok(a.exams?.[key]) || ok(allMocks);
+  if (kind === 'exam') {
+    const [exam, part] = key.split('|');
+    const l = lockOf(exam);
+    if (l?.batches) { // Tier-batch exam: owned through a batch (or Jeet / old grant) that covers this part of the PYQs
+      const sc = a.pyq?.[exam];
+      if (!sc || (part === 'tech' && sc === 'nontech')) return null;
+      const tills = Object.entries(a.bundles || {}).filter(([id]) => bundleById(id)?.exam === exam).map(([, u]) => u);
+      return ok([...tills, a.exams?.[exam] || '', a.all || ''].sort().pop()) || '2099-12-31';
+    }
+    return ok(a.exams?.[exam]) || ok(allMocks);
+  }
   return ok(a.all); // SRO Jeet plans
 }
 
 export type PyqSol = { p: string; d: Record<string, string>; t?: Record<string, string>; f?: Record<string, string[]>; i?: string[] };
 /** Full solution of a locked PYQ for a student who owns its exam (null when not owned / not available). */
-export async function pyqSolution(exam: string, key: string): Promise<PyqSol | null> {
+export async function pyqSolution(exam: string, key: string, id = ''): Promise<PyqSol | null> {
   if (DEMO || !STUDIO) return null;
   const a = await myAccess();
-  if (!ownedUntil(a, 'exam', exam)) return null;
+  if (!ownedUntil(a, 'exam', exam)) return null; // exam may be "exam|tech"
   const [paper, q] = [key.slice(0, key.lastIndexOf('/')), key.slice(key.lastIndexOf('/') + 1)];
+  if (lockOf(exam)?.batches) { // Tier-batch exams: SRO Studio /pyq-sol checks the batch and the question's subject
+    const ex = exam.split('|')[0];
+    try {
+      const r = await fetch(`${STUDIO}/pyq-sol?exam=${encodeURIComponent(ex)}&paper=${encodeURIComponent(paper)}&ids=${encodeURIComponent(id)}`, { credentials: 'include', cache: 'no-store' });
+      return r.ok ? (((await r.json()).items || {})[id] as PyqSol) ?? null : null;
+    } catch { return null; }
+  }
   try {
     const r = await fetch(`${STUDIO}/pyq/solution?exam=${encodeURIComponent(exam)}&paper=${encodeURIComponent(paper)}&q=${encodeURIComponent(q)}`, { credentials: 'include', cache: 'no-store' });
     return r.ok ? ((await r.json()) as PyqSol) : null;

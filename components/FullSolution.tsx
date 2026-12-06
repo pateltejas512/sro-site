@@ -23,7 +23,7 @@ const loadPublic = (id: string): Promise<Sol | null> => {
 export const loadSol = async (id: string): Promise<Sol | null> => {
   const s = await loadPublic(id);
   if (!s?.L || !s.k) return s;
-  const full = await pyqSolution(s.L, s.k);
+  const full = await pyqSolution(s.L, s.k, id);
   if (!full) return s; // not bought → the lock box
   // bought: the full solution, or (a 2024 question still being solved) the answer and one-line reason, never a lock
   return { ...s, p: full.p || s.p, d: full.d || {}, t: full.t, f: full.f, i: full.i, L: undefined };
