@@ -5,6 +5,7 @@ import Link from '@/components/SmartLink';
 import { notFound } from 'next/navigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
+import { pyqSeo } from '@/lib/examSeo';
 import I3D from '@/components/I3D';
 import BoardLogo from '@/components/BoardLogo';
 import {
@@ -50,6 +51,8 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Previous Year Papers', path: '/pyq/' }, { name: `${e.short} PYQ`, path: examUrl(e) }];
   const h1 = titles.exam(e, Math.min(...years), Math.max(...years));
   const o = offerOf(e.slug);
+  const seo = pyqSeo(e);
+  const faqs = seo?.faqs ?? e.faqs ?? [];
 
   const Logo = ({ size }: { size: number }) => (board ? <BoardLogo board={board} size={size} /> : <I3D name="books2" size={size} />);
 
@@ -213,11 +216,29 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
               </section>
             )}
 
-            {e.faqs && (
+            {seo && (
+              <section id="guide" aria-labelledby="gd-h" className="mt-6 scroll-mt-24 overflow-hidden rounded-[22px] bg-paper shadow-[var(--shadow-lift)]">
+                <div className="bg-gradient-to-r from-[#eef1ff] via-[#f6f0ff] to-[#fff4e8] px-5 py-4 md:px-6">
+                  <h2 id="gd-h" className="m-0 text-[1.08rem] font-bold md:text-[1.2rem]">{e.short} previous year question papers: complete guide</h2>
+                  {seo.native && <p className="m-0 mt-1 text-[0.88rem] font-semibold text-[#15226b]">{seo.native}</p>}
+                </div>
+                <div className="px-5 pb-5 pt-4 md:px-6">
+                  {seo.paras.map((t) => <p key={t.slice(0, 40)} className="m-0 mb-3 text-[0.92rem] leading-relaxed text-text md:text-[0.95rem]">{t}</p>)}
+                  <h3 className="m-0 mt-4 text-[1rem] font-bold">How to use {e.short} previous papers</h3>
+                  <ol className="m-0 mt-2 grid list-none gap-2 p-0">
+                    {seo.steps.map((t, i) => (
+                      <li key={t.slice(0, 30)} className="flex gap-3 text-[0.9rem] leading-relaxed"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#15226b] text-[0.8rem] font-bold text-paper">{i + 1}</span><span className="pt-0.5">{t}</span></li>
+                    ))}
+                  </ol>
+                </div>
+              </section>
+            )}
+
+            {faqs.length > 0 && (
               <section id="faq" aria-labelledby="fq-h" className="mt-6 scroll-mt-24">
                 <h2 id="fq-h" className="m-0 text-[1.2rem] font-bold">{e.short} previous paper FAQs</h2>
                 <div className="mt-3 divide-y divide-line rounded-[22px] bg-paper shadow-[var(--shadow-lift)]">
-                  {e.faqs.map((f) => (
+                  {faqs.map((f) => (
                     <details key={f.q} className="group px-5 py-4">
                       <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 font-semibold">{f.q}<span aria-hidden="true" className="text-xl text-muted group-open:rotate-45">+</span></summary>
                       <p className="m-0 mt-2 leading-relaxed text-muted">{f.a}</p>
@@ -259,7 +280,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
         breadcrumbLd(crumbs),
         { '@type': 'CollectionPage', name: h1, url: `${SITE.url}${examUrl(e)}`, dateModified: SITE.updated, about: { '@type': 'Thing', name: e.name } },
         itemListLd(live.map((p) => ({ name: p.title, path: paperUrl(p) }))),
-        ...(e.faqs ? [faqLd(e.faqs)] : []),
+        ...(faqs.length ? [faqLd(faqs)] : []),
       )} />
     </div>
   );

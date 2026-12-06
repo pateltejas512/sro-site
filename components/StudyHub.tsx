@@ -8,6 +8,7 @@ import type { Access, Progress, User } from '@/lib/api';
 import { active } from './Account';
 import { bookmarks, dueCount, recent, type Bookmark, type Recent } from '@/lib/local';
 import { bundleById } from '@/lib/bundles';
+import I3D from './I3D';
 
 export interface PaperRef { t: string; u: string; e: string }
 export interface ExamRef { slug: string; short: string; name: string; papers: number; mocks: number; logo: ReactNode }
@@ -57,18 +58,23 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
   return (
     <div className="mt-4 space-y-6">
       {/* who + plan */}
-      <section className="flex flex-wrap items-center gap-4 rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)]">
-        <span className={`grid size-14 shrink-0 place-items-center rounded-full text-[1.3rem] font-bold ${jeet ? 'bg-gold text-[#2b1c00]' : 'bg-ink-soft text-ink'}`} aria-hidden="true">{(user.name || 'S').trim().charAt(0).toUpperCase()}</span>
-        <div className="min-w-0 grow">
-          <h2 className="m-0 truncate text-[1.25rem] font-bold">{user.name || 'Student'}</h2>
-          <p className="m-0 truncate text-[0.9rem] text-muted">{user.email || (user.phone ? '+91 ' + user.phone : '')}</p>
-        </div>
-        {jeet ? (
-          <div className="w-full md:w-auto md:text-right">
-            <span className="inline-flex rounded-full bg-gold px-3 py-1 text-[0.85rem] font-bold text-[#2b1c00]">SRO Jeet · till {day(user.planUntil)}</span>
-            {left <= 15 && <a href="/jeet/#plans" className="mt-1 block text-[0.85rem] font-bold text-omr">{left} days left — renew</a>}
+      <section className="relative overflow-hidden rounded-[24px] bg-[#1d1660] p-5 text-paper md:p-6">
+        <div aria-hidden="true" className="absolute -right-12 -top-16 size-60 rounded-full bg-[#5b3df5]/45 blur-2xl" />
+        <div aria-hidden="true" className="absolute -bottom-20 left-10 size-48 rounded-full bg-[#f28a1a]/20 blur-2xl" />
+        <div className="relative flex flex-wrap items-center gap-4">
+          <span className={`grid size-14 shrink-0 place-items-center rounded-2xl text-[1.3rem] font-bold shadow-lg ${jeet ? 'bg-gold text-[#2b1c00]' : 'bg-paper text-ink'}`} aria-hidden="true">{(user.name || 'S').trim().charAt(0).toUpperCase()}</span>
+          <div className="min-w-0 grow">
+            <h2 className="m-0 truncate text-[1.15rem] font-bold md:text-[1.35rem]">{user.name || 'Student'}</h2>
+            <p className="m-0 truncate text-[0.85rem] text-[#d9d4ff]">{user.email || (user.phone ? '+91 ' + user.phone : '')}</p>
           </div>
-        ) : <a href="/jeet/" className="inline-flex min-h-11 items-center rounded-xl bg-gold px-4 font-bold text-[#2b1c00]">Get SRO Jeet</a>}
+          {jeet ? (
+            <div className="flex w-full items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 md:w-auto">
+              <I3D name="crown2" size={34} />
+              <span><b className="block text-[0.95rem] text-gold">SRO Jeet</b><span className="text-[0.8rem] text-[#d9d4ff]">Active till {day(user.planUntil)}</span></span>
+              {left <= 15 && <a href="/jeet/#plans" className="ml-auto rounded-xl bg-gold px-3 py-2 text-[0.82rem] font-bold text-[#2b1c00]">Renew · {left} days left</a>}
+            </div>
+          ) : <a href="/jeet/" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold px-4 font-bold text-[#2b1c00]"><I3D name="crown2" size={22} /> Get SRO Jeet</a>}
+        </div>
       </section>
 
       {/* numbers */}
@@ -78,8 +84,11 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
           ['Questions solved', st ? st.questions.toLocaleString('en-IN') : '0', 'in tests'],
           ['Accuracy', st?.accuracy != null ? `${st.accuracy}%` : '—', 'right ÷ attempted'],
           ['Streak', st ? `${st.streak} day${st.streak === 1 ? '' : 's'}` : '0 days', st ? `${st.days} active days` : 'one test a day'],
-        ].map(([l, v, s]) => (
-          <div key={l} className="rounded-[20px] bg-paper p-4 shadow-[var(--shadow-lift)]"><span className="text-[0.82rem] font-semibold text-muted">{l}</span><b className="mt-1 block font-[family-name:var(--font-display)] text-[1.3rem] md:text-[1.6rem] leading-tight">{v}</b><span className="text-[0.78rem] text-muted">{s}</span></div>
+        ].map(([l, v, s], i) => (
+          <div key={l} className="flex flex-col items-start gap-2 rounded-[20px] bg-paper p-3.5 shadow-[var(--shadow-lift)] md:flex-row md:gap-3 md:p-4">
+            <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${['bg-lilac', 'bg-sky', 'bg-mint', 'bg-peach'][i]}`}><I3D name={['memo', 'books2', 'bullseye', 'fire'][i]} size={28} /></span>
+            <span className="min-w-0"><span className="block text-[0.78rem] font-semibold text-muted">{l}</span><b className="block font-[family-name:var(--font-display)] text-[1.25rem] leading-tight md:text-[1.5rem]">{v}</b><span className="block text-[0.74rem] text-muted">{s}</span></span>
+          </div>
         ))}
       </section>
 
@@ -110,23 +119,26 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
       {/* library */}
       {/* topics to work on (server: weakest topics weighted by how often they come) */}
       {prog?.weak && prog.weak.length > 0 && (
-        <section aria-labelledby="weak-h" className="rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)]">
-          <h2 id="weak-h" className="m-0 text-[1.08rem] font-bold md:text-[1.15rem]">Topics to work on</h2>
-          <p className="m-0 mt-1 text-[0.85rem] text-muted">From your recent tests: where you lose the most marks.</p>
-          <ul className="m-0 mt-3 grid list-none gap-3 p-0 md:grid-cols-2">
-            {prog.weak.map((w) => {
+        <section aria-labelledby="weak-h" className="overflow-hidden rounded-[22px] bg-paper shadow-[var(--shadow-lift)]">
+          <div className="flex items-center gap-3 bg-gradient-to-r from-[#fff0f0] via-[#fff6ea] to-[#eef1ff] px-5 py-4">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-paper shadow-sm"><I3D name="target" size={30} /></span>
+            <span><h2 id="weak-h" className="m-0 text-[1.05rem] font-bold md:text-[1.15rem]">Topics to work on</h2>
+            <span className="text-[0.82rem] text-muted">From your recent tests: where you lose the most marks</span></span>
+          </div>
+          <ul className="m-0 grid list-none gap-3 p-4 md:grid-cols-2 md:p-5">
+            {prog.weak.map((w, i) => {
               const pct = w.accuracy ?? 0;
               const href = topics[w.topic.toLowerCase()];
               return (
-                <li key={w.topic} className="rounded-2xl border border-line p-3.5">
+                <li key={w.topic} className="rounded-2xl border border-line bg-paper p-3.5 transition-shadow hover:shadow-[var(--shadow-lift)]">
                   <div className="flex items-center justify-between gap-3">
-                    <b className="min-w-0 truncate">{w.topic}</b>
+                    <b className="flex min-w-0 items-center gap-2"><span className={`grid size-6 shrink-0 place-items-center rounded-lg text-[0.75rem] text-paper ${pct < 50 ? 'bg-[#e04f3a]' : 'bg-[#f2a516]'}`}>{i + 1}</span><span className="truncate">{w.topic}</span></b>
                     <span className={`shrink-0 text-[0.85rem] font-bold ${pct < 50 ? 'text-[#b42318]' : 'text-[#a15c00]'}`}>{w.accuracy === null ? 'Skipped' : `${pct}% right`}</span>
                   </div>
                   <span aria-hidden="true" className="mt-2 block h-2 overflow-hidden rounded-full bg-[#eef0f6]"><span className={`block h-full rounded-full ${pct < 50 ? 'bg-[#e04f3a]' : 'bg-[#f2a516]'}`} style={{ width: `${Math.max(4, pct)}%` }} /></span>
                   <div className="mt-2 flex items-center justify-between gap-3 text-[0.8rem] text-muted">
                     <span>{w.right}/{w.seen} right · {w.lost} marks lost</span>
-                    {href && <a href={href} className="shrink-0 font-bold text-ink">Practise</a>}
+                    {href && <a href={href} className="shrink-0 rounded-lg bg-ink-soft px-2.5 py-1 font-bold text-ink">Practise</a>}
                   </div>
                 </li>
               );

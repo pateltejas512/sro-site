@@ -2,6 +2,7 @@ import Link from '@/components/SmartLink';
 import { notFound } from 'next/navigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
+import { pyqSeo } from '@/lib/examSeo';
 import I3D from '@/components/I3D';
 import ExamCover from '@/components/ExamCover';
 import { IPlay, ICheck, ILock, IClock, IList, IGlobe, IAward } from '@/components/Icons';
@@ -84,6 +85,8 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
     { q: `Can I try the ${e.short} mock test before paying?`, a: freeMock ? `Yes. ${freeMock.title} is completely free — all ${mockSize(freeMock)} questions with result and rank. The other ${e.short} mock tests are premium.` : `Yes. Practise the ${e.short} previous year papers free${pyqN ? ' — they also run as timed tests in the same exam screen' : lockedEx && lockOf(e.slug)?.free[0] ? ' with answers, and attempt one full paper with complete solutions free' : ''}. The full mock tests are premium.` },
     { q: `Is the ${e.short} mock test based on the latest pattern?`, a: `Yes. Tests follow the official ${e.short} pattern${e.pattern ? ` (${e.pattern.map((p) => `${p.label.toLowerCase()}: ${p.value}`).join('; ')})` : ''}. Always confirm details in the latest official notification.` },
     { q: `In which languages can I attempt the ${e.short} tests?`, a: `${langs.map((l) => LANG_LABEL[l]).join(', ')}. You can switch the language of any question during the test.` },
+    // exam facts from the real papers (negative marking, most asked topics) — specific to this exam
+    ...(pyqSeo(e)?.faqs ?? []).filter((f) => /negative marking|most important/i.test(f.q)),
     { q: 'Will I get my All-India rank?', a: 'Yes. Your first attempt of every test is scored on our server and ranked among every student who took it, with percentile and topper comparison.' },
     { q: 'What if a test does not open after paying?', a: 'Tests unlock instantly on your account. If a test does not open, message us with your payment ID and we unlock it the same day.' },
     { q: 'Can I get a refund after buying?', a: `No. All test series and single-test purchases are final and non-refundable. ${freeMock ? `Attempt the free ${freeMock.title}` : `Practise the free ${e.short} previous year papers`} first to see the exam screen before you buy.` },
@@ -108,7 +111,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
           </div>
           <div className="sh-stats">
             <div><b>{ms.length + pyqN}</b><span>total tests</span></div>
-            <div><b>{fullN}</b><span>full mocks</span></div>
+            {fullN > 0 && <div><b>{fullN}</b><span>full mocks</span></div>}
             <div><b>{lockedEx ? pyqs.length : pyqN}</b><span>{lockedEx ? 'PYQ papers' : 'PYQ tests'}</span></div>
             {attempts >= 20 ? <div><b>{attempts.toLocaleString('en-IN')}+</b><span>attempts</span></div> : <div><b>{langs.map((l) => LANG_SHORT[l]).join(' · ')}</b><span>languages</span></div>}
           </div>
@@ -119,7 +122,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
             </figure>
           )}
           <ul className="mh-points sh-points">
-            <li><ICheck size={15} /> {totalQs.toLocaleString('en-IN')} exam-level questions with step-by-step solutions</li>
+            {totalQs > 0 && <li><ICheck size={15} /> {totalQs.toLocaleString('en-IN')} exam-level questions with step-by-step solutions</li>}
             <li><ICheck size={15} /> All-India rank, percentile and topper comparison on every test</li>
             <li><ICheck size={15} /> Weak-topic report after each test — know exactly what to revise</li>
             <li><ICheck size={15} /> {langs.map((l) => LANG_LABEL[l]).join(' + ')} · works on any phone</li>
