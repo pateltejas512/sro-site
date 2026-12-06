@@ -78,7 +78,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
   const faqs = [
     { q: `What is included in the ${sn} mock test series ${YEAR}?`, a: `${ms.length} full-length mock tests (${totalQs.toLocaleString('en-IN')} questions) in the latest ${sn} pattern${pyqN ? `, plus ${pyqN} previous year paper${pyqN === 1 ? '' : 's'} as timed tests` : ''}. Every test has step-by-step solutions, All-India rank and a weak-topic report.` },
     combo
-      ? { q: `How much does the ${sn} test series cost?`, a: `${batches.map((b) => `${b.name}: ₹${b.price}`).join('; ')}${combo.was ? ` (₹${combo.was - combo.price} less than buying Tier 1 and Tier 2 separately)` : ''}. Each batch is valid for one year. No auto-renewal, pay once by UPI.` }
+      ? { q: `How much does the ${sn} test series cost?`, a: `${batches.map((b) => `${b.name}: ₹${b.price}`).join('; ')}${combo.was ? ` (₹${combo.was - combo.price} less than buying Tier 1 and Tier 2 separately)` : ''}. Each batch stays open till your exam date (Tier 1 till the Tier 1 exam, Tier 2 and Combo till the Tier 2 exam). No auto-renewal, pay once by UPI.` }
       : { q: `How much does the ${sn} test series cost?`, a: `₹${price} for one year for every ${sn} test${save ? ` (buying the tests one by one would cost ₹${separate})` : ''}. Single tests are also sold separately. No auto-renewal, pay once by UPI.` },
     ...(combo ? [{ q: `What is the difference between the Tier 1 and Tier 2 batches?`, a: `The Tier 1 batch has the Tier 1 full mock tests (reasoning, quantitative aptitude, English, Gujarati, general knowledge and computer). The Tier 2 batch has the Tier 2 Electrical Engineering technical mock tests with step-by-step numerical solutions. The Combo includes both. Always check the subjects and marks in the latest official notification.` }] : []),
     { q: `Can I try the ${sn} mock test before paying?`, a: freeMock ? `Yes. ${freeMock.title} is completely free — all ${mockSize(freeMock)} questions with result and rank. The other ${sn} mock tests are premium.` : `Yes. Practise the ${sn} previous year papers free${pyqN ? ' — they also run as timed tests in the same exam screen' : lockedEx && lockOf(e.slug)?.free[0] ? ' with answers, and attempt one full paper with complete solutions free' : ''}. The full mock tests are premium.` },
@@ -124,7 +124,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
         <aside className="sh-buy" data-own={`bundle:${combo.id}`} data-own-label={combo.short}>
           <div className="sb-tag">Best value</div>
           <div className="sb-title">{combo.badge} Combo · {(tierCounts['tier-1'] || 0) + (tierCounts['tier-2'] || 0)} full mocks</div>
-          <div className="sb-price"><b>₹{combo.price}</b>{combo.was ? <s>₹{combo.was}</s> : null}<span>/ year</span></div>
+          <div className="sb-price"><b>₹{combo.price}</b>{combo.was ? <s>₹{combo.was}</s> : null}<span>till exam</span></div>
           {combo.was ? <div className="sb-save">You save ₹{combo.was - combo.price} vs buying Tier 1 and Tier 2 separately</div> : null}
           <button type="button" className="btn btn-primary btn-lg btn-block" {...buy}><ILock size={15} /> Get Complete Combo @ ₹{combo.price}</button>
           <a className="bb-free" href="#batches">Only need one tier? See Tier 1 ₹{batches.find((b) => b.series.join() === 'tier-1')?.price} · Tier 2 ₹{batches.find((b) => b.series.join() === 'tier-2')?.price}</a>
@@ -246,7 +246,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
       {combo ? (
       <div className="buybar" data-own={`bundle:${combo.id}`} data-own-label={combo.short} data-own-variant="compact">
         <I3D name="crown" size={34} />
-        <div className="grow"><b>Tier 1 + Tier 2 Combo · ₹{combo.price}</b><div className="tiny muted">{combo.was ? `save ₹${combo.was - combo.price} · ` : ''}1 year · pay once</div></div>
+        <div className="grow"><b>Tier 1 + Tier 2 Combo · ₹{combo.price}</b><div className="tiny muted">{combo.was ? `save ₹${combo.was - combo.price} · ` : ''}till exam date · pay once</div></div>
         <button type="button" className="btn btn-primary" {...buy}>Unlock</button>
       </div>
       ) : (

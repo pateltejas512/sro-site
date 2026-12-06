@@ -42,7 +42,7 @@ export const BUNDLES: Bundle[] = [
   {
     id: 'vsje-combo', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-1', 'tier-2'], badge: 'Tier 1 + Tier 2', best: true,
     name: 'Complete Selection Preparation Combo', short: 'VS-JE Tier 1 + Tier 2 Combo', price: 499, was: 548,
-    perks: ['Everything in Tier 1 + Tier 2: 20 full mock tests', 'Every old GETCO · MGVCL · UGVCL · DGVCL paper as a PYQ test, full solutions', 'Feel the real exam before exam day: CBT screen, timer & negative marking', 'One payment, one year', 'Save ₹49 vs buying both batches'],
+    perks: ['Everything in Tier 1 + Tier 2: 20 full mock tests', 'Every old GETCO · MGVCL · UGVCL · DGVCL paper as a PYQ test, full solutions', 'Feel the real exam before exam day: CBT screen, timer & negative marking', 'One payment, access till exam date', 'Save ₹49 vs buying both batches'],
   },
   {
     id: 'vsje-tier-2-loyal', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-2'], badge: 'Tier 2 · your price', loyal: true,

@@ -8,7 +8,7 @@ import { PLANS } from '@/lib/plans';
 import { meta, graph, breadcrumbLd, faqLd } from '@/lib/seo';
 
 export const metadata = meta({
-  title: 'SRO Jeet – All Mock Tests, PDFs & All-India Rank from ₹349/year',
+  title: 'SRO Jeet – Full Solutions of Every PYQ & All-India Rank from ₹349/year',
   description: 'SRO Jeet: full step-by-step solutions of every previous year question in every exam, PYQ timed tests with All-India rank, and a daily drill from your mistakes. ₹349/year, no auto-renewal. Mock test series are sold separately.',
   path: '/jeet/',
 });

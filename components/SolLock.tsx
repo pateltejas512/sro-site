@@ -21,7 +21,7 @@ export default function SolLock({ exam, compact = false }: { exam: string; compa
       {!compact && <ul className="slb-perks">{l.perks.map((p) => <li key={p}><ICheck size={14} /> {p}</li>)}</ul>}
       <div className="slb-cta">
         <button type="button" className="btn btn-gold btn-sm" data-checkout="bundle" data-direct="1" data-bundle={b.id}><ILock size={14} /> Unlock all · ₹{b.price}</button>
-        <span className="tiny muted">1 year · UPI · instant unlock</span>
+        <span className="tiny muted">{l.batches ? 'Till exam date' : '1 year'} · UPI · instant unlock</span>
         <a className="tiny" href={`/test-series/${exam.split('|')[0]}/${l.batches ? '#batches' : ''}`}>What's inside →</a>
       </div>
     </div>
