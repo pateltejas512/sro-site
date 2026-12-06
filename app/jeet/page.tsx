@@ -3,7 +3,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import I3D from '@/components/I3D';
 import { ICheck, IShield, ILock, IZap } from '@/components/Icons';
-import { SITE } from '@/lib/data';
+import { SITE } from '@/lib/site';
 import { PLANS } from '@/lib/plans';
 import { meta, graph, breadcrumbLd, faqLd } from '@/lib/seo';
 
@@ -15,7 +15,7 @@ export const metadata = meta({
 
 const FAQS = [
   { q: 'Do I need SRO Jeet to practise previous year papers?', a: 'No. Every PYQ, its solution, practice mode and Real exam mode stay free forever. SRO Jeet adds the full step-by-step solutions, All-India rank on PYQ tests and a daily drill built from your mistakes. Mock test series are sold separately for each exam.' },
-  { q: 'Which exams does SRO Jeet cover?', a: 'Every exam on SarkariResultOut — Railway, SSC, Engineering JE/AE, Banking, Police, Teaching and State exams. New previous year papers are included at no extra cost.' },
+  { q: 'Which exams does SRO Jeet cover?', a: `Every exam on ${SITE.name} — Railway, SSC, Engineering JE/AE, Banking, Police, Teaching and State exams. New previous year papers are included at no extra cost.` },
   { q: 'How do I pay?', a: 'Tap Get SRO Jeet, sign in with Google in one tap and pay with any UPI app (Google Pay, PhonePe, Paytm, BHIM), card or net banking. SRO Jeet unlocks the moment payment succeeds.' },
   { q: 'Which languages are the tests in?', a: 'English and Hindi, plus Gujarati for Gujarat state papers. Switch language on any question inside the test.' },
   { q: 'Does SRO Jeet renew automatically?', a: 'No. You pay once for the period you choose. When it ends, your attempts and analysis stay in your account and free features keep working.' },

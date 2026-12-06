@@ -18,7 +18,7 @@ import { meta, graph, itemListLd, faqLd } from '@/lib/seo';
 import { allSubjectStats } from '@/lib/practice';
 
 export const metadata = meta({
-  title: 'SarkariResultOut – Sarkari Result 2026, Latest Govt Jobs, Admit Card, Answer Key & PYQ',
+  title: `${SITE.name} – Sarkari Result 2026, Latest Govt Jobs, Admit Card, Answer Key & PYQ`,
   description: 'Sarkari Result 2026: latest government jobs, results, admit cards and answer keys, plus free previous year papers, mock tests with All-India rank, chapter-wise MCQs and daily current affairs in English, Hindi and Gujarati.',
   path: '/',
 });
@@ -35,7 +35,7 @@ const QUICK: { href: string; label: string; icon: ActionIconName; tint: string; 
 ];
 
 const FAQS = [
-  { q: 'What is SarkariResultOut?', a: 'SarkariResultOut (SRO) publishes the latest government job notifications, results, admit cards and answer keys, together with solved previous year papers, mock tests, chapter-wise MCQs and daily current affairs in English, Hindi and Gujarati.' },
+  { q: `What is ${SITE.name}?`, a: `${SITE.name} publishes the latest government job notifications, results, admit cards and answer keys, together with solved previous year papers, mock tests, chapter-wise MCQs and daily current affairs in English, Hindi and Gujarati.` },
   { q: 'Are previous year papers on SRO free?', a: 'Yes. Every previous year paper, its solutions, Practice mode and Real exam mode are free. SRO Jeet adds full step-by-step solutions, All-India rank and PYQ timed tests for ₹349 a year; mock test series are sold per exam.' },
   { q: 'How do I get job alerts?', a: 'Join the SRO Telegram channel. New central and state notifications, results and answer keys are posted the day they are released.' },
 ];
@@ -54,7 +54,7 @@ export default async function Home() {
 
   return (
     <div className="wrap home">
-      <h1 className="sr-only">SarkariResultOut – Sarkari Result, Latest Govt Jobs, Admit Card, Answer Key and Previous Year Papers</h1>
+      <h1 className="sr-only">{SITE.name} – Sarkari Result, Latest Govt Jobs, Admit Card, Answer Key and Previous Year Papers</h1>
 
       {/* 1 · search + quick actions */}
       <section className="home-top" aria-label="Search and quick links">
@@ -279,12 +279,12 @@ export default async function Home() {
       </section>
 
       <section className="section card pad-lg faq" aria-labelledby="hfaq-h">
-        <h2 id="hfaq-h" className="row" style={{ gap: 10 }}><I3D name="chat" size={30} /> About SarkariResultOut</h2>
+        <h2 id="hfaq-h" className="row" style={{ gap: 10 }}><I3D name="chat" size={30} /> About {SITE.name}</h2>
         {FAQS.map((f) => (<details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}
       </section>
 
       <JsonLd data={graph(
-        { '@type': 'WebPage', '@id': `${SITE.url}/#webpage`, url: `${SITE.url}/`, name: 'SarkariResultOut', dateModified: asOf, isPartOf: { '@id': `${SITE.url}/#website` } },
+        { '@type': 'WebPage', '@id': `${SITE.url}/#webpage`, url: `${SITE.url}/`, name: SITE.name, dateModified: asOf, isPartOf: { '@id': `${SITE.url}/#website` } },
         itemListLd(board.jobs.slice(0, 8).map((p) => ({ name: p.t, path: p.u }))),
         faqLd(FAQS),
       )} />
