@@ -16,6 +16,7 @@ import type { User } from '@/lib/api';
 import { ICrown } from './Icons';
 import { applyOwned, watchOwned } from './owned';
 import { captureSource } from '@/lib/attrib';
+import { track } from '@/lib/track';
 
 /** item = one mock test sold on its own ([data-checkout="mock"] [data-paper="exam/paper"] [data-price] [data-title]). */
 export type MockItem = { key: string; title: string; price: number; exam: string; examShort: string };
@@ -91,6 +92,7 @@ export default function AccountHost() {
       if (!el) return;
       e.preventDefault();
       const pack = el.dataset.checkout === 'jeet-exam' && el.dataset.exam ? packFor(el.dataset.exam) : undefined; // exams sold as a pack are not in Jeet Exam
+      if (el.dataset.checkout !== undefined) track('checkout_open', el.dataset.bundle || el.dataset.paper || el.dataset.checkout || ''); else track('login_view');
       if ((el.dataset.checkout === 'bundle' && el.dataset.bundle) || pack) {
         setSheet({ kind: 'checkout', plan: 'bundle', bundle: pack ? pack.id : el.dataset.bundle!, direct: el.dataset.direct !== '0' || !!pack });
       } else if (el.dataset.checkout === 'mock' && el.dataset.paper) {

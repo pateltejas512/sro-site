@@ -1,0 +1,22 @@
+'use client';
+// Steps of the buying journey, for the admin funnel (sro-api SRO_Events): test_start, test_submit, paywall,
+// login_view, checkout_open, pay_open, pay_fail. Only the step, a random visitor id, the source label and the item
+// are sent. Each step is counted once per page view.
+import { orderSource } from './attrib';
+
+const once = new Set<string>();
+const anon = () => {
+  try {
+    let a = localStorage.getItem('sro:anon');
+    if (!a) { a = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('sro:anon', a); }
+    return a;
+  } catch { return ''; }
+};
+
+export function track(e: 'test_start' | 'test_submit' | 'paywall' | 'login_view' | 'checkout_open' | 'pay_open' | 'pay_fail', item = '') {
+  if (typeof window === 'undefined') return;
+  const k = `${e}|${item}|${location.pathname}`;
+  if (once.has(k)) return;
+  once.add(k);
+  import('./api').then(({ trackEvent }) => trackEvent(e, anon(), orderSource(), item || location.pathname)).catch(() => {});
+}

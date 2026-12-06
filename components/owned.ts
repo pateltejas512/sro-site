@@ -34,14 +34,36 @@ function panel(kind: string, until: string, href: string, compact: boolean, labe
   return p;
 }
 
+/**
+ * A student who lands on a single question page straight from a search engine sees that one question's answer
+ * (the page Google showed them), like a free sample. Moving on inside the site does not unlock anything else.
+ * Returns the question id (data-q) to open, or ''.
+ */
+let giftMemo: string | null = null;
+function searchGift(): string {
+  if (giftMemo !== null) return giftMemo;
+  giftMemo = '';
+  try {
+    if (!/\/question\//.test(location.pathname)) return giftMemo;
+    const key = `sro:gift:${location.pathname}`;
+    const fromSearch = /(^|\.)(google|bing|duckduckgo|yahoo)\.[a-z.]+$/i.test(document.referrer ? new URL(document.referrer).hostname : '');
+    if (fromSearch) sessionStorage.setItem(key, '1');
+    if (!sessionStorage.getItem(key)) return giftMemo;
+    const card = document.querySelector<HTMLElement>('article[data-lock][data-q]');
+    giftMemo = card?.dataset.q || '';
+  } catch { giftMemo = ''; }
+  return giftMemo;
+}
+
 export function applyOwned(a: Access | null) {
   if (typeof document === 'undefined') return;
   const signed = !!a?.signedIn;
   document.documentElement.classList.toggle('is-signed', signed);
   // 0. locked PYQ cards (QuestionCard data-lock="exam"): answers and solutions show for owners only
   let changed = false;
+  const gift = searchGift();
   document.querySelectorAll<HTMLElement>('article[data-lock]').forEach((c) => {
-    const own = !!ownedUntil(a, 'pyq', c.dataset.lock || '');
+    const own = !!ownedUntil(a, 'pyq', c.dataset.lock || '') || (!!gift && c.dataset.q === gift);
     if (c.classList.contains('is-own') !== own) { c.classList.toggle('is-own', own); changed = true; }
   });
   if (changed) window.dispatchEvent(new Event('sro:owned'));

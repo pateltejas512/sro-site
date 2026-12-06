@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { markActive, touchRecent, toggleBookmark, bookmarks, toast, revision, recordRevision } from '@/lib/local';
 import { applyLang, getLang } from '@/lib/langPref';
 import { allowAnswer } from '@/lib/meter';
+import { track } from '@/lib/track';
 
 /**
  * Progressive enhancement for server-rendered question cards (~2 KB):
@@ -73,6 +74,7 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       const id = card.dataset.q!;
       const reviseNow = card.dataset.revise === '1';
       if (saved[id] && !reviseNow) return; // first attempt counts, like the exam
+      track('test_start', 'practice');
       if (!saved[id] && !allowAnswer(id, card.classList.contains('is-own'))) return; // free answers used up → sign in / SRO Jeet
       saved[id] = opt.dataset.k!;
       try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}

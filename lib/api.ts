@@ -171,12 +171,12 @@ export async function pyqSolution(exam: string, key: string): Promise<PyqSol | n
   } catch { return null; }
 }
 
-export async function checkCoupon(code: string, plan: PlanId): Promise<{ ok: boolean; off: number; message: string }> {
+export async function checkCoupon(code: string, plan: PlanId | 'mock' | 'bundle', exam?: string): Promise<{ ok: boolean; off: number; message: string }> {
   if (DEMO) {
     await wait(300);
     return code.trim().toUpperCase() === 'JEET50' ? { ok: true, off: plan === 'jeet-mo' ? 10 : 50, message: 'JEET50 applied' } : { ok: false, off: 0, message: 'This coupon is not valid' };
   }
-  return call('/coupon', { code, plan });
+  return call('/coupon', { code, plan, exam });
 }
 
 /** plan 'mock' = one mock test (exam = "exam/paper"); plan 'bundle' = a batch (exam = batch id). Both priced on the server by SRO Studio. */
@@ -269,4 +269,13 @@ export async function affWithdraw(): Promise<AffMe> {
 export function affClick(code: string, item: string) {
   if (DEMO) return Promise.resolve();
   return call('/aff/click', { code, item }).catch(() => {});
+}
+
+/** A coupon from an offer link (?coupon=CODE), kept 7 days and filled in at checkout. */
+export const linkCoupon = (): string => { try { const x = JSON.parse(localStorage.getItem('sro:coupon') || 'null') as { c: string; t: number } | null; return x && Date.now() - x.t < 7 * 864e5 ? x.c : ''; } catch { return ''; } };
+
+/** Buying-journey step (lib/track.ts). Never throws, never blocks the page. */
+export function trackEvent(e: string, anon: string, src: string, item: string) {
+  if (DEMO) return Promise.resolve();
+  return call('/track', { e, anon, src, item }).catch(() => {});
 }

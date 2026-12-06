@@ -1,3 +1,4 @@
+import { track } from './track';
 // Free answers meter (practice mode on paper, chapter and topic pages):
 //   not signed in → 5 answers, then "sign in" (free);
 //   signed in     → 10 more answers, then the SRO Jeet offer.
@@ -39,6 +40,7 @@ export function allowAnswer(id: string, owned: boolean): boolean {
   const signed = isSigned();
   const limit = signed ? FREE_SIGNED : FREE_GUEST;
   if (seen.length >= limit) {
+    track('paywall', signed ? 'signed' : 'guest');
     if (!signed) open('data-login', `You have seen ${FREE_GUEST} free answers. Sign in free to see ${FREE_SIGNED - FREE_GUEST} more.`);
     else open('data-checkout', 'jeet-yr');
     return false;

@@ -5,6 +5,7 @@ import { logAttempt, markActive, touchRecent } from '@/lib/local';
 import { asset } from './I3D';
 import Md, { Inline, Stem } from './Md';
 import * as api from '@/lib/api';
+import { track } from '@/lib/track';
 
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
@@ -127,7 +128,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
   const pick = (k: K) => setS((p) => ({ ...p, ans: { ...p.ans, [q.id]: k } }));
   const clear = () => setS((p) => { const a = { ...p.ans }; delete a[q.id]; return { ...p, ans: a }; });
   const markNext = () => { setS((p) => ({ ...p, mark: { ...p.mark, [q.id]: !p.mark[q.id] } })); go(s.cur + 1); };
-  const submit = () => { setConfirm(false); setS((p) => ({ ...p, stage: 'result' })); };
+  const submit = () => { setConfirm(false); track('test_submit'); setS((p) => ({ ...p, stage: 'result' })); };
   const restart = () => { try { localStorage.removeItem(storeKey); } catch {} logged.current = false; setS(fresh()); setReady(false); setFilter('all'); setTab('overview'); };
 
   useEffect(() => {
@@ -221,7 +222,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           )}
           <label className="check-line"><input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} /><span>I have read the instructions and I am ready.</span></label>
           <div className="row">
-            <button className="btn btn-primary btn-lg" disabled={!ready && !resumable} onClick={() => setS((p) => ({ ...p, stage: 'test' }))}>{resumable ? `Resume (${fmt(s.left)} left)` : 'Start test'}</button>
+            <button className="btn btn-primary btn-lg" disabled={!ready && !resumable} onClick={() => { track('test_start', 'test'); setS((p) => ({ ...p, stage: 'test' })); }}>{resumable ? `Resume (${fmt(s.left)} left)` : 'Start test'}</button>
             {resumable && <button className="btn btn-ghost" onClick={restart}>Start over</button>}
             <a className="btn btn-ghost" href={paper.paperUrl}>{paper.backLabel ?? 'Back to practice'}</a>
           </div>

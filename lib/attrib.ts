@@ -17,6 +17,8 @@ export function captureSource() {
   try {
     const q = new URLSearchParams(location.search);
     const ref = (q.get('ref') || '').toUpperCase();
+    const cpn = (q.get('coupon') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
+    if (cpn) write('sro:coupon', { c: cpn, t: Date.now() }); // offer links: ?coupon=DIWALI30
     const host = (() => { try { return document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch { return ''; } })();
     const internal = host && host === location.hostname.replace(/^www\./, '');
     const utm = q.get('utm_source') || '';

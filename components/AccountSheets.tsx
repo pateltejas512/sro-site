@@ -2,6 +2,7 @@
 // One-tap Jeet checkout + sign-in UI. Loaded only when someone taps a [data-checkout] / [data-login]
 // element (see components/Account.tsx), so it adds 0 KB to the first page load.
 import { SITE } from '@/lib/site';
+import { track } from '@/lib/track';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { JEET_PLANS, planById, saving, LAUNCH_COUPON, type PlanId } from '@/lib/plans';
 import { useUser, active, type Sheet, type MockItem } from './Account';
@@ -96,8 +97,8 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
   const [planId, setPlanId] = useState<PlanId | 'mock'>(initial === 'mock' && !item ? 'jeet-exam' : initial === 'jeet-exam' && !item ? 'jeet-exam' : initial);
   const stats = useState(libStats)[0];
   const [phone, setPhone] = useState(user?.phone || '');
-  const [coupon, setCoupon] = useState('');
-  const [couponOpen, setCouponOpen] = useState(false);
+  const [coupon, setCoupon] = useState(() => api.linkCoupon());
+  const [couponOpen, setCouponOpen] = useState(() => !!api.linkCoupon());
   const [off, setOff] = useState(0);
   const [cMsg, setCMsg] = useState('');
   const [step, setStep] = useState<Step>('form');
@@ -138,8 +139,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
   async function applyCoupon(code: string) {
     if (!code.trim()) return;
     try {
-      if (planId === 'mock') return;
-      const r = await api.checkCoupon(code, planId);
+      const r = await api.checkCoupon(code, isMock ? 'mock' : planId, isMock ? item!.key : undefined);
       setOff(r.ok ? r.off : 0); setCMsg(r.message);
     } catch (e) { setCMsg((e as Error).message); }
   }
@@ -150,7 +150,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
     if (phone ? !api.validPhone(phone) : !user) { setErr('Enter a valid 10-digit mobile number.'); phoneRef.current?.focus(); return; }
     setStep('paying');
     try {
-      const order = await api.createOrder(planId, phone, off ? coupon : undefined, api.refCode(), isMock ? item!.key : planId === 'jeet-exam' ? exam : undefined, plan.price);
+      const order = await api.createOrder(planId, phone, off || (direct && coupon) ? coupon : undefined, api.refCode(), isMock ? item!.key : planId === 'jeet-exam' ? exam : undefined, plan.price);
       if (api.DEMO) {
         const u = await api.demoActivate(planId === 'mock' ? 'jeet-exam' : planId, phone);
         if (!user) { setStep('otp'); return; }
@@ -174,7 +174,8 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
           } catch (e) { setErr((e as Error).message + ' Your money is safe — SRO Jeet will activate within 2 minutes.'); setStep('form'); }
         },
       });
-      rzp.on('payment.failed', (r) => { setErr(r.error?.description || 'Payment failed. No money was taken.'); setStep('form'); });
+      rzp.on('payment.failed', (r) => { track('pay_fail', order.orderId); setErr(r.error?.description || 'Payment failed. No money was taken.'); setStep('form'); });
+      track('pay_open', order.orderId);
       rzp.open();
     } catch (e) { setErr((e as Error).message); setStep('form'); }
   }
@@ -263,7 +264,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
         </span>
       </label>}
 
-      {isMock ? null : couponOpen ? (
+      {couponOpen || isMock ? (
         <div className="fld">
           <span>Coupon</span>
           <span className="fld-in"><input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase().slice(0, 16))} placeholder={LAUNCH_COUPON} autoCapitalize="characters" /><button type="button" className="btn btn-soft btn-sm" onClick={() => applyCoupon(coupon)}>Apply</button></span>
@@ -313,6 +314,16 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
   const cfg = useConfig();
   const b = choices.find((x) => x.id === id) || initial;
   const needSignIn = !user && !api.DEMO && cfg !== null; // a batch always unlocks on a Google account
+  const [coupon, setCoupon] = useState(() => api.linkCoupon());
+  const [cOpen, setCOpen] = useState(() => !!api.linkCoupon());
+  const [off, setOff] = useState(0);
+  const [cMsg, setCMsg] = useState('');
+  const applyCoupon = async (code: string) => {
+    if (!code.trim()) return;
+    try { const r = await api.checkCoupon(code, 'bundle', b.id); setOff(r.ok ? r.off : 0); setCMsg(r.message); } catch (e) { setCMsg((e as Error).message); }
+  };
+  useEffect(() => { setOff(0); setCMsg(''); if (coupon) applyCoupon(coupon); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toPay = Math.max(1, b.price - off);
   const onSignedIn = useCallback(() => setErr(''), []);
   const onGErr = useCallback((m: string) => setErr(m), []);
   const autoPaid = useRef(false);
@@ -327,7 +338,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
     if (phone && !api.validPhone(phone)) { setErr('Enter a valid 10-digit mobile number, or leave it empty.'); return; }
     setStep('paying');
     try {
-      const order = await api.createOrder('bundle', phone, undefined, undefined, b.id, b.price);
+      const order = await api.createOrder('bundle', phone, off || (direct && coupon) ? coupon : undefined, api.refCode(), b.id, b.price);
       if (api.DEMO) { setStep('done'); return; }
       if (!(await api.loadRazorpay())) throw new Error('Could not open payment. Check your internet and try again.');
       const RZP = (window as unknown as { Razorpay: new (o: unknown) => { open(): void; on(ev: string, f: (r: { error?: { description?: string } }) => void): void } }).Razorpay;
@@ -343,7 +354,8 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
           catch (e) { setErr((e as Error).message + ' Your money is safe — the batch unlocks on your account within 2 minutes.'); setStep('form'); }
         },
       });
-      rzp.on('payment.failed', (r) => { setErr(r.error?.description || 'Payment failed. No money was taken.'); setStep('form'); });
+      rzp.on('payment.failed', (r) => { track('pay_fail', order.orderId); setErr(r.error?.description || 'Payment failed. No money was taken.'); setStep('form'); });
+      track('pay_open', order.orderId);
       rzp.open();
     } catch (e) {
       const m = (e as Error).message;
@@ -388,8 +400,16 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
       <div className="sum">
         <div className="row between"><span>{b.short}</span><span>₹{b.price}{b.was ? <s className="muted"> ₹{b.was}</s> : null}</span></div>
         {b.was ? <div className="row between ok"><span>You save</span><span>₹{b.was - b.price}</span></div> : null}
-        <div className="row between tot"><span>To pay</span><span>₹{b.price}</span></div>
+        {off ? <div className="row between ok"><span>Coupon {coupon}</span><span>−₹{off}</span></div> : null}
+        <div className="row between tot"><span>To pay</span><span>₹{toPay}</span></div>
       </div>
+      {cOpen ? (
+        <div className="fld">
+          <span>Coupon</span>
+          <span className="fld-in"><input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16))} autoCapitalize="characters" aria-label="Coupon code" /><button type="button" className="btn btn-soft btn-sm" onClick={() => applyCoupon(coupon)}>Apply</button></span>
+          {cMsg && <small className={off ? 'ok' : 'no'}>{cMsg}{off ? ` · ₹${off} off` : ''}</small>}
+        </div>
+      ) : <button type="button" className="link-btn" onClick={() => setCOpen(true)}>Have a coupon?</button>}
       {err && <p className="err" role="alert">{err}</p>}
       {needSignIn ? (
         <div className="pay-signin">
@@ -398,7 +418,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
         </div>
       ) : (
         <button type="button" className="btn btn-primary btn-block btn-lg pay" onClick={pay} disabled={step === 'paying' || (!user && !api.DEMO)}>
-          {step === 'paying' ? <span className="spin" aria-hidden="true" /> : <IZap />} {step === 'paying' ? 'Opening payment…' : `Pay ₹${b.price} with UPI`}
+          {step === 'paying' ? <span className="spin" aria-hidden="true" /> : <IZap />} {step === 'paying' ? 'Opening payment…' : `Pay ₹${toPay} with UPI`}
         </button>
       )}
       <div className="upi-row" aria-label="Pay with Google Pay, PhonePe, Paytm, BHIM, cards or net banking">
