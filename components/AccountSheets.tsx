@@ -1,6 +1,7 @@
 'use client';
 // One-tap Jeet checkout + sign-in UI. Loaded only when someone taps a [data-checkout] / [data-login]
 // element (see components/Account.tsx), so it adds 0 KB to the first page load.
+import { SITE } from '@/lib/site';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PLANS, planById, LAUNCH_COUPON, type PlanId } from '@/lib/plans';
 import { useUser, active, type Sheet, type MockItem } from './Account';
@@ -157,7 +158,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
       const RZP = (window as unknown as { Razorpay: new (o: unknown) => { open(): void; on(ev: string, f: (r: { error?: { description?: string } }) => void): void } }).Razorpay;
       const rzp = new RZP({
         key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
-        name: 'SarkariResultOut', description: `${plan.name} · ${plan.per}`, image: '/icon.svg',
+        name: SITE.name, description: `${plan.name} · ${plan.per}`, image: '/icon.svg',
         prefill: { ...(phone ? { contact: '+91' + api.cleanPhone(phone) } : {}), email: user?.email, name: user?.name },
         readonly: { contact: !!phone }, remember_customer: true, theme: { color: '#c9480f' },
         config: { display: { blocks: { upi: { name: 'Pay with any UPI app', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: true } } },
@@ -310,7 +311,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
       const RZP = (window as unknown as { Razorpay: new (o: unknown) => { open(): void; on(ev: string, f: (r: { error?: { description?: string } }) => void): void } }).Razorpay;
       const rzp = new RZP({
         key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
-        name: 'SarkariResultOut', description: b.short, image: '/icon.svg',
+        name: SITE.name, description: b.short, image: '/icon.svg',
         prefill: { ...(phone ? { contact: '+91' + api.cleanPhone(phone) } : {}), email: user?.email, name: user?.name },
         readonly: { contact: !!phone }, remember_customer: true, theme: { color: '#c9480f' },
         config: { display: { blocks: { upi: { name: 'Pay with any UPI app', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: true } } },

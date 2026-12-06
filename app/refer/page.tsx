@@ -1,9 +1,10 @@
+import { SITE } from '@/lib/site';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import I3D from '@/components/I3D';
 import ReferCard from '@/components/ReferCard';
 import { meta } from '@/lib/seo';
 
-export const metadata = { ...meta({ title: 'Refer & Earn – Invite 3 Friends, Get 1 Month of SRO Jeet Free', description: 'Share your SarkariResultOut invite link. When 3 friends sign up you get one month of SRO Jeet free, and every friend gets ₹50 off.', path: '/refer/' }), robots: { index: false, follow: true } };
+export const metadata = { ...meta({ title: 'Refer & Earn – Invite 3 Friends, Get 1 Month of SRO Jeet Free', description: `Share your ${SITE.name} invite link. When 3 friends sign up you get one month of SRO Jeet free, and every friend gets ₹50 off.`, path: '/refer/' }), robots: { index: false, follow: true } };
 
 export default function ReferPage() {
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Refer & earn', path: '/refer/' }];

@@ -643,9 +643,7 @@ a.pal:hover { border-color: var(--brand); color: var(--brand-600); }
 @media print {
   @page {
     size: A4; margin: 16mm 12mm 16mm;
-    @top-left { content: 'SarkariResultOut'; font: 700 9pt system-ui, sans-serif; color: #c9480f; }
-    @top-right { content: 'sarkariresultout.com · Free PDF'; font: 500 8pt system-ui, sans-serif; color: #64748b; }
-    @bottom-left { content: 'Practise online with answers & All-India rank: sarkariresultout.com'; font: 500 7.5pt system-ui, sans-serif; color: #64748b; }
+    /* @top-left, @top-right, @bottom-left (brand + domain) are written by app/layout.tsx from lib/site.ts */
     @bottom-right { content: 'Page ' counter(page) ' of ' counter(pages); font: 600 7.5pt system-ui, sans-serif; color: #0f172a; }
   }
   html, body { background: #fff !important; color: #0f172a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

@@ -1,4 +1,5 @@
 'use client';
+import { SITE } from '@/lib/site';
 import { useEffect, useState } from 'react';
 import * as api from '@/lib/api';
 import type { User } from '@/lib/api';
@@ -25,8 +26,8 @@ export default function ReferCard() {
       </div>
     );
   }
-  const link = `https://sarkariresultout.com/?ref=${user.refCode}`;
-  const msg = `I'm preparing for govt exams on SarkariResultOut — free PYQs, mock tests and All-India rank. Join with my link and get ₹50 off Jeet:`;
+  const link = `${SITE.url}/?ref=${user.refCode}`;
+  const msg = `I'm preparing for govt exams on ${SITE.name} — free PYQs, mock tests and All-India rank. Join with my link and get ₹50 off Jeet:`;
   return (
     <div className="card pad-lg refer-card">
       <h2>Your invite link</h2>
@@ -35,7 +36,7 @@ export default function ReferCard() {
       <div className="grid g3" style={{ gap: 8 }}>
         <button type="button" className="btn btn-wa" onClick={() => shareWa(msg, '/')}><IWhatsApp /> WhatsApp</button>
         <a className="btn btn-tg" href={`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(msg)}`} rel="noopener"><ITelegram /> Telegram</a>
-        <button type="button" className="btn btn-ghost" onClick={() => (navigator.share ? navigator.share({ title: 'SarkariResultOut', text: msg, url: link }).catch(() => {}) : (navigator.clipboard?.writeText(`${msg} ${link}`), toast('Message copied')))}><IShare /> More</button>
+        <button type="button" className="btn btn-ghost" onClick={() => (navigator.share ? navigator.share({ title: SITE.name, text: msg, url: link }).catch(() => {}) : (navigator.clipboard?.writeText(`${msg} ${link}`), toast('Message copied')))}><IShare /> More</button>
       </div>
     </div>
   );

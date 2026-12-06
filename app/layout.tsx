@@ -16,12 +16,12 @@ const jakarta = localFont({ src: './fonts/jakarta-latin.woff2', weight: '200 800
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: 'Previous Year Question Papers with Solutions – SarkariResultOut', template: '%s | SRO' },
+  title: { default: `Previous Year Question Papers with Solutions – ${SITE.name}`, template: `%s | ${SITE.short}` },
   description: 'Solved previous year question papers, mock tests with All-India rank, chapter-wise MCQs and daily current affairs for every government exam, in English, Hindi and Gujarati.',
   applicationName: SITE.name,
   manifest: '/manifest.webmanifest',
   formatDetection: { telephone: false },
-  appleWebApp: { capable: true, title: 'SRO', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: SITE.short, statusBarStyle: 'black-translucent' },
   verification: { google: '4iduGzGWjSWU_cB8YaAxH1W7fUqe3MbA6Lt8iz052rs' },
 };
 
@@ -42,6 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Questions are stored in Gujarati / Hindi / English exactly as set in the exam: never let the browser
             (Chrome / Google Translate) machine-translate them — a translated option can change the meaning. */}
         <meta name="google" content="notranslate" />
+        {/* Printed / saved-PDF page header and footer (brand + domain from lib/site.ts). */}
+        <style dangerouslySetInnerHTML={{ __html: `@media print{@page{@top-left{content:'${SITE.name}';font:700 9pt system-ui,sans-serif;color:#c9480f}@top-right{content:'${SITE.host} · Free PDF';font:500 8pt system-ui,sans-serif;color:#64748b}@bottom-left{content:'Practise online with answers & All-India rank: ${SITE.host}';font:500 7.5pt system-ui,sans-serif;color:#64748b}}}` }} />
         {/* Saved theme before first paint (no flash). */}
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('sro:theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}" }} />
       </head>

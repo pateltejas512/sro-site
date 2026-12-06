@@ -1,9 +1,10 @@
+import { SITE } from '@/lib/site';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import I3D from '@/components/I3D';
 import Revision from '@/components/Revision';
 import { meta } from '@/lib/seo';
 
-export const metadata = meta({ title: 'My Revision – Mistakes that come back until you master them', description: 'Every question you get wrong is saved and brought back after 1, 3, 7, 15 and 30 days until you answer it right. Free on SarkariResultOut.', path: '/revise/', noindex: true });
+export const metadata = meta({ title: 'My Revision – Mistakes that come back until you master them', description: `Every question you get wrong is saved and brought back after 1, 3, 7, 15 and 30 days until you answer it right. Free on ${SITE.name}.`, path: '/revise/', noindex: true });
 
 export default function RevisePage() {
   return (

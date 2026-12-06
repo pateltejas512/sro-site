@@ -3,7 +3,7 @@ import JsonLd from '@/components/JsonLd';
 import I3D from '@/components/I3D';
 import DailyQuiz from '@/components/DailyQuiz';
 import { ITelegram } from '@/components/Icons';
-import { SITE } from '@/lib/data';
+import { SITE } from '@/lib/site';
 import { meta, graph, breadcrumbLd, faqLd } from '@/lib/seo';
 
 export const metadata = meta({
@@ -14,7 +14,7 @@ export const metadata = meta({
 
 const FAQS = [
   { q: 'When does the new daily quiz open?', a: 'A new set of 10 questions opens every day at midnight; the Telegram reminder goes out at 7 AM. Every student plays the same questions on the same day.' },
-  { q: 'Are the questions from real exams?', a: 'Yes. Each question comes from a previous year paper on SarkariResultOut, with the verified answer and a link to the full solution.' },
+  { q: 'Are the questions from real exams?', a: `Yes. Each question comes from a previous year paper on ${SITE.name}, with the verified answer and a link to the full solution.` },
   { q: 'Is the daily quiz free?', a: 'Yes, always. SRO Jeet members also see their All-India rank for the day.' },
 ];
 

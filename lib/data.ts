@@ -10,13 +10,8 @@ import { chapterOf, chapterSlug, getSubject, type Chapter } from './taxonomy';
 import { isLockedPaper, lockOf } from './locks';
 export { slugify, plain };
 
-export const SITE = {
-  name: 'SarkariResultOut',
-  short: 'SRO',
-  url: 'https://sarkariresultout.com',
-  telegram: 'https://t.me/nataregistration',
-  updated: '2026-10-23',
-};
+export { SITE } from './site';
+import { SITE } from './site';
 
 import { LANG_INFO, LANGS, LIVE_LANGS } from './langs';
 export { LANGS, LIVE_LANGS };
