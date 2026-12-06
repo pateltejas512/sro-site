@@ -25,12 +25,28 @@ Options -Indexes
   AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json application/xml image/svg+xml application/manifest+json
 </IfModule>
 
+# Hardening: block files that must never be downloaded, XML-RPC (password-guessing target; the site does not
+# use the WordPress app or Jetpack) and ?author=N username look-ups. /author/<name>/ pages keep working.
+<FilesMatch "(^\.|wp-config\.php|readme\.html|license\.txt|debug\.log|\.(sql|bak|old|orig|swp)$)">
+  Require all denied
+</FilesMatch>
+<Files "xmlrpc.php">
+  Require all denied
+</Files>
+<IfModule mod_rewrite.c>
+  RewriteCond %{REQUEST_URI} !^/wp-admin [NC]
+  RewriteCond %{QUERY_STRING} (^|&)author=\d+ [NC]
+  RewriteRule ^ - [F,L]
+</IfModule>
+
 # Security headers for the whole site.
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # HTTPS only for 1 year (the whole site is on HTTPS; no preload, so it can still be undone).
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
   # Platform HTML: browsers always re-check (max-age=0); the Hostinger CDN keeps a copy for 15 min (s-maxage). Flush the CDN after each release.
   <FilesMatch "\.html$">
     Header set Cache-Control "public, max-age=0, s-maxage=900, stale-while-revalidate=86400"

@@ -17,7 +17,7 @@ const rs = (n: number) => '₹' + n.toLocaleString('en-IN');
 const mins = (s: number) => `${Math.round(s / 60)} min`;
 const daysLeft = (d?: string | null) => (d ? Math.ceil((new Date(d + 'T23:59:59').getTime() - Date.now()) / 864e5) : 0);
 
-export default function StudyHub({ index, exams }: { index: Record<string, PaperRef>; exams: ExamRef[] }) {
+export default function StudyHub({ index, exams, topics = {} }: { index: Record<string, PaperRef>; exams: ExamRef[]; topics?: Record<string, string> }) {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [acc, setAcc] = useState<Access | null>(null);
   const [prog, setProg] = useState<Progress | null>(null);
@@ -108,6 +108,33 @@ export default function StudyHub({ index, exams }: { index: Record<string, Paper
       </section>
 
       {/* library */}
+      {/* topics to work on (server: weakest topics weighted by how often they come) */}
+      {prog?.weak && prog.weak.length > 0 && (
+        <section aria-labelledby="weak-h" className="rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)]">
+          <h2 id="weak-h" className="m-0 text-[1.08rem] font-bold md:text-[1.15rem]">Topics to work on</h2>
+          <p className="m-0 mt-1 text-[0.85rem] text-muted">From your recent tests: where you lose the most marks.</p>
+          <ul className="m-0 mt-3 grid list-none gap-3 p-0 md:grid-cols-2">
+            {prog.weak.map((w) => {
+              const pct = w.accuracy ?? 0;
+              const href = topics[w.topic.toLowerCase()];
+              return (
+                <li key={w.topic} className="rounded-2xl border border-line p-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <b className="min-w-0 truncate">{w.topic}</b>
+                    <span className={`shrink-0 text-[0.85rem] font-bold ${pct < 50 ? 'text-[#b42318]' : 'text-[#a15c00]'}`}>{w.accuracy === null ? 'Skipped' : `${pct}% right`}</span>
+                  </div>
+                  <span aria-hidden="true" className="mt-2 block h-2 overflow-hidden rounded-full bg-[#eef0f6]"><span className={`block h-full rounded-full ${pct < 50 ? 'bg-[#e04f3a]' : 'bg-[#f2a516]'}`} style={{ width: `${Math.max(4, pct)}%` }} /></span>
+                  <div className="mt-2 flex items-center justify-between gap-3 text-[0.8rem] text-muted">
+                    <span>{w.right}/{w.seen} right · {w.lost} marks lost</span>
+                    {href && <a href={href} className="shrink-0 font-bold text-ink">Practise</a>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       <section aria-labelledby="lib-h">
         <h2 id="lib-h" className="m-0 text-[1.2rem] font-bold">My library</h2>
         {owned.length ? (

@@ -286,11 +286,16 @@ export function trackEvent(e: string, anon: string, src: string, item: string) {
 
 /* ---------- My study (sro-api /me/progress): every paper this student took, rank and overall numbers ---------- */
 export interface PaperProgress { key: string; attempts: number; best: number | null; first: number | null; last: string; lastScore: number; correct: number; wrong: number; seconds: number; rank?: number; of?: number; percentile?: number }
-export interface Progress { papers: PaperProgress[]; stats: { tests: number; papers: number; questions: number; accuracy: number | null; days: number; streak: number } }
+export interface WeakTopic { topic: string; seen: number; answered: number; right: number; accuracy: number | null; lost: number }
+export interface Progress { weak?: WeakTopic[]; papers: PaperProgress[]; stats: { tests: number; papers: number; questions: number; accuracy: number | null; days: number; streak: number } }
 export async function myProgress(): Promise<Progress | null> {
   if (DEMO) {
     await wait(250);
-    return { papers: [
+    return { weak: [
+      { topic: 'Simplification', seen: 18, answered: 15, right: 6, accuracy: 40, lost: 11.3 },
+      { topic: 'Indian Polity', seen: 14, answered: 9, right: 4, accuracy: 44, lost: 7.3 },
+      { topic: 'Gujarati Grammar', seen: 22, answered: 20, right: 13, accuracy: 65, lost: 8.8 },
+    ], papers: [
       { key: 'gsssb-cce/2024-05-08-shift-4', attempts: 2, best: 96.5, first: 88, last: '2026-12-05 14:10:00', lastScore: 96.5, correct: 104, wrong: 18, seconds: 3300, rank: 37, of: 1240, percentile: 97.1 },
       { key: 'guvnl-vidyut-sahayak-je/2024-second-tier-electrical', attempts: 1, best: 61, first: 61, last: '2026-12-02 09:30:00', lastScore: 61, correct: 66, wrong: 20, seconds: 5100, rank: 210, of: 860, percentile: 75.7 },
     ], stats: { tests: 3, papers: 2, questions: 208, accuracy: 82, days: 6, streak: 2 } };
