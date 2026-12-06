@@ -26,7 +26,7 @@ export function generateMetadata({ params }: { params: { exam: string } }) {
   return meta({ title: titles.exam(e, Math.min(...years), Math.max(...years)), description: e.seoDescription || `${e.description} Updated ${formatDate(SITE.updated)}.`, path: examUrl(e) });
 }
 
-const BAR = ['#172368'];
+const BAR = ['#2f3bdb', '#f28a1a', '#0a7a4f', '#d42a45', '#6a35e8', '#0b6fa8', '#c25e00', '#4a5170'];
 const Lock = ({ s = 14 }: { s?: number }) => <svg aria-hidden="true" viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>;
 const Play = () => <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>;
 const Fact = ({ children }: { children: ReactNode }) => <span className="inline-flex items-center gap-1 whitespace-nowrap">{children}</span>;
@@ -87,7 +87,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
               </>
             ) : (
               <>
-                <button type="button" {...unlockAttrs(e.slug, `${paperUrl(p)}test/`)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#f29a1f] px-3.5 text-[0.88rem] font-bold text-[#2b1600] hover:brightness-105"><Lock /> Unlock</button>
+                <button type="button" {...unlockAttrs(e.slug, `${paperUrl(p)}test/`)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffb21a] px-3.5 text-[0.88rem] font-bold text-[#2b1600] shadow-[0_6px_14px_-6px_rgba(242,138,26,.7)] hover:brightness-105"><Lock /> Unlock</button>
                 <Link href={paperUrl(p)} className="inline-flex min-h-10 items-center rounded-xl bg-[#f2f3f8] px-3.5 text-[0.88rem] font-semibold text-text">See questions</Link>
               </>
             )}
@@ -98,13 +98,14 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
   };
 
   const UnlockBanner = ({ compact = false }: { compact?: boolean }) => (
-    <div className={`relative overflow-hidden rounded-[22px] bg-night text-paper ${compact ? 'p-4' : 'p-5 md:p-6'}`} data-own={`pyq:${e.slug}`} data-own-label={`${e.short}`} data-own-variant="compact">
+    <div className={`relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#15226b] via-[#1f3aa8] to-[#2f3bdb] text-paper ${compact ? 'p-4' : 'p-5 md:p-6'}`} data-own={`pyq:${e.slug}`} data-own-label={`${e.short}`} data-own-variant="compact">
+      <div aria-hidden="true" className="absolute -right-10 -top-12 size-44 rounded-full bg-[#f28a1a]/25 blur-2xl" />
       <div className="relative flex items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="m-0 text-[0.8rem] font-semibold text-[#ffd59a]">SRO Jeet · every exam</p>
           <h2 className="m-0 mt-0.5 text-[1.2rem] font-bold leading-tight md:text-[1.45rem]">Unlock all {live.length} {e.short} papers</h2>
-          {!compact && <ul className="m-0 mt-2 grid list-none gap-1 p-0 text-[0.88rem] text-white/80">{o.perks.slice(0, 3).map((x) => <li key={x} className="flex gap-2"><span aria-hidden="true" className="text-[#ffd59a]">✓</span>{x}</li>)}</ul>}
-          <button type="button" {...checkoutAttrs(e.slug)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#f29a1f] px-5 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all papers</button>
+          {!compact && <ul className="m-0 mt-2 grid list-none gap-1 p-0 text-[0.88rem] text-[#dfe3ff]">{o.perks.slice(0, 3).map((x) => <li key={x} className="flex gap-2"><span aria-hidden="true" className="text-[#ffd59a]">✓</span>{x}</li>)}</ul>}
+          <button type="button" {...checkoutAttrs(e.slug)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffc21a] px-5 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all papers</button>
         </div>
         <I3D name="crown2-lg" size={compact ? 72 : 104} className="shrink-0 drop-shadow-xl" />
       </div>
@@ -112,12 +113,13 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
   );
 
   return (
-    <div className="v2 bg-[#f4f5f7] pb-12">
+    <div className="v2 bg-[#f5f6fb] pb-12">
       <div className="mx-auto max-w-[1200px] px-4 pt-3 md:px-6">
         <Breadcrumbs items={crumbs} />
 
         {/* hero */}
         <header className="relative mt-2 overflow-hidden rounded-[26px] bg-paper p-5 shadow-[var(--shadow-lift)] md:p-8">
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#15226b] via-[#2f3bdb] to-[#f28a1a]" />
           <div className="flex items-start gap-4">
             <Logo size={72} />
             <div className="min-w-0 flex-1">
@@ -128,7 +130,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
           <p className="m-0 mt-3 line-clamp-3 max-w-[760px] text-[0.95rem] leading-relaxed text-muted">{e.description}</p>
           <dl className="m-0 mt-4 grid grid-cols-4 gap-2 md:max-w-[620px]">
             {[[live.length, 'papers'], [qs.length.toLocaleString('en-IN'), 'questions'], [years.length > 1 ? `${years.at(-1)}–${String(years[0]).slice(2)}` : years[0], 'years'], [langs.length, langs.length > 1 ? 'languages' : 'language']].map(([v, l]) => (
-              <div key={String(l)} className="rounded-2xl bg-[#f4f5f7] px-2 py-2.5 text-center">
+              <div key={String(l)} className="rounded-2xl bg-[#f5f6fb] px-2 py-2.5 text-center">
                 <dt className="sr-only">{l}</dt>
                 <dd className="m-0 font-[family-name:var(--font-display)] text-[1.25rem] font-bold leading-none text-[#15226b]">{v}</dd>
                 <dd className="m-0 mt-1 text-[0.72rem] text-muted">{l}</dd>
@@ -137,7 +139,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
           </dl>
           <div className="mt-4 flex flex-wrap gap-2">
             {free && <Link href={`${paperUrl(free)}test/`} prefetch={false} rel="nofollow" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-pass px-4 font-bold text-paper hover:brightness-110"><Play /> Attempt free paper</Link>}
-            {locked.length > 0 && <button type="button" {...checkoutAttrs(e.slug)} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#f29a1f] px-4 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all {live.length} papers</button>}
+            {locked.length > 0 && <button type="button" {...checkoutAttrs(e.slug)} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffc21a] px-4 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all {live.length} papers</button>}
           </div>
         </header>
 
@@ -205,7 +207,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
               <section id="pattern" aria-labelledby="pt-h" className="mt-6 scroll-mt-24 rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)] md:p-6">
                 <h2 id="pt-h" className="m-0 text-[1.2rem] font-bold">{e.short} exam pattern</h2>
                 <dl className="m-0 mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
-                  {e.pattern.map((r) => (<div key={r.label} className="rounded-2xl bg-[#f4f5f7] p-3"><dt className="text-[0.75rem] text-muted">{r.label}</dt><dd className="m-0 mt-0.5 font-bold">{r.value}</dd></div>))}
+                  {e.pattern.map((r) => (<div key={r.label} className="rounded-2xl bg-[#f5f6fb] p-3"><dt className="text-[0.75rem] text-muted">{r.label}</dt><dd className="m-0 mt-0.5 font-bold">{r.value}</dd></div>))}
                 </dl>
                 <p className="m-0 mt-3 text-[0.8rem] text-muted">Always confirm with the latest official notification.</p>
               </section>
@@ -248,7 +250,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
                 </ul>
               </div>
             )}
-            <a href={SITE.telegram} className="flex items-center gap-3 rounded-[22px] bg-[#12403a] p-4 text-paper"><I3D name="bell2" size={44} /><span><b className="block">{e.short} alerts on Telegram</b><span className="text-[0.85rem] text-white/80">New shifts, answer keys, cut-offs.</span></span></a>
+            <a href={SITE.telegram} className="flex items-center gap-3 rounded-[22px] bg-gradient-to-r from-[#136fb8] to-[#1f95d6] p-4 text-paper"><I3D name="bell2" size={44} /><span><b className="block">{e.short} alerts on Telegram</b><span className="text-[0.85rem] text-[#e4f4ff]">New shifts, answer keys, cut-offs.</span></span></a>
           </aside>
         </div>
       </div>

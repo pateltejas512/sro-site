@@ -26,10 +26,10 @@ export default async function UpdatesPage() {
   const all = BOARDS.flatMap((b) => (board[b.key] ?? []).slice(0, 5).map((p) => ({ name: p.t, path: p.u })));
 
   return (
-    <div className="v2 bg-[#f4f5f7] pb-12">
+    <div className="v2 bg-[#f5f6fb] pb-12">
       <div className="mx-auto max-w-[1200px] px-4 pt-3 md:px-6">
         <Breadcrumbs items={crumbs} />
-        <header className="relative mt-2 overflow-hidden rounded-[26px] bg-night p-5 text-paper md:flex md:items-center md:p-8">
+        <header className="relative mt-2 overflow-hidden rounded-[26px] bg-gradient-to-br from-[#1d1660] via-[#2f3bdb] to-[#5b3df5] p-5 text-paper md:flex md:items-center md:p-8">
           <div aria-hidden="true" className="absolute -right-12 -top-20 size-72 rounded-full bg-white/10" />
           <div className="relative min-w-0 pr-16 md:flex-1 md:pr-0">
             <p className="m-0 text-[0.85rem] font-semibold text-[#cfd3ff]">Updated {new Date(asOf + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>

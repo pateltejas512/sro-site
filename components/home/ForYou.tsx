@@ -23,11 +23,11 @@ export default function ForYou({ cards, quick }: { cards: ExamCard[]; quick: str
 
   if (!ready || !c) {
     return (
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-night p-5 text-paper md:flex md:items-center md:gap-8 md:p-7">
+      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-[#2f3bdb] via-[#4636e0] to-[#7a3cf0] p-5 text-paper md:flex md:items-center md:gap-8 md:p-7">
         <div aria-hidden="true" className="absolute -right-16 -top-20 size-64 rounded-full bg-white/10" />
         <div className="relative min-w-0 md:flex-1">
           <h2 className="m-0 text-[1.45rem] font-bold leading-tight md:text-[1.8rem]">Which exam are you preparing for?</h2>
-          <p className="m-0 mt-1 text-[0.95rem] text-white/75">Pick yours — tests, papers and offers for it come first.</p>
+          <p className="m-0 mt-1 text-[0.95rem] text-[#dfe2ff]">Pick yours — tests, papers and offers for it come first.</p>
           <button type="button" onClick={() => openExamPicker()}
             className="mt-4 flex min-h-[52px] w-full items-center gap-3 rounded-2xl bg-paper px-4 text-left text-muted shadow-lg md:max-w-[520px]">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -48,10 +48,10 @@ export default function ForYou({ cards, quick }: { cards: ExamCard[]; quick: str
 
   return (
     <div className="overflow-hidden rounded-[var(--radius-card)] bg-paper shadow-[var(--shadow-lift)]">
-      <div className="flex items-center gap-3 bg-night p-4 text-paper md:p-5">
+      <div className="flex items-center gap-3 bg-gradient-to-r from-ink to-[#6a35e8] p-4 text-paper md:p-5">
         <BoardLogo board={c.logo} size={52} />
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-[0.85rem] text-white/75">Your exam · {c.board}</p>
+          <p className="m-0 text-[0.85rem] text-[#dfe2ff]">Your exam · {c.board}</p>
           <h2 className="m-0 truncate text-[1.35rem] font-bold leading-tight">{c.short}</h2>
         </div>
         <button type="button" onClick={() => openExamPicker()} className="min-h-10 shrink-0 rounded-full bg-paper/15 px-3 text-sm font-semibold text-paper hover:bg-paper/25">Change</button>

@@ -9,24 +9,24 @@
 
 /* MockExam v2 tokens — taken from the exam itself: OMR sheet print red, ballpoint ink blue, white paper. */
 @theme {
-  --color-ink: #172368;        /* logo navy: primary actions, filled bubbles */
-  --color-ink-deep: #0e1540;
-  --color-ink-soft: #eceef5;
+  --color-ink: #2f3bdb;        /* royal blue: primary actions, filled bubbles */
+  --color-ink-deep: #1e27a8;
+  --color-ink-soft: #eceeff;
   --color-omr: #d42a45;        /* OMR print red: bubble rings, live markers */
   --color-omr-soft: #fdf1f3;
   --color-pass: #0a7a4f;       /* correct answer */
   --color-pass-soft: #e8f6ef;
-  --color-night: #0e1540;      /* near-black navy: SRO Jeet, dark bands */
+  --color-night: #1d1660;      /* deep violet: SRO Jeet, dark bands */
   --color-paper: #ffffff;
-  --color-line: #e3e5ea;
-  --color-text: #10142a;
-  --color-muted: #575d70;
-  --color-gold: #f29a1f;
-  --color-sky: #e9eef3;
+  --color-line: #e3e6ef;
+  --color-text: #141933;
+  --color-muted: #4a5170;
+  --color-gold: #ffc21a;
+  --color-sky: #e6f1ff;
   --color-sun: #fff3d1;
   --color-rose: #ffe8ee;
   --color-mint: #e1f7ec;
-  --color-lilac: #eeecf3;
+  --color-lilac: #efe9ff;
   --color-peach: #ffece2;
   --font-display: var(--font-anek), 'Anek Gujarati', 'Anek Devanagari', system-ui, sans-serif;
   --font-body: var(--font-inter), system-ui, sans-serif;

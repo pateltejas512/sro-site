@@ -84,7 +84,7 @@ export default function AccountSheets({ sheet, onClose: close }: { sheet: NonNul
           : sheet.kind === 'checkout' && sheet.plan !== 'bundle'
           ? <Checkout key={sheet.plan} initial={sheet.plan} exam={sheet.exam} item={sheet.item} direct={sheet.direct} user={user} onClose={close} />
           : <Login reason={sheet.kind === 'login' ? sheet.reason : undefined} onDone={close} />}
-        {api.DEMO && <p className="demo-note">Preview mode — no real OTP is sent and no money is charged.</p>}
+        {api.DEMO && <p className="demo-note">Preview mode — no real sign-in and no money is charged.</p>}
       </div>
     </div>
   );
@@ -418,7 +418,7 @@ function Login({ reason, onDone }: { reason?: string; onDone: () => void }) {
   const [err, setErr] = useState('');
   const onSignedIn = useCallback(() => onDone(), [onDone]);
   const onGErr = useCallback((m: string) => setErr(m), []);
-  const otp = api.DEMO || !!cfg?.otp;
+  const otp = false; // sign-in is Google only (mobile login removed)
 
   if (sent) return <Otp phone={phone} title="Enter the code" lead={`We sent a 6-digit code to +91 ${phone}.`} onDone={() => onDone()} onBack={() => setSent(false)} />;
 
