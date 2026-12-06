@@ -116,7 +116,11 @@ export async function bundleOffers(exam: string): Promise<BundleOffer[]> {
 let accessP: Promise<Access | null> | null = null;
 /** Cached per page load; pass fresh=true after sign-in, sign-out or a payment. */
 export function myAccess(fresh = false): Promise<Access | null> {
-  if (DEMO || !STUDIO) return Promise.resolve(null);
+  if (DEMO) { // preview: a demo SRO Jeet buyer owns every previous year paper
+    const u = readDemo();
+    return Promise.resolve(u && u.plan !== 'free' && u.planUntil ? { signedIn: true, name: u.name, email: u.email, all: u.planUntil, mocks: null, orders: [{ title: 'SRO Jeet — 1 year', amount: 499, date: '2026-12-05', payment: 'pay_DEMO' }] } as Access : null);
+  }
+  if (!STUDIO) return Promise.resolve(null);
   if (!accessP || fresh) {
     accessP = fetch(`${STUDIO}/me/access`, { credentials: 'include', cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))

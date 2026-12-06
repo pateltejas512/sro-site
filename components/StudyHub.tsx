@@ -64,7 +64,7 @@ export default function StudyHub({ index, exams }: { index: Record<string, Paper
           <p className="m-0 truncate text-[0.9rem] text-muted">{user.email || (user.phone ? '+91 ' + user.phone : '')}</p>
         </div>
         {jeet ? (
-          <div className="text-right">
+          <div className="w-full md:w-auto md:text-right">
             <span className="inline-flex rounded-full bg-gold px-3 py-1 text-[0.85rem] font-bold text-[#2b1c00]">SRO Jeet · till {day(user.planUntil)}</span>
             {left <= 15 && <a href="/jeet/#plans" className="mt-1 block text-[0.85rem] font-bold text-omr">{left} days left — renew</a>}
           </div>
@@ -111,13 +111,14 @@ export default function StudyHub({ index, exams }: { index: Record<string, Paper
       <section aria-labelledby="lib-h">
         <h2 id="lib-h" className="m-0 text-[1.2rem] font-bold">My library</h2>
         {owned.length ? (
-          <ul className="m-0 mt-3 grid list-none gap-3 p-0 md:grid-cols-2">
+          <ul className="m-0 mt-3 grid list-none gap-2.5 p-0 md:grid-cols-2 lg:grid-cols-3">
             {owned.map((e) => (
-              <li key={e.slug} className="flex flex-col gap-3 rounded-[20px] border border-line bg-paper p-4">
-                <div className="flex items-center gap-3">{e.logo}<div className="min-w-0 grow"><b className="block truncate">{e.short}</b><span className="text-[0.82rem] text-muted">{[e.pyq && `${e.papers} papers`, e.series && `${e.mocks} mock tests`].filter(Boolean).join(' · ')} · till {day((e.pyq || e.series) as string)}</span></div></div>
-                <div className="flex flex-wrap gap-2">
-                  {e.pyq && <a className="inline-flex min-h-10 items-center rounded-xl bg-ink px-3.5 text-[0.88rem] font-bold text-paper" href={`/pyq/${e.slug}/`}>Open papers</a>}
-                  {e.series && <a className="inline-flex min-h-10 items-center rounded-xl bg-gold px-3.5 text-[0.88rem] font-bold text-[#2b1c00]" href={`/test-series/${e.slug}/#mock-h`}>Start a mock test</a>}
+              <li key={e.slug} className="flex items-center gap-3 rounded-[18px] border border-line bg-paper p-3">
+                <span className="shrink-0 [&_img]:size-10 [&_svg]:size-10">{e.logo}</span>
+                <div className="min-w-0 grow"><b className="block truncate">{e.short}</b><span className="block truncate text-[0.8rem] text-muted">{[e.pyq && `${e.papers} paper${e.papers === 1 ? '' : 's'}`, e.series && `${e.mocks} mock${e.mocks === 1 ? '' : 's'}`].filter(Boolean).join(' · ')} · till {day((e.pyq || e.series) as string)}</span></div>
+                <div className="flex shrink-0 flex-col gap-1.5">
+                  {e.pyq && <a className="inline-flex min-h-9 items-center justify-center rounded-lg bg-ink px-3 text-[0.82rem] font-bold text-paper" href={`/pyq/${e.slug}/`}>Papers</a>}
+                  {e.series && <a className="inline-flex min-h-9 items-center justify-center rounded-lg bg-gold px-3 text-[0.82rem] font-bold text-[#2b1c00]" href={`/test-series/${e.slug}/#mock-h`}>Mocks</a>}
                 </div>
               </li>
             ))}
@@ -148,13 +149,13 @@ export default function StudyHub({ index, exams }: { index: Record<string, Paper
               const r = ref(p.key);
               const acc2 = p.correct + p.wrong ? Math.round((100 * p.correct) / (p.correct + p.wrong)) : 0;
               return (
-                <li key={p.key} className="grid gap-2 py-3 md:grid-cols-[1fr_auto] md:items-center">
+                <li key={p.key} className="grid gap-2.5 py-3 md:grid-cols-[1fr_auto] md:items-center">
                   <div className="min-w-0">
-                    <a className="block truncate font-bold hover:text-ink" href={r.u}>{r.t}</a>
+                    <a className="line-clamp-2 font-bold hover:text-ink md:line-clamp-1" href={r.u}>{r.t}</a>
                     <span className="text-[0.82rem] text-muted">{r.e ? `${r.e} · ` : ''}best {p.best} · {acc2}% accuracy · {mins(p.seconds)} · {p.attempts} attempt{p.attempts > 1 ? 's' : ''} · {day(p.last)}</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {p.rank ? <span className="rounded-lg bg-ink-soft px-2.5 py-1 text-[0.82rem] font-bold text-ink">Rank {p.rank.toLocaleString('en-IN')} / {p.of?.toLocaleString('en-IN')} · {p.percentile}%ile</span> : null}
+                  <div className="flex items-center gap-2">
+                    {p.rank ? <span className="mr-auto whitespace-nowrap rounded-lg bg-ink-soft px-2 py-1 text-[0.78rem] font-bold text-ink">Rank {p.rank.toLocaleString('en-IN')} / {p.of?.toLocaleString('en-IN')} · {p.percentile}%ile</span> : null}
                     <a className="inline-flex min-h-9 items-center rounded-lg border border-line px-3 text-[0.85rem] font-bold" href={r.u}>Review</a>
                     <a className="inline-flex min-h-9 items-center rounded-lg bg-ink px-3 text-[0.85rem] font-bold text-paper" href={`${r.u}test/`}>Retake</a>
                   </div>
