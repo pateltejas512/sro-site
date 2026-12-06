@@ -279,3 +279,17 @@ export function trackEvent(e: string, anon: string, src: string, item: string) {
   if (DEMO) return Promise.resolve();
   return call('/track', { e, anon, src, item }).catch(() => {});
 }
+
+/* ---------- My study (sro-api /me/progress): every paper this student took, rank and overall numbers ---------- */
+export interface PaperProgress { key: string; attempts: number; best: number | null; first: number | null; last: string; lastScore: number; correct: number; wrong: number; seconds: number; rank?: number; of?: number; percentile?: number }
+export interface Progress { papers: PaperProgress[]; stats: { tests: number; papers: number; questions: number; accuracy: number | null; days: number; streak: number } }
+export async function myProgress(): Promise<Progress | null> {
+  if (DEMO) {
+    await wait(250);
+    return { papers: [
+      { key: 'gsssb-cce/2024-05-08-shift-4', attempts: 2, best: 96.5, first: 88, last: '2026-12-05 14:10:00', lastScore: 96.5, correct: 104, wrong: 18, seconds: 3300, rank: 37, of: 1240, percentile: 97.1 },
+      { key: 'guvnl-vidyut-sahayak-je/2024-second-tier-electrical', attempts: 1, best: 61, first: 61, last: '2026-12-02 09:30:00', lastScore: 61, correct: 66, wrong: 20, seconds: 5100, rank: 210, of: 860, percentile: 75.7 },
+    ], stats: { tests: 3, papers: 2, questions: 208, accuracy: 82, days: 6, streak: 2 } };
+  }
+  try { return await call<Progress>('/me/progress'); } catch { return null; }
+}
