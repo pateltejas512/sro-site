@@ -2,7 +2,7 @@
 //
 // Every exam gives ONE previous year paper fully free (the sample: full solutions + real exam mode). Every other
 // paper keeps its question, options, answer and one-line reason public (Google), while the full step-by-step
-// solution, real exam mode (timer, rank) and the PDF are for buyers. Buyers get the solutions from SRO Studio
+// solution, real exam mode (timer, rank) and paper analysis are for buyers. Buyers get the solutions from SRO Studio
 // (/pyq-sol, checks the plan), so nothing locked is ever in the static files.
 //
 // What a student buys to unlock them: SRO Jeet (every exam, 1 / 3 / 6 / 12 / 24 months; lib/plans.ts).
@@ -44,7 +44,7 @@ export type Offer = { kind: 'jeet'; id: PlanId; name: string; price: number; was
 
 export function offerOf(_exam?: string): Offer {
   const j = planById(DEFAULT_PLAN)!;
-  return { kind: 'jeet', id: j.id, name: 'SRO Jeet', price: j.price, was: j.was, perks: ['Answer & full solution of every PYQ — every exam', 'Every paper in Real exam mode + All-India rank', 'PDF of every paper', `${j.per.replace(' / month', '/month')} · 1 year · no auto-renewal`], url: '/jeet/' };
+  return { kind: 'jeet', id: j.id, name: 'SRO Jeet', price: j.price, was: j.was, perks: ['Answer & full solution of every PYQ — every exam', 'Every paper in Real exam mode + All-India rank', 'Topic-wise and marks-wise analysis of every paper', `${j.per.replace(' / month', '/month')} · 1 year · no auto-renewal`], url: '/jeet/' };
 }
 /** Data attributes for a buy button of a sold paper (global checkout handler in components/Account.tsx). */
 export const checkoutAttrs = (exam?: string): Record<string, string> => ({ 'data-checkout': DEFAULT_PLAN, ...(exam ? { 'data-exam': exam } : {}) });

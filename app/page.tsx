@@ -120,26 +120,25 @@ export default function Home() {
       <div className="flex shrink-0 items-center justify-between gap-2 sm:mt-auto sm:pt-3">
         <span className="hidden text-[0.85rem] text-muted sm:inline"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · <b className="text-text">{x.qs.toLocaleString('en-IN')}</b> Qs · <b className="text-pass">1 free</b></span>
         {x.papers > 1
-          ? <span className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffb21a] px-3 py-1.5 text-[0.84rem] font-bold text-[#2b1600] shadow-[0_6px_14px_-7px_rgba(242,138,26,.8)] group-hover:brightness-105"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>Unlock</span>
+          ? <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#f29a1f] px-3 py-1.5 text-[0.84rem] font-bold text-[#2b1600] group-hover:brightness-105"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>Unlock</span>
           : <span className="rounded-xl bg-pass px-3 py-1.5 text-[0.84rem] font-bold text-paper">Free paper</span>}
       </div>
     </Link>
   );
 
   return (
-    <div className="v2 bg-[#f5f6fb] pb-12">
+    <div className="v2 bg-[#f4f5f7] pb-12">
       <h1 className="sr-only">{SITE.name} – mock tests, solved previous year papers and latest government jobs</h1>
       <div className="mx-auto max-w-[1200px] px-4 pt-4 md:px-6 md:pt-6">
 
         {/* 1 · Offers — SRO Jeet first, then banners uploaded in Studio */}
         <Banners label="Offers">
-          <div className="relative flex h-full min-h-[208px] overflow-hidden bg-[#1d1660] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
-            <div aria-hidden="true" className="absolute -right-10 -top-16 size-64 rounded-full bg-[#5b3df5]/40 blur-2xl md:right-40 md:size-96" />
+          <div className="relative flex h-full min-h-[208px] overflow-hidden bg-[#0e1540] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
             <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold px-2.5 py-1 text-[0.75rem] font-bold text-[#1d1660]">Launch offer</span>
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold px-2.5 py-1 text-[0.75rem] font-bold text-[#0e1540]">Launch offer</span>
               <h2 className="m-0 mt-3 text-[1.7rem] font-[780] leading-[1.05] md:text-[2.8rem]">SRO Jeet <span className="whitespace-nowrap">₹{jeet.price}/year</span></h2>
-              <p className="m-0 mt-1.5 text-[0.92rem] leading-snug text-[#d9d4ff] md:text-[1.1rem]">Full solutions of every PYQ · All-India rank · every exam. Code <b className="text-gold">{LAUNCH_COUPON}</b> = ₹50 off</p>
-              <button type="button" data-checkout={jeet.id} className="mt-auto min-h-11 w-fit rounded-xl bg-gold px-5 pt-0.5 font-bold text-[#1d1660] hover:brightness-105 md:mt-5 md:min-h-12 md:text-[1.05rem]">Get SRO Jeet</button>
+              <p className="m-0 mt-1.5 text-[0.92rem] leading-snug text-white/75 md:text-[1.1rem]">Full solutions of every PYQ · All-India rank · every exam. Code <b className="text-gold">{LAUNCH_COUPON}</b> = ₹50 off</p>
+              <button type="button" data-checkout={jeet.id} className="mt-auto min-h-11 w-fit rounded-xl bg-gold px-5 pt-0.5 font-bold text-[#0e1540] hover:brightness-105 md:mt-5 md:min-h-12 md:text-[1.05rem]">Get SRO Jeet</button>
             </div>
             <I3D name="crown2-lg" size={132} eager className="absolute -right-2 bottom-3 drop-shadow-xl md:bottom-6 md:right-16 md:size-[210px]" />
             <I3D name="star" size={40} className="absolute right-3 top-4 md:right-12 md:top-8" />
@@ -154,20 +153,20 @@ export default function Home() {
             );
             return <div key={b.image}>{b.link ? <a href={b.link} className="block">{img}</a> : img}</div>;
           })}
-          <div className="relative flex h-full min-h-[208px] overflow-hidden bg-gradient-to-br from-[#1257e8] to-[#3fa3ff] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
+          <div className="relative flex h-full min-h-[208px] overflow-hidden bg-[#12403a] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
             <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
               <span className="w-fit rounded-full bg-paper/20 px-2.5 py-1 text-[0.75rem] font-bold">GUVNL Vidyut Sahayak JE</span>
               <h2 className="m-0 mt-3 text-[1.6rem] font-[780] leading-[1.05] md:text-[2.6rem]">Tier 1 + Tier 2 Combo</h2>
-              <p className="m-0 mt-1.5 text-[0.92rem] leading-snug text-[#e3efff] md:text-[1.1rem]">20 full mocks · Gujarati + English solutions · <b>₹{combo.price}</b> <s className="opacity-80">₹{combo.was}</s></p>
-              <button type="button" data-checkout="bundle" data-bundle={combo.id} className="mt-auto min-h-11 w-fit rounded-xl bg-paper px-5 font-bold text-[#1257e8] md:mt-5 md:min-h-12">Buy Combo</button>
+              <p className="m-0 mt-1.5 text-[0.92rem] leading-snug text-white/80 md:text-[1.1rem]">20 full mocks · Gujarati + English solutions · <b>₹{combo.price}</b> <s className="opacity-80">₹{combo.was}</s></p>
+              <button type="button" data-checkout="bundle" data-bundle={combo.id} className="mt-auto min-h-11 w-fit rounded-xl bg-paper px-5 font-bold text-[#12403a] md:mt-5 md:min-h-12">Buy Combo</button>
             </div>
             <I3D name="voltage-lg" size={120} className="absolute -right-1 bottom-4 drop-shadow-xl md:bottom-6 md:right-16 md:size-[200px]" />
           </div>
-          <div className="relative flex h-full min-h-[208px] overflow-hidden bg-gradient-to-br from-[#078a5b] to-[#2ccf8b] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
+          <div className="relative flex h-full min-h-[208px] overflow-hidden bg-[#0b5e43] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
             <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
               <span className="w-fit rounded-full bg-paper/20 px-2.5 py-1 text-[0.75rem] font-bold">GSSSB CCE 2.0</span>
               <h2 className="m-0 mt-3 text-[1.6rem] font-[780] leading-[1.05] md:text-[2.6rem]">CCE Selection Pack ₹{cce.price}</h2>
-              <p className="m-0 mt-1.5 text-[0.92rem] leading-snug text-[#dcfbe9] md:text-[1.1rem]">15 full mocks{cceStat ? ` + ${cceStat.papers} PYQ papers` : ''} in real exam mode</p>
+              <p className="m-0 mt-1.5 text-[0.92rem] leading-snug text-white/80 md:text-[1.1rem]">15 full mocks{cceStat ? ` + ${cceStat.papers} PYQ papers` : ''} in real exam mode</p>
               <button type="button" data-checkout="bundle" data-bundle={cce.id} className="mt-auto min-h-11 w-fit rounded-xl bg-paper px-5 font-bold text-[#06704a] md:mt-5 md:min-h-12">Buy pack</button>
             </div>
             <span className="absolute -right-1 bottom-5 origin-bottom-right md:bottom-8 md:right-16 md:scale-150"><BoardLogo board={logoOf(boardBySlug('gsssb')!)} size={112} className="shadow-xl ring-4 ring-white/40" /></span>

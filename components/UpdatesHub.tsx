@@ -10,12 +10,12 @@ import { asset } from './I3D';
 
 const ORDER: BoardKey[] = ['jobs', 'results', 'admit', 'keys', 'syllabus', 'admission'];
 const TONE: Record<BoardKey, { bar: string; chip: string; art: string }> = {
-  jobs: { bar: 'from-[#2f3bdb] to-[#5b6cff]', chip: 'bg-ink-soft text-ink', art: 'megaphone' },
-  results: { bar: 'from-[#0a7a4f] to-[#22b07a]', chip: 'bg-pass-soft text-pass', art: 'trophy2' },
-  admit: { bar: 'from-[#d42a45] to-[#ff6b81]', chip: 'bg-omr-soft text-omr', art: 'ticket' },
-  keys: { bar: 'from-[#c25e00] to-[#ff9a2e]', chip: 'bg-peach text-[#9a4a00]', art: 'key' },
-  syllabus: { bar: 'from-[#6a35e8] to-[#9b6bff]', chip: 'bg-lilac text-[#5b2fd0]', art: 'books2' },
-  admission: { bar: 'from-[#0b6fa8] to-[#2fa6e6]', chip: 'bg-sky text-[#14508a]', art: 'gradcap' },
+  jobs: { bar: 'bg-night', chip: 'bg-ink-soft text-ink', art: 'megaphone' },
+  results: { bar: 'bg-[#0b5e43]', chip: 'bg-pass-soft text-pass', art: 'trophy2' },
+  admit: { bar: 'bg-[#9d1c34]', chip: 'bg-omr-soft text-omr', art: 'ticket' },
+  keys: { bar: 'bg-[#a8560a]', chip: 'bg-peach text-[#9a4a00]', art: 'key' },
+  syllabus: { bar: 'bg-[#3f2d6e]', chip: 'bg-lilac text-[#5b2fd0]', art: 'books2' },
+  admission: { bar: 'bg-[#12403a]', chip: 'bg-sky text-[#14508a]', art: 'gradcap' },
 };
 const NEW_DAYS = 4;
 const fmt = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -48,7 +48,7 @@ export default function UpdatesHub({ initial }: { initial: Board }) {
   return (
     <>
       {/* jump chips + filters — stay on top while scrolling */}
-      <div className="sticky top-[60px] z-20 -mx-4 border-b border-line bg-[#f5f6fb]/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
+      <div className="sticky top-[60px] z-20 -mx-4 border-b border-line bg-[#f4f5f7]/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
         <nav aria-label="Update types" className="no-scrollbar flex gap-2 overflow-x-auto">
           {ORDER.map((k) => {
             const b = BOARDS.find((x) => x.key === k)!;
@@ -83,7 +83,7 @@ export default function UpdatesHub({ initial }: { initial: Board }) {
           const list = lists[k];
           return (
             <section key={k} id={k} aria-labelledby={`h-${k}`} className="scroll-mt-40 overflow-hidden rounded-[22px] bg-paper shadow-[var(--shadow-lift)] md:scroll-mt-24">
-              <div className={`flex items-center gap-3 bg-gradient-to-r ${TONE[k].bar} px-4 py-3 text-paper`}>
+              <div className={`flex items-center gap-3 ${TONE[k].bar} px-4 py-3 text-paper`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={asset(`/i3d/${TONE[k].art}.webp`)} alt="" width={34} height={34} />
                 <h2 id={`h-${k}`} className="m-0 flex-1 text-[1.15rem] font-bold">{b.label}</h2>

@@ -12,12 +12,12 @@ import { meta, graph, breadcrumbLd, faqLd } from '@/lib/seo';
 
 export const metadata = meta({
   title: 'SRO Jeet – Every Previous Year Paper with Solutions, ₹349/year',
-  description: 'SRO Jeet unlocks every previous year paper of every exam — answers, step-by-step solutions in Gujarati, Hindi & English, real exam mode with All-India rank and PDFs. ₹349 for a year (₹29/month), no auto-renewal.',
+  description: 'SRO Jeet unlocks every previous year paper of every exam — answers, step-by-step solutions in Gujarati, Hindi & English, real exam mode with All-India rank and topic-wise paper analysis. ₹349 for a year (₹29/month), no auto-renewal.',
   path: '/jeet/',
 });
 
 const FAQS = [
-  { q: 'What is free and what needs SRO Jeet?', a: 'One full previous year paper of every exam is free — with every solution and real exam mode — so you can check the quality first. The answers, step-by-step solutions, real exam mode and PDFs of every other paper open with SRO Jeet. Mock test series are sold separately for each exam.' },
+  { q: 'What is free and what needs SRO Jeet?', a: 'One full previous year paper of every exam is free — with every solution and real exam mode — so you can check the quality first. The answers, step-by-step solutions, real exam mode and topic-wise analysis of every other paper open with SRO Jeet. Mock test series are sold separately for each exam.' },
   { q: 'Which plan should I take?', a: 'Most students take 1 year: it is ₹29 a month, less than a third of the monthly plan, and covers the whole exam season including new papers added during the year.' },
   { q: 'Which exams does SRO Jeet cover?', a: `Every exam on ${SITE.name} — Railway, SSC, Engineering JE/AE, Banking, Police, Teaching and State exams. New previous year papers are included at no extra cost.` },
   { q: 'How do I pay?', a: 'Tap Get SRO Jeet, sign in with Google in one tap and pay with any UPI app (Google Pay, PhonePe, Paytm, BHIM), card or net banking. SRO Jeet unlocks the moment payment succeeds.' },
@@ -42,7 +42,7 @@ export default function JeetPage() {
           <div>
             <span className="eyebrow"><span className="live" /> Launch price · first 10,000 students</span>
             <h1>Every previous year paper. <em>One plan.</em></h1>
-            <p className="lead">{live.length} solved papers and {qs.toLocaleString('en-IN')} questions from {exams.length} exams — answers, step-by-step solutions, real exam mode with All-India rank and PDFs. New papers are added free while your plan runs.</p>
+            <p className="lead">{live.length} solved papers and {qs.toLocaleString('en-IN')} questions from {exams.length} exams — answers, step-by-step solutions, real exam mode with All-India rank and topic-wise paper analysis. New papers are added free while your plan runs.</p>
             <div className="row">
               <button type="button" className="btn btn-gold btn-lg" data-checkout="jeet-yr"><IZap /> Get SRO Jeet · ₹349/year</button>
               <Link className="btn btn-glass btn-lg" href="#plans">See all plans</Link>
@@ -55,7 +55,7 @@ export default function JeetPage() {
             <div className="hero-stats">
               <div><I3D name="money" size={32} eager /><span><b>₹29</b><span>a month, billed yearly</span></span></div>
               <div><I3D name="medal" size={32} eager /><span><b>All-India rank</b><span>on every test</span></span></div>
-              <div><I3D name="pages" size={32} eager /><span><b>PDFs</b><span>every paper & topic</span></span></div>
+              <div><I3D name="chart-up" size={32} eager /><span><b>Analysis</b><span>topic & marks wise</span></span></div>
               <div><I3D name="robot" size={32} eager /><span><b>Daily drill</b><span>from your mistakes</span></span></div>
             </div>
           </div>
@@ -118,7 +118,7 @@ export default function JeetPage() {
             ['light-bulb', 'Step-by-step solutions', 'Method, shortcut, common mistake and memory trick for every question.'],
             ['stopwatch', 'Real exam mode', 'Every paper with timer, palette and negative marking — like the CBT.'],
             ['medal', 'All-India rank', 'Rank and percentile among everyone who took the same paper.'],
-            ['pages', 'PDF of every paper', 'Questions with solutions — revise offline.'],
+            ['chart-up', 'Paper analysis', 'How many marks came from each topic — know what to study first.'],
             ['speak', 'Your language', 'English, हिन्दी and ગુજરાતી — switch any time, even mid-test.'],
             ['chart', 'Topic-wise practice', 'Every PYQ sorted by chapter and topic for revision.'],
             ['sparkles', 'New papers free', 'Every paper we add during your plan is included.'],
@@ -133,7 +133,7 @@ export default function JeetPage() {
 
       <div className="buybar" data-own="jeet" data-own-variant="compact"><I3D name="crown" size={34} /><div className="grow"><b>SRO Jeet ₹349</b> <s className="muted small">₹499</s><div className="tiny muted">1 year · ₹29/month · every exam</div></div><button type="button" className="btn btn-primary" data-checkout="jeet-yr">Get SRO Jeet</button></div>
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(FAQS), {
-        '@type': 'Product', name: 'SRO Jeet', description: 'Every previous year paper of every exam with answers, full solutions, real exam mode and PDFs.', brand: { '@type': 'Brand', name: SITE.name },
+        '@type': 'Product', name: 'SRO Jeet', description: 'Every previous year paper of every exam with answers, full solutions, real exam mode and paper analysis.', brand: { '@type': 'Brand', name: SITE.name },
         offers: { '@type': 'Offer', price: '349', priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE.url}/jeet/` },
       })} />
     </div>

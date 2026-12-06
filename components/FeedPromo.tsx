@@ -17,7 +17,7 @@ export default function FeedPromo({ n, ctx }: { n: number; ctx: Ctx }) {
       ['Stuck on a question? Get the full solution', `Step-by-step method and shortcut for every ${ex} previous year question.`, 'bulb'],
       [`Every ${ex} paper in real exam mode`, 'Timer, palette, negative marking and your All-India rank after each paper.', 'stopwatch'],
       ['One plan, every exam', `${ex}, GPSC, GSSSB, RRB, GUVNL and more — every previous year paper unlocked.`, 'crown'],
-      ['Revise offline with PDFs', 'Download any paper with answers and full solutions.', 'pages'],
+      ['Know where the marks are', 'Topic-wise and marks-wise analysis of every paper — study what gets asked.', 'chart-up'],
     ] as const;
     const [t, d, icon] = lines[n % lines.length];
     return (

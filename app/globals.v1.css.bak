@@ -1,6 +1,6 @@
 /* SRO design system — one stylesheet, no framework, ~12 KB gzipped budget. */
 :root {
-  --bg: #f6f7fb;
+  --bg: #f4f5f7;
   --surface: #ffffff;
   --surface-2: #f1f3f9;
   --line: #e4e7f0;

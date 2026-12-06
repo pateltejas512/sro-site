@@ -15,6 +15,7 @@ import { plain, papers, getExam, getPaper, questionsForPaper, papersForExam, top
 import { meta, graph, breadcrumbLd, quizLd, titles } from '@/lib/seo';
 import { lockOf, isLockedPaper, freePaperOf, buyUrlOf, offerOf, unlockAttrs } from '@/lib/locks';
 import SolLock from '@/components/SolLock';
+import PaperAnalysis from '@/components/PaperAnalysis';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return papers.filter(playable).map((p) => ({ exam: p.examSlug, paper: p.slug })); }
@@ -101,6 +102,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
               ))}</div>
             </section>
           )}
+          <PaperAnalysis p={p} qs={qs} exam={e.slug} locked={locked} testUrl={`${paperUrl(p)}test/`} />
           <h2 className="sr-only">All questions with answers</h2>
           <div className="stack">{qs.map((q, i) => { const r = parts.length > 1 ? partOfQ(parts, q.qNo) : undefined; const first = r && (i === 0 || partOfQ(parts, qs[i - 1].qNo)?.slug !== r.slug); return (<Fragment key={q.id}>{first && <h2 id={`part-${r!.slug}`} className="part-title">{r!.name}{r!.sub ? <span className="muted small"> · {r!.sub}</span> : null}</h2>}<QuestionCard q={q} mode="paper" />{i % 5 === 4 && i < qs.length - 1 && <FeedPromo n={Math.floor(i / 5)} ctx={{ exam: e.short, url: paperUrl(p), title: p.title, ...(lock ? { pack: e.slug } : {}) }} />}</Fragment>); })}</div>
           <div className="promo dark section">

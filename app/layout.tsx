@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             (Chrome / Google Translate) machine-translate them — a translated option can change the meaning. */}
         <meta name="google" content="notranslate" />
         {/* Printed / saved-PDF page header and footer (brand + domain from lib/site.ts). */}
-        <style dangerouslySetInnerHTML={{ __html: `@media print{@page{@top-left{content:'${SITE.name}';font:700 9pt system-ui,sans-serif;color:#2f3bdb}@top-right{content:'${SITE.host} · Free PDF';font:500 8pt system-ui,sans-serif;color:#64748b}@bottom-left{content:'Practise online with answers & All-India rank: ${SITE.host}';font:500 7.5pt system-ui,sans-serif;color:#64748b}}}` }} />
+        <style dangerouslySetInnerHTML={{ __html: `@media print{@page{@top-left{content:'${SITE.name}';font:700 9pt system-ui,sans-serif;color:#172368}@top-right{content:'${SITE.host} · Free PDF';font:500 8pt system-ui,sans-serif;color:#64748b}@bottom-left{content:'Practise online with answers & All-India rank: ${SITE.host}';font:500 7.5pt system-ui,sans-serif;color:#64748b}}}` }} />
         {/* Saved theme before first paint (no flash). */}
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('sro:theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}" }} />
         <meta name="sro-stats" content={STATS} />

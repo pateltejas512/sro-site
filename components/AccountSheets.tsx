@@ -208,7 +208,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
           <img src={asset('/i3d/crown2.webp')} width={56} height={56} alt="" />
           <div style={{ minWidth: 0 }}>
             <h2 id="sheet-h">SRO Jeet</h2>
-            <p>Every previous year paper of every exam — answers, full solutions, real exam mode, PDFs.</p>
+            <p>Every previous year paper of every exam — answers, full solutions, real exam mode, paper analysis.</p>
           </div>
         </div>
       )}

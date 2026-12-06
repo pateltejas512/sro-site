@@ -1,7 +1,7 @@
 // Single source of truth for SRO Jeet plans (pricing page, checkout sheet, in-feed promos). Server prices:
 // sro-api/includes/class-sro-plans.php — keep the two in sync (the server's price is the one charged).
 //
-// SRO Jeet = every previous year paper of every exam: answers, full solutions, real exam mode, PDFs.
+// SRO Jeet = every previous year paper of every exam: answers, full solutions, real exam mode, paper analysis.
 // Sold as 1 / 3 / 6 / 12 / 24 months. The ladder is priced so 1 year is the obvious choice: per month it costs
 // less than a third of the monthly plan, and only ₹50 more than 6 months for twice the time.
 // Mock test series are sold separately (per exam "Jeet Exam" on test-series pages, or batches in lib/bundles.ts).
@@ -11,11 +11,11 @@ export interface Plan { id: PlanId; name: string; short: string; price: number; 
 export const BRAND = 'SRO Jeet';
 export const LAUNCH_COUPON = 'JEET50'; // first 10,000 students; validated server-side
 
-const JEET_YES = ['Answer & full solution of every PYQ — every exam', 'Every paper in Real exam mode with All-India rank', 'PDF of every paper', 'GSSSB, GPSC, GPSSB, GUVNL, Police, RRB, SSC, Banking', 'English · हिन्दी · ગુજરાતી', 'New papers added free during your plan'];
+const JEET_YES = ['Answer & full solution of every PYQ — every exam', 'Every paper in Real exam mode with All-India rank', 'Topic-wise and marks-wise analysis of every paper', 'GSSSB, GPSC, GPSSB, GUVNL, Police, RRB, SSC, Banking', 'English · हिन्दी · ગુજરાતી', 'New papers added free during your plan'];
 
 export const FREE: Plan = { id: 'free', name: 'Free', short: 'Free', price: 0, per: 'forever', i3d: 'gift', tagline: 'Try before you buy',
   yes: ['1 previous year paper of every exam, fully solved', 'That paper in Real exam mode', 'Free mock test where an exam has one', 'English · हिन्दी · ગુજરાતી'],
-  no: ['Answers & full solutions of every other paper', 'Real exam mode & All-India rank on every paper', 'PDF downloads'] };
+  no: ['Answers & full solutions of every other paper', 'Real exam mode & All-India rank on every paper', 'Topic-wise and marks-wise paper analysis'] };
 
 /** SRO Jeet durations, shortest first. 1 year is the recommended (pre-selected) one. */
 export const JEET_PLANS: Plan[] = [
