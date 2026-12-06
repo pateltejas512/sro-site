@@ -1,0 +1,56 @@
+# Domain move checks (see scripts/migration-check.mjs). Run by hand from the Actions tab.
+#   snapshot → saves every sitemap URL of the old site to data/migration/url-inventory.txt (commit on main)
+#   live     → before go-live: every inventory URL must answer 200 on the old site
+#   check    → after go-live: every URL must 301 in one hop to mockexam.in and end in 200
+name: Migration check
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: snapshot, live or check
+        required: true
+        default: check
+        type: choice
+        options: [snapshot, live, check]
+      sample:
+        description: How many URLs to test (0 = all). WordPress posts/pages are always all.
+        required: false
+        default: '3000'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: migration-check
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run
+        env:
+          OLD: https://sarkariresultout.com
+          NEW: https://mockexam.in
+          CONCURRENCY: '4'
+        run: node scripts/migration-check.mjs "${{ inputs.mode }}" "${{ inputs.sample }}"
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "migration-check"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/migration || true
+          git diff --cached --quiet && exit 0
+          git commit -m "migration-check: ${{ inputs.mode }} results [skip ci]"
+          git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-${{ inputs.mode }}
+          path: data/migration/
