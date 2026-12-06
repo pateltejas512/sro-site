@@ -12,7 +12,7 @@ import { meta, graph, breadcrumbLd, faqLd } from '@/lib/seo';
 
 export const metadata = meta({
   title: 'SRO Jeet – Every Previous Year Paper with Solutions, ₹349/year',
-  description: 'SRO Jeet unlocks every previous year paper of every exam — answers, step-by-step solutions in Gujarati, Hindi & English, real exam mode with All-India rank and topic-wise paper analysis. ₹349 for a year (₹29/month), no auto-renewal.',
+  description: 'SRO Jeet unlocks every previous year paper of every exam — answers, step-by-step solutions in Gujarati, Hindi & English, real exam mode with All-India rank and topic-wise paper analysis. ₹349 for a year (₹29/month), no auto-renewal. Mock test series are sold separately.',
   path: '/jeet/',
 });
 

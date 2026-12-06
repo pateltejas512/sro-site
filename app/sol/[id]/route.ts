@@ -1,5 +1,6 @@
 import { allQuestions } from '@/lib/data';
 import type { Question } from '@/lib/types';
+import { lockKeyOf } from '@/lib/locks';
 
 export const dynamic = 'force-static';
 export const dynamicParams = false;
@@ -20,7 +21,7 @@ const solOf = (q: Question): Sol => {
     if (x.quick) qk[l] = x.quick;
     if (x.formula?.length) f[l] = x.formula;
   }
-  return { p: q.primaryLang, d, q: qk, ...(Object.keys(f).length ? { f } : {}), ...(Object.keys(t).length ? { t } : {}), ...(q.solutionImages?.length && !PREVIEW ? { i: q.solutionImages } : {}), ...(q.locked ? { L: q.examSlug, k: `${q.paperSlug}/${q.qNo}` } : {}) };
+  return { p: q.primaryLang, d, q: qk, ...(Object.keys(f).length ? { f } : {}), ...(Object.keys(t).length ? { t } : {}), ...(q.solutionImages?.length && !PREVIEW ? { i: q.solutionImages } : {}), ...(q.locked ? { L: lockKeyOf(q.examSlug, q.subject), k: `${q.paperSlug}/${q.qNo}` } : {}) };
 };
 
 export function generateStaticParams() {
