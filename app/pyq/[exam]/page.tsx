@@ -124,22 +124,22 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
             <Logo size={72} />
             <div className="min-w-0 flex-1">
               <p className="m-0 text-[0.85rem] font-semibold text-muted">{board?.name ?? e.authority}</p>
-              <h1 className="m-0 mt-1 text-[1.45rem] font-[780] leading-[1.12] md:text-[2.1rem]">{h1}</h1>
+              <h1 className="m-0 mt-1 text-[1.2rem] font-[780] leading-[1.12] md:text-[2.1rem]">{h1}</h1>
             </div>
           </div>
-          <p className="m-0 mt-3 line-clamp-3 max-w-[760px] text-[0.95rem] leading-relaxed text-muted">{e.description}</p>
+          <p className="m-0 mt-3 line-clamp-3 max-w-[760px] text-[0.88rem] leading-relaxed text-muted md:text-[0.95rem]">{e.description}</p>
           <dl className="m-0 mt-4 grid grid-cols-4 gap-2 md:max-w-[620px]">
-            {[[live.length, 'papers'], [qs.length.toLocaleString('en-IN'), 'questions'], [years.length > 1 ? `${years.at(-1)}–${String(years[0]).slice(2)}` : years[0], 'years'], [langs.length, langs.length > 1 ? 'languages' : 'language']].map(([v, l]) => (
+            {[[live.length, 'papers'], [qs.length.toLocaleString('en-IN'), 'questions'], [years.length > 1 ? `${String(years.at(-1)).slice(2)}–${String(years[0]).slice(2)}` : years[0], 'years'], [langs.length, langs.length > 1 ? 'languages' : 'language']].map(([v, l]) => (
               <div key={String(l)} className="rounded-2xl bg-[#f5f6fb] px-2 py-2.5 text-center">
                 <dt className="sr-only">{l}</dt>
-                <dd className="m-0 font-[family-name:var(--font-display)] text-[1.25rem] font-bold leading-none text-[#15226b]">{v}</dd>
+                <dd className="m-0 font-[family-name:var(--font-display)] text-[1.08rem] font-bold leading-none text-[#15226b] md:text-[1.25rem]">{v}</dd>
                 <dd className="m-0 mt-1 text-[0.72rem] text-muted">{l}</dd>
               </div>
             ))}
           </dl>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {free && <Link href={`${paperUrl(free)}test/`} prefetch={false} rel="nofollow" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-pass px-4 font-bold text-paper hover:brightness-110"><Play /> Attempt free paper</Link>}
-            {locked.length > 0 && <button type="button" {...checkoutAttrs(e.slug)} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffc21a] px-4 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all {live.length} papers</button>}
+          <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap">
+            {free && <Link href={`${paperUrl(free)}test/`} prefetch={false} rel="nofollow" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-pass px-4 font-bold text-paper hover:brightness-110"><Play /> Attempt free paper</Link>}
+            {locked.length > 0 && <button type="button" {...checkoutAttrs(e.slug)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffc21a] px-4 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all {live.length} papers</button>}
           </div>
         </header>
 

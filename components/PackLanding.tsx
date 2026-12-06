@@ -99,13 +99,13 @@ export default function PackLanding({ e }: { e: Exam }) {
           <div className="pk-hero-copy">
             <span className="pk-kicker"><IZap size={14} /> {c.kicker}</span>
             <h1>{c.h1}</h1>
-            <p className="pk-big">{FULL_TARGET} Full Mocks <i>+</i> {pyqs.length} PYQ Papers <i>+</i> {subj.length} Topic Tests</p>
+            <p className="pk-big">{FULL_TARGET} Full Mocks <i>+</i> {pyqs.length} PYQ Papers{subj.length > 0 && <> <i>+</i> {subj.length} Topic Tests</>}</p>
             <p className="pk-lead">{c.lead}</p>
             <ul className="pk-stats" aria-label="What you get">
               <li><b>{FULL_TARGET}</b><span>full mocks</span></li>
               <li><b>{pyqs.length}</b><span>PYQ papers · {perYear.map(([y, n]) => `${n} (${y})`).join(' + ')}</span></li>
-              <li><b>{subj.length}</b><span>topic-wise tests</span></li>
-              <li><b>{nf(solved)}+</b><span>questions solved step by step</span></li>
+              {subj.length > 0 && <li><b>{subj.length}</b><span>topic-wise tests</span></li>}
+              {solved > 0 && <li><b>{nf(solved)}+</b><span>questions solved step by step</span></li>}
             </ul>
             <div className="pk-trust"><span><IShield size={14} /> Secure UPI payment</span><span><IZap size={14} /> Instant unlock</span><span><IGlobe size={14} /> ગુજરાતી + English</span><span><IAward size={14} /> All-India rank</span></div>
           </div>

@@ -26,21 +26,21 @@ export default function ForYou({ cards, quick }: { cards: ExamCard[]; quick: str
       <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-[#2f3bdb] via-[#4636e0] to-[#7a3cf0] p-5 text-paper md:flex md:items-center md:gap-8 md:p-7">
         <div aria-hidden="true" className="absolute -right-16 -top-20 size-64 rounded-full bg-white/10" />
         <div className="relative min-w-0 md:flex-1">
-          <h2 className="m-0 text-[1.45rem] font-bold leading-tight md:text-[1.8rem]">Which exam are you preparing for?</h2>
-          <p className="m-0 mt-1 text-[0.95rem] text-[#dfe2ff]">Pick yours — tests, papers and offers for it come first.</p>
+          <h2 className="m-0 text-[1.2rem] font-bold leading-tight md:text-[1.8rem]">Choose your exam</h2>
+          <p className="m-0 mt-1 text-[0.88rem] text-[#dfe2ff] md:text-[0.95rem]">We show its papers, mock tests and offers first.</p>
           <button type="button" onClick={() => openExamPicker()}
-            className="mt-4 flex min-h-[52px] w-full items-center gap-3 rounded-2xl bg-paper px-4 text-left text-muted shadow-lg md:max-w-[520px]">
+            className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-paper px-4 text-left text-muted shadow-lg md:max-w-[520px]">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <span className="flex-1">Search your exam — CCE, Talati, RRB JE…</span>
+            <span className="flex-1">Search: CCE, Talati, RRB JE…</span>
           </button>
         </div>
         <div className="relative mt-4 flex flex-wrap gap-2 md:mt-0 md:max-w-[420px]">
           {quick.map((k) => { const x = cards.find((y) => y.key === k)!; return (
-            <button key={k} type="button" onClick={() => setExamPref(k)} className="flex min-h-11 items-center gap-2 rounded-full bg-paper/95 py-1 pl-1 pr-3.5 font-semibold text-text hover:bg-paper">
-              <BoardLogo board={x.logo} size={34} />{x.short}
+            <button key={k} type="button" onClick={() => setExamPref(k)} className="flex min-h-11 items-center gap-2 rounded-full bg-paper/95 py-1 pl-1 pr-3.5 text-[0.9rem] font-semibold text-text hover:bg-paper">
+              <BoardLogo board={x.logo} size={30} />{x.short}
             </button>
           ); })}
-          <button type="button" onClick={() => openExamPicker()} className="min-h-11 rounded-full border border-paper/60 px-4 font-semibold text-paper hover:bg-paper/10">All exams</button>
+          <button type="button" onClick={() => openExamPicker()} className="min-h-11 rounded-full border border-paper/60 px-4 text-[0.9rem] font-semibold text-paper hover:bg-paper/10">All exams</button>
         </div>
       </div>
     );
@@ -52,7 +52,7 @@ export default function ForYou({ cards, quick }: { cards: ExamCard[]; quick: str
         <BoardLogo board={c.logo} size={52} />
         <div className="min-w-0 flex-1">
           <p className="m-0 text-[0.85rem] text-[#dfe2ff]">Your exam · {c.board}</p>
-          <h2 className="m-0 truncate text-[1.35rem] font-bold leading-tight">{c.short}</h2>
+          <h2 className="m-0 truncate text-[1.15rem] md:text-[1.35rem] font-bold leading-tight">{c.short}</h2>
         </div>
         <button type="button" onClick={() => openExamPicker()} className="min-h-10 shrink-0 rounded-full bg-paper/15 px-3 text-sm font-semibold text-paper hover:bg-paper/25">Change</button>
       </div>

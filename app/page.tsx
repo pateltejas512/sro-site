@@ -83,7 +83,7 @@ function examCards(): { cards: ExamCard[]; boards: PickerBoard[] } {
 
 const H2 = ({ id, children, href, more = 'See all' }: { id: string; children: ReactNode; href?: string; more?: string }) => (
   <div className="flex items-end justify-between gap-3">
-    <h2 id={id} className="m-0 text-[1.4rem] font-bold leading-tight md:text-[1.85rem]">{children}</h2>
+    <h2 id={id} className="m-0 text-[1.15rem] font-bold leading-tight md:text-[1.85rem]">{children}</h2>
     {href && <Link href={href} className="shrink-0 font-semibold text-ink">{more}</Link>}
   </div>
 );
@@ -133,15 +133,15 @@ export default function Home() {
 
         {/* 1 · Offers — SRO Jeet first, then banners uploaded in Studio */}
         <Banners label="Offers">
-          <div className="relative flex h-full min-h-[208px] overflow-hidden bg-[#1d1660] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
+          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-[#1d1660] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
             <div aria-hidden="true" className="absolute -right-10 -top-16 size-64 rounded-full bg-[#5b3df5]/40 blur-2xl md:right-40 md:size-96" />
             <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold px-2.5 py-1 text-[0.75rem] font-bold text-[#1d1660]">Launch offer</span>
-              <h2 className="m-0 mt-3 text-[1.7rem] font-[780] leading-[1.05] md:text-[2.8rem]">SRO Jeet <span className="whitespace-nowrap">₹{jeet.price}/year</span></h2>
-              <p className="m-0 mt-1.5 text-[0.92rem] leading-snug text-[#d9d4ff] md:text-[1.1rem]">Full solutions of every PYQ · All-India rank · every exam. Code <b className="text-gold">{LAUNCH_COUPON}</b> = ₹50 off</p>
+              <h2 className="m-0 mt-3 text-[1.35rem] font-[780] leading-[1.05] md:text-[2.8rem]">SRO Jeet <span className="whitespace-nowrap">₹{jeet.price}/year</span></h2>
+              <p className="m-0 mt-1.5 text-[0.84rem] leading-snug text-[#d9d4ff] md:text-[1.1rem]">Solutions of every past paper, All-India rank, all exams. Code <b className="text-gold">{LAUNCH_COUPON}</b>: ₹50 off</p>
               <button type="button" data-checkout={jeet.id} className="mt-auto min-h-11 w-fit rounded-xl bg-gold px-5 pt-0.5 font-bold text-[#1d1660] hover:brightness-105 md:mt-5 md:min-h-12 md:text-[1.05rem]">Get SRO Jeet</button>
             </div>
-            <I3D name="crown2-lg" size={132} eager className="absolute -right-2 bottom-3 drop-shadow-xl md:bottom-6 md:right-16 md:size-[210px]" />
+            <I3D name="crown2-lg" size={104} eager className="absolute -right-2 bottom-3 drop-shadow-xl md:bottom-6 md:right-16 md:size-[210px]" />
             <I3D name="star" size={40} className="absolute right-3 top-4 md:right-12 md:top-8" />
           </div>
           {IMAGE_BANNERS.map((b) => {
@@ -149,25 +149,25 @@ export default function Home() {
               <picture>
                 {b.mobile && <source media="(max-width: 767px)" srcSet={b.mobile} />}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={b.image} alt={b.alt} className="block h-[208px] w-full object-cover md:h-[272px]" loading="lazy" decoding="async" />
+                <img src={b.image} alt={b.alt} className="block h-[184px] w-full object-cover md:h-[272px]" loading="lazy" decoding="async" />
               </picture>
             );
             return <div key={b.image}>{b.link ? <a href={b.link} className="block">{img}</a> : img}</div>;
           })}
-          <div className="relative flex h-full min-h-[208px] overflow-hidden bg-gradient-to-br from-[#1257e8] to-[#3fa3ff] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
+          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-gradient-to-br from-[#1257e8] to-[#3fa3ff] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
             <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
               <span className="w-fit rounded-full bg-paper/20 px-2.5 py-1 text-[0.75rem] font-bold">GUVNL Vidyut Sahayak JE</span>
-              <h2 className="m-0 mt-3 text-[1.6rem] font-[780] leading-[1.05] md:text-[2.6rem]">Tier 1 + Tier 2 Combo</h2>
-              <p className="m-0 mt-1.5 text-[0.92rem] leading-snug text-[#e3efff] md:text-[1.1rem]">20 full mocks · Gujarati + English solutions · <b>₹{combo.price}</b> <s className="opacity-80">₹{combo.was}</s></p>
+              <h2 className="m-0 mt-3 text-[1.3rem] font-[780] leading-[1.05] md:text-[2.6rem]">Tier 1 + Tier 2 Combo</h2>
+              <p className="m-0 mt-1.5 text-[0.84rem] leading-snug text-[#e3efff] md:text-[1.1rem]">20 full mocks · Gujarati + English solutions · <b>₹{combo.price}</b> <s className="opacity-80">₹{combo.was}</s></p>
               <button type="button" data-checkout="bundle" data-bundle={combo.id} className="mt-auto min-h-11 w-fit rounded-xl bg-paper px-5 font-bold text-[#1257e8] md:mt-5 md:min-h-12">Buy Combo</button>
             </div>
-            <I3D name="voltage-lg" size={120} className="absolute -right-1 bottom-4 drop-shadow-xl md:bottom-6 md:right-16 md:size-[200px]" />
+            <I3D name="voltage-lg" size={96} className="absolute -right-1 bottom-4 drop-shadow-xl md:bottom-6 md:right-16 md:size-[200px]" />
           </div>
-          <div className="relative flex h-full min-h-[208px] overflow-hidden bg-gradient-to-br from-[#078a5b] to-[#2ccf8b] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
+          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-gradient-to-br from-[#078a5b] to-[#2ccf8b] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
             <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
               <span className="w-fit rounded-full bg-paper/20 px-2.5 py-1 text-[0.75rem] font-bold">GSSSB CCE 2.0</span>
-              <h2 className="m-0 mt-3 text-[1.6rem] font-[780] leading-[1.05] md:text-[2.6rem]">CCE Selection Pack ₹{cce.price}</h2>
-              <p className="m-0 mt-1.5 text-[0.92rem] leading-snug text-[#dcfbe9] md:text-[1.1rem]">15 full mocks{cceStat ? ` + ${cceStat.papers} PYQ papers` : ''} in real exam mode</p>
+              <h2 className="m-0 mt-3 text-[1.3rem] font-[780] leading-[1.05] md:text-[2.6rem]">CCE Selection Pack ₹{cce.price}</h2>
+              <p className="m-0 mt-1.5 text-[0.84rem] leading-snug text-[#dcfbe9] md:text-[1.1rem]">15 full mocks{cceStat ? ` + ${cceStat.papers} PYQ papers` : ''} in real exam mode</p>
               <button type="button" data-checkout="bundle" data-bundle={cce.id} className="mt-auto min-h-11 w-fit rounded-xl bg-paper px-5 font-bold text-[#06704a] md:mt-5 md:min-h-12">Buy pack</button>
             </div>
             <span className="absolute -right-1 bottom-5 origin-bottom-right md:bottom-8 md:right-16 md:scale-150"><BoardLogo board={logoOf(boardBySlug('gsssb')!)} size={112} className="shadow-xl ring-4 ring-white/40" /></span>
@@ -179,8 +179,8 @@ export default function Home() {
           <ul className="m-0 grid list-none grid-cols-4 gap-y-3 p-0 md:grid-cols-8">
             {QUICK.map((q) => (
               <li key={q.href}>
-                <a href={q.href} className="flex flex-col items-center gap-1.5 rounded-2xl px-0.5 py-1 text-center text-[0.78rem] font-semibold leading-tight text-text hover:text-ink md:text-[0.88rem]">
-                  <span className={`grid size-14 place-items-center rounded-[18px] ${q.bg}`}><I3D name={q.art} size={38} /></span>
+                <a href={q.href} className="flex flex-col items-center gap-1.5 rounded-2xl px-0.5 py-1 text-center text-[0.74rem] font-semibold leading-tight text-text hover:text-ink md:text-[0.88rem]">
+                  <span className={`grid size-12 place-items-center rounded-[16px] md:size-14 md:rounded-[18px] ${q.bg}`}><I3D name={q.art} size={32} /></span>
                   {q.label}
                 </a>
               </li>
@@ -206,7 +206,7 @@ export default function Home() {
             ))}
             <li className="col-span-3 sm:col-span-3 md:col-span-1">
               <Link href="/exams/" className="flex h-full min-h-14 items-center justify-center gap-2 rounded-[20px] bg-ink px-3 py-3 text-center text-paper md:flex-col md:gap-1">
-                <b className="font-[family-name:var(--font-display)] text-[1.35rem] leading-none md:text-[1.6rem]">{boards.reduce((n, b) => n + b.exams.length, 0)}+</b>
+                <b className="font-[family-name:var(--font-display)] text-[1.15rem] leading-none md:text-[1.6rem]">{boards.reduce((n, b) => n + b.exams.length, 0)}+</b>
                 <span className="text-[0.92rem] font-semibold">All exams</span>
               </Link>
             </li>
@@ -234,7 +234,7 @@ export default function Home() {
                       {b.perks.slice(0, 3).map((p) => <li key={p} className="flex gap-2"><span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-full bg-pass" />{p}</li>)}
                     </ul>
                     <div className="mt-auto flex items-center gap-2 px-4 pb-4 pt-4">
-                      <div className="flex-1 leading-tight"><b className="font-[family-name:var(--font-display)] text-[1.5rem]">₹{b.price}</b>{b.was && <s className="ml-1.5 text-sm text-muted">₹{b.was}</s>}</div>
+                      <div className="flex-1 leading-tight"><b className="font-[family-name:var(--font-display)] text-[1.25rem] md:text-[1.5rem]">₹{b.price}</b>{b.was && <s className="ml-1.5 text-sm text-muted">₹{b.was}</s>}</div>
                       <button type="button" data-checkout="bundle" data-bundle={b.id} className="min-h-11 rounded-xl bg-ink px-4 font-bold text-paper hover:bg-ink-deep">Buy now</button>
                     </div>
                   </article>
@@ -288,7 +288,7 @@ export default function Home() {
 
         {/* 8 · Why students choose us */}
         <section aria-labelledby="why-h" className="mt-8 rounded-[28px] bg-paper p-5 shadow-[var(--shadow-lift)] md:p-8">
-          <h2 id="why-h" className="m-0 text-[1.4rem] font-bold md:text-[1.85rem]">Why students prepare on {SITE.name}</h2>
+          <h2 id="why-h" className="m-0 text-[1.15rem] font-bold md:text-[1.85rem]">Why students prepare on {SITE.name}</h2>
           <ul className="m-0 mt-4 grid list-none gap-4 p-0 sm:grid-cols-2 md:grid-cols-4">
             {[
               ['laptop', 'Real exam screen', 'Timer, palette, mark for review and negative marking — like the real CBT.'],
@@ -296,14 +296,14 @@ export default function Home() {
               ['speak', 'Your language', 'English, हिन्दी and ગુજરાતી — switch any time, even mid-test.'],
               ['chart-up', 'All-India rank', 'See where you stand after every test, and what to fix next.'],
             ].map(([a, t, d]) => (
-              <li key={t} className="flex gap-3"><I3D name={a} size={48} /><span><b className="block">{t}</b><span className="text-[0.92rem] leading-snug text-muted">{d}</span></span></li>
+              <li key={t} className="flex gap-3"><I3D name={a} size={48} /><span><b className="block">{t}</b><span className="text-[0.84rem] leading-snug text-muted">{d}</span></span></li>
             ))}
           </ul>
         </section>
 
         {/* 9 · FAQ */}
         <section aria-labelledby="faq-h" className="mx-auto mt-8 max-w-[820px]">
-          <h2 id="faq-h" className="m-0 text-[1.4rem] font-bold md:text-[1.85rem]">Questions</h2>
+          <h2 id="faq-h" className="m-0 text-[1.15rem] font-bold md:text-[1.85rem]">Questions</h2>
           <div className="mt-3 divide-y divide-line rounded-[22px] bg-paper shadow-[var(--shadow-lift)]">
             {FAQS.map((f) => (
               <details key={f.q} className="group px-5 py-4">

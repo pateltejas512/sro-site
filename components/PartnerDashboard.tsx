@@ -64,7 +64,7 @@ function Hero({ signedIn, me }: { signedIn: boolean; me: AffMe | null }) {
       <div aria-hidden="true" className="absolute -right-24 -top-24 size-[340px] rounded-full border-[40px] border-white/5" />
       <div className="relative max-w-[640px]">
         <p className="m-0 font-semibold text-gold">MockExam Partner</p>
-        <h1 className="m-0 mt-2 text-[1.75rem] font-[780] leading-[1.1] md:text-[2.6rem]">Share test series. Earn up to 45% on every sale.</h1>
+        <h1 className="m-0 mt-2 text-[1.35rem] font-[780] leading-[1.1] md:text-[2.6rem]">Share test series. Earn up to 45% on every sale.</h1>
         <p className="m-0 mt-3 text-[1rem] leading-relaxed text-white/80">Send your link to friends, coaching groups and Telegram channels. When someone buys a test series through it, you earn — {signedIn && me ? `${me.tier.rate}% right now` : '20% from the first sale'}, and more as you grow.</p>
         {!signedIn && (
           <button type="button" data-login="Sign in to get your partner link and start earning." className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold px-5 font-bold text-[#2b1c00] hover:brightness-105">Get my partner link — free</button>
@@ -86,7 +86,7 @@ function Levels({ current, sales = 0, compact = false }: { current?: string; sal
             <li key={l.key} className={`relative rounded-[20px] border bg-paper p-4 ${on ? 'border-ink shadow-[var(--shadow-lift)]' : 'border-line'}`}>
               {on && <span className="absolute right-3 top-3 rounded-full bg-ink px-2 py-0.5 text-[0.7rem] font-bold text-paper">You</span>}
               <span className={`inline-flex rounded-full px-2.5 py-1 text-[0.78rem] font-bold ${TONE[l.key]}`}>{l.name}</span>
-              <b className="mt-2 block font-[family-name:var(--font-display)] text-[2rem] leading-none">{l.rate}%</b>
+              <b className="mt-2 block font-[family-name:var(--font-display)] text-[1.5rem] md:text-[2rem] leading-none">{l.rate}%</b>
               <span className={`mt-1 block text-[0.82rem] ${done ? 'text-pass' : 'text-muted'}`}>{l.note}</span>
             </li>
           );

@@ -33,7 +33,7 @@ export default async function UpdatesPage() {
           <div aria-hidden="true" className="absolute -right-12 -top-20 size-72 rounded-full bg-white/10" />
           <div className="relative min-w-0 pr-16 md:flex-1 md:pr-0">
             <p className="m-0 text-[0.85rem] font-semibold text-[#cfd3ff]">Updated {new Date(asOf + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-            <h1 className="m-0 mt-1 text-[1.75rem] font-[780] leading-[1.08] md:text-[2.5rem]">Sarkari Updates</h1>
+            <h1 className="m-0 mt-1 text-[1.35rem] font-[780] leading-[1.08] md:text-[2.5rem]">Sarkari Updates</h1>
             <p className="m-0 mt-2 max-w-[560px] text-[0.98rem] leading-snug text-[#e4e6ff]">Latest jobs, results, admit cards and answer keys — Gujarat and All-India, the day they are out.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <a href={SITE.telegram} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-paper px-4 font-bold text-[#136fb8]">
@@ -49,7 +49,7 @@ export default async function UpdatesPage() {
         <div className="mt-4"><UpdatesHub initial={board} /></div>
 
         <section aria-labelledby="faq-h" className="mx-auto mt-8 max-w-[820px]">
-          <h2 id="faq-h" className="m-0 text-[1.35rem] font-bold">Questions</h2>
+          <h2 id="faq-h" className="m-0 text-[1.15rem] md:text-[1.35rem] font-bold">Questions</h2>
           <div className="mt-3 divide-y divide-line rounded-[22px] bg-paper shadow-[var(--shadow-lift)]">
             {FAQS.map((f) => (
               <details key={f.q} className="group px-5 py-4">

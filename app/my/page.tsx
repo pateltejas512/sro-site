@@ -23,7 +23,7 @@ export default function MyPage() {
     <div className="v2 bg-[#f5f6fb] pb-14">
       <div className="mx-auto max-w-[1100px] px-4 pt-3 md:px-6">
         <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'My Study', path: '/my/' }]} />
-        <h1 className="m-0 mt-2 text-[1.6rem] font-[780] md:text-[2rem]">My study</h1>
+        <h1 className="m-0 mt-2 text-[1.3rem] font-[780] md:text-[2rem]">My study</h1>
         <StudyHub index={index} exams={list} />
       </div>
     </div>

@@ -79,7 +79,7 @@ export default function StudyHub({ index, exams }: { index: Record<string, Paper
           ['Accuracy', st?.accuracy != null ? `${st.accuracy}%` : '—', 'right ÷ attempted'],
           ['Streak', st ? `${st.streak} day${st.streak === 1 ? '' : 's'}` : '0 days', st ? `${st.days} active days` : 'one test a day'],
         ].map(([l, v, s]) => (
-          <div key={l} className="rounded-[20px] bg-paper p-4 shadow-[var(--shadow-lift)]"><span className="text-[0.82rem] font-semibold text-muted">{l}</span><b className="mt-1 block font-[family-name:var(--font-display)] text-[1.6rem] leading-tight">{v}</b><span className="text-[0.78rem] text-muted">{s}</span></div>
+          <div key={l} className="rounded-[20px] bg-paper p-4 shadow-[var(--shadow-lift)]"><span className="text-[0.82rem] font-semibold text-muted">{l}</span><b className="mt-1 block font-[family-name:var(--font-display)] text-[1.3rem] md:text-[1.6rem] leading-tight">{v}</b><span className="text-[0.78rem] text-muted">{s}</span></div>
         ))}
       </section>
 
@@ -101,7 +101,7 @@ export default function StudyHub({ index, exams }: { index: Record<string, Paper
           </div>
         )}
         <a href="/revise/" className="flex items-center gap-4 rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)] hover:text-ink">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ink-soft text-[1.3rem] font-bold text-ink">{local.due}</span>
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ink-soft text-[1.12rem] md:text-[1.3rem] font-bold text-ink">{local.due}</span>
           <span className="grow"><b className="block">My revision</b><span className="text-[0.88rem] text-muted">{local.due ? `${local.due} question${local.due > 1 ? 's' : ''} you got wrong are due today` : 'Questions you get wrong come back here on a schedule'}</span></span>
           <span aria-hidden="true" className="text-muted">›</span>
         </a>

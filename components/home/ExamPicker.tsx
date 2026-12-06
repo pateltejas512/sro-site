@@ -56,7 +56,7 @@ export default function ExamPicker({ boards }: { boards: PickerBoard[] }) {
         <div className="shrink-0 px-5 pt-3">
           <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line md:hidden" />
           <div className="flex items-start gap-3">
-            <h2 id="xp-h" className="m-0 flex-1 text-[1.4rem] font-bold leading-tight">Which exam are you preparing for?</h2>
+            <h2 id="xp-h" className="m-0 flex-1 text-[1.15rem] md:text-[1.4rem] font-bold leading-tight">Which exam are you preparing for?</h2>
             <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#f2f3f8] text-xl">×</button>
           </div>
           <label className="mt-3 flex min-h-12 items-center gap-2.5 rounded-2xl border-2 border-ink/15 bg-[#f7f8fc] px-3.5 focus-within:border-ink">
