@@ -1,290 +1,233 @@
+// MockExam v2 homepage. Mobile-first; every number on it comes from the live data (papers, questions, packs, posts).
 import Link from '@/components/SmartLink';
-import { packFor, bundlesFor } from '@/lib/bundles';
 import JsonLd from '@/components/JsonLd';
 import I3D from '@/components/I3D';
-import ExamIcon from '@/components/ExamIcon';
 import ActionIcon, { type ActionIconName } from '@/components/ActionIcon';
 import BoardSeal from '@/components/BoardSeal';
-import { BOARDS, boardExams, boardOfExam } from '@/data/boards';
-import Banner from '@/components/Banner';
-import LiveUpdates from '@/components/LiveUpdates';
-import ContinueCard from '@/components/ContinueCard';
-import { SeriesCard } from '@/components/PaperCard';
-import { ICheck, ITelegram, IWhatsApp, IZap, ISearch } from '@/components/Icons';
-import { exams, papers, categories, playable, papersForExam, questionsForExam, examUrl, paperUrl, getExam, SITE, totalStats, orderLangs, LANG_LABEL } from '@/lib/data';
+import TodayPYQ, { type TodayQ } from '@/components/home/TodayPYQ';
+import UpdatesBoard from '@/components/home/UpdatesBoard';
+import { BOARDS, boardExams } from '@/data/boards';
+import { BUNDLES } from '@/lib/bundles';
+import { SITE, allQuestions, questionUrl, getExam, plain } from '@/lib/data';
 import { getBoard } from '@/lib/wp';
-import { PLANS, LAUNCH_COUPON } from '@/lib/plans';
 import { meta, graph, itemListLd, faqLd } from '@/lib/seo';
-import { allSubjectStats } from '@/lib/practice';
 
 export const metadata = meta({
-  title: 'SarkariResultOut – Sarkari Result 2026, Latest Govt Jobs, Admit Card, Answer Key & PYQ',
-  description: 'Sarkari Result 2026: latest government jobs, results, admit cards and answer keys, plus free previous year papers, mock tests with All-India rank, chapter-wise MCQs and daily current affairs in English, Hindi and Gujarati.',
+  title: `${SITE.name} – Mock Tests, Solved PYQs, Latest Govt Jobs & Results 2026`,
+  description: 'Practise real previous year papers and mock tests for GSSSB, GUVNL, GPSC, Gujarat Police, RRB and SSC with step-by-step solutions in English, Hindi and Gujarati, All-India rank, and the latest govt jobs, results and admit cards.',
   path: '/',
 });
 
-const QUICK: { href: string; label: string; icon: ActionIconName; tint: string; app: boolean }[] = [
-  { href: '/category/latest-jobs/', label: 'Latest Jobs', icon: 'jobs', tint: 'tint-sky', app: false },
-  { href: '/category/result/', label: 'Result', icon: 'result', tint: 'tint-gold', app: false },
-  { href: '/category/admit-card/', label: 'Admit Card', icon: 'admit', tint: 'tint-pink', app: false },
-  { href: '/category/answer-key/', label: 'Answer Key', icon: 'answerkey', tint: 'tint-orange', app: false },
-  { href: '/pyq/', label: 'PYQ Papers', icon: 'pyq', tint: 'tint-violet', app: true },
-  { href: '/test-series/', label: 'Mock Test', icon: 'mock', tint: 'tint-teal', app: true },
-  { href: '/rank-predictor/', label: 'Rank Predictor', icon: 'rank', tint: 'tint-orange', app: false },
-  { href: '/current-affairs/', label: 'Current Affairs', icon: 'current', tint: 'tint-red', app: true },
+const QUICK: { href: string; label: string; icon: ActionIconName; bg: string }[] = [
+  { href: '/category/latest-jobs/', label: 'Latest Jobs', icon: 'jobs', bg: 'bg-[#eaf2fc]' },
+  { href: '/category/result/', label: 'Results', icon: 'result', bg: 'bg-[#fdf3e2]' },
+  { href: '/category/admit-card/', label: 'Admit Card', icon: 'admit', bg: 'bg-[#fcebf1]' },
+  { href: '/category/answer-key/', label: 'Answer Key', icon: 'answerkey', bg: 'bg-[#fdeee6]' },
+  { href: '/pyq/', label: 'Previous Papers', icon: 'pyq', bg: 'bg-[#f1ecfb]' },
+  { href: '/test-series/', label: 'Mock Tests', icon: 'mock', bg: 'bg-[#e6f5f3]' },
+  { href: '/mcq/', label: 'Practice', icon: 'practice', bg: 'bg-[#e8f6ee]' },
+  { href: '/current-affairs/', label: 'Current Affairs', icon: 'current', bg: 'bg-[#fcecea]' },
 ];
 
 const FAQS = [
-  { q: 'What is SarkariResultOut?', a: 'SarkariResultOut (SRO) publishes the latest government job notifications, results, admit cards and answer keys, together with solved previous year papers, mock tests, chapter-wise MCQs and daily current affairs in English, Hindi and Gujarati.' },
-  { q: 'Are previous year papers on SRO free?', a: 'Yes. Every previous year paper, its solutions, Practice mode and Real exam mode are free. SRO Jeet adds full step-by-step solutions, All-India rank and PYQ timed tests for ₹349 a year; mock test series are sold per exam.' },
-  { q: 'How do I get job alerts?', a: 'Join the SRO Telegram channel. New central and state notifications, results and answer keys are posted the day they are released.' },
+  { q: `What is ${SITE.name}?`, a: `${SITE.name} is a practice platform for government exams: solved previous year papers, mock tests with All-India rank, chapter-wise MCQs and daily current affairs in English, Hindi and Gujarati, plus the latest jobs, results and admit cards.` },
+  { q: 'Are previous year papers free?', a: 'Yes. Every previous year question shows the correct answer and a short reason for free. Full step-by-step solutions and full-length mock tests come with the exam packs.' },
+  { q: 'Which language can I practise in?', a: 'Every question is available in English, हिन्दी and ગુજરાતી where the exam is set in those languages — switch with one tap, even during a test.' },
 ];
+
+/** A week of hero questions: short, real, and translated into all three languages. */
+function heroPool(): TodayQ[] {
+  const seen = new Set<string>();
+  const ok = allQuestions.filter((q) => {
+    const en = q.text.en, gu = q.text.gu, hi = q.text.hi;
+    if (!en || !gu || !hi) return false;
+    if (en.stem.length > 110 || /[\n$*!_^]|\[|\bfig|shown|figure|diagram|following|below|above|given/i.test(en.stem) || !en.quick || en.quick.length > 280) return false;
+    return [en, gu, hi].every((t) => t.options?.length === 4 && t.quick);
+  });
+  const pool: TodayQ[] = [];
+  for (const q of ok) {
+    if (seen.has(q.examSlug) && pool.length < ok.length - 1 && seen.size < 4) continue;
+    seen.add(q.examSlug);
+    const ex = getExam(q.examSlug);
+    pool.push({
+      id: q.id, url: questionUrl(q), answer: q.answer as TodayQ['answer'],
+      asked: `${ex?.short ?? ''} · ${q.year}`,
+      text: Object.fromEntries((['en', 'hi', 'gu'] as const).map((l) => [l, { stem: plain(q.text[l]!.stem), options: q.text[l]!.options.map(plain), quick: plain(q.text[l]!.quick) }])),
+    });
+    if (pool.length === 7) break;
+  }
+  return pool;
+}
+
+const PACKS = ['vsje-combo', 'cce-pack', 'vsje-tier-2', 'vsje-tier-1'].map((id) => BUNDLES.find((b) => b.id === id)!);
 
 export default async function Home() {
   const { board, asOf } = await getBoard();
-  const live = papers.filter(playable);
-  const stats = totalStats();
-  const starter = live.find((p) => p.examSlug === 'rrb-je') ?? live[0];
-  const best = PLANS.find((p) => p.best)!;
-  const examPlan = PLANS.find((p) => p.id === 'jeet-exam')!;
-  const subjectStats = allSubjectStats();
-  const practice = ['electrical-engineering', 'civil-engineering', 'mechanical-engineering', 'reasoning', 'quantitative-aptitude', 'general-knowledge', 'english'].map((slug) => subjectStats.find((x) => x.subject.slug === slug)!);
-  const series = exams.slice(0, 4);
-  const topJob = board.jobs[0];
+  const pool = heroPool();
+  const popular = BOARDS.filter((b) => b.popular);
+  const others = BOARDS.filter((b) => !b.popular);
 
   return (
-    <div className="wrap home">
-      <h1 className="sr-only">SarkariResultOut – Sarkari Result, Latest Govt Jobs, Admit Card, Answer Key and Previous Year Papers</h1>
-
-      {/* 1 · search + quick actions */}
-      <section className="home-top" aria-label="Search and quick links">
-        <form className="home-search" action="/" role="search">
-          <ISearch />
-          <label htmlFor="home-q" className="sr-only">Search jobs, results, papers</label>
-          <input id="home-q" name="s" placeholder="Search jobs, results, admit card, PYQ…" autoComplete="off" enterKeyHint="search" />
-          <button className="btn btn-primary btn-sm" type="submit">Search</button>
-        </form>
-        <nav className="quick" aria-label="Quick links">
-          {QUICK.map((q) => {
-            const inner = (<><span className={`ic ${q.tint}`}><ActionIcon name={q.icon} size={36} /></span>{q.label}</>);
-            return q.app ? <Link key={q.href} href={q.href} className="qk">{inner}</Link> : <a key={q.href} href={q.href} className="qk">{inner}</a>;
-          })}
-        </nav>
+    <div className="v2 bg-[#f6f7fb] pb-10">
+      {/* 1 · Hero: the promise on the left, a real question to answer on the right */}
+      <section className="border-b border-line bg-paper">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-8 px-4 pb-8 pt-6 md:grid-cols-[1.05fr_1fr] md:gap-12 md:px-6 md:pb-14 md:pt-12">
+          <div className="min-w-0">
+            <h1 className="m-0 text-[2.35rem] font-[750] leading-[1.02] [font-stretch:92%] md:text-[3.6rem]">
+              Practise the real paper.
+              <span className="block text-ink">Understand every answer.</span>
+            </h1>
+            <p className="m-0 mt-4 max-w-[34rem] text-[1.06rem] leading-relaxed text-muted md:text-[1.15rem]">
+              Previous year papers and full mock tests for GSSSB, GUVNL, GPSC, Gujarat Police, RRB and SSC — solved step by step in English, <span lang="hi">हिन्दी</span> and <span lang="gu">ગુજરાતી</span>, with All-India rank.
+            </p>
+            <form action="/" role="search" className="mt-6 flex max-w-[34rem] items-center gap-2 rounded-2xl border-2 border-text/80 bg-paper p-1.5 pl-4 focus-within:border-ink">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="shrink-0 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <label htmlFor="hq" className="sr-only">Search exams, papers, jobs</label>
+              <input id="hq" name="s" placeholder="Search exam, paper or job" autoComplete="off" enterKeyHint="search"
+                className="min-h-11 min-w-0 flex-1 border-0 bg-transparent text-base text-text outline-none placeholder:text-muted" />
+              <button type="submit" className="min-h-11 rounded-xl bg-ink px-5 font-semibold text-paper hover:bg-ink-deep">Search</button>
+            </form>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[['CCE Gujarat', '/test-series/gsssb-cce/'], ['Vidyut Sahayak JE', '/test-series/guvnl-vidyut-sahayak-je/'], ['GPSC AE Electrical', '/pyq/gpsc-ae-electrical-class-2/'], ['RRB JE', '/pyq/rrb-je/']].map(([l, h]) => (
+                <Link key={h} href={h} className="inline-flex min-h-10 items-center rounded-full bg-ink-soft px-3.5 text-[0.92rem] font-semibold text-ink hover:bg-ink hover:text-paper">{l}</Link>
+              ))}
+            </div>
+          </div>
+          {pool.length > 0 && <TodayPYQ pool={pool} />}
+        </div>
       </section>
 
-      {/* 1b · popular exams by board */}
-      <section className="section" style={{ marginTop: 16 }} aria-labelledby="pop-h">
-        <div className="sec-head"><div><h2 id="pop-h">Popular exams</h2><p>Pick your board — papers, mocks and practice for every exam</p></div><Link className="more" href="/exams/">All exams →</Link></div>
-        <div className="pop-boards">
-          {BOARDS.filter((b) => b.popular).map((b) => (
-            <Link key={b.slug} href={`/exams/${b.slug}/`} className="pb card">
-              <BoardSeal board={b} size={56} />
-              <b>{b.short}</b>
-              <span>{boardExams(b).slice(0, 3).map((e) => e.short.replace(new RegExp(`^${b.short} `), '')).join(' · ')}</span>
-            </Link>
+      {/* 2 · Quick actions */}
+      <nav aria-label="Quick links" className="mx-auto mt-5 max-w-[1200px] px-4 md:px-6">
+        <ul className="m-0 grid list-none grid-cols-4 gap-2 p-0 md:grid-cols-8 md:gap-3">
+          {QUICK.map((q) => (
+            <li key={q.href}>
+              <a href={q.href} className="flex h-full flex-col items-center gap-2 rounded-2xl bg-paper px-1 py-3 text-center text-[0.8rem] font-semibold leading-tight text-text shadow-[var(--shadow-lift)] hover:-translate-y-0.5 hover:shadow-md md:text-[0.9rem]">
+                <span className={`grid size-12 place-items-center rounded-2xl ${q.bg} md:size-14`}><ActionIcon name={q.icon} size={34} /></span>
+                {q.label}
+              </a>
+            </li>
           ))}
-          <Link href="/exams/" className="pb pb-all card"><span className="pb-allic" aria-hidden="true">{BOARDS.length}</span><b>All exams</b><span>Every board &amp; post</span></Link>
-        </div>
-        <div className="pb-more">
-          {BOARDS.filter((b) => !b.popular).map((b) => <Link key={b.slug} href={`/exams/${b.slug}/`} className="chip">{b.short === 'Police' ? 'Gujarat Police' : b.short}</Link>)}
-          <a href="/request-paper/" className="chip chip-live">+ Request a paper</a>
-        </div>
-      </section>
+        </ul>
+      </nav>
 
-      {/* 2 · banner carousel */}
-      <section className="section" style={{ marginTop: 16 }} aria-label="Offers and highlights">
-        <Banner count={4}>
-          <div className="slide s-brand">
-            <div className="s-copy">
-              <span className="eyebrow"><span className="live" /> Launch offer · first 10,000 students</span>
-              <h2>SRO <em>Jeet</em> at ₹{best.price}/year</h2>
-              <p>Full mock tests, All-India rank, live tests and PDFs for every exam. Use <b>{LAUNCH_COUPON}</b> for ₹50 off.</p>
-              <button type="button" className="btn btn-gold" data-checkout={best.id}><IZap /> Get SRO Jeet in 1 tap</button>
-            </div>
-            <I3D name="crown" lg size={170} className="s-art" eager />
-          </div>
-          {topJob && (
-            <div className="slide s-sky">
-              <div className="s-copy">
-                <span className="eyebrow">New notification</span>
-                <h2 className="clamp2">{topJob.t}</h2>
-                <p>Eligibility, dates, fees, syllabus and apply link — plus free previous papers to start today.</p>
-                <div className="row"><a className="btn btn-white" href={topJob.u}>View details</a><Link className="btn btn-glass" href="/pyq/">Start PYQ practice</Link></div>
-              </div>
-              <I3D name="news" lg={false} size={150} className="s-art" />
-            </div>
-          )}
-          <div className="slide s-fire">
-            <div className="s-copy">
-              <span className="eyebrow">Every day · 7 AM</span>
-              <h2>Daily Quiz — 10 PYQs, 5 minutes</h2>
-              <p>Keep your streak alive, challenge friends on WhatsApp and climb the weekly All-India leaderboard.</p>
-              <Link className="btn btn-white" href="/daily-quiz/">Play today&apos;s quiz</Link>
-            </div>
-            <I3D name="fire" lg={false} size={150} className="s-art" />
-          </div>
-          <div className="slide s-green">
-            <div className="s-copy">
-              <span className="eyebrow">Refer &amp; earn</span>
-              <h2>Invite 3 friends, get 1 month of SRO Jeet free</h2>
-              <p>Your friends get ₹50 off. Share your link on WhatsApp in one tap.</p>
-              <Link className="btn btn-white" href="/refer/">Get my invite link</Link>
-            </div>
-            <I3D name="gift" lg={false} size={150} className="s-art" />
-          </div>
-        </Banner>
-      </section>
-
-      {/* 3 · sarkari updates */}
-      <section className="section" aria-labelledby="upd-h">
-        <div className="sec-head"><div><h2 id="upd-h"><I3D name="bell" size={30} /> Sarkari updates</h2><p>Jobs, results, admit cards and answer keys — posted the day they are out.</p></div><a className="more" href={SITE.telegram} rel="noopener">Get alerts →</a></div>
-        <div className="upd-grid">
-          <LiveUpdates initial={board} asOf={asOf} />
-          <aside className="stack">
-            <ContinueCard starter={{ url: paperUrl(starter), title: starter.title, exam: getExam(starter.examSlug)!.short }} />
-            <div className="promo tg"><div className="content"><h3>Alerts on Telegram</h3><p>New jobs the day they are out, 7 AM quiz, answer keys.</p><a className="btn btn-white btn-sm" href={SITE.telegram} rel="noopener"><ITelegram /> Join channel</a></div><I3D name="bell" size={90} className="art" /></div>
-          </aside>
+      {/* 3 · Exam packs: the paid product, shown early and plainly */}
+      <section aria-labelledby="packs-h" className="mx-auto mt-10 max-w-[1200px] px-4 md:px-6">
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="packs-h" className="m-0 text-[1.6rem] font-bold md:text-[2rem]">Mock test packs</h2>
+          <Link href="/test-series/" className="font-semibold text-ink">All test series</Link>
         </div>
-      </section>
-
-      {/* 4 · popular exams */}
-      <section className="section" aria-labelledby="ex-h">
-        <div className="sec-head"><div><h2 id="ex-h"><I3D name="target" size={30} /> Solved papers live now</h2><p>Papers, pattern, weightage and mocks for each exam.</p></div><Link className="more" href="/pyq/">All papers →</Link></div>
-        <div className="grid g3 exam-grid">
-          {exams.map((e) => {
-            const bd = boardOfExam(e.slug);
-            const n = questionsForExam(e.slug).length;
+        <div className="no-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+          {PACKS.map((b, n) => {
+            const exam = getExam(b.exam);
+            const hero = n === 0;
             return (
-              <Link key={e.slug} href={examUrl(e)} className="card ex">
-                {bd ? <BoardSeal board={bd} size={52} /> : <span className="ic tint-gray"><ExamIcon exam={e} size={40} /></span>}
-                <span style={{ minWidth: 0 }}><b>{e.short}</b>
-                <span className="tiny muted">{papersForExam(e.slug).length} paper{papersForExam(e.slug).length > 1 ? 's' : ''} · {n ? `${n} Qs` : 'importing'}</span></span>
-              </Link>
+              <article key={b.id} className={`relative flex w-[82%] shrink-0 snap-start flex-col rounded-[var(--radius-card)] p-5 md:w-auto ${hero ? 'bg-night text-paper' : 'border border-line bg-paper'}`}>
+                {b.best && <span className="absolute right-4 top-4 rounded-full bg-gold px-2.5 py-1 text-[0.75rem] font-bold text-night">Best value</span>}
+                <I3D name={hero ? 'crown' : b.exam === 'gsssb-cce' ? 'trophy' : 'bolt'} size={52} />
+                <p className={`m-0 mt-3 text-sm font-semibold ${hero ? 'text-[#c9cdf0]' : 'text-muted'}`}>{exam?.short}</p>
+                <h3 className="m-0 mt-1 text-[1.3rem] font-bold leading-tight">{b.badge}</h3>
+                <p className="m-0 mt-3 flex items-baseline gap-2">
+                  <b className="font-[family-name:var(--font-display)] text-[2.3rem] font-bold leading-none">₹{b.price}</b>
+                  {b.was && <s className={hero ? 'text-[#c9cdf0]' : 'text-muted'}>₹{b.was}</s>}
+                  <span className={`text-sm ${hero ? 'text-[#c9cdf0]' : 'text-muted'}`}>1 year</span>
+                </p>
+                <ul className={`m-0 mt-4 flex list-none flex-col gap-2 p-0 text-[0.93rem] leading-snug ${hero ? 'text-[#e3e5f7]' : 'text-text'}`}>
+                  {b.perks.slice(0, 3).map((p) => (
+                    <li key={p} className="flex gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={hero ? '#f2b600' : '#0a7a4f'} strokeWidth="2.6" className="mt-0.5 shrink-0"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{p}</li>
+                  ))}
+                </ul>
+                <div className="mt-auto flex gap-2 pt-5">
+                  <button type="button" data-checkout="bundle" data-bundle={b.id}
+                    className={`min-h-12 flex-1 rounded-xl font-bold ${hero ? 'bg-gold text-night hover:bg-[#ffc81a]' : 'bg-ink text-paper hover:bg-ink-deep'}`}>Buy ₹{b.price}</button>
+                  <Link href={`/test-series/${b.exam}/`} className={`inline-flex min-h-12 items-center rounded-xl px-4 font-semibold ${hero ? 'bg-[#1f2757] text-paper' : 'bg-ink-soft text-ink'}`}>Details</Link>
+                </div>
+              </article>
             );
           })}
-          <a href="/request-paper/" className="card ex ex-req"><span className="ic tint-gray"><ActionIcon name="request" size={40} /></span><span><b>Request exam</b><span className="tiny muted">most asked added first</span></span></a>
         </div>
       </section>
 
-      {/* 5 · Jeet series */}
-      <section className="section" aria-labelledby="rp-h">
-        <div className="sec-head"><div><h2 id="rp-h"><I3D name="crown" size={30} /> Mock test series</h2><p>Free tests from real papers, full mocks with SRO Jeet — All-India rank on every test.</p></div><Link className="more" href="/test-series/">All test series →</Link></div>
-        <div className="hscroll cols-4">
-          {series.map((e, i) => (
-            <div key={e.slug} className="card rp-card">
-              {i === 0 && <span className="ribbon hot">Popular</span>}
-              <div className="row" style={{ gap: 12, flexWrap: 'nowrap' }}>
-                <span className={`ic ${categories.find((c) => c.slug === e.category)!.tint}`}><ExamIcon exam={e} size={40} /></span>
-                <div style={{ minWidth: 0 }}><h3><Link href={`/test-series/${e.slug}/`} style={{ color: 'inherit' }}>{e.short} Mock Test</Link></h3><div className="tiny muted">{e.authority}</div></div>
-              </div>
-              <ul className="rp-list">
-                <li><ICheck size={14} /> Full mocks · real pattern</li>
-                <li><ICheck size={14} /> Every PYQ with All-India rank</li>
-                <li><ICheck size={14} /> {orderLangs([...new Set(papersForExam(e.slug).flatMap((p) => p.languages))]).map((l) => LANG_LABEL[l]).join(' · ')}</li>
-              </ul>
-              <div className="rp-foot">
-                {packFor(e.slug) ? (
-                  <>
-                    <div><b className="amt">₹{packFor(e.slug)!.price}</b><div className="tiny muted">{packFor(e.slug)!.short} · 1 year</div></div>
-                    <Link className="btn btn-primary btn-sm" href={`/test-series/${e.slug}/`}>Buy now</Link>
-                  </>
-                ) : bundlesFor(e.slug).length ? (
-                  <>
-                    <div><b className="amt">from ₹{Math.min(...bundlesFor(e.slug).map((b) => b.price))}</b><div className="tiny muted">batches · 1 year</div></div>
-                    <Link className="btn btn-primary btn-sm" href={`/test-series/${e.slug}/#batches`}>See batches</Link>
-                  </>
-                ) : (
-                  <>
-                    <div><b className="amt">₹{examPlan.price}</b> <s className="muted small">₹{examPlan.was}</s><div className="tiny muted">per year</div></div>
-                    <button type="button" className="btn btn-primary btn-sm" data-checkout={examPlan.id} data-exam={e.slug}>Buy now</button>
-                  </>
-                )}
-              </div>
+      {/* 4 · Updates + exams by board */}
+      <div className="mx-auto mt-10 grid max-w-[1200px] gap-8 px-4 md:grid-cols-[1.1fr_1fr] md:px-6">
+        <section aria-labelledby="upd-h" className="min-w-0">
+          <div className="flex items-end justify-between gap-4">
+            <h2 id="upd-h" className="m-0 text-[1.6rem] font-bold md:text-[2rem]">Sarkari updates</h2>
+            <a href={SITE.telegram} className="font-semibold text-ink">Alerts on Telegram</a>
+          </div>
+          <div className="mt-4"><UpdatesBoard initial={board} /></div>
+        </section>
+
+        <section aria-labelledby="boards-h" className="min-w-0">
+          <div className="flex items-end justify-between gap-4">
+            <h2 id="boards-h" className="m-0 text-[1.6rem] font-bold md:text-[2rem]">Exams by board</h2>
+            <Link href="/exams/" className="font-semibold text-ink">All exams</Link>
+          </div>
+          <ul className="m-0 mt-4 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
+            {[...popular, ...others].slice(0, 9).map((b) => (
+              <li key={b.slug}>
+                <Link href={`/exams/${b.slug}/`} className="flex h-full flex-col items-center gap-2 rounded-2xl border border-line bg-paper px-2 py-4 text-center hover:border-ink/40">
+                  <BoardSeal board={b} size={52} />
+                  <b className="text-[0.98rem]">{b.short === 'Police' ? 'Gujarat Police' : b.short}</b>
+                  <span className="line-clamp-2 text-[0.8rem] leading-snug text-muted">{boardExams(b).slice(0, 2).map((e) => e.short).join(' · ')}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <a href="/request-paper/" className="mt-3 flex min-h-12 items-center justify-center rounded-2xl border border-dashed border-muted/50 font-semibold text-muted hover:border-ink hover:text-ink">Exam not here? Request a paper</a>
+        </section>
+      </div>
+
+      {/* 5 · What a solution looks like — the reason to pay */}
+      <section aria-labelledby="sol-h" className="mx-auto mt-12 max-w-[1200px] px-4 md:px-6">
+        <div className="grid items-center gap-6 rounded-[28px] bg-night p-6 text-paper md:grid-cols-[1fr_1.15fr] md:gap-10 md:p-10">
+          <div>
+            <h2 id="sol-h" className="m-0 text-[1.8rem] font-bold leading-tight md:text-[2.4rem]">Solutions written like a good teacher explains them</h2>
+            <p className="m-0 mt-3 max-w-[30rem] leading-relaxed text-[#c9cdf0]">Every question in the packs has the concept, the full working, at least one shortcut, the mistake most students make and a line to remember it by — in your language.</p>
+            <ul className="m-0 mt-5 flex list-none flex-wrap gap-2 p-0 text-sm font-semibold">
+              {['Concept', 'Step by step', 'Shortcut', 'Common mistake', 'Memory trick'].map((x) => <li key={x} className="rounded-full bg-[#1f2757] px-3 py-1.5">{x}</li>)}
+            </ul>
+          </div>
+          <div className="rounded-2xl bg-paper p-5 text-text">
+            <p className="m-0 text-sm font-semibold text-muted">GPSC AE Electrical · 2025</p>
+            <p className="m-0 mt-1.5 font-semibold leading-snug">How many cycles will an AC signal make in 2 seconds if its frequency is 100 Hz?</p>
+            <div className="mt-4 grid gap-3 text-[0.95rem] leading-relaxed">
+              <div className="rounded-xl bg-ink-soft p-3"><b className="text-ink">Concept</b><p className="m-0 mt-1">Frequency is the number of complete cycles in one second.</p></div>
+              <div className="rounded-xl border border-line p-3"><b>Step by step</b><p className="m-0 mt-1">Cycles = frequency × time = 100 × 2 = <b>200</b></p></div>
+              <div className="rounded-xl bg-[#fff6d9] p-3"><b className="text-[#7a5a00]">Shortcut</b><p className="m-0 mt-1">Hz means “per second” — just multiply by the seconds.</p></div>
+              <div className="rounded-xl bg-omr-soft p-3"><b className="text-omr">Common mistake</b><p className="m-0 mt-1">Dividing 100 by 2 and picking 50.</p></div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6 · Daily habit + alerts */}
+      <section aria-label="Daily practice and alerts" className="mx-auto mt-10 grid max-w-[1200px] gap-3 px-4 sm:grid-cols-2 md:px-6">
+        <Link href="/daily-quiz/" className="flex items-center gap-4 rounded-[var(--radius-card)] bg-[#fff6d9] p-5 hover:brightness-[.98]">
+          <I3D name="fire" size={64} />
+          <span className="min-w-0"><b className="block font-[family-name:var(--font-display)] text-[1.35rem]">Daily Quiz</b><span className="text-[0.95rem] text-[#5b4a12]">10 real PYQs every morning. Keep your streak and challenge friends on WhatsApp.</span></span>
+        </Link>
+        <a href={SITE.telegram} className="flex items-center gap-4 rounded-[var(--radius-card)] bg-[#e6f3fb] p-5 hover:brightness-[.98]">
+          <I3D name="bell" size={64} />
+          <span className="min-w-0"><b className="block font-[family-name:var(--font-display)] text-[1.35rem]">Job alerts on Telegram</b><span className="text-[0.95rem] text-[#17435e]">New jobs, results and answer keys the day they are out.</span></span>
+        </a>
+      </section>
+
+      {/* 7 · FAQ (also feeds the FAQ schema) */}
+      <section aria-labelledby="faq-h" className="mx-auto mt-12 max-w-[820px] px-4 md:px-6">
+        <h2 id="faq-h" className="m-0 text-[1.6rem] font-bold md:text-[2rem]">About {SITE.name}</h2>
+        <div className="mt-4 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-paper">
+          {FAQS.map((f) => (
+            <details key={f.q} className="group px-5 py-4">
+              <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 font-semibold">{f.q}<span aria-hidden="true" className="text-xl text-muted group-open:rotate-45">+</span></summary>
+              <p className="m-0 mt-2 leading-relaxed text-muted">{f.a}</p>
+            </details>
           ))}
-          <div className="card rp-card rp-all">
-            <span className="ribbon new">Best value</span>
-            <I3D name="gem" size={54} />
-            <h3>All exams · SRO Jeet</h3>
-            <p className="small" style={{ margin: 0 }}>Every test series, live tests, PDFs and daily drill.</p>
-            <div className="rp-foot"><div><b className="amt">₹{best.price}</b> <s className="small">₹{best.was}</s><div className="tiny">per year</div></div><button type="button" className="btn btn-gold btn-sm" data-checkout={best.id}>Get SRO Jeet</button></div>
-          </div>
         </div>
-      </section>
-
-      {/* 6 · PYQ */}
-      <section className="section" aria-labelledby="pyq-h">
-        <div className="sec-head"><div><h2 id="pyq-h"><I3D name="pages" size={30} /> Previous year papers</h2><p>Free · {stats.questions} solved questions · real CBT mode</p></div><Link className="more" href="/pyq/">All papers →</Link></div>
-        <div className="hscroll cols-3">
-          {[...papers].sort((a, b) => Number(playable(b)) - Number(playable(a)) || b.year - a.year).slice(0, 6).map((p, i) => <SeriesCard key={p.slug} p={p} ribbon={i === 0 ? 'hot' : i === 1 ? 'new' : 'free'} />)}
-        </div>
-      </section>
-
-      {/* 7 · free daily practice */}
-      <section className="section" aria-labelledby="dp-h">
-        <div className="sec-head"><div><h2 id="dp-h"><I3D name="muscle" size={30} /> Practice by subject</h2><p>Chapter-wise PYQ MCQs with answers and free PDF — 10 a day builds a streak.</p></div><Link className="more" href="/mcq/">All subjects →</Link></div>
-        <div className="grid g4">
-          {practice.map(({ subject: s, count, chapters }) => (
-            <Link key={s.slug} href={`/mcq/${s.slug}/`} className="card tile v"><span className={`ic ${s.tint}`}><I3D name={s.i3d} size={40} /></span><b>{s.name}</b><span className="tiny muted">{chapters.slice(0, 3).map((c) => c.chapter.name.split(' & ')[0]).join(' · ')}</span><span className={`chip${count ? ' brand' : ''}`}>{count ? `${count} PYQs` : `${chapters.length} chapters`}</span></Link>
-          ))}
-          <Link href="/current-affairs/" className="card tile v"><span className="ic tint-orange"><I3D name="newspaper" size={40} /></span><b>Current Affairs</b><span className="tiny muted">Day-wise MCQs · monthly PDF</span><span className="chip brand">Daily</span></Link>
-        </div>
-      </section>
-
-      {/* 8 · what you get */}
-      <section className="section" aria-labelledby="wy-h">
-        <div className="sec-head"><div><h2 id="wy-h"><I3D name="sparkles" size={30} /> What you get on SRO</h2></div></div>
-        <div className="grid g3">
-          {[
-            ['speak', 'Your language', 'Every question in English, हिन्दी and ગુજરાતી — switch with one tap.'],
-            ['stopwatch', 'Real CBT experience', 'Timer, palette, mark for review — the exam-hall screen at home.'],
-            ['medal', 'All-India rank', 'See where you stand among everyone who took the same test.'],
-            ['chart', 'Analysis that guides you', 'Weak chapters, time sinks and what to practise next.'],
-            ['robot', 'Smart revision', 'Questions you got wrong come back until you get them right.'],
-            ['phone', 'Fast on any phone', 'Opens in about 2 seconds on 4G, light on data.'],
-          ].map(([i, t, d]) => (<div key={t} className="card feat"><I3D name={i} size={44} /><div><b>{t}</b><p>{d}</p></div></div>))}
-        </div>
-      </section>
-
-      {/* 9 · toppers (real data only) */}
-      <section className="section card pad-lg toppers" aria-labelledby="tp-h">
-        <div className="row between">
-          <div className="row" style={{ gap: 12 }}><I3D name="trophy" size={48} /><div><h2 id="tp-h" style={{ margin: 0 }}>Toppers of the week</h2><p className="muted small" style={{ margin: 0 }}>Top scores in this week&apos;s Daily Quiz and live tests. Names are shown only with permission.</p></div></div>
-          <Link className="btn btn-primary" href="/daily-quiz/">Take today&apos;s quiz</Link>
-        </div>
-        <div className="tp-empty">
-          {[1, 2, 3].map((n) => (<div key={n} className={`tp p${n}`}><span className="tp-rank">#{n}</span><span className="tp-av" aria-hidden="true">?</span><b>Could be you</b><span className="tiny muted">leaderboard opens with the first live test</span></div>))}
-        </div>
-      </section>
-
-      {/* 10 · app + community */}
-      <section className="section grid g2" aria-label="PDFs and sharing">
-        <div className="promo dark">
-          <div className="content">
-            <span className="chip gold" style={{ marginBottom: 8 }}>Free after sign-in</span>
-            <h3>Every paper as a PDF</h3>
-            <p>Download any previous paper, topic or day of current affairs as a clean PDF with all solutions — revise offline.</p>
-            <Link className="btn btn-gold btn-sm" href="/pyq/">Browse papers</Link>
-          </div>
-          <I3D name="pages" lg={false} size={120} className="art" />
-        </div>
-        <div className="promo wa">
-          <div className="content">
-            <h3>Study with friends</h3>
-            <p>Share any paper or your score card on WhatsApp — friends open it directly, no app or login needed.</p>
-            <a className="btn btn-white btn-sm" href={`https://wa.me/?text=${encodeURIComponent('Free govt exam PYQs, mock tests and All-India rank – ' + SITE.url + '/')}`} rel="noopener"><IWhatsApp /> Share SRO</a>
-          </div>
-          <I3D name="handshake" lg={false} size={110} className="art" />
-        </div>
-      </section>
-
-      <section className="section card pad-lg faq" aria-labelledby="hfaq-h">
-        <h2 id="hfaq-h" className="row" style={{ gap: 10 }}><I3D name="chat" size={30} /> About SarkariResultOut</h2>
-        {FAQS.map((f) => (<details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}
       </section>
 
       <JsonLd data={graph(
-        { '@type': 'WebPage', '@id': `${SITE.url}/#webpage`, url: `${SITE.url}/`, name: 'SarkariResultOut', dateModified: asOf, isPartOf: { '@id': `${SITE.url}/#website` } },
+        { '@type': 'WebPage', '@id': `${SITE.url}/#webpage`, url: `${SITE.url}/`, name: SITE.name, dateModified: asOf, isPartOf: { '@id': `${SITE.url}/#website` } },
         itemListLd(board.jobs.slice(0, 8).map((p) => ({ name: p.t, path: p.u }))),
         faqLd(FAQS),
       )} />

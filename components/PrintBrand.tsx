@@ -1,7 +1,7 @@
 // Branding that appears only in the printed / saved PDF.
 // <PrintBrand> = branded cover block (top of page 1) + watermark; <PrintEnd> = the closing page that sells the mocks.
 // Page header/footer/page numbers come from @page margin boxes in globals.css, so they never cover the content.
-import { SITE } from '@/lib/data';
+import { SITE } from '@/lib/site';
 
 const host = SITE.url.replace('https://', '');
 const tg = SITE.telegram.replace('https://', '');
@@ -18,7 +18,7 @@ export default function PrintBrand({ title, path, meta, kind = 'Free PDF' }: { t
       <div className="print-only pb-cover">
         <div className="pb-top">
           <Logo />
-          <div className="pb-word"><b>SarkariResultOut</b><span>Previous year papers · MCQs · Mock tests</span></div>
+          <div className="pb-word"><b>{SITE.name}</b><span>Previous year papers · MCQs · Mock tests</span></div>
           <span className="pb-kind">{kind}</span>
         </div>
         <h1 className="pb-title">{title}</h1>
@@ -30,7 +30,7 @@ export default function PrintBrand({ title, path, meta, kind = 'Free PDF' }: { t
         </div>
         <div className="pb-url">Open online: <b>{host}{path}</b></div>
       </div>
-      <div className="print-only pb-mark" aria-hidden="true">SarkariResultOut</div>
+      <div className="print-only pb-mark" aria-hidden="true">{SITE.name}</div>
     </>
   );
 }
@@ -38,7 +38,7 @@ export default function PrintBrand({ title, path, meta, kind = 'Free PDF' }: { t
 export function PrintEnd({ exam, series }: { exam?: string; series?: string }) {
   return (
     <div className="print-only pb-end">
-      <div className="pb-top"><Logo size={34} /><div className="pb-word"><b>SarkariResultOut</b><span>{host}</span></div></div>
+      <div className="pb-top"><Logo size={34} /><div className="pb-word"><b>{SITE.name}</b><span>{host}</span></div></div>
       <h2>Reading answers is step one. Scoring under time pressure is step two.</h2>
       <p>Attempt {exam ? `${exam} ` : ''}full-length mock tests on the real computer-based exam screen — the same pattern, timer and negative marking — and see your All-India rank the moment you submit.</p>
       <ul>

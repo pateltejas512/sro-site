@@ -2,7 +2,7 @@
 // buttons use the global data-checkout / data-wa handlers. Jeet promos hide for Jeet members (html.is-jeet).
 import I3D from './I3D';
 import { IZap, IWhatsApp, ITelegram, IArrowRight, IDownload } from './Icons';
-import { SITE } from '@/lib/data';
+import { SITE } from '@/lib/site';
 import { lockOf } from '@/lib/locks';
 import { bundleById } from '@/lib/bundles';
 import { ILock } from './Icons';
@@ -50,7 +50,7 @@ export default function FeedPromo({ n, ctx }: { n: number; ctx: Ctx }) {
       <aside className="fp fp-wa" aria-label="Challenge a friend">
         <I3D name="handshake" size={56} />
         <div className="fp-c"><b>Challenge a friend</b><span>Send this paper on WhatsApp — see who scores more. Friends open it free, no login.</span></div>
-        <div className="fp-cta"><button type="button" className="btn btn-wa btn-sm" data-wa={`⚔️ ${ctx.title} — can you beat my score? Free on SarkariResultOut:`} data-url={ctx.url}><IWhatsApp /> Challenge</button></div>
+        <div className="fp-cta"><button type="button" className="btn btn-wa btn-sm" data-wa={`⚔️ ${ctx.title} — can you beat my score? Free on ${SITE.name}:`} data-url={ctx.url}><IWhatsApp /> Challenge</button></div>
       </aside>
     );
   }

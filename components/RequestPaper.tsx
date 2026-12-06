@@ -1,4 +1,5 @@
 'use client';
+import { SITE } from '@/lib/site';
 import { useEffect, useRef, useState } from 'react';
 import { API, DEMO } from '@/lib/api';
 import ActionIcon from './ActionIcon';
@@ -123,7 +124,7 @@ export default function RequestPaper({ boards }: { boards: Opt[] }) {
       <div className="rq-hp" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       {msg && <p className={`rq-msg ${msg.ok ? 'ok' : 'err'}`} role={msg.ok ? 'status' : 'alert'}>{msg.t}</p>}
       <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button>
-      <small className="muted">Uploads are seen only by SRO editors and are used only to publish the paper. {DEMO && '(Preview mode: nothing is sent.)'}</small>
+      <small className="muted">Uploads are seen only by {SITE.short} editors and are used only to publish the paper. {DEMO && '(Preview mode: nothing is sent.)'}</small>
     </form>
   );
 }

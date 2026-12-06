@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/site';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import RequestPaper from '@/components/RequestPaper';
@@ -6,7 +7,7 @@ import { meta, graph, breadcrumbLd } from '@/lib/seo';
 
 export const metadata = meta({
   title: 'Request a Previous Year Paper – Upload & Get Full Solutions Free',
-  description: 'Exam or paper missing on SarkariResultOut? Request it or upload the question paper PDF/photos — SRO editors solve every question and publish it free with answers in English, Hindi and Gujarati.',
+  description: `Exam or paper missing on ${SITE.name}? Request it or upload the question paper PDF/photos — ${SITE.short} editors solve every question and publish it free with answers in English, Hindi and Gujarati.`,
   path: '/request-paper/',
 });
 

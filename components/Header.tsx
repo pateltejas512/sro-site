@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/site';
 import Link from '@/components/SmartLink';
 import { ISearch, IHome, IBook, ITest, ICrown, IGrid, IBell } from './Icons';
 import StreakPill from './StreakPill';
@@ -11,23 +12,24 @@ import BoardSeal from '@/components/BoardSeal';
 import ActionIcon from '@/components/ActionIcon';
 import { getBoard } from '@/data/boards';
 
-const NAV = [
+const NAV: { href: string; label: string; key: string; app: boolean; isNew?: boolean }[] = [
   { href: '/exams/', label: 'Exams', key: 'exams', app: true },
   { href: '/pyq/', label: 'PYQ Papers', key: 'pyq', app: true },
   { href: '/test-series/', label: 'Mock Tests', key: 'mock', app: true },
   { href: '/mcq/', label: 'Practice', key: 'mcq', app: true },
   { href: '/current-affairs/', label: 'Current Affairs', key: 'ca', app: true },
   { href: '/rank-predictor/', label: 'Rank Predictor', key: 'rank', app: false },
-  { href: '/jeet/', label: 'SRO Jeet', key: 'jeet', app: true, isNew: true },
+  
 ];
 
 export function Logo({ sub = 'PYQ · Mock · Rank' }: { sub?: string }) {
   return (
     <>
       <span className="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" width="38" height="38"><defs><linearGradient id="sro-lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f2662a" /><stop offset="1" stopColor="#b23c0a" /></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#sro-lg)" /><circle cx="19" cy="20" r="6" fill="#f5b82e" /><path d="M14 44 26.5 31.5l8 8L50 24M39.5 23H51v11.5" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        {/* MockExam mark: a marked OMR bubble on ink blue */}
+        <svg viewBox="0 0 64 64" width="38" height="38"><rect width="64" height="64" rx="16" fill="#1a2b9b" /><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" strokeWidth="4.5" /><circle cx="32" cy="32" r="9.5" fill="#fff" /><circle cx="49.5" cy="14.5" r="5.5" fill="#d42a45" /></svg>
       </span>
-      <span className="logo-text"><b>SarkariResultOut</b><span>{sub}</span></span>
+      <span className="logo-text"><b>{SITE.name}</b><span>{sub}</span></span>
     </>
   );
 }
@@ -134,11 +136,11 @@ export function Footer() {
             <ul><li><Link href="/test-series/rrb-je/">RRB JE Mock Test</Link></li><li><Link href="/test-series/gsssb-cce/">GSSSB CCE Mock Test</Link></li><li><Link href="/test-series/gpsc-ae-electrical-class-2/">GPSC AE Mock Test</Link></li><li><Link href="/test-series/guvnl-vidyut-sahayak-je/">Vidyut Sahayak JE Mock Test</Link></li><li><Link href="/mcq/electrical-engineering/">Electrical Engineering MCQ</Link></li></ul>
           </div>
           <div>
-            <h2 className="ftr-h">SarkariResultOut</h2>
+            <h2 className="ftr-h">{SITE.name}</h2>
             <ul><li><a href="/about-us/">About &amp; editorial policy</a></li><li><a href="/contact-us/">Contact</a></li><li><a href="/privacy-policy/">Privacy</a></li><li><a href="/terms-and-condition/">Terms</a></li><li><a href="/disclaimer/">Disclaimer</a></li></ul>
           </div>
         </div>
-        <div className="ftr-bottom">© 2026 SarkariResultOut. Questions are reproduced from public examination papers for practice; every answer is checked by the SRO editorial team.</div>
+        <div className="ftr-bottom">© 2026 {SITE.name}. Questions are reproduced from public examination papers for practice; every answer is checked by the {SITE.short} editorial team.</div>
       </div>
     </footer>
   );

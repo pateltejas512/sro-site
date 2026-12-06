@@ -6,6 +6,7 @@
 //   [data-wa="text"] [data-url="/path/"]         → WhatsApp share with the sender's referral code
 //   [data-pdf]                                  → the page's Download PDF button
 // The sheets themselves (AccountSheets.tsx) are code-split and fetched on the first tap.
+import { SITE } from '@/lib/site';
 import { packFor } from '@/lib/bundles';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
@@ -37,7 +38,7 @@ export const active = (u: User | null) => !!u && u.plan !== 'free' && (!u.planUn
 /** WhatsApp share with the sender's referral code, so every challenge can bring a new student. */
 export function shareWa(text: string, path: string) {
   const ref = (() => { try { return JSON.parse(localStorage.getItem('sro:demo-user') || 'null')?.refCode || localStorage.getItem('sro:myref'); } catch { return null; } })();
-  const url = 'https://sarkariresultout.com' + path + (ref ? `?ref=${ref}` : '');
+  const url = SITE.url + path + (ref ? `?ref=${ref}` : '');
   window.open('https://wa.me/?text=' + encodeURIComponent(`${text}\n${url}`), '_blank', 'noopener');
 }
 

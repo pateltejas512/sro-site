@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+const BRAND = process.env.NEXT_PUBLIC_SITE === 'mockexam' ? { name: 'MockExam', short: 'ME', host: 'mockexam.in' } : { name: 'SarkariResultOut', short: 'SRO', host: 'sarkariresultout.com' };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = process.argv[2] || path.join(ROOT, 'data/studio/export.json');
@@ -82,14 +83,14 @@ h1{text-wrap:balance;margin-top:6px;font:800 ${big}px/1.04 J;letter-spacing:-.02
 </style></head><body><div class="grid"></div><div class="glow"></div>
 <img class="art" src="${icon(f.e.i3d || t.icon)}"><img class="art2" src="${icon(f.premium ? 'crown' : 'stopwatch')}">
 <div class="wrap">
-<div class="brand"><div class="logo">SRO</div><div>SARKARIRESULTOUT<small>MOCK TEST · ${new Date().getFullYear()}</small></div></div>
+<div class="brand"><div class="logo">${BRAND.short}</div><div>${BRAND.name.toUpperCase()}<small>MOCK TEST · ${new Date().getFullYear()}</small></div></div>
 <div class="badge ${f.premium ? 'jeet' : 'free'}">${f.premium ? 'SRO JEET' : 'FREE TEST'}</div>
 <div class="exam">${esc(f.examName)}</div>
 <h1>${esc(f.head)}</h1>
 <div class="sub">${esc(f.sub)}</div>
 <div class="chips"><div class="chip"><b>${f.n}</b>Questions</div><div class="chip"><b>${f.min}</b>Minutes</div><div class="chip"><b>${esc(f.neg)}</b>Negative</div><div class="chip">${esc(f.langs)}</div></div>
 </div>
-<div class="foot"><span>Real exam interface</span><span>All-India rank</span><span>Full solutions</span><div class="r">sarkariresultout.com</div></div>
+<div class="foot"><span>Real exam interface</span><span>All-India rank</span><span>Full solutions</span><div class="r">${BRAND.host}</div></div>
 </body></html>`;
 }
 

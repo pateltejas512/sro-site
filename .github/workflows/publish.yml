@@ -20,7 +20,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE: https://sarkariresultout.com/
+  # Domain switch: set the repo variables SITE_URL=https://mockexam.in/ and SITE_BRAND=mockexam
+  # (Settings → Secrets and variables → Actions → Variables). Empty = sarkariresultout.com.
+  SITE: ${{ vars.SITE_URL || 'https://sarkariresultout.com/' }}
+  NEXT_PUBLIC_SITE: ${{ vars.SITE_BRAND }}
 
 jobs:
   publish:
