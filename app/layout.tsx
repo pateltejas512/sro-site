@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import Script from 'next/script';
 import './globals.css';
 import { Header, BottomNav, Footer } from '@/components/Header';
 import NavHighlighter from '@/components/NavHighlighter';
@@ -12,6 +13,10 @@ import { graph, orgLd } from '@/lib/seo';
 // Plus Jakarta Sans for headings and numbers that carry the brand (≈28 KB). Gujarati/Hindi use self-hosted Noto Sans
 // (globals.css), fetched only on pages with that script.
 const inter = localFont({ src: './fonts/inter-latin.woff2', weight: '100 900', display: 'swap', variable: '--font-inter', preload: true, fallback: ['system-ui', 'Segoe UI', 'Roboto', 'sans-serif'], adjustFontFallback: 'Arial' });
+// Google Analytics 4 — property "sarkariresultout.com" (stream https://sarkariresultout.com). Page changes inside the
+// app are counted by GA4's enhanced measurement (browser history events), so no extra router code is needed.
+const GA_ID = 'G-GFV56B1XH0';
+
 const jakarta = localFont({ src: './fonts/jakarta-latin.woff2', weight: '200 800', display: 'swap', variable: '--font-jakarta', preload: true, fallback: ['system-ui', 'Segoe UI', 'Roboto', 'sans-serif'], adjustFontFallback: 'Arial' });
 
 export const metadata: Metadata = {
@@ -52,6 +57,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BottomNav />
         <NavHighlighter />
         <AccountHost />
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+        <Script id="ga4" strategy="afterInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
+        </Script>
         <JsonLd data={graph(orgLd(), { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: SITE.url, name: SITE.name, potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/pyq/?q={search_term_string}`, 'query-input': 'required name=search_term_string' } })} />
       </body>
     </html>
