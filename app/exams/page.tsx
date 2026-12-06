@@ -1,7 +1,7 @@
 import Link from '@/components/SmartLink';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
-import BoardSeal from '@/components/BoardSeal';
+import BoardLogo from '@/components/BoardLogo';
 import ActionIcon from '@/components/ActionIcon';
 import { IArrowRight } from '@/components/Icons';
 import { BOARDS, boardExams, liveCount } from '@/data/boards';
@@ -22,7 +22,7 @@ export default function ExamsHub() {
     <div className="board-grid">
       {list.map((b) => (
         <Link key={b.slug} href={`/exams/${b.slug}/`} className="board-card card">
-          <BoardSeal board={b} size={58} />
+          <BoardLogo board={b} size={58} />
           <div className="bc-body">
             <h3>{b.short === 'Banking' || b.short === 'Police' || b.short === 'Teaching' ? b.name : `${b.short} Exams`}</h3>
             <p>{b.blurb}</p>

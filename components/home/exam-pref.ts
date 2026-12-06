@@ -24,4 +24,5 @@ export function useExamPref(): [string | null, boolean] {
   }, []);
   return [v, ready];
 }
-export function openExamPicker() { window.dispatchEvent(new Event('sro:exam-picker')); }
+/** Opens the exam chooser; `q` pre-fills its search box. */
+export function openExamPicker(q = '') { window.dispatchEvent(new CustomEvent('sro:exam-picker', { detail: { q } })); }

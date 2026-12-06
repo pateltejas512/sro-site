@@ -1,14 +1,13 @@
 import { SITE } from '@/lib/site';
 import Link from '@/components/SmartLink';
 import { ISearch, IHome, IBook, ITest, ICrown, IGrid, IBell } from './Icons';
-import StreakPill from './StreakPill';
 import I3D from './I3D';
 import { AccountButton } from './Account';
 import MobileMenu from './MobileMenu';
 import { DrawerAccount } from './MyAccount';
 import LangSwitch from './LangSwitch';
 import { PRIMARY, UPDATES, MENU_EXAMS, MENU_SUBJECTS, HELP, REQUEST, type MenuItem } from '@/lib/menu';
-import BoardSeal from '@/components/BoardSeal';
+import BoardLogo from '@/components/BoardLogo';
 import ActionIcon from '@/components/ActionIcon';
 import { getBoard } from '@/data/boards';
 
@@ -18,6 +17,7 @@ const NAV: { href: string; label: string; key: string; app: boolean; isNew?: boo
   { href: '/test-series/', label: 'Mock Tests', key: 'mock', app: true },
   { href: '/mcq/', label: 'Practice', key: 'mcq', app: true },
   { href: '/current-affairs/', label: 'Current Affairs', key: 'ca', app: true },
+  { href: '/updates/', label: 'Sarkari Updates', key: 'updates', app: true },
   { href: '/rank-predictor/', label: 'Rank Predictor', key: 'rank', app: false },
   
 ];
@@ -36,7 +36,7 @@ export function Logo({ sub = 'PYQ · Mock · Rank' }: { sub?: string }) {
 
 function MIcon({ m, size }: { m: MenuItem; size: number }) {
   const b = m.seal ? getBoard(m.seal) : undefined;
-  if (b) return <BoardSeal board={b} size={size} />;
+  if (b) return <BoardLogo board={b} size={size} />;
   if (m.ai) return <ActionIcon name={m.ai} size={size} />;
   return <I3D name={m.i3d} size={size} />;
 }
@@ -70,7 +70,6 @@ export function Header({ active }: { active?: string }) {
         </form>
         <div className="hdr-actions">
           <LangSwitch />
-          <StreakPill />
           <a className="icon-btn hide-sm" href="/my/" aria-label="Notifications"><IBell /><span className="dot" /></a>
           <AccountButton />
           <MobileMenu>

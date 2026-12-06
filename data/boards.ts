@@ -15,6 +15,8 @@ export interface Board {
   seal: { mono: string; hue: string; deep: string; motif: 'rail' | 'book' | 'bank' | 'clipboard' | 'scales' | 'village' | 'bolt' | 'shield' | 'chalk' };
   groups: BoardGroup[];
   popular?: boolean;
+  /** Official logo uploaded in SRO Studio (Library → Boards). Falls back to /logos/<slug>.webp, then the seal. */
+  logo?: string;
 }
 
 export const BOARDS: Board[] = [
@@ -175,11 +177,19 @@ for (const sb of ((studio as unknown as { library?: { boards?: Board[] } }).libr
   if (i >= 0) BOARDS[i] = { ...BOARDS[i], ...sb }; else BOARDS.push(sb);
 }
 
-// Exams added in SRO Studio with a board: link them on that board's page (matched by short name, else listed under "More exams").
-for (const e of ((studio as unknown as { exams?: { slug: string; name: string; short: string; board?: string }[] }).exams ?? [])) {
-  const b = e.board && BOARDS.find((x) => x.slug === e.board);
+/** Board of an exam: what Studio says (board / authority), else read from the exam's web address (gsssb-…, gpsc-…). */
+const PREFIX: [RegExp, string][] = [[/^(gsssb|gssb)-/, 'gsssb'], [/^gpssb-/, 'gpssb'], [/^gpsc-/, 'gpsc'], [/^(guvnl|getco|gsecl|ugvcl|pgvcl|dgvcl|mgvcl)-/, 'guvnl'], [/^(rrb|rpf)-/, 'rrb'], [/^ssc-/, 'ssc'], [/^(ibps|sbi|rbi)-/, 'banking'], [/^(gujarat-police|lrd|psi)-/, 'gujarat-police'], [/^(ctet|tet|tat)-/, 'teaching']];
+export const boardSlugFor = (e: { slug: string; board?: string | null; authority?: string | null }) =>
+  [e.board, e.authority].find((x) => x && BOARDS.some((b) => b.slug === x)) || PREFIX.find(([re]) => re.test(e.slug))?.[1];
+
+// Exams added in SRO Studio: link them on their board's page (matched by short name, else listed under "More exams").
+for (const e of ((studio as unknown as { exams?: { slug: string; name: string; short: string; board?: string; authority?: string }[] }).exams ?? [])) {
+  const bs = boardSlugFor(e);
+  const b = bs && BOARDS.find((x) => x.slug === bs);
   if (!b || b.groups.some((g) => g.exams.some((x) => x.exam === e.slug))) continue;
-  const same = b.groups.flatMap((g) => g.exams).find((x) => !x.exam && x.short.toLowerCase() === e.short.toLowerCase());
+  // "GPSSB Work Assistant" in Studio is the board list's "Work Assistant": compare without the board's own prefix.
+  const bare = (s: string) => s.toLowerCase().replace(new RegExp(`^${b.short.toLowerCase()}\\s+`), '').trim();
+  const same = b.groups.flatMap((g) => g.exams).find((x) => !x.exam && bare(x.short) === bare(e.short));
   if (same) { same.exam = e.slug; continue; }
   let more = b.groups.find((g) => g.title === 'More exams');
   if (!more) { more = { title: 'More exams', exams: [] }; b.groups.push(more); }
