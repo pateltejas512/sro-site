@@ -1781,3 +1781,11 @@ a.is-owned-link { background: var(--good-2) !important; border-color: var(--good
   background: radial-gradient(600px 240px at 10% 0%, rgba(255, 196, 206, .5), transparent 60%), radial-gradient(600px 260px at 90% 100%, rgba(196, 210, 255, .6), transparent 60%), #fff; }
 .pk-final h2 { color: #15226b; }
 .pk-final p { color: #3d4566; }
+
+/* "Purchased" panel inside a dark buy box (unlock banners, sidebar offer): the box turns light green so the text reads,
+   and the row wraps in narrow columns instead of squeezing the words. */
+.is-owned { background: linear-gradient(180deg, #ecf9f1, #fff) !important; border: 1px solid #bfe6cf !important; color: var(--ink) !important; box-shadow: none !important; }
+.is-owned::before, .is-owned::after { display: none !important; }
+.owned-panel.compact { flex-wrap: wrap; row-gap: 8px; }
+.owned-panel.compact .op-txt { min-width: 150px; }
+.owned-panel.compact .op-txt b { white-space: normal; }
