@@ -12,7 +12,7 @@ function Logo({ size = 40 }: { size?: number }) {
   );
 }
 
-export default function PrintBrand({ title, path, meta, kind = 'Free PDF' }: { title: string; path: string; meta?: string; kind?: string }) {
+export default function PrintBrand({ title, path, meta, kind = 'Study online' }: { title: string; path: string; meta?: string; kind?: string }) {
   return (
     <>
       <div className="print-only pb-cover">

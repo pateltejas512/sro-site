@@ -8,8 +8,8 @@ import { allSubjectStats } from '@/lib/practice';
 import { meta, graph, breadcrumbLd, itemListLd } from '@/lib/seo';
 
 export const metadata = meta({
-  title: 'MCQ Questions with Answers [Free PDF] – Engineering, Reasoning, Maths, GK',
-  description: 'Chapter-wise objective questions with answers for every government exam: Electrical, Civil and Mechanical Engineering, Reasoning, Quantitative Aptitude, GK, Science, English and daily Current Affairs. Free PDF.',
+  title: 'MCQ Questions with Answers – Engineering, Reasoning, Maths, GK',
+  description: 'Chapter-wise objective questions with answers for every government exam: Electrical, Civil and Mechanical Engineering, Reasoning, Quantitative Aptitude, GK, Science, English and daily Current Affairs.',
   path: '/mcq/',
 });
 
@@ -25,7 +25,7 @@ export default function McqIndex() {
           <div>
             <span className="chip gold" style={{ marginBottom: 10 }}>{stats.length} subjects · {stats.reduce((a, s) => a + s.subject.chapters.length, 0)} chapters</span>
             <h1>Practice MCQs with answers — every subject, chapter-wise</h1>
-            <p>Real previous year questions sorted into subjects and chapters. Solve, check instantly, read the solution, download the PDF.</p>
+            <p>Real previous year questions sorted into subjects and chapters. Solve, check instantly and read the solution.</p>
             <div className="facts"><span>{total} solved PYQs live</span><span>English · हिन्दी · ગુજરાતી</span><span>Free</span></div>
           </div>
           <I3D name="books" size={120} className="side-art" />
@@ -34,7 +34,7 @@ export default function McqIndex() {
 
       <Link href="/current-affairs/" className="card ca-banner section">
         <span className="ic tint-orange"><I3D name="newspaper" size={44} /></span>
-        <span className="grow" style={{ minWidth: 0 }}><b>Current Affairs — day-wise</b><span className="muted small">Today&apos;s current affairs MCQs, a new set every day, with a monthly PDF.</span></span>
+        <span className="grow" style={{ minWidth: 0 }}><b>Current Affairs — day-wise</b><span className="muted small">Today&apos;s current affairs MCQs, a new set every day.</span></span>
         <IArrowRight />
       </Link>
 

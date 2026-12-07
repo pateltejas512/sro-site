@@ -109,7 +109,7 @@ export const titles = {
   exam: (e: Exam, from: number, to: number) => e.seoTitle || `${e.short} Previous Year Question Paper ${from === to ? from : `${from}–${to}`} with Solutions`,
   paper: (p: Paper) => p.seoTitle || `${p.title} with Answers`,
   question: (q: Question) => `[Solved] ${truncate(plain(seoText(q).stem), 62)}`,
-  topic: (topic: string, n: number) => `${topic} MCQ [Free PDF] – ${n} Objective Questions with Answers`,
+  topic: (topic: string, n: number) => `${topic} MCQ – ${n} Objective Questions with Answers`,
 };
 
 export { paperUrl, examUrl };

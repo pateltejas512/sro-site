@@ -11,11 +11,11 @@ export const PRIMARY: MenuItem[] = [
   { label: 'Previous Year Papers', href: '/pyq/', i3d: 'pages', ai: 'pyq', sub: 'Solved, every shift', app: true },
   { label: 'Mock Tests', href: '/test-series/', i3d: 'stopwatch', ai: 'mock', sub: 'Real CBT + All-India rank', app: true },
   { label: 'Practice MCQs', href: '/mcq/', i3d: 'target', ai: 'practice', sub: 'Chapter-wise PYQs', app: true },
-  { label: 'Current Affairs', href: '/current-affairs/', i3d: 'newspaper', ai: 'current', sub: 'Day-wise + PDF', app: true },
+  { label: 'Current Affairs', href: '/current-affairs/', i3d: 'newspaper', ai: 'current', sub: 'Daily MCQs', app: true },
   { label: 'Daily Quiz', href: '/daily-quiz/', i3d: 'fire', sub: '10 PYQs · 5 min', app: true },
   { label: 'My Revision', href: '/revise/', i3d: 'repeat', sub: 'Mistakes return until mastered', app: true },
   { label: 'Rank Predictor', href: '/rank-predictor/', i3d: 'chart', ai: 'rank', sub: 'From your answer key' },
-  { label: 'SRO Jeet', href: '/jeet/', i3d: 'crown', sub: 'Mocks, rank, PDFs', badge: 'NEW', app: true },
+  { label: 'SRO Jeet', href: '/jeet/', i3d: 'crown', sub: 'Solutions, rank, tests', badge: 'NEW', app: true },
 ];
 
 /** Sarkari updates stay on WordPress (existing URLs keep their rankings). */

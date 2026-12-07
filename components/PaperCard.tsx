@@ -1,7 +1,7 @@
 import Link from '@/components/SmartLink';
 import type { Paper } from '@/lib/types';
 import { orderLangs, LANG_SHORT, paperUrl, playable, questionsForPaper, formatDate, getExam, difficultySplit } from '@/lib/data';
-import { ICal, IClock, IList, IGlobe, IPlay, IDownload, IGauge, IAward, ILock } from './Icons';
+import { ICal, IClock, IList, IGlobe, IPlay, IGauge, IAward, ILock } from './Icons';
 import { isLockedPaper, buyUrlOf, offerOf } from '@/lib/locks';
 import ExamCover from './ExamCover';
 
@@ -96,7 +96,7 @@ export function PaperRow({ p }: { p: Paper }) {
               : <Link className="btn btn-soft btn-sm" href={paperUrl(p)}>Practice</Link>}
             {isLockedPaper(p.examSlug, p.slug)
               ? <LockLink p={p} owned={paperUrl(p)} label="Solutions" className="btn btn-gold btn-sm"><ILock size={13} /> Unlock</LockLink>
-              : <Link className="btn btn-ghost btn-sm" href={`${paperUrl(p)}#pdf`} aria-label={`${p.title} PDF`}><IDownload /> PDF</Link>}
+              : <Link className="btn btn-ghost btn-sm" href={paperUrl(p)}>Solutions</Link>}
           </>
         ) : (
           <span className="btn btn-ghost btn-sm" aria-disabled="true">Coming this week</span>

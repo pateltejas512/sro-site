@@ -6,7 +6,6 @@ import QuestionCard from '@/components/QuestionCard';
 import FeedPromo from '@/components/FeedPromo';
 import { Fragment } from 'react';
 import Practice from '@/components/Practice';
-import PrintButton from '@/components/PrintButton';
 import PrintBrand, { PrintEnd } from '@/components/PrintBrand';
 import ExamCover from '@/components/ExamCover';
 import I3D from '@/components/I3D';
@@ -24,7 +23,7 @@ export function generateMetadata({ params }: { params: { exam: string; paper: st
   const p = getPaper(params.exam, params.paper);
   if (!p) return {};
   const qs = questionsForPaper(p);
-  return meta({ title: titles.paper(p), description: p.seoDescription || truncate(`${p.title}: ${qs.length} solved questions with verified answers and step-by-step explanations. Practise free, attempt in real CBT mode or download the PDF. Q1: ${plain(seoText(qs[0]).stem)}`, 158), path: paperUrl(p) });
+  return meta({ title: titles.paper(p), description: p.seoDescription || truncate(`${p.title}: ${qs.length} solved questions with verified answers and step-by-step explanations. Practise free or attempt it in real CBT mode with All-India rank. Q1: ${plain(seoText(qs[0]).stem)}`, 158), path: paperUrl(p) });
 }
 
 export default function PaperPage({ params }: { params: { exam: string; paper: string } }) {
@@ -64,7 +63,6 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
             )}
             <div className="row">
               {locked ? <button type="button" className="btn btn-gold" {...unlockAttrs(e.slug, `${paperUrl(p)}test/`, 'Attempt in Real exam mode')}><ILock size={15} /> Unlock this paper</button> : <Link className="btn btn-gold" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt in Real exam mode</Link>}
-              {!locked && <PrintButton what={`the ${p.shortTitle} PDF`} />}
               {locked && <a className="btn btn-primary hide-jeet" href={offer.url}>What you get in {offer.name}</a>}
               <a className="btn btn-glass" href={`https://wa.me/?text=${encodeURIComponent(share)}`} rel="noopener nofollow"><IWhatsApp /> Share</a>
             </div>
@@ -73,7 +71,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
         </div>
       </header>
 
-      <PrintBrand title={`${p.title} — questions with answers`} path={paperUrl(p)} kind={p.year ? `PYQ ${p.year}` : 'PYQ PDF'} meta={`${e.authority} · ${qs.length} questions${p.minutes ? ` · ${p.minutes} min` : ''}${p.heldOn ? ` · held on ${formatDate(p.heldOn)}` : ''}`} />
+      <PrintBrand title={`${p.title} — questions with answers`} path={paperUrl(p)} kind={p.year ? `PYQ ${p.year}` : 'PYQ'} meta={`${e.authority} · ${qs.length} questions${p.minutes ? ` · ${p.minutes} min` : ''}${p.heldOn ? ` · held on ${formatDate(p.heldOn)}` : ''}`} />
 
       <div className="layout section" style={{ marginTop: 20 }}>
         <div>
