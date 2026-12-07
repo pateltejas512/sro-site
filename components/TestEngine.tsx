@@ -10,7 +10,10 @@ import { track } from '@/lib/track';
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
 export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; slug: string; figure?: string; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
-export interface TPaper { key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */ }
+export interface TPaper { key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */ }
+
+import ScoreBooster from './ScoreBooster';
+import { boost, rowsOf, total as boostTotal } from '@/lib/booster';
 
 const KEYS: K[] = ['A', 'B', 'C', 'D'];
 const LBL: Record<string, string> = { en: 'English', gu: 'ગુજરાતી', hi: 'हिन्दी', mr: 'मराठी', bn: 'বাংলা', ta: 'தமிழ்', te: 'తెలుగు', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ', or: 'ଓଡ଼ିଆ', ur: 'اردو' };
@@ -250,6 +253,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const list = qs.filter((x) => { const a = s.ans[x.id]; return filter === 'right' ? a === x.answer : filter === 'wrong' ? a && a !== x.answer : filter === 'skip' ? !a : true; });
     const slow = [...qs].sort((a, b) => (s.spent[b.id] ?? 0) - (s.spent[a.id] ?? 0)).slice(0, 6);
     const maxT = Math.max(1, ...slow.map((x) => s.spent[x.id] ?? 0));
+    const boosts = boost(rowsOf(qs, s.ans), 1, paper.negative);
 
     const scorecard = () => {
       const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d')!;
@@ -303,6 +307,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
 
         {tab === 'overview' && (
           <div className="stack">
+            <ScoreBooster items={boosts} total={boostTotal(boosts)} links={paper.topicLinks} sub={`From this paper: practise these topics and your next ${paper.examShort} paper can go up by about ${boostTotal(boosts)} marks.`} />
             <div className="grid g2">
               <div className="card pad">
                 <h3>Chapter-wise score</h3>

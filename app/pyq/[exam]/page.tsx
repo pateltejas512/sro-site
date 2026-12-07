@@ -63,7 +63,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
     const isFree = p.slug === freeSlug;
     const ready = playable(p);
     return (
-      <article className={`group relative flex gap-3 rounded-[20px] border bg-paper p-3.5 transition-shadow hover:shadow-[var(--shadow-lift)] md:p-4 ${isFree ? 'border-pass/40' : 'border-line'}`}>
+      <article className={`group relative flex gap-3 rounded-[20px] border bg-paper p-3.5 transition-shadow hover:shadow-[var(--shadow-lift)] md:p-4 ${isFree ? 'border-[#c9d1f7]' : 'border-line'}`}>
         <div className="relative shrink-0 self-start">
           <Logo size={46} />
           {!isFree && ready && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-[#15226b] text-paper ring-2 ring-paper"><Lock s={11} /></span>}
@@ -84,9 +84,9 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
               <span className="rounded-lg bg-[#f2f3f8] px-2.5 py-1.5 text-[0.82rem] font-semibold text-muted">Coming this week</span>
             ) : isFree ? (
               <>
-                <span className="rounded-md bg-pass px-1.5 py-0.5 text-[0.7rem] font-bold tracking-wide text-paper">FREE</span>
-                <Link href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow" className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-pass px-3.5 text-[0.88rem] font-bold text-paper hover:brightness-110"><Play /> Attempt free</Link>
-                <Link href={paperUrl(p)} className="inline-flex min-h-10 items-center rounded-xl bg-pass-soft px-3.5 text-[0.88rem] font-bold text-pass">Solutions</Link>
+                <span className="rounded-md bg-[#fff1cf] px-1.5 py-0.5 text-[0.7rem] font-bold tracking-wide text-[#8a5a00]">FREE</span>
+                <Link href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow" className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#2f3bdb] px-3.5 text-[0.88rem] font-bold text-paper hover:bg-[#2530b8]"><Play /> Attempt free</Link>
+                <Link href={paperUrl(p)} className="inline-flex min-h-10 items-center rounded-xl bg-[#eef1ff] px-3.5 text-[0.88rem] font-bold text-[#2f3bdb]">Solutions</Link>
               </>
             ) : (
               <>
@@ -141,7 +141,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
             ))}
           </dl>
           <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap">
-            {free && <Link href={`${paperUrl(free)}test/`} prefetch={false} rel="nofollow" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-pass px-4 font-bold text-paper hover:brightness-110"><Play /> Attempt free paper</Link>}
+            {free && <Link href={`${paperUrl(free)}test/`} prefetch={false} rel="nofollow" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#2f3bdb] px-4 font-bold text-paper shadow-[0_10px_22px_-12px_rgba(47,59,219,.8)] hover:bg-[#2530b8]"><Play /> Attempt free paper</Link>}
             {locked.length > 0 && <button type="button" {...unlockAttrs(e.slug, '#papers', 'All papers unlocked')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffc21a] px-4 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all {live.length} papers</button>}
           </div>
         </header>

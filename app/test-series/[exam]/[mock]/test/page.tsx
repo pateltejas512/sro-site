@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import MockRunner from '@/components/MockRunner';
 import { bundleForMock, packFor } from '@/lib/bundles';
 import type { TPaper } from '@/components/TestEngine';
-import { mocks, getExam, getMock, questionsForMock, mockUrl, mockSize, orderLangs } from '@/lib/data';
+import { mocks, getExam, getMock, questionsForMock, mockUrl, mockSize, orderLangs, topicLinksOfExam } from '@/lib/data';
 import { toTQ } from '@/lib/tpaper';
 import { planById } from '@/lib/plans';
 import { meta } from '@/lib/seo';
@@ -36,6 +36,7 @@ export default function MockTestPage({ params }: { params: { exam: string; mock:
     langs: orderLangs(p.languages),
     cover: { t1: e.cover.t1, t2: e.cover.t2, t3: p.shortTitle.slice(0, 18), cls: `c-${e.category}` },
     questions: qs.map((q) => toTQ(q, false)),
+    topicLinks: topicLinksOfExam(p.examSlug),
   };
   const pack = packFor(p.examSlug); // exam sold only as a pack (CCE 2.0 Selection Pack): that is the one way in
   const tb = pack ?? bundleForMock(p.examSlug, p.slug);
