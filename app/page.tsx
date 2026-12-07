@@ -139,8 +139,8 @@ export default function Home() {
       <div className="flex shrink-0 items-center justify-between gap-2 sm:mt-auto sm:pt-3">
         <span className="hidden text-[0.85rem] text-muted sm:inline"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · <b className="text-text">{x.qs.toLocaleString('en-IN')}</b> Qs · <b className="text-[#2f3bdb]">1 free</b></span>
         {x.papers > 1
-          ? <span data-own-swap={`pyq:${x.e.slug}`} className="shrink-0"><span className="own-off"><span className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffb21a] px-3 py-1.5 text-[0.84rem] font-bold text-[#2b1600] shadow-[0_6px_14px_-7px_rgba(242,138,26,.8)] group-hover:brightness-105"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>Unlock</span></span><span className="own-on items-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3a46e6] to-[#2f3bdb] px-3 py-1.5 text-[0.84rem] font-bold text-paper">✓ Open papers</span></span>
-          : <span className="rounded-xl bg-[#2f3bdb] px-3 py-1.5 text-[0.84rem] font-bold text-paper">Free paper</span>}
+          ? <span data-own-swap={`pyq:${x.e.slug}`} className="shrink-0"><span className="own-off"><span className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffb21a] px-3 py-1.5 text-[0.84rem] font-bold text-[#2b1600] shadow-[0_6px_14px_-7px_rgba(242,138,26,.8)] group-hover:brightness-105"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>Unlock</span></span><span className="own-on own-chip"><i aria-hidden="true">✓</i>Open papers</span></span>
+          : <span className="free-chip">Free paper</span>}
       </div>
     </Link>
   );

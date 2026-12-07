@@ -93,8 +93,8 @@ export default function ForYou({ cards, quick }: { cards: ExamCard[]; quick: str
                 {c.papers.map((p) => (
                   <li key={p.u}>
                     <Link href={p.u} className="flex min-h-12 items-center gap-3 py-2.5">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eef1ff] text-sm font-bold text-[#1d3bd1]">{p.y}</span>
-                      <span className="min-w-0 flex-1"><b className="block truncate text-[0.95rem]">{p.t}</b><span className="text-sm text-muted">{p.n} questions{p.free ? ' · free' : c.slug ? <span data-own-swap={`pyq:${c.slug}`}><span className="own-off"> · locked</span><span className="own-on"> · open</span></span> : ' · locked'}</span></span>
+                      <span className="fy-yr"><BoardLogo board={c.logo} size={40} /><em>{p.y}</em></span>
+                      <span className="min-w-0 flex-1"><b className="line-clamp-2 block text-[0.92rem] leading-snug">{p.t}</b><span className="text-sm text-muted">{p.n} questions · {p.free ? 'free' : c.slug ? <span data-own-swap={`pyq:${c.slug}`}><span className="own-off">locked</span><span className="own-on">open</span></span> : 'locked'}</span></span>
                       <span aria-hidden="true" className="text-xl text-muted">›</span>
                     </Link>
                   </li>
