@@ -3,6 +3,7 @@ import Link from '@/components/SmartLink';
 import { ISearch, IHome, IBook, ITest, ICrown, IGrid, IBell } from './Icons';
 import I3D from './I3D';
 import { AccountButton } from './Account';
+import BellDot from './journey/BellDot';
 import MobileMenu from './MobileMenu';
 import { DrawerAccount } from './MyAccount';
 import LangSwitch from './LangSwitch';
@@ -71,7 +72,7 @@ export function Header({ active }: { active?: string }) {
         </form>
         <div className="hdr-actions">
           <LangSwitch />
-          <a className="icon-btn hide-sm" href="/my/" aria-label="Notifications"><IBell /><span className="dot" /></a>
+          <a className="icon-btn hide-sm bell" href="/my/" aria-label="Notifications"><IBell /><BellDot /></a>
           <AccountButton />
           <MobileMenu>
             <DrawerAccount />

@@ -10,6 +10,9 @@ import { bookmarks, dueCount, recent, type Bookmark, type Recent } from '@/lib/l
 import { bundleById } from '@/lib/bundles';
 import I3D from './I3D';
 import ScoreBooster from './ScoreBooster';
+import TodayPlan from './journey/TodayPlan';
+import Notices from './journey/Notices';
+import Devices from './journey/Devices';
 import type { Boost } from '@/lib/booster';
 
 export interface PaperRef { t: string; u: string; e: string }
@@ -82,6 +85,9 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
         </div>
       </section>
 
+      <TodayPlan exams={exams.map(({ slug, short, name }) => ({ slug, short, name }))} topics={topics} />
+      <Notices />
+
       {/* Score Booster: which topics add the most marks to the next paper (server, same formula as after a test) */}
       {boosts.length > 0 ? (
         <ScoreBooster items={boosts} total={Math.round(boosts.reduce((t, x) => t + x.gain, 0) * 10) / 10} links={topics}
@@ -105,7 +111,7 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
           ['Tests taken', st ? String(st.tests) : '0', st ? `${st.papers} different papers` : 'start your first'],
           ['Questions solved', st ? st.questions.toLocaleString('en-IN') : '0', 'in tests'],
           ['Accuracy', st?.accuracy != null ? `${st.accuracy}%` : '—', 'right ÷ attempted'],
-          ['Streak', st ? `${st.streak} day${st.streak === 1 ? '' : 's'}` : '0 days', st ? `${st.days} active days` : 'one test a day'],
+          ['Test days', st ? String(st.days) : '0', st ? `${st.streak}-day test streak` : 'one test a day'],
         ].map(([l, v, s], i) => (
           <div key={l} className="flex flex-col items-start gap-2 rounded-[20px] bg-paper p-3.5 shadow-[var(--shadow-lift)] md:flex-row md:gap-3 md:p-4">
             <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${['bg-lilac', 'bg-sky', 'bg-mint', 'bg-peach'][i]}`}><I3D name={['memo', 'books2', 'bullseye', 'fire'][i]} size={28} /></span>
@@ -205,6 +211,8 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
           {local.bm.length > 0 && <div className="rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)]"><h2 className="m-0 text-[1.05rem] font-bold">Saved questions</h2><ul className="m-0 mt-2 list-none divide-y divide-line p-0">{local.bm.map((b) => <li key={b.id}><a className="flex min-h-11 items-center justify-between gap-2 py-2 hover:text-ink" href={b.url}><span className="truncate">{b.text}</span><span className="shrink-0 text-[0.78rem] text-muted">{b.topic}</span></a></li>)}</ul></div>}
         </section>
       )}
+
+      <Devices />
 
       {/* payments + partner */}
       <section className="grid gap-3 md:grid-cols-2">

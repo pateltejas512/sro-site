@@ -1,7 +1,7 @@
 'use client';
 import { SITE } from '@/lib/site';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { logAttempt, markActive, touchRecent } from '@/lib/local';
+import { logAttempt, markActive, touchRecent, revision, recordRevision } from '@/lib/local';
 import { asset } from './I3D';
 import Md, { Inline, Stem } from './Md';
 import * as api from '@/lib/api';
@@ -10,7 +10,7 @@ import { track } from '@/lib/track';
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
 export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; slug: string; figure?: string; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
-export interface TPaper { key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */ }
+export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */ }
 
 import ScoreBooster from './ScoreBooster';
 import { boost, rowsOf, total as boostTotal } from '@/lib/booster';
@@ -185,6 +185,17 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     logged.current = true;
     logAttempt({ key: paper.key, title: paper.title, url: paper.paperUrl, score: R.score, total: qs.length, right: R.right, wrong: R.wrong, seconds: R.used });
     touchRecent({ url: paper.paperUrl, title: paper.title, exam: paper.examShort, done: R.right + R.wrong, total: qs.length });
+    if (paper.qPages) { // wrong answers come back in My Revision; right answers move revised ones up a box
+      const box = revision();
+      for (const q of qs) {
+        const a = s.ans[q.id];
+        if (!a || !q.slug) continue;
+        const ok = a === q.answer;
+        if (ok && !box[q.id]) continue;
+        const st = (q.text[paper.langs[0]] ?? Object.values(q.text)[0])?.stem ?? '';
+        recordRevision({ id: q.id, url: `/question/${q.slug}/`, text: st.slice(0, 140), topic: q.topic || q.chapter }, ok);
+      }
+    }
     markActive();
   }, [s.stage, R, paper, qs.length]);
 

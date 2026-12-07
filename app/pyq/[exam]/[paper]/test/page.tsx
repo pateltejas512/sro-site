@@ -33,6 +33,7 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
     paperUrl: paperUrl(p),
     seconds: Math.round(perQ * qs.length),
     negative: p.negative ?? 0,
+    qPages: true,
     langs: orderLangs(p.languages),
     heldOn: p.heldOn,
     cover: { t1: e.cover.t1, t2: e.cover.t2, t3: String(p.year), cls: `c-${e.category}` },

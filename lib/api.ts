@@ -323,3 +323,83 @@ export async function myProgress(): Promise<Progress | null> {
   }
   try { return await call<Progress>('/me/progress'); } catch { return null; }
 }
+
+/* ---------- Student journey (sro-api /me/journey …): plan, goal, streak, level, notices, devices ---------- */
+export type TaskKind = 'review' | 'mock' | 'mock-weekend' | 'topic' | 'quiz';
+export interface PlanTask { id: string; kind: TaskKind; topic?: string; gain?: number; count: number; minutes: number; done: boolean }
+export interface Goal { exam: string; examDate: string | null; minutes: number; target: number | null; notify: boolean; daysLeft: number | null }
+export interface Journey {
+  today: string;
+  stage: { stage: 'visitor' | 'trying' | 'onboarding' | 'active' | 'habit' | 'at-risk' | 'expiring' | 'expired'; next: string; daysLeft?: number; away?: number };
+  goal: Goal | null;
+  plan: { phase: 'foundation' | 'practice' | 'sprint' | 'final' | 'open'; budget: number; minutes: number; doneMinutes: number; tasks: PlanTask[] };
+  streak: { current: number; best: number; week: number; today: boolean };
+  level: { n: number; name: string; xp: number; from: number; next: number | null; nextName: string | null; pct: number };
+  week: { day: string; qs: number; minutes: number; xp: number }[];
+  predict: { now: number; low: number; high: number; trend: number; tests: number } | null;
+  due: number; until: string | null; unread: number;
+}
+export interface Notice { id: number; kind: string; title: string; body: string; url: string; at: string; read: boolean }
+export interface Device { id: string; device: string; since: string; seen: string; current: boolean }
+
+const DEMO_GOAL = 'sro:demo-goal';
+function demoJourney(): Journey {
+  const g = (() => { try { return JSON.parse(localStorage.getItem(DEMO_GOAL) || 'null') as Goal | null; } catch { return null; } })();
+  const today = new Date(Date.now() + 19800e3).toISOString().slice(0, 10);
+  const days = (n: number) => new Date(Date.now() + 19800e3 - n * 864e5).toISOString().slice(0, 10);
+  const left = g?.examDate ? Math.round((Date.parse(g.examDate) - Date.parse(today)) / 864e5) : null;
+  return {
+    today,
+    stage: g ? { stage: 'active', next: 'plan' } : { stage: 'onboarding', next: 'goal' },
+    goal: g ? { ...g, daysLeft: left } : null,
+    plan: { phase: left == null ? 'open' : left <= 7 ? 'final' : left <= 30 ? 'sprint' : left <= 90 ? 'practice' : 'foundation', budget: g?.minutes ?? 60, minutes: 70, doneMinutes: 10, tasks: [
+      { id: 'review', kind: 'review', count: 14, minutes: 11, done: true },
+      { id: 'mock-weekend', kind: 'mock-weekend', count: 1, minutes: 0, done: false },
+      { id: 'topic-1', kind: 'topic', topic: 'Simplification', gain: 3.4, count: 30, minutes: 36, done: false },
+      { id: 'quiz', kind: 'quiz', count: 10, minutes: 8, done: false },
+    ] },
+    streak: { current: 5, best: 9, week: 5, today: true },
+    level: { n: 3, name: 'Achiever', xp: 612, from: 400, next: 900, nextName: 'Performer', pct: 42 },
+    week: [6, 5, 4, 3, 2, 1, 0].map((n, i) => ({ day: days(n), qs: [12, 40, 0, 35, 60, 22, 30][i], minutes: [10, 35, 0, 28, 75, 20, 24][i], xp: [30, 95, 0, 80, 160, 50, 70][i] })),
+    predict: { now: 64.2, low: 59.1, high: 69.3, trend: 2.4, tests: 6 },
+    due: 14, until: '2027-12-05', unread: 2,
+  };
+}
+
+export async function myJourney(): Promise<Journey | null> {
+  if (DEMO) { await wait(200); return readDemo() ? demoJourney() : null; }
+  try { return await call<Journey>('/me/journey'); } catch { return null; }
+}
+export async function saveGoal(g: Partial<{ exam: string; examDate: string; minutes: number; target: number; notify: boolean }>): Promise<Journey> {
+  if (DEMO) {
+    const cur = (() => { try { return JSON.parse(localStorage.getItem(DEMO_GOAL) || 'null'); } catch { return null; } })() ?? { exam: '', examDate: null, minutes: 60, target: null, notify: true };
+    localStorage.setItem(DEMO_GOAL, JSON.stringify({ ...cur, ...g }));
+    await wait(300);
+    return demoJourney();
+  }
+  return call<Journey>('/me/goal', g);
+}
+export async function myNotices(): Promise<{ items: Notice[]; unread: number }> {
+  if (DEMO) return { unread: 2, items: [
+    { id: 2, kind: 'weekly', title: 'Your week: 204 questions, 78% right', body: 'You studied on 5 of 7 days. Keep the streak going this week.', url: '/my/', at: '2026-12-06 04:00:00', read: false },
+    { id: 1, kind: 'welcome', title: 'Welcome! Set your exam date', body: 'Tell us your exam date and daily study time — your plan for every day till the exam is ready in 10 seconds.', url: '/my/?setup=1', at: '2026-12-05 09:00:00', read: false },
+  ] };
+  try { return await call('/me/notices'); } catch { return { items: [], unread: 0 }; }
+}
+export async function readNotices(ids: number[] | 'all'): Promise<{ unread: number }> {
+  if (DEMO) return { unread: 0 };
+  return call('/me/notices/read', { ids });
+}
+export async function myDevices(): Promise<{ max: number; items: Device[] }> {
+  if (DEMO) return { max: 2, items: [{ id: 'a1b2c3d4e5f6', device: 'Chrome on Android', since: '2026-12-01 10:00:00', seen: '2026-12-07 06:20:00', current: true }, { id: 'f6e5d4c3b2a1', device: 'Chrome on Windows', since: '2026-11-20 18:00:00', seen: '2026-12-05 15:40:00', current: false }] };
+  return call('/me/devices');
+}
+export async function signOutDevice(id: string | 'all'): Promise<{ max: number; items: Device[] }> {
+  if (DEMO) return { max: 2, items: id === 'all' ? [] : (await myDevices()).items.filter((d) => d.id !== id) };
+  return call('/me/devices/signout', { id });
+}
+/** Practice answers and revision reviews, sent in small batches by lib/activity.ts. */
+export function postActivity(a: { qs: number; correct: number; seconds: number; reviews: number }) {
+  if (DEMO || !API) return Promise.resolve();
+  return fetch(API + '/me/activity', { method: 'POST', credentials: 'include', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-SRO': '1' }, body: JSON.stringify(a) }).then(() => {}).catch(() => {});
+}
