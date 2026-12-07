@@ -53,7 +53,7 @@ export default function ChapterPage({ params }: { params: { subject: string; cha
   const exams = [...new Set(all.map((q) => examOf(q).short))];
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Practice MCQs', path: '/mcq/' }, { name: s.name, path: subjectUrl(s.name) }, { name, path }];
   const faqs = [
-    { q: `How many ${name} MCQs are on SarkariResultOut?`, a: `${c.count} previous year ${name} questions across ${c.topics.length} topics, each with the exam it was asked in, the verified answer and a step-by-step solution.` },
+    { q: `How many ${name} MCQs are on ${SITE.name}?`, a: `${c.count} previous year ${name} questions across ${c.topics.length} topics, each with the exam it was asked in, the verified answer and a step-by-step solution.` },
     { q: `Which exams asked these ${name} questions?`, a: `${papers.slice(0, 5).map((p) => p.label).join('; ')}${papers.length > 5 ? ' and more' : ''}.` },
     { q: `Can I download ${name} MCQs as a PDF?`, a: `Yes. Tap “Download ${name} PDF” — it is free after a quick sign-in and includes every answer and solution.` },
   ];

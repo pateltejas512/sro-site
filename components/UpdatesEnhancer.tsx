@@ -1,4 +1,5 @@
 'use client';
+import { SITE } from '@/lib/site';
 import { useEffect } from 'react';
 
 const NEW_DAYS = 4;
@@ -27,7 +28,7 @@ export default function UpdatesEnhancer() {
     };
     root.addEventListener('click', onClick);
     badge(root);
-    if (/(^|\.)sarkariresultout\.com$/.test(location.hostname)) {
+    if (location.hostname === SITE.host || location.hostname === 'www.' + SITE.host) {
       root.querySelectorAll<HTMLUListElement>('ul[data-cat]').forEach((ul) => {
         fetch(`/wp-json/wp/v2/posts?categories=${ul.dataset.cat}&per_page=8&_fields=title,link,date`)
           .then((r) => (r.ok ? r.json() : Promise.reject()))

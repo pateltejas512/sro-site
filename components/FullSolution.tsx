@@ -26,7 +26,7 @@ export const loadSol = async (id: string): Promise<Sol | null> => {
   const full = await pyqSolution(s.L, s.k, id);
   if (!full) return s; // not bought → the lock box
   // bought: the full solution, or (a 2024 question still being solved) the answer and one-line reason, never a lock
-  return { ...s, p: full.p || s.p, d: full.d || {}, t: full.t, f: full.f, i: full.i, L: undefined };
+  return { ...s, p: full.p || s.p, d: full.d || {}, q: full.q && Object.keys(full.q).length ? full.q : s.q, t: full.t, f: full.f, i: full.i, L: undefined };
 };
 
 export default function FullSolution({ id, lang, withQuick = false, eager = false }: { id: string; lang: string; withQuick?: boolean; eager?: boolean }) {

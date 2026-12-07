@@ -1,21 +1,21 @@
+// One exam's previous year papers: the free sample paper first, every other paper with an Unlock that opens the
+// SRO Jeet offer (owners get "Attempt" instead, components/owned.ts). Bright v2 design, mobile first.
+import type { ReactNode } from 'react';
 import Link from '@/components/SmartLink';
 import { notFound } from 'next/navigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
-import { PaperRow } from '@/components/PaperCard';
-import ExamCover from '@/components/ExamCover';
+import { pyqSeo } from '@/lib/examSeo';
 import I3D from '@/components/I3D';
-import ExamIcon from '@/components/ExamIcon';
-import Donut from '@/components/Donut';
-import { ITelegram, IPlay, IArrowRight, ILock } from '@/components/Icons';
+import BoardLogo from '@/components/BoardLogo';
 import {
-  exams, getExam, papersForExam, questionsForExam, chapterWeightage, difficultySplit, topicGroups,
+  exams, getExam, papersForExam, questionsForExam, questionsForPaper, chapterWeightage, difficultySplit, topicGroups,
   playable, paperUrl, topicUrl, examUrl, LANG_LABEL, SITE, formatDate, orderLangs,
 } from '@/lib/data';
+import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { meta, graph, breadcrumbLd, itemListLd, faqLd, titles } from '@/lib/seo';
-import { lockOf, freePaperOf } from '@/lib/locks';
-import SolLock from '@/components/SolLock';
-import { bundleById } from '@/lib/bundles';
+import { freePaperOf, isLockedPaper, unlockAttrs, checkoutAttrs, offerOf } from '@/lib/locks';
+import type { Paper } from '@/lib/types';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return exams.map((e) => ({ exam: e.slug })); }
@@ -27,173 +27,258 @@ export function generateMetadata({ params }: { params: { exam: string } }) {
   return meta({ title: titles.exam(e, Math.min(...years), Math.max(...years)), description: e.seoDescription || `${e.description} Updated ${formatDate(SITE.updated)}.`, path: examUrl(e) });
 }
 
-const PALETTE = ['#c9480f', '#2f7fc1', '#f5b82e', '#12a150', '#e0457b', '#7a4fd6', '#12968a', '#a16207', '#ef5656', '#64748b'];
+const BAR = ['#2f3bdb', '#f28a1a', '#0a7a4f', '#d42a45', '#6a35e8', '#0b6fa8', '#c25e00', '#4a5170'];
+const Lock = ({ s = 14 }: { s?: number }) => <svg aria-hidden="true" viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>;
+const Play = () => <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>;
+const Fact = ({ children }: { children: ReactNode }) => <span className="inline-flex items-center gap-1 whitespace-nowrap">{children}</span>;
 
 export default function ExamPage({ params }: { params: { exam: string } }) {
   const e = getExam(params.exam);
   if (!e) notFound();
   const ps = papersForExam(e.slug);
+  const live = ps.filter(playable);
   const qs = questionsForExam(e.slug);
   const years = [...new Set(ps.map((p) => p.year))].sort((a, b) => b - a);
   const weight = chapterWeightage(e.slug);
   const diff = difficultySplit(qs);
   const topics = topicGroups(qs);
   const langs = orderLangs([...new Set(ps.flatMap((p) => p.languages))]);
-  const firstLive = ps.find(playable);
-  const related = exams.filter((x) => x.slug !== e.slug).slice(0, 5);
+  const board = boardOfExam(e.slug) ?? getBoard(boardSlugFor(e) ?? '');
+  const freeSlug = freePaperOf(e.slug);
+  const free = live.find((p) => p.slug === freeSlug);
+  const locked = live.filter((p) => isLockedPaper(e.slug, p.slug));
+  const related = exams.filter((x) => x.slug !== e.slug && papersForExam(x.slug).some(playable)).slice(0, 6);
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Previous Year Papers', path: '/pyq/' }, { name: `${e.short} PYQ`, path: examUrl(e) }];
   const h1 = titles.exam(e, Math.min(...years), Math.max(...years));
+  const o = offerOf(e.slug);
+  const seo = pyqSeo(e);
+  const faqs = seo?.faqs ?? e.faqs ?? [];
+
+  const Logo = ({ size }: { size: number }) => (board ? <BoardLogo board={board} size={size} /> : <I3D name="books2" size={size} />);
+
+  const PaperTile = ({ p }: { p: Paper }) => {
+    const pq = questionsForPaper(p);
+    const n = pq.length;
+    const nt = new Set(pq.map((q) => q.topic || q.chapter)).size;
+    const isFree = p.slug === freeSlug;
+    const ready = playable(p);
+    return (
+      <article className={`group relative flex gap-3 rounded-[20px] border bg-paper p-3.5 transition-shadow hover:shadow-[var(--shadow-lift)] md:p-4 ${isFree ? 'border-pass/40' : 'border-line'}`}>
+        <div className="relative shrink-0 self-start">
+          <Logo size={46} />
+          {!isFree && ready && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-[#15226b] text-paper ring-2 ring-paper"><Lock s={11} /></span>}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="m-0 text-[0.98rem] font-bold leading-snug">
+            {ready ? <Link href={paperUrl(p)} className="hover:text-ink">{p.shortTitle && p.shortTitle !== p.slug ? `${e.short} ${p.shortTitle}` : p.title}</Link> : p.title}
+          </h3>
+          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[0.8rem] text-muted">
+            <Fact>{p.heldOn ? formatDate(p.heldOn) : p.year}{p.shift ? ` · ${p.shift.replace(/\s*\(.*\)/, '')}` : ''}</Fact>
+            {ready && <Fact>{n} Qs</Fact>}
+            {ready && nt > 1 && <Fact>{nt} topics</Fact>}
+            {p.minutes ? <Fact>{p.minutes} min</Fact> : null}
+            <Fact>{orderLangs(p.languages).map((l) => LANG_LABEL[l]).join(' · ')}</Fact>
+          </div>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            {!ready ? (
+              <span className="rounded-lg bg-[#f2f3f8] px-2.5 py-1.5 text-[0.82rem] font-semibold text-muted">Coming this week</span>
+            ) : isFree ? (
+              <>
+                <span className="rounded-md bg-pass px-1.5 py-0.5 text-[0.7rem] font-bold tracking-wide text-paper">FREE</span>
+                <Link href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow" className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-pass px-3.5 text-[0.88rem] font-bold text-paper hover:brightness-110"><Play /> Attempt free</Link>
+                <Link href={paperUrl(p)} className="inline-flex min-h-10 items-center rounded-xl bg-pass-soft px-3.5 text-[0.88rem] font-bold text-pass">Solutions</Link>
+              </>
+            ) : (
+              <>
+                <button type="button" {...unlockAttrs(e.slug, `${paperUrl(p)}test/`)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffb21a] px-3.5 text-[0.88rem] font-bold text-[#2b1600] shadow-[0_6px_14px_-6px_rgba(242,138,26,.7)] hover:brightness-105"><Lock /> Unlock</button>
+                <Link href={paperUrl(p)} className="inline-flex min-h-10 items-center rounded-xl bg-[#f2f3f8] px-3.5 text-[0.88rem] font-semibold text-text">See questions</Link>
+              </>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  };
+
+  const UnlockBanner = ({ compact = false }: { compact?: boolean }) => (
+    <div className={`relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#15226b] via-[#1f3aa8] to-[#2f3bdb] text-paper ${compact ? 'p-4' : 'p-5 md:p-6'}`} data-own={`pyq:${e.slug}`} data-own-label={`${e.short}`} data-own-variant="compact">
+      <div aria-hidden="true" className="absolute -right-10 -top-12 size-44 rounded-full bg-[#f28a1a]/25 blur-2xl" />
+      <div className="relative flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="m-0 text-[0.8rem] font-semibold text-[#ffd59a]">SRO Jeet · every exam</p>
+          <h2 className="m-0 mt-0.5 text-[1.2rem] font-bold leading-tight md:text-[1.45rem]">Unlock all {live.length} {e.short} papers</h2>
+          {!compact && <ul className="m-0 mt-2 grid list-none gap-1 p-0 text-[0.88rem] text-[#dfe3ff]">{o.perks.slice(0, 3).map((x) => <li key={x} className="flex gap-2"><span aria-hidden="true" className="text-[#ffd59a]">✓</span>{x}</li>)}</ul>}
+          <button type="button" {...checkoutAttrs(e.slug)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffc21a] px-5 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all papers</button>
+        </div>
+        <I3D name="crown2-lg" size={compact ? 72 : 104} className="shrink-0 drop-shadow-xl" />
+      </div>
+    </div>
+  );
 
   return (
-    <div className="wrap">
-      <Breadcrumbs items={crumbs} />
-      <header className="phead">
-        <div className="phead-in">
-          <ExamCover exam={e} tag="PYQ" />
-          <div>
-            <span className="chip gold" style={{ marginBottom: 10 }}>{e.authority}</span>
-            <h1>{h1}</h1>
-            <p>{e.description}</p>
-            <div className="row">
-              {lockOf(e.slug) ? (
-                <>
-                  <button type="button" className="btn btn-gold" data-checkout="bundle" data-direct="1" data-bundle={lockOf(e.slug)!.bundle} data-owned-label={`Open my ${e.short} tests`}><ILock size={15} /> {lockOf(e.slug)!.cta.replace('{n}', String(ps.length))} · ₹{bundleById(lockOf(e.slug)!.bundle)!.price}</button>
-                  {freePaperOf(e.slug) && <Link className="btn btn-glass" href={`/pyq/${e.slug}/${freePaperOf(e.slug)}/`}><IPlay /> Free sample paper</Link>}
-                </>
-              ) : firstLive && <Link className="btn btn-gold" href={`${paperUrl(firstLive)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt latest paper</Link>}
-              {topics[0] && <Link className="btn btn-glass" href={topicUrl(topics[0].questions[0])}>Practise by topic</Link>}
+    <div className="v2 bg-[#f5f6fb] pb-12">
+      <div className="mx-auto max-w-[1200px] px-4 pt-3 md:px-6">
+        <Breadcrumbs items={crumbs} />
+
+        {/* hero */}
+        <header className="relative mt-2 overflow-hidden rounded-[26px] bg-paper p-5 shadow-[var(--shadow-lift)] md:p-8">
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#15226b] via-[#2f3bdb] to-[#f28a1a]" />
+          <div className="flex items-start gap-4">
+            <Logo size={72} />
+            <div className="min-w-0 flex-1">
+              <p className="m-0 text-[0.85rem] font-semibold text-muted">{board?.name ?? e.authority}</p>
+              <h1 className="m-0 mt-1 text-[1.2rem] font-[780] leading-[1.12] md:text-[2.1rem]">{h1}</h1>
             </div>
           </div>
-          <ExamIcon exam={e} size={128} className="side-art" />
-        </div>
-        <div className="kpis">
-          <div className="kpi"><I3D name="pages" size={30} /><span><b className="nums">{ps.length}</b><span>papers</span></span></div>
-          <div className="kpi"><I3D name="memo" size={30} /><span><b className="nums">{qs.length}</b><span>solved questions</span></span></div>
-          <div className="kpi"><I3D name="calendar" size={30} /><span><b className="nums">{years.length > 1 ? `${years.at(-1)}–${years[0]}` : years[0]}</b><span>years covered</span></span></div>
-          <div className="kpi"><I3D name="speak" size={30} /><span><b>{langs.length}</b><span>{langs.map((l) => LANG_LABEL[l]).join(' · ')}</span></span></div>
-        </div>
-      </header>
-      {lockOf(e.slug) && (
-        <div className="card pad section no-print">
-          <SolLock exam={e.slug} />
-        </div>
-      )}
+          <p className="m-0 mt-3 line-clamp-3 max-w-[760px] text-[0.88rem] leading-relaxed text-muted md:text-[0.95rem]">{e.description}</p>
+          <dl className="m-0 mt-4 grid grid-cols-4 gap-2 md:max-w-[620px]">
+            {[[live.length, 'papers'], [qs.length.toLocaleString('en-IN'), 'questions'], [years.length > 1 ? `${String(years.at(-1)).slice(2)}–${String(years[0]).slice(2)}` : years[0], 'years'], [langs.length, langs.length > 1 ? 'languages' : 'language']].map(([v, l]) => (
+              <div key={String(l)} className="rounded-2xl bg-[#f5f6fb] px-2 py-2.5 text-center">
+                <dt className="sr-only">{l}</dt>
+                <dd className="m-0 font-[family-name:var(--font-display)] text-[1.08rem] font-bold leading-none text-[#15226b] md:text-[1.25rem]">{v}</dd>
+                <dd className="m-0 mt-1 text-[0.72rem] text-muted">{l}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap">
+            {free && <Link href={`${paperUrl(free)}test/`} prefetch={false} rel="nofollow" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-pass px-4 font-bold text-paper hover:brightness-110"><Play /> Attempt free paper</Link>}
+            {locked.length > 0 && <button type="button" {...checkoutAttrs(e.slug)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffc21a] px-4 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all {live.length} papers</button>}
+          </div>
+        </header>
 
-      <nav className="tabs" aria-label="On this page">
-        <a href="#papers" aria-current="true">Papers</a>
-        {weight.length > 0 && <a href="#weightage">Topic weightage</a>}
-        {e.pattern && <a href="#pattern">Exam pattern</a>}
-        <a href="#how">How to use</a>
-        {e.faqs && <a href="#faq">FAQs</a>}
-      </nav>
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+          <div className="min-w-0">
+            {/* free sample */}
+            {free && live.length > 1 && (
+              <section aria-labelledby="free-h">
+                <h2 id="free-h" className="m-0 flex items-center gap-2 text-[1.25rem] font-bold">Start here — free paper</h2>
+                <p className="m-0 mt-0.5 text-[0.9rem] text-muted">Every question with answer and full solution, plus real exam mode.</p>
+                <div className="mt-3"><PaperTile p={free} /></div>
+              </section>
+            )}
 
-      <div className="layout">
-        <div>
-          <section id="papers" style={{ scrollMarginTop: 130 }}>
-            {years.length > 1 && (
-              <div className="filters" style={{ marginBottom: 12 }} aria-label="Jump to year">
-                {years.map((y, i) => <a key={y} href={`#y${y}`} aria-current={i === 0 ? 'true' : undefined}>{y}</a>)}
+            {locked.length > 0 && <div className="mt-6"><UnlockBanner /></div>}
+
+            {/* every paper, year by year */}
+            <section id="papers" aria-labelledby="papers-h" className="mt-7 scroll-mt-24">
+              <h2 id="papers-h" className="m-0 text-[1.25rem] font-bold">All {e.short} question papers</h2>
+              {years.length > 1 && (
+                <nav aria-label="Jump to year" className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+                  {years.map((y) => <a key={y} href={`#y${y}`} className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-line bg-paper px-4 font-semibold hover:border-ink/40">{y} <span className="ml-1.5 text-[0.8rem] text-muted">{ps.filter((p) => p.year === y).length}</span></a>)}
+                </nav>
+              )}
+              {years.map((y, i) => {
+                const list = ps.filter((p) => p.year === y);
+                return (
+                  <div key={y} id={`y${y}`} className="mt-5 scroll-mt-24">
+                    <h3 className="m-0 mb-2.5 text-[1.02rem] font-bold text-[#15226b]">{e.short} {y} <span className="font-normal text-muted">· {list.length} {list.length > 1 ? 'papers' : 'paper'}</span></h3>
+                    <div className="grid gap-2.5 md:grid-cols-2">{list.slice(0, 6).map((p) => <PaperTile key={p.slug} p={p} />)}</div>
+                    {list.length > 6 && (
+                      <details className="group mt-2.5">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-xl border border-line bg-paper font-semibold text-ink group-open:hidden">Show all {list.length} papers of {y}</summary>
+                        <div className="grid gap-2.5 md:grid-cols-2">{list.slice(6).map((p) => <PaperTile key={p.slug} p={p} />)}</div>
+                      </details>
+                    )}
+                    {i === 0 && years.length > 2 && locked.length > 0 && <div className="mt-5 lg:hidden"><UnlockBanner compact /></div>}
+                  </div>
+                );
+              })}
+            </section>
+
+            {weight.length > 0 && (
+              <section id="weightage" aria-labelledby="wt-h" className="mt-8 scroll-mt-24 rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)] md:p-6">
+                <h2 id="wt-h" className="m-0 text-[1.2rem] font-bold">{e.short} topic weightage</h2>
+                <p className="m-0 mt-0.5 text-[0.88rem] text-muted">From {qs.length.toLocaleString('en-IN')} questions — grows with every new shift.</p>
+                <ul className="m-0 mt-4 grid list-none gap-2.5 p-0">
+                  {weight.slice(0, 10).map((w, k) => (
+                    <li key={w.chapter} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1">
+                      <span className="truncate text-[0.92rem] font-semibold">{w.chapter}</span>
+                      <span className="text-[0.85rem] tabular-nums text-muted">{w.n} · {Math.round(w.share * 100)}%</span>
+                      <span className="col-span-2 h-2 overflow-hidden rounded-full bg-[#eef0f6]"><span className="block h-full rounded-full" style={{ width: `${Math.max(3, Math.round(w.share * 100))}%`, background: BAR[k % BAR.length] }} /></span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 flex flex-wrap gap-2 text-[0.82rem] font-semibold">
+                  <span className="rounded-lg bg-pass-soft px-2 py-1 text-pass">Easy {diff.Easy}</span>
+                  <span className="rounded-lg bg-[#fff3d1] px-2 py-1 text-[#8a5a00]">Moderate {diff.Moderate}</span>
+                  <span className="rounded-lg bg-omr-soft px-2 py-1 text-omr">Hard {diff.Hard}</span>
+                </div>
+              </section>
+            )}
+
+            {e.pattern && (
+              <section id="pattern" aria-labelledby="pt-h" className="mt-6 scroll-mt-24 rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)] md:p-6">
+                <h2 id="pt-h" className="m-0 text-[1.2rem] font-bold">{e.short} exam pattern</h2>
+                <dl className="m-0 mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
+                  {e.pattern.map((r) => (<div key={r.label} className="rounded-2xl bg-[#f5f6fb] p-3"><dt className="text-[0.75rem] text-muted">{r.label}</dt><dd className="m-0 mt-0.5 font-bold">{r.value}</dd></div>))}
+                </dl>
+                <p className="m-0 mt-3 text-[0.8rem] text-muted">Always confirm with the latest official notification.</p>
+              </section>
+            )}
+
+            {seo && (
+              <section id="guide" aria-labelledby="gd-h" className="mt-6 scroll-mt-24 rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)] md:p-6">
+                <h2 id="gd-h" className="m-0 text-[1.08rem] font-bold md:text-[1.2rem]">About {e.short} previous year papers</h2>
+                {seo.native && <p className="m-0 mt-1 text-[0.85rem] text-muted">{seo.native}</p>}
+                <div className="mt-3">
+                  {seo.paras.map((t) => <p key={t.slice(0, 40)} className="m-0 mb-3 text-[0.92rem] leading-relaxed text-text md:text-[0.95rem]">{t}</p>)}
+                  <h3 className="m-0 mt-4 text-[1rem] font-bold">How to use {e.short} previous papers</h3>
+                  <ol className="m-0 mt-2 grid list-none gap-2 p-0">
+                    {seo.steps.map((t, i) => (
+                      <li key={t.slice(0, 30)} className="flex gap-3 text-[0.9rem] leading-relaxed"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-soft text-[0.78rem] font-bold text-ink">{i + 1}</span><span className="pt-0.5">{t}</span></li>
+                    ))}
+                  </ol>
+                </div>
+              </section>
+            )}
+
+            {faqs.length > 0 && (
+              <section id="faq" aria-labelledby="fq-h" className="mt-6 scroll-mt-24">
+                <h2 id="fq-h" className="m-0 text-[1.2rem] font-bold">{e.short} previous paper FAQs</h2>
+                <div className="mt-3 divide-y divide-line rounded-[22px] bg-paper shadow-[var(--shadow-lift)]">
+                  {faqs.map((f) => (
+                    <details key={f.q} className="group px-5 py-4">
+                      <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 font-semibold">{f.q}<span aria-hidden="true" className="text-xl text-muted group-open:rotate-45">+</span></summary>
+                      <p className="m-0 mt-2 leading-relaxed text-muted">{f.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          <aside className="grid content-start gap-4 lg:sticky lg:top-24">
+            {locked.length > 0 && <div className="hidden lg:block"><UnlockBanner compact /></div>}
+            {topics.length > 0 && (
+              <div className="rounded-[22px] bg-paper p-4 shadow-[var(--shadow-lift)]">
+                <h2 className="m-0 text-[1.02rem] font-bold">Most asked topics</h2>
+                <ul className="m-0 mt-2 list-none divide-y divide-line p-0">
+                  {topics.slice(0, 6).map((t) => (
+                    <li key={t.topicSlug}><Link href={topicUrl(t.questions[0])} className="flex min-h-11 items-center justify-between gap-2 py-1.5 text-[0.92rem] hover:text-ink"><span className="truncate">{t.topic}</span><span className="shrink-0 rounded-md bg-ink-soft px-1.5 text-[0.78rem] font-bold text-ink">{t.questions.length}</span></Link></li>
+                  ))}
+                </ul>
               </div>
             )}
-            {years.map((y) => {
-              const list = ps.filter((p) => p.year === y);
-              return (
-                <div key={y} id={`y${y}`} style={{ marginBottom: 24, scrollMarginTop: 130 }}>
-                  <div className="sec-head"><h2>{e.short} {y} Question Papers <span className="chip brand">{list.length} {list.length > 1 ? 'papers' : 'paper'}</span></h2></div>
-                  <div className="stack">{list.map((p) => <PaperRow key={p.slug} p={p} />)}</div>
-                </div>
-              );
-            })}
-          </section>
-
-          {weight.length > 0 && (
-            <section id="weightage" className="card pad-lg section" style={{ scrollMarginTop: 130 }}>
-              <div className="sec-head"><div><h2><I3D name="chart" size={30} /> {e.short} topic weightage</h2><p>Calculated live from {qs.length} published questions — grows with every new shift.</p></div></div>
-              <div className="grid wt-grid">
-                <Donut size={200} label={`${qs.length}`} sub="questions" parts={weight.map((w, i) => ({ v: w.n, c: PALETTE[i % PALETTE.length] }))} />
-                <div className="tbl-wrap">
-                  <table className="tbl">
-                    <thead><tr><th>Chapter</th><th className="num">Qs</th><th style={{ width: '38%' }}>Share</th></tr></thead>
-                    <tbody>
-                      {weight.map((w, i) => (
-                        <tr key={w.chapter}>
-                          <td><span className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><i style={{ width: 10, height: 10, borderRadius: 3, background: PALETTE[i % PALETTE.length], flex: 'none' }} /><span><b style={{ fontSize: '0.88rem' }}>{w.chapter}</b><span className="tiny muted" style={{ display: 'block' }}>{topics.filter((t) => t.chapter === w.chapter).map((t) => t.topic).join(', ')}</span></span></span></td>
-                          <td className="num">{w.n}</td>
-                          <td><div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><div className="bar grow"><i style={{ width: `${Math.round(w.share * 100)}%`, background: PALETTE[i % PALETTE.length] }} /></div><span className="small nums">{Math.round(w.share * 100)}%</span></div></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+            {related.length > 0 && (
+              <div className="rounded-[22px] bg-paper p-4 shadow-[var(--shadow-lift)]">
+                <h2 className="m-0 text-[1.02rem] font-bold">Other exams</h2>
+                <ul className="m-0 mt-2 list-none divide-y divide-line p-0">
+                  {related.map((r) => { const b = boardOfExam(r.slug) ?? getBoard(boardSlugFor(r) ?? ''); return (
+                    <li key={r.slug}><Link href={examUrl(r)} className="flex min-h-12 items-center gap-3 py-1.5 hover:text-ink">{b ? <BoardLogo board={b} size={32} /> : <I3D name="books2" size={32} />}<span className="min-w-0 flex-1 truncate font-semibold">{r.short}</span><span aria-hidden="true" className="text-muted">›</span></Link></li>
+                  ); })}
+                </ul>
               </div>
-              <div className="row small" style={{ marginTop: 14 }}>
-                <span className="muted">Difficulty mix</span>
-                <span className="chip good">Easy {diff.Easy}</span><span className="chip warn">Moderate {diff.Moderate}</span><span className="chip bad">Hard {diff.Hard}</span>
-              </div>
-            </section>
-          )}
-
-          {e.pattern && (
-            <section id="pattern" className="card pad-lg section" style={{ scrollMarginTop: 130 }}>
-              <h2 style={{ display: 'flex', gap: 10, alignItems: 'center' }}><I3D name="clipboard" size={30} /> {e.short} exam pattern</h2>
-              <div className="grid g4" style={{ marginTop: 10 }}>
-                {e.pattern.map((r) => (<div key={r.label} className="card pad" style={{ boxShadow: 'none', background: 'var(--surface-2)' }}><div className="tiny muted">{r.label}</div><b>{r.value}</b></div>))}
-              </div>
-              <p className="tiny muted" style={{ margin: '12px 0 0' }}>Always confirm with the latest official notification.</p>
-            </section>
-          )}
-
-          <section id="how" className="card pad-lg section" style={{ scrollMarginTop: 130 }}>
-            <h2 style={{ display: 'flex', gap: 10, alignItems: 'center' }}><I3D name="compass" size={30} /> How toppers use {e.short} previous papers</h2>
-            <div className="grid g2" style={{ marginTop: 10 }}>
-              {[
-                ['stopwatch', 'Attempt the latest shift in Real exam mode', 'It shows your honest level, time management and rank.'],
-                ['bulb', 'Read every wrong and skipped solution', 'Note the formula and exam tip; bookmark the hardest ones.'],
-                ['chart', 'Fix the two weakest high-weightage chapters', 'Use the weightage table, then practise those topics.'],
-                ['rocket', 'Re-attempt after 7 days', 'Aim for a higher score in less time — that is real progress.'],
-              ].map(([i, t, d], n) => (
-                <div key={t} className="feat card" style={{ boxShadow: 'none' }}><I3D name={i} size={38} /><div><b>{n + 1}. {t}</b><p>{d}</p></div></div>
-              ))}
-            </div>
-          </section>
-
-          {e.faqs && (
-            <section id="faq" className="card pad-lg section faq" style={{ scrollMarginTop: 130 }}>
-              <h2 style={{ display: 'flex', gap: 10, alignItems: 'center' }}><I3D name="chat" size={30} /> {e.short} previous paper FAQs</h2>
-              {e.faqs.map((f) => (<details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}
-            </section>
-          )}
+            )}
+            <a href={SITE.telegram} className="flex items-center gap-3 rounded-[22px] bg-gradient-to-r from-[#136fb8] to-[#1f95d6] p-4 text-paper"><I3D name="bell2" size={44} /><span><b className="block">{e.short} alerts on Telegram</b><span className="text-[0.85rem] text-[#e4f4ff]">New shifts, answer keys, cut-offs.</span></span></a>
+          </aside>
         </div>
-
-        <aside className="aside">
-          <div className="promo dark">
-            <div className="content"><h3>{e.short} Rank Predictor</h3><p>Paste your response-sheet link → score, normalised marks and expected rank.</p><a className="btn btn-gold btn-sm" href="/rank-predictor/">Check my rank</a></div>
-            <I3D name="trophy" size={104} className="art" />
-          </div>
-          {topics.length > 0 && (
-            <div className="card pad">
-              <h3 className="row" style={{ gap: 8 }}><I3D name="fire" size={24} /> Most asked topics</h3>
-              <ul className="list-plain">{topics.slice(0, 6).map((t) => (<li key={t.topicSlug}><Link href={topicUrl(t.questions[0])}><span className="grow">{t.topic}</span><span className="chip brand">{t.questions.length} Qs</span></Link></li>))}</ul>
-            </div>
-          )}
-          <div className="card pad"><h3 className="row" style={{ gap: 8 }}><I3D name="stopwatch" size={24} /> {e.short} mock test {SITE.updated.slice(0, 4)}</h3><p className="small muted" style={{ margin: '4px 0 10px' }}>{lockOf(e.slug) ? lockOf(e.slug)!.side : 'Free full tests, real exam screen, All-India rank.'}</p><Link className="btn btn-primary btn-sm btn-block" href={`/test-series/${e.slug}/`}>Open test series</Link></div>
-          <div className="promo">
-            {lockOf(e.slug) ? <div className="content"><h3>{lockOf(e.slug)!.pack} ₹{bundleById(lockOf(e.slug)!.bundle)!.price}</h3><p>{lockOf(e.slug)!.perks.slice(0, 3).join(' · ')}.</p><button type="button" className="btn btn-white btn-sm" data-checkout="bundle" data-direct="1" data-bundle={lockOf(e.slug)!.bundle}>Unlock now</button></div> : <div className="content"><h3>SRO Jeet ₹349/yr</h3><p>Full solution of every {e.short} PYQ, All-India rank and PDFs.</p><button type="button" className="btn btn-white btn-sm" data-checkout="jeet-yr">Get SRO Jeet</button></div>}
-            <I3D name="gem" lg size={100} className="art" />
-          </div>
-          <div className="card pad">
-            <h3>Other exams</h3>
-            <ul className="list-plain">{related.map((r) => (<li key={r.slug}><Link href={examUrl(r)}><ExamIcon exam={r} size={26} /><span className="grow">{r.short}</span><IArrowRight /></Link></li>))}</ul>
-          </div>
-          <div className="promo tg"><div className="content"><h3>{e.short} updates on Telegram</h3><p>New shifts, answer keys, cut-offs.</p><a className="btn btn-white btn-sm" href={SITE.telegram} rel="noopener"><ITelegram /> Join</a></div></div>
-        </aside>
       </div>
 
       <JsonLd data={graph(
         breadcrumbLd(crumbs),
         { '@type': 'CollectionPage', name: h1, url: `${SITE.url}${examUrl(e)}`, dateModified: SITE.updated, about: { '@type': 'Thing', name: e.name } },
-        itemListLd(ps.filter(playable).map((p) => ({ name: p.title, path: paperUrl(p) }))),
-        ...(e.faqs ? [faqLd(e.faqs)] : []),
+        itemListLd(live.map((p) => ({ name: p.title, path: paperUrl(p) }))),
+        ...(faqs.length ? [faqLd(faqs)] : []),
       )} />
     </div>
   );

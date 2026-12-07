@@ -6,6 +6,7 @@
 //   [data-wa="text"] [data-url="/path/"]         → WhatsApp share with the sender's referral code
 //   [data-pdf]                                  → the page's Download PDF button
 // The sheets themselves (AccountSheets.tsx) are code-split and fetched on the first tap.
+import { SITE } from '@/lib/site';
 import { packFor } from '@/lib/bundles';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
@@ -14,6 +15,8 @@ import * as api from '@/lib/api';
 import type { User } from '@/lib/api';
 import { ICrown } from './Icons';
 import { applyOwned, watchOwned } from './owned';
+import { captureSource } from '@/lib/attrib';
+import { track } from '@/lib/track';
 
 /** item = one mock test sold on its own ([data-checkout="mock"] [data-paper="exam/paper"] [data-price] [data-title]). */
 export type MockItem = { key: string; title: string; price: number; exam: string; examShort: string };
@@ -37,13 +40,18 @@ export const active = (u: User | null) => !!u && u.plan !== 'free' && (!u.planUn
 /** WhatsApp share with the sender's referral code, so every challenge can bring a new student. */
 export function shareWa(text: string, path: string) {
   const ref = (() => { try { return JSON.parse(localStorage.getItem('sro:demo-user') || 'null')?.refCode || localStorage.getItem('sro:myref'); } catch { return null; } })();
-  const url = 'https://sarkariresultout.com' + path + (ref ? `?ref=${ref}` : '');
+  const url = SITE.url + path + (ref ? `?ref=${ref}` : '');
   window.open('https://wa.me/?text=' + encodeURIComponent(`${text}\n${url}`), '_blank', 'noopener');
 }
 
 export function AccountButton() {
   const user = useUser();
-  if (!user) return <button type="button" className="btn btn-primary btn-sm" data-login="">Sign in</button>;
+  if (!user) return (
+    <button type="button" className="signin-btn" data-login="">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+      <span>Login<span className="hide-xs"> / Register</span></span>
+    </button>
+  );
   const initial = (user.name || 'S').trim().charAt(0).toUpperCase();
   return (
     <a className={`acct${active(user) ? ' plus' : ''}`} href="/my/" aria-label={`My account${active(user) ? ', Jeet active' : ''}`}>
@@ -84,12 +92,13 @@ export default function AccountHost() {
       if (!el) return;
       e.preventDefault();
       const pack = el.dataset.checkout === 'jeet-exam' && el.dataset.exam ? packFor(el.dataset.exam) : undefined; // exams sold as a pack are not in Jeet Exam
+      if (el.dataset.checkout !== undefined) track('checkout_open', el.dataset.bundle || el.dataset.paper || el.dataset.checkout || ''); else track('login_view');
       if ((el.dataset.checkout === 'bundle' && el.dataset.bundle) || pack) {
-        setSheet({ kind: 'checkout', plan: 'bundle', bundle: pack ? pack.id : el.dataset.bundle!, direct: el.dataset.direct === '1' || !!pack });
+        setSheet({ kind: 'checkout', plan: 'bundle', bundle: pack ? pack.id : el.dataset.bundle!, direct: el.dataset.direct !== '0' || !!pack });
       } else if (el.dataset.checkout === 'mock' && el.dataset.paper) {
         const d = el.dataset;
-        setSheet({ kind: 'checkout', plan: 'mock', exam: d.exam, direct: d.direct === '1', item: { key: d.paper!, title: d.title || 'Mock test', price: Number(d.price) || 0, exam: d.exam || '', examShort: d.examShort || '' } });
-      } else if (el.dataset.checkout !== undefined) setSheet({ kind: 'checkout', plan: (planById(el.dataset.checkout)?.id as PlanId) || 'jeet-yr', exam: el.dataset.exam, direct: el.dataset.direct === '1' });
+        setSheet({ kind: 'checkout', plan: 'mock', exam: d.exam, direct: d.direct !== '0', item: { key: d.paper!, title: d.title || 'Mock test', price: Number(d.price) || 0, exam: d.exam || '', examShort: d.examShort || '' } });
+      } else if (el.dataset.checkout !== undefined) setSheet({ kind: 'checkout', plan: (planById(el.dataset.checkout)?.id as PlanId) || 'jeet-yr', exam: el.dataset.exam, direct: el.dataset.direct === '1' }); // SRO Jeet: the offer (plan ladder) first, one tap to pay
       else setSheet({ kind: 'login', reason: el.dataset.login || undefined });
     };
     // Warm the sheet chunk the moment a finger/mouse lands on a buy button, so the tap opens instantly.
@@ -97,8 +106,7 @@ export default function AccountHost() {
     document.addEventListener('click', onClick);
     document.addEventListener('pointerdown', warm, { passive: true, once: true });
     try {
-      const ref = new URLSearchParams(location.search).get('ref');
-      if (ref && /^[A-Za-z0-9]{4,16}$/.test(ref)) localStorage.setItem('sro:ref', ref.toUpperCase());
+      captureSource(); // utm / referrer / partner link (lib/attrib.ts)
       if (location.hash === '#get-jeet') setSheet({ kind: 'checkout', plan: 'jeet-yr' });
     } catch {}
     return () => { document.removeEventListener('click', onClick); document.removeEventListener('pointerdown', warm); };

@@ -5,6 +5,7 @@
 import type { PlanId } from './plans';
 import { planById } from './plans';
 import { bundleById } from './bundles';
+import { firstSource, orderSource, partnerCode } from './attrib';
 import { lockOf } from './locks';
 
 export const API = process.env.NEXT_PUBLIC_SRO_API || '';
@@ -68,11 +69,11 @@ export async function verifyOtp(phone: string, code: string, ref?: string): Prom
     writeDemo({ ...u, phone: cleanPhone(phone) });
     return { ...u, phone: cleanPhone(phone) };
   }
-  return (await call<{ user: User }>('/auth/otp/verify', { phone: cleanPhone(phone), code, ref })).user;
+  return (await call<{ user: User }>('/auth/otp/verify', { phone: cleanPhone(phone), code, ref, src: firstSource() })).user;
 }
 
 export async function googleLogin(credential: string, ref?: string): Promise<User> {
-  return (await call<{ user: User }>('/auth/google', { credential, ref })).user;
+  return (await call<{ user: User }>('/auth/google', { credential, ref, src: firstSource() })).user;
 }
 
 export async function demoGoogle(): Promise<User> {
@@ -118,7 +119,11 @@ export async function bundleOffers(exam: string): Promise<BundleOffer[]> {
 let accessP: Promise<Access | null> | null = null;
 /** Cached per page load; pass fresh=true after sign-in, sign-out or a payment. */
 export function myAccess(fresh = false): Promise<Access | null> {
-  if (DEMO || !STUDIO) return Promise.resolve(null);
+  if (DEMO) { // preview: a demo SRO Jeet buyer owns every previous year paper
+    const u = readDemo();
+    return Promise.resolve(u && u.plan !== 'free' && u.planUntil ? { signedIn: true, name: u.name, email: u.email, all: u.planUntil, mocks: null, orders: [{ title: 'SRO Jeet — 1 year', amount: 499, date: '2026-12-05', payment: 'pay_DEMO' }] } as Access : null);
+  }
+  if (!STUDIO) return Promise.resolve(null);
   if (!accessP || fresh) {
     accessP = fetch(`${STUDIO}/me/access`, { credentials: 'include', cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
@@ -157,15 +162,20 @@ export function ownedUntil(a: Access | null, kind: string, key: string): string 
     }
     return ok(a.exams?.[exam]) || ok(allMocks);
   }
+  if (kind === 'pyq') { // previous year papers of an exam: Tier-batch exams by batch; others by pack / batch / Jeet Exam / SRO Jeet
+    if (lockOf(key)?.batches) return ownedUntil(a, 'exam', key);
+    const viaBundle = Object.entries(a.bundles || {}).filter(([id, until]) => bundleById(id)?.exam === key && ok(until)).map(([, u]) => u).sort().pop();
+    return ok(a.exams?.[key]) || ok(viaBundle) || ok(a.all) || ok(allMocks);
+  }
   return ok(a.all); // SRO Jeet plans
 }
 
-export type PyqSol = { p: string; d: Record<string, string>; t?: Record<string, string>; f?: Record<string, string[]>; i?: string[] };
+export type PyqSol = { p: string; d: Record<string, string>; q?: Record<string, string>; t?: Record<string, string>; f?: Record<string, string[]>; i?: string[] };
 /** Full solution of a locked PYQ for a student who owns its exam (null when not owned / not available). */
 export async function pyqSolution(exam: string, key: string, id = ''): Promise<PyqSol | null> {
   if (DEMO || !STUDIO) return null;
   const a = await myAccess();
-  if (!ownedUntil(a, 'exam', exam)) return null; // exam may be "exam|tech"
+  if (!ownedUntil(a, lockOf(exam)?.batches ? 'exam' : 'pyq', exam)) return null; // batch exams: exam may be "exam|tech"
   const [paper, q] = [key.slice(0, key.lastIndexOf('/')), key.slice(key.lastIndexOf('/') + 1)];
   if (lockOf(exam)?.batches) { // Tier-batch exams: SRO Studio /pyq-sol checks the batch and the question's subject
     const ex = exam.split('|')[0];
@@ -174,18 +184,24 @@ export async function pyqSolution(exam: string, key: string, id = ''): Promise<P
       return r.ok ? (((await r.json()).items || {})[id] as PyqSol) ?? null : null;
     } catch { return null; }
   }
+  const qs = `exam=${encodeURIComponent(exam)}&paper=${encodeURIComponent(paper)}`;
   try {
-    const r = await fetch(`${STUDIO}/pyq/solution?exam=${encodeURIComponent(exam)}&paper=${encodeURIComponent(paper)}&q=${encodeURIComponent(q)}`, { credentials: 'include', cache: 'no-store' });
-    return r.ok ? ((await r.json()) as PyqSol) : null;
+    // SRO Studio batch route (every exam); older servers only have /pyq/solution
+    const r = await fetch(`${STUDIO}/pyq-sol?${qs}&ids=${encodeURIComponent(q)}`, { credentials: 'include', cache: 'no-store' });
+    if (r.ok) { const j = (await r.json()) as { items?: Record<string, PyqSol> }; if (j.items?.[q]) return j.items[q]; }
+    if (r.status === 401 || r.status === 429) return null;
+    // packs sold before the batch route (CCE 2.0 Selection Pack) are served by /pyq/solution
+    const o = await fetch(`${STUDIO}/pyq/solution?${qs}&q=${encodeURIComponent(q)}`, { credentials: 'include', cache: 'no-store' });
+    return o.ok ? ((await o.json()) as PyqSol) : null;
   } catch { return null; }
 }
 
-export async function checkCoupon(code: string, plan: PlanId): Promise<{ ok: boolean; off: number; message: string }> {
+export async function checkCoupon(code: string, plan: PlanId | 'mock' | 'bundle', exam?: string): Promise<{ ok: boolean; off: number; message: string }> {
   if (DEMO) {
     await wait(300);
     return code.trim().toUpperCase() === 'JEET50' ? { ok: true, off: plan === 'jeet-mo' ? 10 : 50, message: 'JEET50 applied' } : { ok: false, off: 0, message: 'This coupon is not valid' };
   }
-  return call('/coupon', { code, plan });
+  return call('/coupon', { code, plan, exam });
 }
 
 /** plan 'mock' = one mock test (exam = "exam/paper"); plan 'bundle' = a batch (exam = batch id). Both priced on the server by SRO Studio. */
@@ -195,7 +211,7 @@ export async function createOrder(plan: PlanId | 'mock' | 'bundle', phone: strin
     const price = plan === 'mock' || plan === 'bundle' ? demoPrice : planById(plan)!.price;
     return { orderId: 'order_DEMO', keyId: 'rzp_demo', amount: price * 100, currency: 'INR', plan: plan as PlanId, name: 'SRO Jeet', contact: cleanPhone(phone) };
   }
-  return call('/pay/order', { plan, phone: cleanPhone(phone), coupon, ref, exam });
+  return call('/pay/order', { plan, phone: cleanPhone(phone), coupon, ref, exam, src: orderSource() });
 }
 
 /** Verifies the Razorpay signature server-side. Signed-in buyers get Jeet at once; a guest buyer's order is
@@ -204,11 +220,11 @@ export async function verifyPayment(p: { razorpay_order_id: string; razorpay_pay
   return call<{ user: User | null }>('/pay/verify', p);
 }
 
-export const refCode = (): string | undefined => { try { return localStorage.getItem('sro:ref') || undefined; } catch { return undefined; } };
+export const refCode = (): string | undefined => partnerCode();
 
 export async function demoActivate(plan: PlanId, phone: string): Promise<User> {
   await wait(1100);
-  const days = plan === 'jeet-2yr' ? 730 : plan === 'jeet-mo' ? 30 : 365;
+  const days = ({ 'jeet-2yr': 730, 'jeet-mo': 30, 'jeet-3mo': 90, 'jeet-6mo': 182 } as Record<string, number>)[plan] ?? 365;
   const until = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
   const u: User = { ...(readDemo() ?? { id: 1, name: 'Student', refCode: 'SRO' + cleanPhone(phone).slice(-4) }), phone: cleanPhone(phone), plan, planUntil: until } as User;
   writeDemo(u);
@@ -239,4 +255,71 @@ export function loadRazorpay(): Promise<boolean> {
     s.onerror = () => resolve(false);
     document.body.appendChild(s);
   });
+}
+
+/* ---------- MockExam Partner (affiliate) ---------- */
+export interface AffTier { key: 'starter' | 'elite' | 'super' | 'legend'; name: string; rate: number; from?: number; at?: number; left?: number }
+export interface AffSale { at: string; title: string; buyer: string; amount: number; commission: number; rate: number; status: 'pending' | 'approved' | 'paid' | 'reversed' }
+export interface AffPayout { id: number; gross: number; tds: number; net: number; status: 'requested' | 'paid' | 'rejected'; utr: string | null; at: string; paidAt: string | null }
+export interface AffMe {
+  code: string; blocked: boolean; tier: AffTier; next: AffTier | null; tiers: AffTier[];
+  totals: { pending: number; available: number; processing: number; paid: number; lifetime: number; revenue: number; sales: number; clicks: number };
+  min: number; hold: number; gst: number; canWithdraw: boolean; open: boolean;
+  profile: { name: string; upi: string; pan: string; hasPan: boolean } | null;
+  sales: AffSale[]; payouts: AffPayout[];
+}
+const TIERS: AffTier[] = [{ at: 1000, key: 'legend', name: 'Legend', rate: 45 }, { at: 500, key: 'super', name: 'Super Elite', rate: 35 }, { at: 100, key: 'elite', name: 'Elite', rate: 30 }, { at: 0, key: 'starter', name: 'Starter', rate: 20 }];
+function demoAff(): AffMe {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('sro:demo-aff') || 'null'); } catch { return null; } })();
+  const names = ['Ra**** P.', 'Ni**** S.', 'Kr**** M.', 'Ha**** D.', 'Po**** J.', 'Ja**** R.'];
+  const sales: AffSale[] = Array.from({ length: 6 }, (_, i) => ({ at: new Date(Date.now() - i * 86400000 * 1.7).toISOString().slice(0, 19).replace('T', ' '), title: i % 2 ? 'VS-JE Tier 1 + Tier 2 Combo' : 'GSSSB CCE 2.0 Selection Pack', buyer: names[i], amount: i % 2 ? 399 : 249, commission: i % 2 ? 67.63 : 42.2, rate: 20, status: i < 2 ? 'pending' : i < 5 ? 'approved' : 'paid' }));
+  return {
+    code: readDemo()?.refCode || 'SRODEMO', blocked: false, tier: { key: 'starter', name: 'Starter', rate: 20, from: 0 }, next: { key: 'elite', name: 'Elite', rate: 30, at: 100, left: 76 }, tiers: TIERS,
+    totals: { pending: 109.83, available: 552.4, processing: 0, paid: 42.2, lifetime: 704.43, revenue: 6880, sales: 24, clicks: 318 },
+    min: 500, hold: 7, gst: 18, canWithdraw: !!saved, open: false, profile: saved, sales, payouts: [{ id: 1, gross: 42.2, tds: 0, net: 42.2, status: 'paid', utr: '••••4821', at: '2026-11-20 10:00:00', paidAt: '2026-11-21 09:30:00' }],
+  };
+}
+export async function affMe(): Promise<AffMe> {
+  if (DEMO) { await wait(300); return demoAff(); }
+  return call<AffMe>('/aff/me');
+}
+export async function affProfile(p: { name: string; upi: string; pan: string }): Promise<AffMe> {
+  if (DEMO) { await wait(400); try { localStorage.setItem('sro:demo-aff', JSON.stringify({ name: p.name, upi: p.upi, pan: p.pan ? p.pan.slice(0, 2) + '•••••' + p.pan.slice(-3) : '', hasPan: !!p.pan })); } catch {} return demoAff(); }
+  return call<AffMe>('/aff/profile', p);
+}
+export async function affWithdraw(): Promise<AffMe> {
+  if (DEMO) { await wait(500); const m = demoAff(); return { ...m, open: true, canWithdraw: false, totals: { ...m.totals, processing: m.totals.available, available: 0 }, payouts: [{ id: 2, gross: m.totals.available, tds: 0, net: m.totals.available, status: 'requested', utr: null, at: new Date().toISOString().slice(0, 19).replace('T', ' '), paidAt: null }, ...m.payouts] }; }
+  return call<AffMe>('/aff/withdraw', {});
+}
+export function affClick(code: string, item: string) {
+  if (DEMO) return Promise.resolve();
+  return call('/aff/click', { code, item }).catch(() => {});
+}
+
+/** A coupon from an offer link (?coupon=CODE), kept 7 days and filled in at checkout. */
+export const linkCoupon = (): string => { try { const x = JSON.parse(localStorage.getItem('sro:coupon') || 'null') as { c: string; t: number } | null; return x && Date.now() - x.t < 7 * 864e5 ? x.c : ''; } catch { return ''; } };
+
+/** Buying-journey step (lib/track.ts). Never throws, never blocks the page. */
+export function trackEvent(e: string, anon: string, src: string, item: string) {
+  if (DEMO) return Promise.resolve();
+  return call('/track', { e, anon, src, item }).catch(() => {});
+}
+
+/* ---------- My study (sro-api /me/progress): every paper this student took, rank and overall numbers ---------- */
+export interface PaperProgress { key: string; attempts: number; best: number | null; first: number | null; last: string; lastScore: number; correct: number; wrong: number; seconds: number; rank?: number; of?: number; percentile?: number }
+export interface WeakTopic { topic: string; seen: number; answered: number; right: number; accuracy: number | null; lost: number }
+export interface Progress { weak?: WeakTopic[]; papers: PaperProgress[]; stats: { tests: number; papers: number; questions: number; accuracy: number | null; days: number; streak: number } }
+export async function myProgress(): Promise<Progress | null> {
+  if (DEMO) {
+    await wait(250);
+    return { weak: [
+      { topic: 'Simplification', seen: 18, answered: 15, right: 6, accuracy: 40, lost: 11.3 },
+      { topic: 'Indian Polity', seen: 14, answered: 9, right: 4, accuracy: 44, lost: 7.3 },
+      { topic: 'Gujarati Grammar', seen: 22, answered: 20, right: 13, accuracy: 65, lost: 8.8 },
+    ], papers: [
+      { key: 'gsssb-cce/2024-05-08-shift-4', attempts: 2, best: 96.5, first: 88, last: '2026-12-05 14:10:00', lastScore: 96.5, correct: 104, wrong: 18, seconds: 3300, rank: 37, of: 1240, percentile: 97.1 },
+      { key: 'guvnl-vidyut-sahayak-je/2024-second-tier-electrical', attempts: 1, best: 61, first: 61, last: '2026-12-02 09:30:00', lastScore: 61, correct: 66, wrong: 20, seconds: 5100, rank: 210, of: 860, percentile: 75.7 },
+    ], stats: { tests: 3, papers: 2, questions: 208, accuracy: 82, days: 6, streak: 2 } };
+  }
+  try { return await call<Progress>('/me/progress'); } catch { return null; }
 }

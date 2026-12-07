@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from '@/components/SmartLink';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
-import BoardSeal from '@/components/BoardSeal';
+import BoardLogo from '@/components/BoardLogo';
 import ActionIcon from '@/components/ActionIcon';
 import { IArrowRight } from '@/components/Icons';
 import { BOARDS, getBoard, boardExams, requestUrl } from '@/data/boards';
@@ -35,7 +35,7 @@ export default function BoardPage({ params }: { params: { board: string } }) {
     <div className="wrap">
       <Breadcrumbs items={crumbs} />
       <header className="board-head card">
-        <BoardSeal board={b} size={88} />
+        <BoardLogo board={b} size={88} />
         <div>
           <span className="eyebrow">{b.scope === 'Central' ? 'Central government' : 'Gujarat government'}</span>
           <h1>{b.short} Exams — Previous Year Papers</h1>

@@ -48,12 +48,12 @@ export default function PyqHub() {
           <div>
             <span className="eyebrow"><span className="live" /> Updated {formatDate(SITE.updated)}<span className="long"> · new shifts weekly</span></span>
             <h1 id="hub-h1">Previous Year Papers <em>with Solutions</em></h1>
-            <p className="lead">Real GSSSB, GPSC, RRB and GUVNL papers — practise free with instant answers, or attempt the full paper like the real CBT and see where you stand.</p>
+            <p className="lead">Real GSSSB, GPSC, RRB and GUVNL papers — one paper of every exam is free with full solutions; SRO Jeet opens every paper with answers, solutions, real exam mode and rank.</p>
             <ul className="checks">
               <li><ICheck /> Real exam pattern &amp; timer</li>
               <li><ICheck /> Answers verified by editors</li>
               <li><ICheck /> English · हिन्दी · ગુજરાતી</li>
-              <li><ICheck /> Free, no login to practise</li>
+              <li><ICheck /> 1 paper of every exam free</li>
             </ul>
             <HubSearch tags={[{ label: 'GSSSB CCE 2024', q: 'CCE' }, { label: 'RRB JE Electrical', q: 'RRB JE' }, { label: 'Number series', q: 'number series' }, { label: 'Induction motor', q: 'induction' }]} />
             <div className="hero-stats">
@@ -94,7 +94,7 @@ export default function PyqHub() {
 
       <section className="section" aria-labelledby="latest-h">
         <div className="sec-head">
-          <div><h2 id="latest-h"><I3D name="pages" size={30} /> Latest papers</h2><p>Free · practise with instant answers or attempt in Real exam mode</p></div>
+          <div><h2 id="latest-h"><I3D name="pages" size={30} /> Latest papers</h2><p>1 free paper per exam · every paper with SRO Jeet</p></div>
         </div>
         <div className="hscroll cols-3">
           {latest.map((p, i) => <SeriesCard key={p.slug} p={p} ribbon={i === 0 ? 'hot' : i === 1 ? 'new' : 'free'} />)}

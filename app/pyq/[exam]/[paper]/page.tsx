@@ -10,11 +10,12 @@ import PrintButton from '@/components/PrintButton';
 import PrintBrand, { PrintEnd } from '@/components/PrintBrand';
 import ExamCover from '@/components/ExamCover';
 import I3D from '@/components/I3D';
-import { ICal, IClock, IList, IGlobe, IPlay, ITelegram, IWhatsApp, IAward } from '@/components/Icons';
+import { ICal, IClock, IList, IGlobe, IPlay, ITelegram, IWhatsApp, IAward, ILock } from '@/components/Icons';
 import { plain, papers, getExam, getPaper, questionsForPaper, papersForExam, topicGroups, playable, paperUrl, examUrl, topicUrl, LANG_LABEL, SITE, formatDate, seoText, truncate, orderLangs, partsOf, partOfQ } from '@/lib/data';
-import { meta, graph, breadcrumbLd, quizLd, titles } from '@/lib/seo';
-import { lockOf, isLockedPaper, freePaperOf, buyUrlOf } from '@/lib/locks';
+import { meta, graph, breadcrumbLd, quizLd, paywallLd, titles } from '@/lib/seo';
+import { lockOf, isLockedPaper, freePaperOf, buyUrlOf, offerOf, unlockAttrs } from '@/lib/locks';
 import SolLock from '@/components/SolLock';
+import PaperAnalysis from '@/components/PaperAnalysis';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return papers.filter(playable).map((p) => ({ exam: p.examSlug, paper: p.slug })); }
@@ -39,7 +40,8 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
   const parts = partsOf(p, qs);
   const lock = lockOf(e.slug);
   const locked = isLockedPaper(e.slug, p.slug);
-  const freeP = lock ? getPaper(e.slug, freePaperOf(e.slug) || '') : undefined;
+  const offer = offerOf(e.slug);
+  const freeP = locked ? getPaper(e.slug, freePaperOf(e.slug) || '') : undefined;
 
   return (
     <div className="wrap">
@@ -48,7 +50,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
         <div className="phead-in">
           <ExamCover exam={e} tag="PYQ" sub={String(p.year)} />
           <div>
-            <span className="chip gold" style={{ marginBottom: 10 }}>{p.status === 'complete' ? 'Full paper' : 'Verified questions'} · {locked ? 'Answers free · Full solutions in ' + lock!.pack : lock ? 'Free sample paper · full solutions' : 'Free'}</span>
+            <span className="chip gold" style={{ marginBottom: 10 }}>{p.status === 'complete' ? 'Full paper' : 'Verified questions'} · {locked ? `Answers free · Full solutions in ${offer.name}` : 'Free sample paper · full solutions'}</span>
             <h1>{p.title} with Answers</h1>
             <div className="facts" style={{ marginBottom: 14 }}>
               <span><ICal /> {p.heldOn ? formatDate(p.heldOn) : p.year}{p.shift ? ` · ${p.shift}` : ''}</span>
@@ -61,9 +63,9 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
               <div className="notice" style={{ marginBottom: 14 }}><I3D name="hourglass" size={22} /><span><b>{qs.length} verified questions are live{p.totalQuestions ? ` of ${p.totalQuestions}` : ''}.</b> The rest are being checked against the official key. Real exam mode uses the published questions with the same time per question.</span></div>
             )}
             <div className="row">
-              {locked ? <a className="btn btn-gold" href={buyUrlOf(e.slug)} data-own-link={`exam:${e.slug}`} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Attempt in Real exam mode"><IPlay /> Attempt in Real exam mode</a> : <Link className="btn btn-gold" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt in Real exam mode</Link>}
-              {!lock && <PrintButton what={`the ${p.shortTitle} PDF`} />}
-              {lock && <Link className="btn btn-primary" href={`/test-series/${e.slug}/`}>{lock.pack} →</Link>}
+              {locked ? <button type="button" className="btn btn-gold" {...unlockAttrs(e.slug, `${paperUrl(p)}test/`, 'Attempt in Real exam mode')}><ILock size={15} /> Unlock this paper</button> : <Link className="btn btn-gold" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt in Real exam mode</Link>}
+              {!locked && <PrintButton what={`the ${p.shortTitle} PDF`} />}
+              {locked && <a className="btn btn-primary hide-jeet" href={offer.url}>What you get in {offer.name}</a>}
               <a className="btn btn-glass" href={`https://wa.me/?text=${encodeURIComponent(share)}`} rel="noopener nofollow"><IWhatsApp /> Share</a>
             </div>
           </div>
@@ -95,15 +97,16 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
                 <div key={r.slug} className="part">
                   <div className="part-top"><b>{r.name}</b><span className="muted tiny">Q{r.from}–{r.to} · {r.count} questions</span></div>
                   {r.sub && <p className="tiny muted part-sub">{r.sub}</p>}
-                  <div className="part-act"><a className="btn btn-ghost btn-sm" href={`#part-${r.slug}`}>Practise</a>{locked ? <a className="btn btn-primary btn-sm" href={buyUrlOf(e.slug)} data-own-link={`exam:${e.slug}`} data-owned-href={`${paperUrl(p)}test/?part=${r.slug}`} data-owned-label="Timed test"><IPlay /> Timed test</a> : <Link className="btn btn-primary btn-sm" href={`${paperUrl(p)}test/?part=${r.slug}`} prefetch={false} rel="nofollow" aria-label={`Attempt ${r.name} as a timed test`}><IPlay /> Timed test</Link>}</div>
+                  <div className="part-act"><a className="btn btn-ghost btn-sm" href={`#part-${r.slug}`}>Practise</a>{locked ? <a className="btn btn-primary btn-sm" href={buyUrlOf(e.slug)} data-own-link={`pyq:${e.slug}`} data-owned-href={`${paperUrl(p)}test/?part=${r.slug}`} data-owned-label="Timed test"><IPlay /> Timed test</a> : <Link className="btn btn-primary btn-sm" href={`${paperUrl(p)}test/?part=${r.slug}`} prefetch={false} rel="nofollow" aria-label={`Attempt ${r.name} as a timed test`}><IPlay /> Timed test</Link>}</div>
                 </div>
               ))}</div>
             </section>
           )}
+          <PaperAnalysis p={p} qs={qs} exam={e.slug} locked={locked} testUrl={`${paperUrl(p)}test/`} />
           <h2 className="sr-only">All questions with answers</h2>
           <div className="stack">{qs.map((q, i) => { const r = parts.length > 1 ? partOfQ(parts, q.qNo) : undefined; const first = r && (i === 0 || partOfQ(parts, qs[i - 1].qNo)?.slug !== r.slug); return (<Fragment key={q.id}>{first && <h2 id={`part-${r!.slug}`} className="part-title">{r!.name}{r!.sub ? <span className="muted small"> · {r!.sub}</span> : null}</h2>}<QuestionCard q={q} mode="paper" />{i % 5 === 4 && i < qs.length - 1 && <FeedPromo n={Math.floor(i / 5)} ctx={{ exam: e.short, url: paperUrl(p), title: p.title, ...(lock ? { pack: e.slug } : {}) }} />}</Fragment>); })}</div>
           <div className="promo dark section">
-            <div className="content"><h3>Ready for the real thing?</h3><p>Take this paper with a timer, palette and negative marking — then see your chapter-wise analysis.</p>{locked ? <a className="btn btn-gold btn-sm" href={buyUrlOf(e.slug)} data-own-link={`exam:${e.slug}`} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Start Real exam mode"><IPlay /> Start Real exam mode</a> : <Link className="btn btn-gold btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Start Real exam mode</Link>}</div>
+            <div className="content"><h3>Ready for the real thing?</h3><p>Take this paper with a timer, palette and negative marking — then see your chapter-wise analysis.</p>{locked ? <a className="btn btn-gold btn-sm" href={buyUrlOf(e.slug)} data-own-link={`pyq:${e.slug}`} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Start Real exam mode"><IPlay /> Start Real exam mode</a> : <Link className="btn btn-gold btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Start Real exam mode</Link>}</div>
             <I3D name="rocket" lg size={120} className="art" />
           </div>
         </div>
@@ -131,7 +134,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
         </aside>
       </div>
       <PrintEnd exam={e.short} series={`/test-series/${e.slug}/`} />
-      <JsonLd data={graph(breadcrumbLd(crumbs), quizLd(qs, p.title, qs[0].subject, paperUrl(p)))} />
+      <JsonLd data={graph(breadcrumbLd(crumbs), quizLd(qs, p.title, qs[0].subject, paperUrl(p)), ...(locked ? [paywallLd(paperUrl(p), p.title)] : []))} />
     </div>
   );
 }

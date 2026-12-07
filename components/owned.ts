@@ -13,6 +13,7 @@ const tick = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke
 function target(kind: string, key: string): [string, string, string] {
   if (kind === 'mock') return ['mock', key, `/test-series/${key}/test/`];
   if (kind === 'exam') return ['exam', key, key ? `/test-series/${key}/#mock-h` : '/test-series/'];
+  if (kind === 'pyq') return ['pyq', key, key ? `/pyq/${key}/` : '/pyq/'];
   if (kind === 'bundle') { const b = bundleById(key); return ['bundle', key, b ? `/test-series/${b.exam}/#mock-h` : '/my/']; }
   return ['jeet', '', '/test-series/'];
 }
@@ -26,11 +27,32 @@ function el(tag: string, cls: string, html?: string) {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 function panel(kind: string, until: string, href: string, compact: boolean, label?: string) {
-  const what = kind === 'mock' ? 'You own this test' : kind === 'exam' ? `All ${label || 'exam'} tests are unlocked` : kind === 'bundle' ? `${label || 'This batch'} is unlocked` : 'SRO Jeet is active';
-  const cta = kind === 'mock' ? 'Start test' : kind === 'exam' || kind === 'bundle' ? 'Open my tests' : 'Open mock tests';
+  const what = kind === 'pyq' ? `All ${label || 'previous'} papers are unlocked` : kind === 'mock' ? 'You own this test' : kind === 'exam' ? `All ${label || 'exam'} tests are unlocked` : kind === 'bundle' ? `${label || 'This batch'} is unlocked` : 'SRO Jeet is active';
+  const cta = kind === 'pyq' ? 'Open papers' : kind === 'mock' ? 'Start test' : kind === 'exam' || kind === 'bundle' ? 'Open my tests' : 'Open mock tests';
   const p = el('div', 'owned-panel' + (compact ? ' compact' : ''));
   p.innerHTML = `<span class="op-badge">${tick} Purchased</span><span class="op-txt"><b>${esc(what)}</b><small>Access till ${esc(fmt(until))}</small></span><a class="btn btn-primary${compact ? '' : ' btn-lg btn-block'}" href="${esc(href)}">${esc(cta)}</a>`;
   return p;
+}
+
+/**
+ * A student who lands on a single question page straight from a search engine sees that one question's answer
+ * (the page Google showed them), like a free sample. Moving on inside the site does not unlock anything else.
+ * Returns the question id (data-q) to open, or ''.
+ */
+let giftMemo: string | null = null;
+function searchGift(): string {
+  if (giftMemo !== null) return giftMemo;
+  giftMemo = '';
+  try {
+    if (!/\/question\//.test(location.pathname)) return giftMemo;
+    const key = `sro:gift:${location.pathname}`;
+    const fromSearch = /(^|\.)(google|bing|duckduckgo|yahoo)\.[a-z.]+$/i.test(document.referrer ? new URL(document.referrer).hostname : '');
+    if (fromSearch) sessionStorage.setItem(key, '1');
+    if (!sessionStorage.getItem(key)) return giftMemo;
+    const card = document.querySelector<HTMLElement>('article[data-lock][data-q]');
+    giftMemo = card?.dataset.q || '';
+  } catch { giftMemo = ''; }
+  return giftMemo;
 }
 
 export function applyOwned(a: Access | null) {
@@ -39,8 +61,9 @@ export function applyOwned(a: Access | null) {
   document.documentElement.classList.toggle('is-signed', signed);
   // 0. locked PYQ cards (QuestionCard data-lock="exam"): answers and solutions show for owners only
   let changed = false;
+  const gift = searchGift();
   document.querySelectorAll<HTMLElement>('article[data-lock]').forEach((c) => {
-    const own = !!ownedUntil(a, 'exam', c.dataset.lock || '');
+    const own = !!ownedUntil(a, 'pyq', c.dataset.lock || '') || (!!gift && c.dataset.q === gift);
     if (c.classList.contains('is-own') !== own) { c.classList.toggle('is-own', own); changed = true; }
   });
   if (changed) window.dispatchEvent(new Event('sro:owned'));
@@ -73,8 +96,9 @@ export function applyOwned(a: Access | null) {
   document.querySelectorAll<HTMLElement>('[data-checkout]').forEach((b) => {
     if (b.closest('.is-owned')) return;
     const c = b.dataset.checkout || '';
-    const kind = c === 'mock' ? 'mock' : c === 'jeet-exam' ? 'exam' : c === 'bundle' ? 'bundle' : 'jeet';
-    const key = c === 'mock' ? b.dataset.paper || '' : c === 'jeet-exam' ? b.dataset.exam || '' : c === 'bundle' ? b.dataset.bundle || '' : '';
+    // data-own-pyq="exam": an "Unlock" of a sold paper — owners of that exam's papers (Jeet, pack, batch) get the link
+    const kind = b.dataset.ownPyq ? 'pyq' : c === 'mock' ? 'mock' : c === 'jeet-exam' ? 'exam' : c === 'bundle' ? 'bundle' : 'jeet';
+    const key = b.dataset.ownPyq || (c === 'mock' ? b.dataset.paper || '' : c === 'jeet-exam' ? b.dataset.exam || '' : c === 'bundle' ? b.dataset.bundle || '' : '');
     if ((kind === 'mock' || kind === 'bundle') && !key) return;
     const until = ownedUntil(a, kind, key);
     const next = b.nextElementSibling as HTMLElement | null;

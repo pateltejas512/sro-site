@@ -1,9 +1,11 @@
 'use client';
+import { SITE } from '@/lib/site';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { logAttempt, markActive, touchRecent } from '@/lib/local';
 import { asset } from './I3D';
 import Md, { Inline, Stem } from './Md';
 import * as api from '@/lib/api';
+import { track } from '@/lib/track';
 
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
@@ -126,7 +128,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
   const pick = (k: K) => setS((p) => ({ ...p, ans: { ...p.ans, [q.id]: k } }));
   const clear = () => setS((p) => { const a = { ...p.ans }; delete a[q.id]; return { ...p, ans: a }; });
   const markNext = () => { setS((p) => ({ ...p, mark: { ...p.mark, [q.id]: !p.mark[q.id] } })); go(s.cur + 1); };
-  const submit = () => { setConfirm(false); setS((p) => ({ ...p, stage: 'result' })); };
+  const submit = () => { setConfirm(false); track('test_submit'); setS((p) => ({ ...p, stage: 'result' })); };
   const restart = () => { try { localStorage.removeItem(storeKey); } catch {} logged.current = false; setS(fresh()); setReady(false); setFilter('all'); setTab('overview'); };
 
   useEffect(() => {
@@ -220,7 +222,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           )}
           <label className="check-line"><input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} /><span>I have read the instructions and I am ready.</span></label>
           <div className="row">
-            <button className="btn btn-primary btn-lg" disabled={!ready && !resumable} onClick={() => setS((p) => ({ ...p, stage: 'test' }))}>{resumable ? `Resume (${fmt(s.left)} left)` : 'Start test'}</button>
+            <button className="btn btn-primary btn-lg" disabled={!ready && !resumable} onClick={() => { track('test_start', 'test'); setS((p) => ({ ...p, stage: 'test' })); }}>{resumable ? `Resume (${fmt(s.left)} left)` : 'Start test'}</button>
             {resumable && <button className="btn btn-ghost" onClick={restart}>Start over</button>}
             <a className="btn btn-ghost" href={paper.paperUrl}>{paper.backLabel ?? 'Back to practice'}</a>
           </div>
@@ -233,7 +235,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
   if (s.stage === 'result') {
     const pctScore = Math.max(0, (R.score / qs.length) * 100);
     const verdict = pctScore >= 70 ? ['Excellent!', 'good'] : pctScore >= 45 ? ['Good attempt', 'brand'] : ['Keep going', 'warn'];
-    const shareText = `I scored ${R.score.toFixed(2)}/${qs.length} (${Math.round(R.acc)}% accuracy) in ${paper.title} on SarkariResultOut. Try it free: https://sarkariresultout.com${paper.paperUrl}`;
+    const shareText = `I scored ${R.score.toFixed(2)}/${qs.length} (${Math.round(R.acc)}% accuracy) in ${paper.title} on ${SITE.name}. Try it free: ${SITE.url}${paper.paperUrl}`;
     const strong = R.chapters.filter((c) => c.acc !== null && c.acc >= 70 && c.r + c.w >= 1).slice(0, 3);
     const weak = R.chapters.filter((c) => c.acc !== null && c.acc < 50).slice(0, 3);
     const ideal = paper.seconds / qs.length;
@@ -252,12 +254,12 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const scorecard = () => {
       const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d')!;
       const grd = g.createLinearGradient(0, 0, 1080, 1350); grd.addColorStop(0, '#14161f'); grd.addColorStop(1, '#3a2350'); g.fillStyle = grd; g.fillRect(0, 0, 1080, 1350);
-      g.fillStyle = '#f5b82e'; g.font = '800 44px system-ui'; g.fillText('SarkariResultOut', 80, 130);
+      g.fillStyle = '#f5b82e'; g.font = '800 44px system-ui'; g.fillText(SITE.name, 80, 130);
       g.fillStyle = '#fff'; g.font = '800 64px system-ui'; const words = paper.title.split(' '); let line = '', y = 260;
       words.forEach((w) => { if (g.measureText(line + w).width > 920) { g.fillText(line, 80, y); line = ''; y += 76; } line += w + ' '; }); g.fillText(line, 80, y);
       g.font = '900 200px system-ui'; g.fillText(R.score.toFixed(1), 80, y + 280); g.font = '700 60px system-ui'; g.fillStyle = '#c9c2b6'; g.fillText(`out of ${qs.length}`, 80, y + 360);
       g.fillStyle = '#fff'; g.font = '700 48px system-ui'; g.fillText(`✓ ${R.right} correct   ✗ ${R.wrong} wrong   ${Math.round(R.acc)}% accuracy`, 80, y + 480);
-      g.fillStyle = '#f5b82e'; g.font = '800 46px system-ui'; g.fillText('Can you beat my score?', 80, 1180); g.fillStyle = '#fff'; g.font = '600 38px system-ui'; g.fillText('sarkariresultout.com  ·  t.me/nataregistration', 80, 1250);
+      g.fillStyle = '#f5b82e'; g.font = '800 46px system-ui'; g.fillText('Can you beat my score?', 80, 1180); g.fillStyle = '#fff'; g.font = '600 38px system-ui'; g.fillText(`${SITE.host}  ·  t.me/nataregistration`, 80, 1250);
       c.toBlob((b) => { if (!b) return; const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'sro-scorecard.png'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); });
     };
 
@@ -290,7 +292,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
 
         <div className="row" style={{ marginTop: 14 }}>
           <a className="btn btn-primary" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} rel="noopener nofollow">Share on WhatsApp</a>
-          <a className="btn btn-soft" href={`https://t.me/share/url?url=${encodeURIComponent('https://sarkariresultout.com' + paper.paperUrl)}&text=${encodeURIComponent(shareText)}`} rel="noopener nofollow">Telegram</a>
+          <a className="btn btn-soft" href={`https://t.me/share/url?url=${encodeURIComponent(SITE.url + paper.paperUrl)}&text=${encodeURIComponent(shareText)}`} rel="noopener nofollow">Telegram</a>
           <button className="btn btn-ghost" onClick={scorecard}>Download scorecard</button>
           <button className="btn btn-ghost" onClick={restart}>Re-attempt</button>
         </div>

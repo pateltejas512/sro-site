@@ -1,0 +1,42 @@
+# Push an Excel/CSV paper to imports/<exam-slug>/<paper-slug>.xlsx → its questions arrive in SRO Studio as drafts.
+# Optional imports/<exam>/<paper>.key.txt = official answer key ("1-B, 2-C …"). The report shows in the run summary.
+name: Import papers
+on:
+  push:
+    branches: [main]
+    paths: ['imports/**.xlsx', 'imports/**.xls', 'imports/**.csv', 'imports/**.key.txt']
+  workflow_dispatch:
+    inputs:
+      file:
+        description: 'File to import again, e.g. imports/gsssb-cce/2026-12-07-shift-1.xlsx'
+        required: true
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    env:
+      SITE: ${{ vars.SITE_URL || 'https://sarkariresultout.com/' }}
+      SRO_DEPLOY_KEY: ${{ secrets.SRO_DEPLOY_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Excel reader
+        run: npm i --no-save --no-package-lock https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
+      - name: Find the files
+        id: files
+        run: |
+          if [ -n "${{ github.event.inputs.file }}" ]; then F="${{ github.event.inputs.file }}"; else
+            F=$(git diff --name-only HEAD~1 HEAD -- imports | sed -E 's/\.key\.txt$/.xlsx/' | grep -Ei '\.(xlsx|xls|csv)$' | sort -u | while read f; do [ -f "$f" ] && echo "$f"; done | tr '\n' ' ')
+          fi
+          echo "list=$F" >> "$GITHUB_OUTPUT"
+      - name: Import to Studio
+        if: steps.files.outputs.list != ''
+        run: |
+          node scripts/import-papers.mjs ${{ steps.files.outputs.list }} | tee report.txt
+      - name: Report
+        if: always() && steps.files.outputs.list != ''
+        run: |
+          { echo '## Paper import'; echo '```'; cat report.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

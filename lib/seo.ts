@@ -67,12 +67,25 @@ export function quizLd(qs: Question[], about: string, subject: string, path: str
   };
 }
 
+/**
+ * Locked papers keep the answer and a one-line reason in the HTML for search engines, hidden until the student owns
+ * the exam (.own-only). Google's paywalled-content markup says exactly that, so it is not read as cloaking.
+ * https://developers.google.com/search/docs/appearance/structured-data/paywalled-content
+ */
+export const paywallLd = (path: string, name: string) => ({
+  '@type': 'WebPage',
+  url: abs(path),
+  name,
+  isAccessibleForFree: false,
+  hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.own-only' },
+});
+
 export const orgLd = () => ({
   '@type': 'Organization',
   '@id': `${SITE.url}/#org`,
   name: SITE.name,
   url: SITE.url,
-  logo: abs('/icon.svg'),
+  logo: abs('/icon-512.png'),
   sameAs: [SITE.telegram],
 });
 

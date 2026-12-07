@@ -1,6 +1,7 @@
 'use client';
 // Mobile drawer: a native <dialog> (focus trap, Esc to close, back-button friendly) holding server-rendered links.
 // On the live site it also pulls editor-picked links from WordPress (sro-api /menu), cached for 30 minutes.
+import { SITE } from '@/lib/site';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IMenu, IClose, ISun, IMoon } from './Icons';
 import { asset } from './I3D';
@@ -89,7 +90,7 @@ export default function MobileMenu({ children }: { children: ReactNode }) {
             <input id="mq" name="q" placeholder="Search exam, paper, topic…" autoComplete="off" enterKeyHint="search" />
           </form>
           {picks.length > 0 && (
-            <section className="drawer-sec" aria-label="Trending on SarkariResultOut">
+            <section className="drawer-sec" aria-label={`Trending on ${SITE.name}`}>
               <h3>Trending now</h3>
               <ul className="drawer-list">
                 {picks.map((p) => (

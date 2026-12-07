@@ -2,6 +2,7 @@ import Link from '@/components/SmartLink';
 import { notFound } from 'next/navigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
+import { pyqSeo } from '@/lib/examSeo';
 import I3D from '@/components/I3D';
 import ExamCover from '@/components/ExamCover';
 import { IPlay, ICheck, ILock, IClock, IList, IGlobe, IAward } from '@/components/Icons';
@@ -9,6 +10,7 @@ import { exams, getExam, papersForExam, questionsForPaper, playable, paperUrl, e
 import { planById } from '@/lib/plans';
 import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs } from '@/lib/seo';
 import { coverOf } from '@/lib/covers';
+import ShareBar from '@/components/ShareBar';
 import { bundlesFor, seriesOf, bundleForMock, SERIES, SERIES_NAME } from '@/lib/bundles';
 import BatchPlans from '@/components/BatchPlans';
 import { lockOf } from '@/lib/locks';
@@ -33,7 +35,7 @@ export function generateMetadata({ params }: { params: { exam: string } }) {
     title: `${sn} Mock Test Series ${YEAR} – ${n ? `${n} Tests${ms.some((m) => !m.premium) ? ' (1 Free)' : ''}, ` : ''}All-India Rank & Solutions`,
     description: `${sn} mock test series ${YEAR}: ${ms.length ? `${ms.length} full-length mock tests` : 'full mock tests'}${pyq ? ` + ${pyq} previous year papers as timed tests` : ''}, latest pattern, Gujarati & English, All-India rank and step-by-step solutions. Try 3 questions free. Updated ${formatDate(SITE.updated)}.`,
     path: `/test-series/${e.slug}/`,
-    image: ms[0] ? coverOf(ms[0]) : undefined,
+    image: e.seriesImage || (ms[0] ? coverOf(ms[0]) : undefined),
   });
 }
 
@@ -71,6 +73,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
       .filter((g) => g.list.length)
     : [{ id: 'all', name: '', list: ms }];
   const fullN = tiers.length ? groups.filter((g) => g.id !== 'subject' && g.id !== 'sectional').reduce((s, g) => s + g.list.length, 0) : ms.length;
+  const feature = e.seriesImage || (ms[0] ? coverOf(ms[0]) : undefined);
   const buy = (combo
     ? { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': combo.id }
     : { 'data-checkout': 'jeet-exam', 'data-direct': '1', 'data-exam': e.slug }) as Record<string, string>;
@@ -84,6 +87,8 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
     { q: `Can I try the ${sn} mock test before paying?`, a: freeMock ? `Yes. ${freeMock.title} is completely free — all ${mockSize(freeMock)} questions with result and rank. The other ${sn} mock tests are premium.` : `Yes. Practise the ${sn} previous year papers free${pyqN ? ' — they also run as timed tests in the same exam screen' : lockedEx && lockOf(e.slug)?.free[0] ? ' with answers, and attempt one full paper with complete solutions free' : ''}. The full mock tests are premium.` },
     { q: `Is the ${sn} mock test based on the latest pattern?`, a: `Yes. Tests follow the official ${sn} pattern${e.pattern ? ` (${e.pattern.map((p) => `${p.label.toLowerCase()}: ${p.value}`).join('; ')})` : ''}. Always confirm details in the latest official notification.` },
     { q: `In which languages can I attempt the ${sn} tests?`, a: `${langs.map((l) => LANG_LABEL[l]).join(', ')}. You can switch the language of any question during the test.` },
+    // exam facts from the real papers (negative marking, most asked topics) — specific to this exam
+    ...(pyqSeo(e)?.faqs ?? []).filter((f) => /negative marking|most important/i.test(f.q)),
     { q: 'Will I get my All-India rank?', a: 'Yes. Your first attempt of every test is scored on our server and ranked among every student who took it, with percentile and topper comparison.' },
     { q: 'What if a test does not open after paying?', a: 'Tests unlock instantly on your account. If a test does not open, message us with your payment ID and we unlock it the same day.' },
     { q: 'Can I get a refund after buying?', a: `No. All test series and single-test purchases are final and non-refundable. ${freeMock ? `Attempt the free ${freeMock.title}` : `Practise the free ${sn} previous year papers`} first to see the exam screen before you buy.` },
@@ -108,12 +113,18 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
           </div>
           <div className="sh-stats">
             <div><b>{ms.length + pyqN}</b><span>total tests</span></div>
-            <div><b>{fullN}</b><span>full mocks</span></div>
+            {fullN > 0 && <div><b>{fullN}</b><span>full mocks</span></div>}
             <div><b>{lockedEx ? pyqs.length : pyqN}</b><span>{lockedEx ? 'PYQ papers' : 'PYQ tests'}</span></div>
             {attempts >= 20 ? <div><b>{attempts.toLocaleString('en-IN')}+</b><span>attempts</span></div> : <div><b>{langs.map((l) => LANG_SHORT[l]).join(' · ')}</b><span>languages</span></div>}
           </div>
+          {feature && (
+            <figure className="sh-feature">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={feature} alt={`${e.short} mock test series ${YEAR} — what is inside`} width={1200} height={630} fetchPriority="high" decoding="async" />
+            </figure>
+          )}
           <ul className="mh-points sh-points">
-            <li><ICheck size={15} /> {totalQs.toLocaleString('en-IN')} exam-level questions with step-by-step solutions</li>
+            {totalQs > 0 && <li><ICheck size={15} /> {totalQs.toLocaleString('en-IN')} exam-level questions with step-by-step solutions</li>}
             <li><ICheck size={15} /> All-India rank, percentile and topper comparison on every test</li>
             <li><ICheck size={15} /> Weak-topic report after each test — know exactly what to revise</li>
             <li><ICheck size={15} /> {langs.map((l) => LANG_LABEL[l]).join(' + ')} · works on any phone</li>
@@ -143,6 +154,8 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
         </aside>
         )}
       </header>
+
+      <ShareBar path={`/test-series/${e.slug}/`} text={`${e.short} Mock Test Series ${YEAR} — ${ms.length + pyqN} tests with solutions and All-India rank on ${SITE.name}`} />
 
       {combo && <BatchPlans exam={e.slug} counts={tierCounts} />}
 
@@ -258,7 +271,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
       )}
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(faqs), ...(ms.length ? [itemListLd(ms.map((m) => ({ name: m.title, path: mockUrl(m) })))] : []), {
         '@type': 'Product', name: `${sn} Mock Test Series ${YEAR}`, description: `${ms.length} full-length ${sn} mock tests${pyqs.length ? ` and ${pyqs.length} previous year papers` : ''} with All-India rank and solutions.`, brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series',
-        ...(ms[0] && coverOf(ms[0]) ? { image: abs(coverOf(ms[0])!) } : {}),
+        ...(e.seriesImage ? { image: abs(e.seriesImage) } : ms[0] && coverOf(ms[0]) ? { image: abs(coverOf(ms[0])!) } : {}),
         offers: combo
           ? batches.map((b) => ({ '@type': 'Offer', name: b.name, price: String(b.price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path) + '#batches' }))
           : { '@type': 'Offer', price: String(price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path) },

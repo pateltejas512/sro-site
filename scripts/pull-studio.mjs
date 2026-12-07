@@ -11,7 +11,8 @@ const src = process.argv[2] || 'https://sarkariresultout.com/wp-json/sro-studio/
 let data;
 try {
   if (/^https?:/.test(src)) {
-    const r = await fetch(src, { headers: { 'Cache-Control': 'no-cache' } });
+    // the export holds full solutions of sold papers: Studio only gives it to the deploy key
+    const r = await fetch(src, { headers: { 'Cache-Control': 'no-cache', ...(process.env.SRO_DEPLOY_KEY ? { 'X-SRO-Deploy-Key': process.env.SRO_DEPLOY_KEY } : {}) } });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     data = JSON.parse(await r.text());
   } else data = JSON.parse(fs.readFileSync(src, 'utf8'));

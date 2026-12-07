@@ -64,6 +64,7 @@ export interface Paper {
   kind?: 'pyq' | 'mock';
   premium?: boolean; // SRO Jeet: only the first freeQuestions are in the static site, the rest come from the API
   freeQuestions?: number;
+  free?: boolean; // the exam's free sample PYQ (SRO Studio); every other PYQ of the exam is sold (lib/locks.ts)
   liveQuestions?: number; // questions live in Studio (premium: more than the public ones)
   sections?: { name: string; n: number }[]; // subject-wise question count of the full test
   about?: string;
@@ -88,6 +89,7 @@ export interface Exam {
   faqs?: { q: string; a: string }[];
   icon: string; // short text badge, e.g. "RRB"
   iconUrl?: string; // uploaded icon image (SRO Studio); shown instead of the 3D icon
+  seriesImage?: string; // test series feature image, 1200×630 (SRO Studio); page hero + share previews
   board?: string; // data/boards.ts slug this exam belongs to (SRO Studio)
   seeded?: boolean;
   i3d: string; // 3D icon name in /public/i3d

@@ -10,7 +10,7 @@ import { IPlay, ITelegram, IArrowRight } from '@/components/Icons';
 import type { Question, Lang } from '@/lib/types';
 import { paperOf, examOf, relatedQuestions, neighbours, stemText, truncate, paperUrl, examUrl, topicUrl, subjectUrl, chapterInfo, chapterUrlOf, subtopicAnchor, questionUrl, questionUrlIn, textOf, plain, defaultLang, pageLangs, hreflangs, SITE, formatDate } from '@/lib/data';
 import { LANG_INFO } from '@/lib/langs';
-import { meta, graph, breadcrumbLd, quizLd } from '@/lib/seo';
+import { meta, graph, breadcrumbLd, quizLd, paywallLd } from '@/lib/seo';
 import { coverOf } from '@/lib/covers';
 
 const SOLVED: Partial<Record<Lang, [string, string, string]>> = {
@@ -72,7 +72,7 @@ export default function QuestionView({ q, lang }: { q: Question; lang: Lang }) {
           <nav className="row between" aria-label="Question navigation">
             {nb.prev ? <Link className="btn btn-ghost" href={questionUrl(nb.prev)}>← Q{nb.prev.qNo}</Link> : <span />}
             {isLockedPaper(q.examSlug, q.paperSlug)
-              ? <a className="btn btn-primary" href={buyUrlOf(q.examSlug)} data-own-link={`exam:${q.examSlug}`} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Attempt full paper"><IPlay /> Attempt full paper</a>
+              ? <a className="btn btn-primary" href={buyUrlOf(q.examSlug)} data-own-link={`pyq:${q.examSlug}`} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Attempt full paper"><IPlay /> Attempt full paper</a>
               : <Link className="btn btn-primary" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt full paper</Link>}
             {nb.next ? <Link className="btn btn-ghost" href={questionUrl(nb.next)}>Q{nb.next.qNo} →</Link> : <span />}
           </nav>
@@ -107,7 +107,7 @@ export default function QuestionView({ q, lang }: { q: Question; lang: Lang }) {
           <div className="promo tg"><div className="content"><h3>Daily PYQ on Telegram</h3><p>One solved question every morning.</p><a className="btn btn-white btn-sm" href={SITE.telegram} rel="noopener"><ITelegram /> Join</a></div></div>
         </aside>
       </div>
-      <JsonLd data={graph(breadcrumbLd(crumbs), quizLd([q], `${q.topic} – ${e.short} ${p.year} question`, q.subject, url, lang))} />
+      <JsonLd data={graph(breadcrumbLd(crumbs), quizLd([q], `${q.topic} – ${e.short} ${p.year} question`, q.subject, url, lang), ...(q.locked ? [paywallLd(url, `${q.topic} – ${e.short} ${p.year} question`)] : []))} />
     </div>
   );
 }

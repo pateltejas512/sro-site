@@ -1,8 +1,10 @@
 'use client';
 // One-tap Jeet checkout + sign-in UI. Loaded only when someone taps a [data-checkout] / [data-login]
 // element (see components/Account.tsx), so it adds 0 KB to the first page load.
+import { SITE } from '@/lib/site';
+import { track } from '@/lib/track';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PLANS, planById, LAUNCH_COUPON, type PlanId } from '@/lib/plans';
+import { JEET_PLANS, planById, saving, LAUNCH_COUPON, type PlanId } from '@/lib/plans';
 import { useUser, active, type Sheet, type MockItem } from './Account';
 import * as api from '@/lib/api';
 import type { User } from '@/lib/api';
@@ -12,7 +14,8 @@ import { ICheck, ILock, IShield, IZap } from './Icons';
 
 type Step = 'form' | 'paying' | 'otp' | 'done';
 
-const PAID = PLANS.filter((p) => p.price > 0); // Jeet Monthly is no longer sold
+/** Library size for the offer header (app/layout.tsx writes it into <meta name="sro-stats">). */
+const libStats = (): { p: number; q: number; e: number } | null => { try { return JSON.parse(document.querySelector('meta[name="sro-stats"]')?.getAttribute('content') || 'null'); } catch { return null; } };
 const fmt = (d?: string) => (d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 /* ---------- server config (Google client id, whether SMS OTP is switched on) ---------- */
@@ -82,7 +85,7 @@ export default function AccountSheets({ sheet, onClose: close }: { sheet: NonNul
           : sheet.kind === 'checkout' && sheet.plan !== 'bundle'
           ? <Checkout key={sheet.plan} initial={sheet.plan} exam={sheet.exam} item={sheet.item} direct={sheet.direct} user={user} onClose={close} />
           : <Login reason={sheet.kind === 'login' ? sheet.reason : undefined} onDone={close} />}
-        {api.DEMO && <p className="demo-note">Preview mode — no real OTP is sent and no money is charged.</p>}
+        {api.DEMO && <p className="demo-note">Preview mode — no real sign-in and no money is charged.</p>}
       </div>
     </div>
   );
@@ -91,10 +94,11 @@ export default function AccountSheets({ sheet, onClose: close }: { sheet: NonNul
 /* ---------- checkout ---------- */
 /** direct: tapped on a lock — skip the form; payment opens at once (after a one-tap sign-in when needed). */
 function Checkout({ initial, exam, item, direct, user, onClose }: { initial: PlanId | 'mock'; exam?: string; item?: MockItem; direct?: boolean; user: User | null; onClose: () => void }) {
-  const [planId, setPlanId] = useState<PlanId | 'mock'>(initial === 'mock' && !item ? 'jeet-exam' : initial);
+  const [planId, setPlanId] = useState<PlanId | 'mock'>(initial === 'mock' && !item ? 'jeet-exam' : initial === 'jeet-exam' && !item ? 'jeet-exam' : initial);
+  const stats = useState(libStats)[0];
   const [phone, setPhone] = useState(user?.phone || '');
-  const [coupon, setCoupon] = useState('');
-  const [couponOpen, setCouponOpen] = useState(false);
+  const [coupon, setCoupon] = useState(() => api.linkCoupon());
+  const [couponOpen, setCouponOpen] = useState(() => !!api.linkCoupon());
   const [off, setOff] = useState(0);
   const [cMsg, setCMsg] = useState('');
   const [step, setStep] = useState<Step>('form');
@@ -135,8 +139,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
   async function applyCoupon(code: string) {
     if (!code.trim()) return;
     try {
-      if (planId === 'mock') return;
-      const r = await api.checkCoupon(code, planId);
+      const r = await api.checkCoupon(code, isMock ? 'mock' : planId, isMock ? item!.key : undefined);
       setOff(r.ok ? r.off : 0); setCMsg(r.message);
     } catch (e) { setCMsg((e as Error).message); }
   }
@@ -147,7 +150,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
     if (phone ? !api.validPhone(phone) : !user) { setErr('Enter a valid 10-digit mobile number.'); phoneRef.current?.focus(); return; }
     setStep('paying');
     try {
-      const order = await api.createOrder(planId, phone, off ? coupon : undefined, api.refCode(), isMock ? item!.key : planId === 'jeet-exam' ? exam : undefined, plan.price);
+      const order = await api.createOrder(planId, phone, off || (direct && coupon) ? coupon : undefined, api.refCode(), isMock ? item!.key : planId === 'jeet-exam' ? exam : undefined, plan.price);
       if (api.DEMO) {
         const u = await api.demoActivate(planId === 'mock' ? 'jeet-exam' : planId, phone);
         if (!user) { setStep('otp'); return; }
@@ -157,7 +160,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
       const RZP = (window as unknown as { Razorpay: new (o: unknown) => { open(): void; on(ev: string, f: (r: { error?: { description?: string } }) => void): void } }).Razorpay;
       const rzp = new RZP({
         key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
-        name: 'SarkariResultOut', description: `${plan.name} · ${plan.per}`, image: '/icon.svg',
+        name: SITE.name, description: `${plan.name} · ${plan.per}`, image: '/icon-192.png',
         prefill: { ...(phone ? { contact: '+91' + api.cleanPhone(phone) } : {}), email: user?.email, name: user?.name },
         readonly: { contact: !!phone }, remember_customer: true, theme: { color: '#c9480f' },
         config: { display: { blocks: { upi: { name: 'Pay with any UPI app', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: true } } },
@@ -171,7 +174,8 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
           } catch (e) { setErr((e as Error).message + ' Your money is safe — SRO Jeet will activate within 2 minutes.'); setStep('form'); }
         },
       });
-      rzp.on('payment.failed', (r) => { setErr(r.error?.description || 'Payment failed. No money was taken.'); setStep('form'); });
+      rzp.on('payment.failed', (r) => { track('pay_fail', order.orderId); setErr(r.error?.description || 'Payment failed. No money was taken.'); setStep('form'); });
+      track('pay_open', order.orderId);
       rzp.open();
     } catch (e) { setErr((e as Error).message); setStep('form'); }
   }
@@ -192,13 +196,30 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
 
   return (
     <div className="sheet-body">
+      {item || planId === 'jeet-exam' ? (
       <div className="row" style={{ gap: 12, flexWrap: 'nowrap' }}>
         <img src={asset(`/i3d/${plan.i3d}.webp`)} width={52} height={52} alt="" />
         <div style={{ minWidth: 0 }}>
-          <h2 id="sheet-h" style={{ margin: 0 }}>{item ? 'Unlock this mock test' : 'Get SRO Jeet'}</h2>
-          <p className="muted small" style={{ margin: 0 }}>{item ? item.title : 'Unlocks instantly · no auto-renewal'}</p>
+          <h2 id="sheet-h" style={{ margin: 0 }}>{item ? 'Unlock this mock test' : plan.name}</h2>
+          <p className="muted small" style={{ margin: 0 }}>{item ? item.title : plan.per}</p>
         </div>
       </div>
+      ) : (
+        <div className="jo-head">
+          <img src={asset('/i3d/crown2.webp')} width={56} height={56} alt="" />
+          <div style={{ minWidth: 0 }}>
+            <h2 id="sheet-h">SRO Jeet</h2>
+            <p>Every previous year paper of every exam — answers, full solutions, real exam mode, paper analysis.</p>
+          </div>
+        </div>
+      )}
+      {!item && planId !== 'jeet-exam' && stats && (
+        <div className="jo-stats" aria-label="What SRO Jeet unlocks">
+          <span><b>{stats.p}</b>solved papers</span>
+          <span><b>{stats.q.toLocaleString('en-IN')}</b>questions</span>
+          <span><b>{stats.e}</b>exams</span>
+        </div>
+      )}
 
       {item ? (
         // one test, or every test of the exam for a little more (the better deal is shown as the better deal)
@@ -212,35 +233,38 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
             <span className="pp-tag">Best value</span>
             <b>All {item.examShort || 'exam'} tests</b>
             <span className="pp-amt">₹{planById('jeet-exam')!.price}</span>
-            <span className="pp-per">every mock + PYQ test · 1 yr</span>
-          </button>
-          <button type="button" role="radio" aria-checked={planId === 'jeet-yr'} className={`pp${planId === 'jeet-yr' ? ' on' : ''}`} onClick={() => setPlanId('jeet-yr')}>
-            <b>Every exam</b>
-            <span className="pp-amt">₹{planById('jeet-yr')!.price}</span>
-            <span className="pp-per">all exams · 1 yr</span>
+            <span className="pp-per">every mock of the exam · 1 yr</span>
           </button>
         </div>
-      ) : (
-      <div className="plan-pick" role="radiogroup" aria-label="Choose plan">
-        {PAID.map((p) => (
-          <button key={p.id} type="button" role="radio" aria-checked={p.id === planId} className={`pp${p.id === planId ? ' on' : ''}`} onClick={() => setPlanId(p.id)}>
-            {p.best && <span className="pp-tag">Popular</span>}
-            <b>{p.short}</b>
-            <span className="pp-amt">₹{p.price}</span>
-            <span className="pp-per">{p.id === 'jeet-mo' ? '1 month' : p.id === 'jeet-2yr' ? '2 years' : p.id === 'jeet-exam' ? '1 exam · 1 yr' : '1 year'}</span>
-          </button>
-        ))}
-      </div>
+      ) : planId === 'jeet-exam' ? null : (
+        <div className="jo-plans" role="radiogroup" aria-label="Choose how long">
+          {[...JEET_PLANS].reverse().map((p) => {
+            const on = p.id === planId;
+            const save = saving(p);
+            return (
+              <button key={p.id} type="button" role="radio" aria-checked={on} className={`jo-plan${on ? ' on' : ''}${p.best ? ' best' : ''}`} onClick={() => setPlanId(p.id)}>
+                {p.best && <span className="jo-tag">Most students choose this</span>}
+                <span className="jo-dot" aria-hidden="true" />
+                <span className="jo-name"><b>{p.short}</b><small>{p.per}</small></span>
+                {save > 0 && <span className="jo-save">Save {save}%</span>}
+                <span className="jo-amt"><b>₹{p.price}</b>{p.was ? <s>₹{p.was}</s> : null}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!item && planId !== 'jeet-exam' && (
+        <ul className="jo-yes">{planById(planId)!.yes.slice(0, 4).map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
       )}
 
-      <label className="fld">
-        <span>Mobile number{user ? <small className="muted"> (optional)</small> : null}</span>
+      {!user && (cfg?.otp || api.DEMO) && <label className="fld">
+        <span>Mobile number</span>
         <span className="fld-in"><span className="pre">+91</span>
           <input ref={phoneRef} inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="98765 43210" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} onKeyDown={(e) => e.key === 'Enter' && pay()} aria-invalid={!!err && !api.validPhone(phone)} />
         </span>
-      </label>
+      </label>}
 
-      {isMock ? null : couponOpen ? (
+      {couponOpen || isMock ? (
         <div className="fld">
           <span>Coupon</span>
           <span className="fld-in"><input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase().slice(0, 16))} placeholder={LAUNCH_COUPON} autoCapitalize="characters" /><button type="button" className="btn btn-soft btn-sm" onClick={() => applyCoupon(coupon)}>Apply</button></span>
@@ -290,6 +314,16 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
   const cfg = useConfig();
   const b = choices.find((x) => x.id === id) || initial;
   const needSignIn = !user && !api.DEMO && cfg !== null; // a batch always unlocks on a Google account
+  const [coupon, setCoupon] = useState(() => api.linkCoupon());
+  const [cOpen, setCOpen] = useState(() => !!api.linkCoupon());
+  const [off, setOff] = useState(0);
+  const [cMsg, setCMsg] = useState('');
+  const applyCoupon = async (code: string) => {
+    if (!code.trim()) return;
+    try { const r = await api.checkCoupon(code, 'bundle', b.id); setOff(r.ok ? r.off : 0); setCMsg(r.message); } catch (e) { setCMsg((e as Error).message); }
+  };
+  useEffect(() => { setOff(0); setCMsg(''); if (coupon) applyCoupon(coupon); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toPay = Math.max(1, b.price - off);
   const onSignedIn = useCallback(() => setErr(''), []);
   const onGErr = useCallback((m: string) => setErr(m), []);
   const autoPaid = useRef(false);
@@ -304,13 +338,13 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
     if (phone && !api.validPhone(phone)) { setErr('Enter a valid 10-digit mobile number, or leave it empty.'); return; }
     setStep('paying');
     try {
-      const order = await api.createOrder('bundle', phone, undefined, undefined, b.id, b.price);
+      const order = await api.createOrder('bundle', phone, off || (direct && coupon) ? coupon : undefined, api.refCode(), b.id, b.price);
       if (api.DEMO) { setStep('done'); return; }
       if (!(await api.loadRazorpay())) throw new Error('Could not open payment. Check your internet and try again.');
       const RZP = (window as unknown as { Razorpay: new (o: unknown) => { open(): void; on(ev: string, f: (r: { error?: { description?: string } }) => void): void } }).Razorpay;
       const rzp = new RZP({
         key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
-        name: 'SarkariResultOut', description: b.short, image: '/icon.svg',
+        name: SITE.name, description: b.short, image: '/icon-192.png',
         prefill: { ...(phone ? { contact: '+91' + api.cleanPhone(phone) } : {}), email: user?.email, name: user?.name },
         readonly: { contact: !!phone }, remember_customer: true, theme: { color: '#c9480f' },
         config: { display: { blocks: { upi: { name: 'Pay with any UPI app', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: true } } },
@@ -320,7 +354,8 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
           catch (e) { setErr((e as Error).message + ' Your money is safe — the batch unlocks on your account within 2 minutes.'); setStep('form'); }
         },
       });
-      rzp.on('payment.failed', (r) => { setErr(r.error?.description || 'Payment failed. No money was taken.'); setStep('form'); });
+      rzp.on('payment.failed', (r) => { track('pay_fail', order.orderId); setErr(r.error?.description || 'Payment failed. No money was taken.'); setStep('form'); });
+      track('pay_open', order.orderId);
       rzp.open();
     } catch (e) {
       const m = (e as Error).message;
@@ -365,8 +400,16 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
       <div className="sum">
         <div className="row between"><span>{b.short}</span><span>₹{b.price}{b.was ? <s className="muted"> ₹{b.was}</s> : null}</span></div>
         {b.was ? <div className="row between ok"><span>You save</span><span>₹{b.was - b.price}</span></div> : null}
-        <div className="row between tot"><span>To pay</span><span>₹{b.price}</span></div>
+        {off ? <div className="row between ok"><span>Coupon {coupon}</span><span>−₹{off}</span></div> : null}
+        <div className="row between tot"><span>To pay</span><span>₹{toPay}</span></div>
       </div>
+      {cOpen ? (
+        <div className="fld">
+          <span>Coupon</span>
+          <span className="fld-in"><input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16))} autoCapitalize="characters" aria-label="Coupon code" /><button type="button" className="btn btn-soft btn-sm" onClick={() => applyCoupon(coupon)}>Apply</button></span>
+          {cMsg && <small className={off ? 'ok' : 'no'}>{cMsg}{off ? ` · ₹${off} off` : ''}</small>}
+        </div>
+      ) : <button type="button" className="link-btn" onClick={() => setCOpen(true)}>Have a coupon?</button>}
       {err && <p className="err" role="alert">{err}</p>}
       {needSignIn ? (
         <div className="pay-signin">
@@ -375,7 +418,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
         </div>
       ) : (
         <button type="button" className="btn btn-primary btn-block btn-lg pay" onClick={pay} disabled={step === 'paying' || (!user && !api.DEMO)}>
-          {step === 'paying' ? <span className="spin" aria-hidden="true" /> : <IZap />} {step === 'paying' ? 'Opening payment…' : `Pay ₹${b.price} with UPI`}
+          {step === 'paying' ? <span className="spin" aria-hidden="true" /> : <IZap />} {step === 'paying' ? 'Opening payment…' : `Pay ₹${toPay} with UPI`}
         </button>
       )}
       <div className="upi-row" aria-label="Pay with Google Pay, PhonePe, Paytm, BHIM, cards or net banking">
@@ -395,7 +438,7 @@ function Login({ reason, onDone }: { reason?: string; onDone: () => void }) {
   const [err, setErr] = useState('');
   const onSignedIn = useCallback(() => onDone(), [onDone]);
   const onGErr = useCallback((m: string) => setErr(m), []);
-  const otp = api.DEMO || !!cfg?.otp;
+  const otp = false; // sign-in is Google only (mobile login removed)
 
   if (sent) return <Otp phone={phone} title="Enter the code" lead={`We sent a 6-digit code to +91 ${phone}.`} onDone={() => onDone()} onBack={() => setSent(false)} />;
 
@@ -410,7 +453,7 @@ function Login({ reason, onDone }: { reason?: string; onDone: () => void }) {
     <div className="sheet-body">
       <div className="row" style={{ gap: 12, flexWrap: 'nowrap' }}>
         <img src={asset('/i3d/medal.webp')} width={52} height={52} alt="" />
-        <div><h2 id="sheet-h" style={{ margin: 0 }}>Sign in to SRO</h2><p className="muted small" style={{ margin: 0 }}>{reason || 'See your rank, sync progress on every device.'}</p></div>
+        <div><h2 id="sheet-h" style={{ margin: 0 }}>Sign in to {SITE.short}</h2><p className="muted small" style={{ margin: 0 }}>{reason || 'See your rank, sync progress on every device.'}</p></div>
       </div>
       <GoogleButton cfg={cfg} onSignedIn={onSignedIn} onError={onGErr} />
       {otp && (

@@ -20,6 +20,7 @@ export const PRIMARY: MenuItem[] = [
 
 /** Sarkari updates stay on WordPress (existing URLs keep their rankings). */
 export const UPDATES: MenuItem[] = [
+  { label: 'All updates', href: '/updates/', i3d: 'bell', app: true },
   { label: 'Latest Jobs', href: '/category/latest-jobs/', i3d: 'news', ai: 'jobs' },
   { label: 'Results', href: '/category/result/', i3d: 'trophy', ai: 'result' },
   { label: 'Admit Card', href: '/category/admit-card/', i3d: 'ticket', ai: 'admit' },
