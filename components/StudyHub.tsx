@@ -191,7 +191,7 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
                     <a className="line-clamp-2 font-bold hover:text-ink md:line-clamp-1" href={r.u}>{r.t}</a>
                     <span className="text-[0.82rem] text-muted">{r.e ? `${r.e} · ` : ''}best {p.best} · {acc2}% accuracy · {mins(p.seconds)} · {p.attempts} attempt{p.attempts > 1 ? 's' : ''} · {day(p.last)}</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {p.rank ? <span className="mr-auto whitespace-nowrap rounded-lg bg-[#eef1ff] px-2 py-1 text-[0.78rem] font-bold text-[#2f3bdb]">Rank {p.rank.toLocaleString('en-IN')} / {p.of?.toLocaleString('en-IN')} · {p.percentile}%ile</span> : null}
                     {p.attempts > 1 && p.best != null && p.first != null && p.best > p.first ? <span className="whitespace-nowrap rounded-lg bg-[#fff1cf] px-2 py-1 text-[0.78rem] font-bold text-[#8a5a00]">+{Math.round((p.best - p.first) * 100) / 100} since first try</span> : null}
                     <a className="inline-flex min-h-9 items-center rounded-lg border border-line px-3 text-[0.85rem] font-bold" href={r.u}>Review</a>
