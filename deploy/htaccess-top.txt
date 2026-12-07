@@ -25,14 +25,11 @@ Options -Indexes
   AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json application/xml image/svg+xml application/manifest+json
 </IfModule>
 
-# Hardening: block files that must never be downloaded, XML-RPC (password-guessing target; the site does not
-# use the WordPress app or Jetpack) and ?author=N username look-ups. /author/<name>/ pages keep working.
+# Hardening: block files that must never be downloaded and ?author=N username look-ups. /author/<name>/ pages keep
+# working. XML-RPC stays open: Jetpack needs it.
 <FilesMatch "(^\.|wp-config\.php|readme\.html|license\.txt|debug\.log|\.(sql|bak|old|orig|swp)$)">
   Require all denied
 </FilesMatch>
-<Files "xmlrpc.php">
-  Require all denied
-</Files>
 <IfModule mod_rewrite.c>
   RewriteCond %{REQUEST_URI} !^/wp-admin [NC]
   RewriteCond %{QUERY_STRING} (^|&)author=\d+ [NC]
