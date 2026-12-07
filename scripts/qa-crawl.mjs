@@ -37,7 +37,7 @@ async function check(page, r, who) {
   const found = await page.evaluate(() => {
     const out = [];
     const W = innerWidth;
-    const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m) return null; let [r, g, b, a = 1] = m.map(Number); if (/^color\(/.test(c)) { r *= 255; g *= 255; b *= 255; } const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return { L: 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b), a }; };
+    const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m) return null; let [r, g, b, a = 1] = m.map(Number); if (/^okl(ab|ch)\(/.test(c)) return { L: Math.min(1, r ** 3), a: /\//.test(c) ? a : 1 }; if (/^color\(/.test(c)) { r *= 255; g *= 255; b *= 255; } const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return { L: 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b), a }; };
     const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); if (s.backgroundImage !== 'none') return null; const l = lum(s.backgroundColor); if (l && l.a > 0.9) return l.L; } return 1; };
     if (document.scrollingElement.scrollWidth > W + 1) {
       const wide = [];
@@ -78,7 +78,7 @@ async function check(page, r, who) {
   page.off('pageerror', onErr); page.off('console', onCon);
   const st = typeof res?.status === 'function' ? res.status() : 200;
   if (st !== 200 && st !== 304) found.out.unshift('status ' + st);
-  const dead = found.links.map((h) => (h.endsWith('/') ? h : h + '/')).filter((h) => !known.has(h) && !/^\/(question|hi|gu|en|sol|my|test|api|wp-|about-us|contact-us|privacy-policy|terms-and-condition|disclaimer|rank-predictor)\//.test(h) && !/\/test\/$/.test(h) && !/(recruitment|bharti|result|admit-card|answer-key|notification)/.test(h)); // job posts live on WordPress
+  const dead = found.links.map((h) => (h.endsWith('/') ? h : h + '/')).filter((h) => !known.has(h) && !/^\/(question|hi|gu|en|sol|my|test|api|wp-|about-us|contact-us|privacy-policy|terms-and-condition|disclaimer|rank-predictor)\//.test(h) && !/\/test\/$/.test(h) && !/(recruitment|bharti|result|admit-card|answer-key|notification|call-letter|exam-date|^\/category\/)/.test(h)); // job posts live on WordPress
   if (dead.length) found.out.push('links to missing pages: ' + dead.slice(0, 4).join(', '));
   for (const e of errs) found.out.push(e);
   if (found.out.length) problems.push(`[${who}] ${r}\n   - ${found.out.join('\n   - ')}`);
