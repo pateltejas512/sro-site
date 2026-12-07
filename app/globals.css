@@ -2216,3 +2216,51 @@ a.tsh-row:hover { color: inherit; border-color: #c9d1f7; transform: translateY(-
 .tsh-soon a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px; border-radius: 999px; border: 1px solid #e6eaf6; background: #fff; color: #33405e; font-size: .8rem; font-weight: 600; text-decoration: none; }
 .tsh-sec { margin-top: 26px; }
 .tsh-sec h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 1.15rem; color: #0e1a44; }
+
+/* owned swaps (components/owned.ts 0c) */
+[data-own-swap] > .own-on { display: none !important; }
+[data-own-swap].is-own > .own-on { display: inline-flex !important; }
+[data-own-swap].is-own > .own-off { display: none !important; }
+/* no blue flash on tap (Android Chrome) — every control has its own pressed state */
+html { -webkit-tap-highlight-color: transparent; }
+.tsh-price > .own-off { display: grid; justify-items: end; }
+.tsh-own { align-items: center; padding: 2px 8px; border-radius: 7px; font-size: .72rem; font-weight: 800; color: #1d3bd1; background: #eef1ff; }
+
+/* "Your exam" panel on home (components/home/ForYou.tsx) */
+.fy-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #eef0f8;
+  background: radial-gradient(320px 160px at 100% 0%, rgba(242, 176, 30, .18), transparent 65%), linear-gradient(120deg, #f4f6ff 0%, #ffffff 70%); }
+.fy-change { flex: none; min-height: 38px; padding: 0 14px !important; border-radius: 999px !important; font-size: .84rem !important; font-weight: 700 !important; color: #1d3bd1 !important; background: #eef1ff !important; }
+.fy-pack { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px; border-radius: 18px; border: 1px solid #e6eaf6; background: #fff; }
+.fy-pack.is-best { border-color: #f3d58a; background: linear-gradient(135deg, #fffaf0, #ffffff 70%); }
+.fy-price { display: grid; justify-items: end; line-height: 1.1; }
+.fy-price b { font-family: var(--font-display); font-size: 1.2rem; color: #0e1a44; }
+.fy-price s { font-size: .74rem; color: #8a93ab; }
+.fy-buy { grid-column: 1 / -1; min-height: 44px; margin-top: 6px; border-radius: 12px !important; font-weight: 800 !important; font-size: .92rem !important; }
+@media (min-width: 640px) { .fy-pack { grid-template-columns: auto minmax(0, 1fr) auto auto; } .fy-buy { grid-column: auto; margin-top: 0; padding: 0 18px !important; } }
+.fy-pick { border: 1px solid #e3e7f3; box-shadow: 0 18px 40px -32px rgba(21, 34, 107, .6);
+  background: radial-gradient(420px 200px at 100% 0%, rgba(242, 176, 30, .20), transparent 62%), radial-gradient(420px 220px at 0% 100%, rgba(47, 59, 219, .10), transparent 60%), linear-gradient(160deg, #ffffff 0%, #f6f8ff 100%); }
+.allx { display: flex; align-items: center; gap: 12px; height: 100%; min-height: 64px; padding: 12px 14px; border-radius: 20px; border: 1.5px dashed #c9d1f7; background: #fff; color: #0e1a44; text-decoration: none; }
+.allx:hover { border-color: #2f3bdb; color: #0e1a44; }
+.allx-logos { display: flex; flex: none; }
+.allx-logos > * { margin-left: -8px; box-shadow: 0 0 0 2px #fff; border-radius: 50%; }
+.allx-logos > *:first-child { margin-left: 0; }
+.allx-t { flex: 1; min-width: 0; display: grid; }
+.allx-t b { font-size: .95rem; }
+.allx-t small { font-size: .74rem; color: #5a6684; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.allx svg { flex: none; color: #2f3bdb; }
+@media (min-width: 768px) { .allx { flex-direction: column; justify-content: center; text-align: center; } .allx-t small { white-space: normal; } }
+.ofr-light { color: #0e1a44; border: 1px solid #e3e7f3; background: radial-gradient(380px 220px at 100% 0%, rgba(242, 176, 30, .22), transparent 62%), radial-gradient(360px 200px at 0% 100%, rgba(47, 59, 219, .10), transparent 60%), linear-gradient(140deg, #ffffff 0%, #f5f7ff 100%); }
+.ofr-light .ofr-glow { display: none; }
+.ofr-light .ofr-chip { background: #eef1ff; color: #1d3bd1; border-color: transparent; }
+.ofr-light .ofr-price b { color: #1d3bd1; }
+.ofr-light .ofr-price em { background: #fff1cf; color: #6b4300; }
+.ofr-light .ofr-points li::before { background: #f2a91e; }
+/* PYQ exam hero side card: light, gold-accented (less blue on the page) */
+.pq-inside { color: #0e1a44 !important; border: 1px solid #f3d58a; box-shadow: 0 20px 40px -30px rgba(214, 140, 0, .55) !important;
+  background: radial-gradient(260px 160px at 100% 0%, rgba(242, 176, 30, .22), transparent 65%), linear-gradient(160deg, #fffaf0 0%, #ffffff 70%) !important; }
+.pq-inside-h { color: #8a5a00 !important; }
+.pq-inside li { background: #fff !important; border: 1px solid #f1e6c8; }
+.pq-inside li small { color: #5a6684 !important; }
+/* readable minimums on small phones */
+.cover-v3 .cv-chip { font-size: max(10.5px, .62em); }
+.ribbon { font-size: 11px !important; }

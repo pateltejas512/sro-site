@@ -95,7 +95,7 @@ export default function UpdatesHub({ initial }: { initial: Board }) {
                     <a href={p.u} className="flex items-start gap-3 px-4 py-3 hover:bg-ink-soft/40">
                       <span className="min-w-0 flex-1 text-[0.95rem] font-medium leading-snug text-text">
                         {p.t}
-                        {isGujarat(p) && <span className="ml-1.5 inline-block rounded bg-[#fff3d1] px-1 align-middle text-[0.68rem] font-bold text-[#8a5a00]">GUJ</span>}
+                        {isGujarat(p) && <span className="ml-1.5 inline-block rounded bg-[#fff3d1] px-1 align-middle text-[0.74rem] font-bold text-[#8a5a00]">GUJ</span>}
                       </span>
                       {isNew(p.d)
                         ? <span className="shrink-0 rounded-md bg-omr px-1.5 py-0.5 text-[0.72rem] font-bold text-paper">NEW</span>

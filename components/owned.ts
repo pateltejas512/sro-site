@@ -80,6 +80,12 @@ export function applyOwned(a: Access | null) {
     l.innerHTML = own && l.dataset.ownedLabel ? `${tick} ${esc(l.dataset.ownedLabel)}` : l.dataset.buyHtml!;
     l.classList.toggle('is-owned-link', own);
   });
+  // 0c. small swaps: <span data-own-swap="pyq:slug|bundle:id"> shows its .own-off child to buyers-to-be and its
+  //     .own-on child to anyone who owns any of the listed things (list chips: "Unlock" → "Open papers")
+  document.querySelectorAll<HTMLElement>('[data-own-swap]').forEach((el) => {
+    const own = (el.dataset.ownSwap || '').split('|').some((x) => { const [kind, key = ''] = x.split(':'); return !!ownedUntil(a, kind, key); });
+    el.classList.toggle('is-own', own);
+  });
   // 1. whole buy boxes
   document.querySelectorAll<HTMLElement>('[data-own]').forEach((box) => {
     const [kind, key = ''] = (box.dataset.own || '').split(':');

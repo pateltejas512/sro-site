@@ -4,22 +4,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IMenu, IClose, ISun, IMoon } from './Icons';
 
-function ThemeSwitch() {
-  const [t, setT] = useState<'auto' | 'light' | 'dark'>('auto');
-  useEffect(() => { try { setT((localStorage.getItem('sro:theme') as 'light' | 'dark') || 'auto'); } catch {} }, []);
-  const set = (v: 'auto' | 'light' | 'dark') => {
-    setT(v);
-    try { v === 'auto' ? localStorage.removeItem('sro:theme') : localStorage.setItem('sro:theme', v); } catch {}
-    if (v === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', v);
-  };
-  return (
-    <div className="seg theme-seg" role="group" aria-label="Theme">
-      <button type="button" aria-pressed={t === 'light'} onClick={() => set('light')}><ISun size={15} /> Light</button>
-      <button type="button" aria-pressed={t === 'auto'} onClick={() => set('auto')}>Auto</button>
-      <button type="button" aria-pressed={t === 'dark'} onClick={() => set('dark')}><IMoon size={15} /> Dark</button>
-    </div>
-  );
-}
 
 export default function MobileMenu({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -60,7 +44,6 @@ export default function MobileMenu({ children }: { children: ReactNode }) {
             <input id="mq" name="q" placeholder="Search exam, paper, topic…" autoComplete="off" enterKeyHint="search" />
           </form>
           {children}
-          <section className="drawer-sec"><h3>Appearance</h3><ThemeSwitch /></section>
         </div>
       </dialog>
     </>

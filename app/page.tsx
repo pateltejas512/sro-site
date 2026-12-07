@@ -69,7 +69,7 @@ function examCards(): { cards: ExamCard[]; boards: PickerBoard[] } {
         const live = !!ex && papersForExam(ex.slug).some(playable);
         const packs = ex ? (packFor(ex.slug) ? [packFor(ex.slug)!] : bundlesFor(ex.slug)) : [];
         cards.push({
-          key, short: e.short, name: e.name, board: boardName(b), logo: logoOf(b), live,
+          key, slug: ex?.slug, short: e.short, name: e.name, board: boardName(b), logo: logoOf(b), live,
           tsUrl: ex ? `/test-series/${ex.slug}/` : undefined, pyqUrl: ex ? `/pyq/${ex.slug}/` : undefined, mcqUrl: live ? '/mcq/' : undefined,
           reqUrl: requestUrl(b, e),
           papers: ex ? papersForExam(ex.slug).filter(playable).sort((x, y) => y.year - x.year).slice(0, 3).map((p) => ({ t: p.title, u: paperUrl(p), y: p.year, n: questionsForPaper(p).length, free: !isLockedPaper(p.examSlug, p.slug) })) : [],
@@ -91,7 +91,7 @@ const H2 = ({ id, children, href, more = 'See all' }: { id: string; children: Re
 );
 
 /** One offer slide: chip, title, price, three short points, coupon and the buy button, with art on the right. */
-function Slide({ tone, art, chip, title, price, was, per, points, coupon, cta }: { tone: 'blue' | 'sky' | 'gold'; art: ReactNode; chip: string; title: string; price: number; was?: number | null; per: string; points: string[]; coupon?: string; cta: ReactNode }) {
+function Slide({ tone, art, chip, title, price, was, per, points, coupon, cta }: { tone: 'blue' | 'sky' | 'gold' | 'light'; art: ReactNode; chip: string; title: string; price: number; was?: number | null; per: string; points: string[]; coupon?: string; cta: ReactNode }) {
   return (
     <div className={`ofr ofr-${tone}`}>
       <div aria-hidden="true" className="ofr-glow" />
@@ -139,7 +139,7 @@ export default function Home() {
       <div className="flex shrink-0 items-center justify-between gap-2 sm:mt-auto sm:pt-3">
         <span className="hidden text-[0.85rem] text-muted sm:inline"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · <b className="text-text">{x.qs.toLocaleString('en-IN')}</b> Qs · <b className="text-[#2f3bdb]">1 free</b></span>
         {x.papers > 1
-          ? <span className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffb21a] px-3 py-1.5 text-[0.84rem] font-bold text-[#2b1600] shadow-[0_6px_14px_-7px_rgba(242,138,26,.8)] group-hover:brightness-105"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>Unlock</span>
+          ? <span data-own-swap={`pyq:${x.e.slug}`} className="shrink-0"><span className="own-off"><span className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffb21a] px-3 py-1.5 text-[0.84rem] font-bold text-[#2b1600] shadow-[0_6px_14px_-7px_rgba(242,138,26,.8)] group-hover:brightness-105"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>Unlock</span></span><span className="own-on items-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3a46e6] to-[#2f3bdb] px-3 py-1.5 text-[0.84rem] font-bold text-paper">✓ Open papers</span></span>
           : <span className="rounded-xl bg-[#2f3bdb] px-3 py-1.5 text-[0.84rem] font-bold text-paper">Free paper</span>}
       </div>
     </Link>
@@ -167,10 +167,10 @@ export default function Home() {
             );
             return <div key={b.image}>{b.link ? <a href={b.link} className="block">{img}</a> : img}</div>;
           })}
-          <Slide tone="sky" art={<BoardLogo board={logoOf(boardBySlug('guvnl')!)} size={104} className="shadow-xl ring-4 ring-white/40 md:size-[180px]" />}
+          <Slide tone="light" art={<BoardLogo board={logoOf(boardBySlug('guvnl')!)} size={104} className="shadow-xl ring-4 ring-[#eef1ff] md:size-[180px]" />}
             chip="MGVCL JE · GUVNL Vidyut Sahayak" title="Tier 1 + Tier 2 Combo" price={combo.price} was={combo.was} per=" till exam"
             points={['20 full mocks', 'Old GETCO · MGVCL papers', 'ગુજરાતી + English']}
-            cta={<button type="button" data-checkout="bundle" data-bundle={combo.id} className="ofr-cta ofr-white">Buy Combo</button>} />
+            cta={<button type="button" data-checkout="bundle" data-bundle={combo.id} className="ofr-cta pq-btn-blue">Buy Combo</button>} />
           <Slide tone="gold" art={<BoardLogo board={logoOf(boardBySlug('gsssb')!)} size={104} className="shadow-xl ring-4 ring-white/50 md:size-[180px]" />}
             chip="GSSSB CCE 2.0 · 2026 pattern" title="CCE Selection Pack" price={cce.price} was={cce.was} per="/year"
             points={['15 full mocks', `${cceStat?.papers ?? 111} PYQ papers`, '34 topic tests']}
@@ -208,9 +208,10 @@ export default function Home() {
               </li>
             ))}
             <li className="col-span-3 sm:col-span-3 md:col-span-1">
-              <Link href="/exams/" className="flex h-full min-h-14 items-center justify-center gap-2 rounded-[20px] bg-ink px-3 py-3 text-center text-paper md:flex-col md:gap-1">
-                <b className="font-[family-name:var(--font-display)] text-[1.15rem] leading-none md:text-[1.6rem]">{boards.reduce((n, b) => n + b.exams.length, 0)}+</b>
-                <span className="text-[0.92rem] font-semibold">All exams</span>
+              <Link href="/exams/" className="allx">
+                <span className="allx-logos" aria-hidden="true">{boards.slice(0, 4).map((b) => <BoardLogo key={b.slug} board={b} size={30} />)}</span>
+                <span className="allx-t"><b>See all {boards.reduce((n, b) => n + b.exams.length, 0)}+ exams</b><small>Central, state, banking, engineering, teaching</small></span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
               </Link>
             </li>
           </ul>

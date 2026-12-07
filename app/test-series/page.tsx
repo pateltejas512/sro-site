@@ -25,7 +25,7 @@ export default function TestSeriesHub() {
     const bs = BUNDLES.filter((b) => b.exam === e.slug);
     const from = bs.length ? Math.min(...bs.map((b) => b.price)) : null;
     const board = boardOfExam(e.slug) ?? getBoard(boardSlugFor(e) ?? '');
-    return { e, pyq, mocks, from, board, best: bs.some((b) => b.best), score: (bs.length ? 1e6 : 0) + mocks * 1000 + pyq };
+    return { e, pyq, mocks, from, board, own: bs.map((b) => `bundle:${b.id}`).join('|'), best: bs.some((b) => b.best), score: (bs.length ? 1e6 : 0) + mocks * 1000 + pyq };
   });
   const totalMocks = rows.reduce((n, r) => n + r.mocks, 0);
   const totalPyq = rows.reduce((n, r) => n + r.pyq, 0);
@@ -54,7 +54,7 @@ export default function TestSeriesHub() {
             <h2 id={`c-${c.slug}`}><I3D name={c.i3d} size={28} /> {c.name} test series</h2>
             {live.length > 0 && (
               <ul className="tsh-list">
-                {live.map(({ e, pyq, mocks, from, board, best }) => (
+                {live.map(({ e, pyq, mocks, from, board, best, own }) => (
                   <li key={e.slug}>
                     <Link href={`/test-series/${e.slug}/`} className="tsh-row">
                       {board ? <BoardLogo board={board} size={48} /> : <I3D name={e.i3d} size={44} />}
@@ -68,7 +68,7 @@ export default function TestSeriesHub() {
                         </span>
                       </span>
                       <span className="tsh-end">
-                        {from ? <><small>from</small><b>₹{from}</b></> : null}
+                        {from ? <span data-own-swap={own} className="tsh-price"><span className="own-off"><small>from</small><b>₹{from}</b></span><span className="own-on tsh-own">✓ Purchased</span></span> : null}
                         <span className="tsh-go"><Arrow /></span>
                       </span>
                     </Link>
