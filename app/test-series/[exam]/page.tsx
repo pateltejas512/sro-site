@@ -1,5 +1,6 @@
 import Link from '@/components/SmartLink';
 import { notFound } from 'next/navigation';
+import TrackExam from '@/components/TrackExam';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import { pyqSeo } from '@/lib/examSeo';
@@ -8,7 +9,7 @@ import ExamCover from '@/components/ExamCover';
 import { IPlay, ICheck, ILock, IClock, IList, IGlobe, IAward } from '@/components/Icons';
 import { exams, getExam, papersForExam, questionsForPaper, playable, paperUrl, examUrl, LANG_SHORT, LANG_LABEL, orderLangs, SITE, formatDate, mocksForExam, mockUrl, mockSize } from '@/lib/data';
 import { planById } from '@/lib/plans';
-import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs } from '@/lib/seo';
+import { seriesLd, meta, graph, breadcrumbLd, faqLd, itemListLd, abs } from '@/lib/seo';
 import { coverOf } from '@/lib/covers';
 import ShareBar from '@/components/ShareBar';
 import { bundlesFor, seriesOf, bundleForMock, SERIES, SERIES_NAME } from '@/lib/bundles';
@@ -96,7 +97,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
 
   return (
     <div className="wrap has-buybar">
-      <Breadcrumbs items={crumbs} />
+      <TrackExam exam={e.slug} /><Breadcrumbs items={crumbs} />
 
       <header className="series-hero">
         <div className="sh-main">
@@ -269,13 +270,13 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
         <button type="button" className="btn btn-primary" {...buy}>Unlock</button>
       </div>
       )}
-      <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(faqs), ...(ms.length ? [itemListLd(ms.map((m) => ({ name: m.title, path: mockUrl(m) })))] : []), {
-        '@type': 'Product', name: `${sn} Mock Test Series ${YEAR}`, description: `${ms.length} full-length ${sn} mock tests${pyqs.length ? ` and ${pyqs.length} previous year papers` : ''} with All-India rank and solutions.`, brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series',
-        ...(e.seriesImage ? { image: abs(e.seriesImage) } : ms[0] && coverOf(ms[0]) ? { image: abs(coverOf(ms[0])!) } : {}),
-        offers: combo
-          ? batches.map((b) => ({ '@type': 'Offer', name: b.name, price: String(b.price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path) + '#batches' }))
-          : { '@type': 'Offer', price: String(price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path) },
-      })} />
+      <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(faqs), ...(ms.length ? [itemListLd(ms.map((m) => ({ name: m.title, path: mockUrl(m) })))] : []),
+        ...seriesLd({
+          name: `${sn} Mock Test Series ${YEAR}`, path,
+          description: `${ms.length} full-length ${sn} mock tests${pyqs.length ? ` and ${pyqs.length} previous year papers` : ''} in real exam mode, with All-India rank, topic-wise report and step-by-step solutions in ${langs.map((l) => LANG_LABEL[l]).join(' + ')}.`,
+          image: e.seriesImage || (ms[0] ? coverOf(ms[0]) : undefined), exam: sn, languages: langs, tests: ms.length + pyqs.length, updated: SITE.updated,
+          offers: combo ? batches.map((b) => ({ name: b.name, price: b.price, url: `${path}#batches` })) : [{ price }],
+        }))} />
     </div>
   );
 }

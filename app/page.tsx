@@ -3,6 +3,8 @@ import Link from '@/components/SmartLink';
 import JsonLd from '@/components/JsonLd';
 import type { ReactNode } from 'react';
 import I3D from '@/components/I3D';
+import TopicPicks from '@/components/TopicPicks';
+import { topicPickData } from '@/lib/topicPicks';
 import BoardLogo, { type LogoBoard } from '@/components/BoardLogo';
 import Banners from '@/components/home/Banners';
 import ForYou, { type ExamCard } from '@/components/home/ForYou';
@@ -133,7 +135,7 @@ export default function Home() {
 
         {/* 1 · Offers — SRO Jeet first, then banners uploaded in Studio */}
         <Banners label="Offers">
-          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-gradient-to-br from-[#2433c8] via-[#3a52ec] to-[#5b8cff] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
+          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-gradient-to-br from-[#1d3bd1] via-[#2563eb] to-[#1592e6] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
             <div aria-hidden="true" className="absolute -right-10 -top-16 size-64 rounded-full bg-[#ffd36b]/25 blur-3xl md:right-40 md:size-96" />
             <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold px-2.5 py-1 text-[0.75rem] font-bold text-[#2b1600]">Launch offer</span>
@@ -260,6 +262,13 @@ export default function Home() {
               </ul>
             ))}
           </TabSet>
+        </section>
+
+        {/* 6b · Practise by topic, picked for this student */}
+        <section aria-labelledby="tp-h" className="mt-8">
+          <H2 id="tp-h" href="/mcq/">Practise by topic</H2>
+          <p className="m-0 mt-1 text-[0.9rem] text-muted">Ranked for your exam: what you bought, what you open and what you got wrong.</p>
+          <div className="mt-3"><TopicPicks data={topicPickData()} /></div>
         </section>
 
         {/* 7 · Practice by subject */}

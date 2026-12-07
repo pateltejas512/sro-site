@@ -2,6 +2,7 @@
 // Every buy button opens the pack checkout directly (data-checkout="bundle"); buyers see "Purchased" (data-own)
 // and the test lists let them start at once. Prices shown are the server's (snippet "SRO · CCE 2.0 Selection Pack").
 import Link from './SmartLink';
+import TrackExam from '@/components/TrackExam';
 import Breadcrumbs from './Breadcrumbs';
 import JsonLd from './JsonLd';
 import I3D from './I3D';
@@ -11,7 +12,7 @@ import { ICheck, ILock, IPlay, IClock, IGlobe, IAward, IZap, IShield } from './I
 import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mockSize, lockedSolvedCount, SITE } from '@/lib/data';
 import { lockOf, freePaperOf } from '@/lib/locks';
 import { bundleById, seriesOf } from '@/lib/bundles';
-import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs } from '@/lib/seo';
+import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs, seriesLd } from '@/lib/seo';
 import type { Paper, Exam } from '@/lib/types';
 
 const FULL_TARGET = 15;
@@ -49,9 +50,12 @@ export const PACK_COPY: Record<string, PackCopy> = {
   },
 };
 
+/** Share / schema image of a pack: the one set in Studio, else the generated pack card. */
+const packImage = (e: Exam) => e.seriesImage || (e.slug === 'gsssb-cce' ? '/covers/gsssb-cce/cce-selection-pack.webp' : undefined);
+
 export function packMeta(e: Exam) {
   const c = PACK_COPY[e.slug];
-  return c ? meta({ title: c.title, description: c.desc, path: `/test-series/${e.slug}/` }) : null;
+  return c ? meta({ title: c.title, description: c.desc, path: `/test-series/${e.slug}/`, image: packImage(e) }) : null;
 }
 
 const yearOf = (p: Paper) => p.year || Number(String(p.slug).slice(0, 4)) || 0;
@@ -96,7 +100,7 @@ export default function PackLanding({ e }: { e: Exam }) {
 
   return (
     <div className="pk">
-      <div className="wrap"><Breadcrumbs items={crumbs} /></div>
+      <div className="wrap"><TrackExam exam={e.slug} /><Breadcrumbs items={crumbs} /></div>
 
       {/* hero */}
       <section className="pk-hero">
@@ -291,11 +295,11 @@ export default function PackLanding({ e }: { e: Exam }) {
         <button type="button" className="btn btn-gold" {...buy}>Unlock</button>
       </div>
 
-      <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(c.faqs), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))), {
-        '@type': 'Product', name: `${l.pack} – ${e.name}`, description: c.desc, brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series',
-        url: abs(path),
-        offers: { '@type': 'Offer', price: String(b.price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path), seller: { '@type': 'Organization', name: SITE.name } },
-      })} />
+      <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(c.faqs), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))),
+        ...seriesLd({
+          name: `${l.pack} – ${e.name}`, description: c.desc, path, image: packImage(e), exam: e.short, languages: ['gu', 'en'],
+          tests, updated: SITE.updated, offers: [{ price: b.price }],
+        }))} />
     </div>
   );
 }

@@ -1903,7 +1903,7 @@ li:first-child > .pq-topic .pq-tbar i { background: linear-gradient(90deg, #f2a9
 
 /* owned link inside a dark banner: gold so it stays readable */
 .owned-btn.on-dark { background: linear-gradient(180deg, #ffd36b, #f2a91e) !important; color: #2b1600 !important; box-shadow: 0 12px 24px -14px rgba(214, 140, 0, .9) !important; }
-.pq-inside { padding: 16px; border-radius: 22px; background: linear-gradient(160deg, #2f3bdb 0%, #3a52ec 55%, #5b8cff 100%); color: #fff; box-shadow: 0 24px 44px -26px rgba(21, 34, 107, .85); }
+.pq-inside { padding: 16px; border-radius: 22px; background: radial-gradient(300px 180px at 100% 0%, rgba(255, 211, 107, .35), transparent 60%), linear-gradient(150deg, #1d3bd1 0%, #2563eb 50%, #1592e6 100%); color: #fff; box-shadow: 0 24px 44px -26px rgba(21, 34, 107, .85); }
 .pq-inside-h { margin: 0 0 8px; font-size: .82rem; font-weight: 700; color: #ffd36b; }
 .pq-inside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .pq-inside li { display: flex; align-items: center; gap: 11px; padding: 8px; border-radius: 14px; background: rgba(255, 255, 255, .06); }
@@ -1918,7 +1918,7 @@ li:first-child > .pq-topic .pq-tbar i { background: linear-gradient(90deg, #f2a9
    v3 polish (Dec 2026): mobile type scale, blue + gold everywhere (green only for
    right answers), official-logo covers, brighter blue instead of near-black navy
    ===================================================================== */
-:root:not([data-theme='dark']) { --navy: #2433c8; --navy-2: #2f3bdb; --on-dark: #f3f5ff; --on-dark-2: #dfe4ff; --on-dark-3: #b9c3f5; }
+:root:not([data-theme='dark']) { --navy: #1d3bd1; --navy-2: #1592e6; --on-dark: #f3f7ff; --on-dark-2: #e2ebff; --on-dark-3: #c3d3fb; }
 @media (max-width: 480px) {
   html { font-size: 15px; }
   body { font-size: 15px; line-height: 1.55; }
@@ -1974,10 +1974,17 @@ a.is-owned-link:not(.btn) { background: none !important; color: inherit !importa
 /* menu drawer: plain headings, no shouting caps */
 .drawer-sec h3 { text-transform: none !important; letter-spacing: 0 !important; font-size: .95rem !important; color: #15226b !important; }
 
-/* footer: bright blue, readable */
-.ftr { background: linear-gradient(160deg, #2433c8 0%, #2f3bdb 55%, #3d5ef0 100%); color: #dfe4ff; }
-.ftr .ftr-h { text-transform: none; letter-spacing: 0; font-size: .9rem; color: #ffd36b; }
-.ftr a { color: #f3f5ff; }
+/* footer: light, airy, brand-tinted */
+.ftr { background: radial-gradient(700px 300px at 0% 0%, rgba(47, 59, 219, .10), transparent 60%), radial-gradient(600px 280px at 100% 100%, rgba(242, 176, 30, .16), transparent 60%), linear-gradient(180deg, #f4f6ff, #fffaf0);
+  color: #3d4566; border-top: 1px solid #e3e7f3; }
+.ftr .logo, .ftr .logo:hover, .ftr .logo-text .lw-a { color: #15226b; }
+.ftr .logo-text .lw-c { color: #f28a1a; }
+.ftr .logo-text > span, .ftr-bottom { color: #5a6684; }
+.ftr .ftr-h { text-transform: none; letter-spacing: 0; font-size: .92rem; color: #15226b; font-weight: 800; }
+.ftr a { color: #33405e; }
+.ftr a:hover { color: #2f3bdb; }
+.ftr-bottom { border-top-color: #e3e7f3; }
+.ftr .btn, .ftr .tg-btn { color: #fff; }
 
 /* mock test list (test series page) */
 .mk-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -2003,3 +2010,46 @@ a.mk-row:hover { border-color: #c9d1f7; box-shadow: 0 18px 32px -22px rgba(21, 3
 .eyebrow, .tbl th, .callout b, .plan .badge-top, .sub-sum span, .dh-note, .bx-tag, .steps-h, .sh-stats span, .sb-tag, .detail .sk .dh, .pk-kicker, .pk-ribbon, .owned-panel .op-badge, .ribbon { text-transform: none !important; letter-spacing: 0 !important; }
 .tbl thead th { font-size: .8rem; }
 .tbl tbody th { font-size: .86rem; font-weight: 600; color: #33405e; }
+
+
+/* light premium hero for listing pages (PYQ hub, exams, practice…): white + blue/gold glow, dark text */
+.hero { color: #0e1a44; border: 1px solid #e1e6f5; box-shadow: 0 24px 48px -36px rgba(21, 34, 107, .55); background:
+  radial-gradient(560px 280px at 100% 0%, rgba(21, 146, 230, .16), transparent 62%),
+  radial-gradient(520px 260px at 0% 100%, rgba(242, 176, 30, .20), transparent 60%),
+  linear-gradient(160deg, #ffffff 0%, #f5f8ff 55%, #fffaf0 100%) !important; }
+.hero::before { background-image: radial-gradient(rgba(21, 34, 107, .07) 1px, transparent 1px); }
+.hero h1 { color: #0e1a44; }
+.hero h1 em { background: linear-gradient(90deg, #1d3bd1, #1592e6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p.lead { color: #3d4566; }
+.hero .eyebrow { color: #1d3bd1; background: #eef3ff; border-color: #d6e0fb; }
+.hero .checks { color: #33405e; }
+.hero .checks svg { color: #f2a91e; }
+.hero .quick-tags a { color: #1d3bd1; background: #fff; border-color: #d6e0fb; }
+.hero .quick-tags a:hover { background: #eef3ff; color: #1d3bd1; }
+.hero .hero-stats div { background: #fff; border-color: #e6eaf6; box-shadow: 0 10px 20px -18px rgba(21, 34, 107, .6); }
+.hero .hero-stats b { color: #15226b; }
+.hero .hero-stats span { color: #5a6684; }
+.hero .search-box { border: 1px solid #d6e0fb; }
+.eyebrow .live { background: #f2b01e; box-shadow: 0 0 0 4px rgba(242, 176, 30, .25); }
+/* promo panels: blue → sky gradient with a gold glow (instead of one flat blue) */
+.promo.dark, .rp-all, .fp-jeet, .drawer-jeet { background: radial-gradient(420px 220px at 100% 0%, rgba(255, 211, 107, .35), transparent 60%), linear-gradient(120deg, #1d3bd1 0%, #2563eb 50%, #1592e6 100%) !important; }
+
+/* personalised "Practise by topic" (components/TopicPicks.tsx) */
+.tpk-for { margin: 0 0 10px; font-size: .86rem; color: #4b5a73; }
+.tpk-for b { color: #1d3bd1; }
+.tp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 900px) { .tp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tp-card { height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 18px; border: 1px solid #e6eaf6; color: inherit; text-decoration: none;
+  background: linear-gradient(160deg, #ffffff 0%, #f5f8ff 70%, #fffaf0 100%); box-shadow: 0 12px 24px -22px rgba(21, 34, 107, .7); transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+.tp-card:hover { border-color: #c9d1f7; transform: translateY(-1px); box-shadow: 0 18px 32px -22px rgba(21, 34, 107, .6); color: inherit; }
+.tp-card.is-weak { border-color: #f3d58a; background: linear-gradient(160deg, #fffaf0 0%, #ffffff 60%, #f5f8ff 100%); }
+.tp-top { display: flex; align-items: center; gap: 6px; }
+.tp-tag { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: linear-gradient(180deg, #ffe08a, #f2a91e); color: #5a3800; font-size: .7rem; font-weight: 800; }
+.tp-name { font-size: .95rem; line-height: 1.25; color: #0e1a44; }
+.tp-bar { display: block; height: 6px; border-radius: 99px; background: #eef0f6; overflow: hidden; }
+.tp-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #1d3bd1, #1592e6); }
+li:first-child > .tp-card .tp-bar i { background: linear-gradient(90deg, #f2a91e, #ffd36b); }
+.tp-why { font-size: .76rem; color: #5a6684; line-height: 1.35; }
+.tp-go { margin-top: auto; font-size: .8rem; font-weight: 700; color: #1d3bd1; }
+.tpk { text-align: left; }
+.ftr .btn-glass { background: linear-gradient(180deg, #3a46e6, #2f3bdb) !important; color: #fff !important; border: 0 !important; }

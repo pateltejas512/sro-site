@@ -3,14 +3,16 @@
 import type { ReactNode } from 'react';
 import Link from '@/components/SmartLink';
 import { notFound } from 'next/navigation';
+import TrackExam from '@/components/TrackExam';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import { pyqSeo } from '@/lib/examSeo';
+import { hasBundles, SERIES_NAME } from '@/lib/bundles';
 import I3D from '@/components/I3D';
 import BoardLogo from '@/components/BoardLogo';
 import {
   exams, getExam, papersForExam, questionsForExam, questionsForPaper, chapterWeightage, difficultySplit, topicGroups,
-  playable, paperUrl, topicUrl, examUrl, LANG_LABEL, SITE, formatDate, orderLangs,
+  playable, paperUrl, topicUrl, examUrl, LANG_LABEL, SITE, formatDate, orderLangs, mocksForExam,
 } from '@/lib/data';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { meta, graph, breadcrumbLd, itemListLd, faqLd, titles } from '@/lib/seo';
@@ -100,7 +102,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
   };
 
   const UnlockBanner = ({ compact = false }: { compact?: boolean }) => (
-    <div className={`relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#2433c8] via-[#3a52ec] to-[#5b8cff] text-paper ${compact ? 'own-hide p-4' : 'p-5 md:p-6'}`} data-own={`pyq:${e.slug}`} data-own-label={`${live.length} ${e.short}`}>
+    <div className={`relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#1d3bd1] via-[#2563eb] to-[#1592e6] text-paper ${compact ? 'own-hide p-4' : 'p-5 md:p-6'}`} data-own={`pyq:${e.slug}`} data-own-label={`${live.length} ${e.short}`}>
       <div aria-hidden="true" className="absolute -right-10 -top-12 size-44 rounded-full bg-[#f28a1a]/25 blur-2xl" />
       <div className="relative flex items-center gap-4">
         <div className="min-w-0 flex-1">
@@ -118,6 +120,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
     <div className="v2 bg-[#f5f6fb] pb-12">
       <div className="mx-auto max-w-[1200px] px-4 pt-3 md:px-6">
         <Breadcrumbs items={crumbs} />
+        <TrackExam exam={e.slug} />
 
         {/* hero */}
         <header className="pq-hero mt-2 p-5 md:p-8">
@@ -259,6 +262,12 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
 
           <aside className="grid content-start gap-4 lg:sticky lg:top-24">
             {locked.length > 0 && <div className="hidden lg:block"><UnlockBanner compact /></div>}
+            {(mocksForExam(e.slug).length > 0 || hasBundles(e.slug)) && (
+              <Link href={`/test-series/${e.slug}/`} className="pq-card pq-series">
+                <span className="pq-card-h"><I3D name="stopwatch" size={36} /><span className="min-w-0"><b className="block text-[1.02rem] text-[#0e1a44]">{SERIES_NAME[e.slug] ?? e.short} Mock Test Series {new Date(SITE.updated).getFullYear()}</b><span className="block text-[0.8rem] text-[#5a6684]">{mocksForExam(e.slug).length ? `${mocksForExam(e.slug).length} full mocks · ` : ''}real exam mode · All-India rank</span></span></span>
+                <span className="pq-more">Open the test series</span>
+              </Link>
+            )}
             {topics.length > 0 && (
               <div className="pq-card">
                 <div className="pq-card-h">

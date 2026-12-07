@@ -113,3 +113,34 @@ export const titles = {
 };
 
 export { paperUrl, examUrl };
+
+/** A test series as schema.org Course (Course info rich result) + Product with offers (price snippet / merchant listing).
+ *  Only real facts: price, tests, languages, provider. No ratings until real reviews exist. */
+export function seriesLd(o: {
+  name: string; description: string; path: string; image?: string; exam: string; languages: string[];
+  tests: number; offers: { name?: string; price: number; was?: number | null; url?: string; validTill?: string | null }[]; updated: string;
+}) {
+  const url = abs(o.path);
+  const img = o.image ? (o.image.startsWith('http') ? o.image : abs(o.image)) : undefined;
+  const year = new Date().getFullYear();
+  const offers = o.offers.map((x) => ({
+    '@type': 'Offer', ...(x.name ? { name: x.name } : {}), price: String(x.price), priceCurrency: 'INR', category: 'Paid',
+    availability: 'https://schema.org/InStock', url: x.url ? abs(x.url) : url, priceValidUntil: x.validTill || `${year + 1}-03-31`,
+    seller: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'IN', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' },
+  }));
+  return [
+    {
+      '@type': 'Course', '@id': `${url}#course`, name: o.name, description: o.description, url,
+      provider: { '@type': 'Organization', name: SITE.name, sameAs: SITE.url },
+      inLanguage: o.languages, educationalLevel: 'Competitive exam', teaches: `${o.exam} exam preparation with full-length mock tests and previous year papers`,
+      about: { '@type': 'Thing', name: `${o.exam} exam` }, isAccessibleForFree: false, ...(img ? { image: img } : {}),
+      offers, hasCourseInstance: [{ '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: `P${Math.max(1, Math.round(o.tests * 2))}H`, inLanguage: o.languages }],
+      dateModified: o.updated,
+    },
+    {
+      '@type': 'Product', '@id': `${url}#product`, name: o.name, description: o.description, url, sku: o.path.replace(/\W+/g, '-').replace(/^-|-$/g, ''),
+      brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series', ...(img ? { image: img } : {}), offers,
+    },
+  ];
+}
