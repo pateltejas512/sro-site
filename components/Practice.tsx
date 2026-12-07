@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { markActive, touchRecent, toggleBookmark, bookmarks, toast, revision, recordRevision } from '@/lib/local';
+import { markActive, touchRecent, toggleBookmark, bookmarks, toast, revision, recordRevision, today } from '@/lib/local';
+import { trackAnswer } from '@/lib/activity';
 import { applyLang, getLang } from '@/lib/langPref';
 import { allowAnswer } from '@/lib/meter';
 import { track } from '@/lib/track';
@@ -81,6 +82,8 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       paint(card, opt.dataset.k!);
       const b = card.querySelector<HTMLButtonElement>('button[data-bm]');
       const correct = opt.dataset.k === ansOf(card);
+      const wasDue = (revision()[id]?.due ?? '9999') <= today();
+      trackAnswer(correct, wasDue);
       if (b) recordRevision({ id, url: b.dataset.url!, text: b.dataset.text!, topic: b.dataset.topic! }, correct);
       if (reviseNow) { delete card.dataset.revise; toast(correct ? 'Correct — next revision scheduled' : 'Back to revision box 1 — read the solution once more'); }
       else if (!correct) toast('Added to My Revision — it will come back tomorrow');

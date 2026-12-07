@@ -3,10 +3,11 @@ import Link from '@/components/SmartLink';
 import { ISearch, IHome, IBook, ITest, ICrown, IGrid, IBell } from './Icons';
 import I3D from './I3D';
 import { AccountButton } from './Account';
+import BellDot from './journey/BellDot';
 import MobileMenu from './MobileMenu';
 import { DrawerAccount } from './MyAccount';
 import LangSwitch from './LangSwitch';
-import { PRIMARY, UPDATES, MENU_EXAMS, MENU_SUBJECTS, HELP, REQUEST, type MenuItem } from '@/lib/menu';
+import { PRIMARY, MENU_EXAMS, MENU_SUBJECTS, HELP, REQUEST, type MenuItem } from '@/lib/menu';
 import BoardLogo from '@/components/BoardLogo';
 import ActionIcon from '@/components/ActionIcon';
 import { getBoard } from '@/data/boards';
@@ -71,17 +72,16 @@ export function Header({ active }: { active?: string }) {
         </form>
         <div className="hdr-actions">
           <LangSwitch />
-          <a className="icon-btn hide-sm" href="/my/" aria-label="Notifications"><IBell /><span className="dot" /></a>
+          <a className="icon-btn hide-sm bell" href="/my/" aria-label="Notifications"><IBell /><BellDot /></a>
           <AccountButton />
           <MobileMenu>
             <DrawerAccount />
-            <section className="drawer-sec"><h3>Question language</h3><LangSwitch full /></section>
             <section className="drawer-sec"><h3>Study</h3><ul className="drawer-list">{PRIMARY.map((m) => <DrawerLink key={m.href} m={m} />)}</ul></section>
             <a className="drawer-jeet" href="/jeet/"><I3D name="crown" size={44} /><span className="grow"><b>SRO Jeet · ₹349/year</b><small>Every PYQ, full solutions, All-India rank. Code JEET50 = ₹50 off.</small></span></a>
             <a className="drawer-jeet drawer-partner" href="/partner/"><I3D name="money" size={44} /><span className="grow"><b>Earn up to 45%</b><small>Share test series with friends — MockExam Partner, paid to your UPI.</small></span></a>
-            <section className="drawer-sec"><h3>Sarkari updates</h3><DrawerTiles items={UPDATES} /></section>
             <section className="drawer-sec"><h3>Popular exams</h3><DrawerTiles items={MENU_EXAMS} /><ul className="drawer-list" style={{ marginTop: 8 }}><DrawerLink m={REQUEST} /></ul></section>
             <section className="drawer-sec"><h3>Practice by subject</h3><DrawerTiles items={MENU_SUBJECTS} /></section>
+            <section className="drawer-sec"><h3>Question language</h3><LangSwitch full /></section>
             <section className="drawer-sec"><h3>Account &amp; help</h3><ul className="drawer-list">{HELP.map((m) => <DrawerLink key={m.href} m={m} />)}</ul></section>
             <a className="drawer-tg" href="https://t.me/nataregistration" rel="noopener"><I3D name="phone" size={26} /> Join the SRO Telegram channel</a>
           </MobileMenu>

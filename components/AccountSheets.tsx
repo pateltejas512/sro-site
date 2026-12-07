@@ -189,6 +189,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
         <p className="muted">{isMock ? `${plan.name} is yours for a year.` : `${plan.name} is active${result?.planUntil ? ` till ${fmt(result.planUntil)}` : ''}.`} {result?.email ? <>A receipt is on its way to <b>{result.email}</b>.</> : 'Razorpay has sent your payment receipt.'} You can see it any time in <a href="/my/#purchases">My purchases</a>.</p>
         <ul className="sheet-list">{plan.yes.slice(0, 4).map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
         <button type="button" className="btn btn-primary btn-block btn-lg" onClick={() => { onClose(); if (isMock) location.href = `/test-series/${item!.key}/test/`; }}>{isMock ? 'Start the test now' : 'Start my first SRO Jeet test'}</button>
+        {!isMock && <a className="btn btn-gold btn-block" style={{ marginTop: 8 }} href="/my/?setup=1">Get my day-by-day plan</a>}
         <a className="btn btn-ghost btn-block" style={{ marginTop: 8 }} href="/refer/">Invite 3 friends → 1 month free</a>
       </div>
     );
@@ -371,7 +372,8 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
         <h2 id="sheet-h">{b.examWide ? 'Pack unlocked 🎉' : 'Batch unlocked 🎉'}</h2>
         <p className="muted"><b>{b.short}</b> is yours for one year. {user?.email ? <>A receipt is on its way to <b>{user.email}</b>.</> : null} See it any time in <a href="/my/#purchases">My purchases</a>.</p>
         <ul className="sheet-list">{b.perks.slice(0, 4).map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
-        <button type="button" className="btn btn-primary btn-block btn-lg" onClick={() => { onClose(); location.href = `/test-series/${b.exam}/#mock-h`; }}>Start my first test</button>
+        <button type="button" className="btn btn-gold btn-block btn-lg" onClick={() => { onClose(); try { localStorage.setItem('sro:exam', b.exam); } catch {} location.href = '/my/?setup=1'; }}>Get my day-by-day plan</button>
+        <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => { onClose(); location.href = `/test-series/${b.exam}/#mock-h`; }}>Start my first test</button>
       </div>
     );
   }

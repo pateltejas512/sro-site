@@ -30,7 +30,8 @@ function panel(kind: string, until: string, href: string, compact: boolean, labe
   const what = kind === 'pyq' ? `All ${label || 'previous'} papers are unlocked` : kind === 'mock' ? 'You own this test' : kind === 'exam' ? `All ${label || 'exam'} tests are unlocked` : kind === 'bundle' ? `${label || 'This batch'} is unlocked` : 'SRO Jeet is active';
   const cta = kind === 'pyq' ? 'Open papers' : kind === 'mock' ? 'Start test' : kind === 'exam' || kind === 'bundle' ? 'Open my tests' : 'Open mock tests';
   const p = el('div', 'owned-panel' + (compact ? ' compact' : ''));
-  p.innerHTML = `<span class="op-badge">${tick} Purchased</span><span class="op-txt"><b>${esc(what)}</b><small>Access till ${esc(fmt(until))}</small></span><a class="btn btn-primary${compact ? '' : ' btn-lg btn-block'}" href="${esc(href)}">${esc(cta)}</a>`;
+  const via = kind === 'pyq' ? 'Full solutions + real exam mode' : kind === 'mock' || kind === 'exam' || kind === 'bundle' ? 'All-India rank + full solutions' : 'Every exam';
+  p.innerHTML = `<span class="op-ic" aria-hidden="true">${tick}</span><span class="op-txt"><span class="op-badge">Purchased</span><b>${esc(what)}</b><small>${esc(via)} · access till ${esc(fmt(until))}</small></span><a class="op-cta" href="${esc(href)}">${esc(cta)}<span aria-hidden="true"> →</span></a>`;
   return p;
 }
 
@@ -111,11 +112,22 @@ export function applyOwned(a: Access | null) {
     if (prev?.classList.contains('owned-btn')) return;
     const href = b.dataset.ownedHref || target(kind, key)[2]; // e.g. a locked PYQ's "Real exam" opens that test for owners
     const small = /\bbtn-sm\b/.test(b.className);
-    const link = el('a', `btn btn-success owned-btn${small ? ' btn-sm' : /\bbtn-lg\b/.test(b.className) ? ' btn-lg' : ''}`);
+    // keep the buy button's own size/shape classes (v2 pages style buttons with utilities, not .btn) and swap only the colour
+    const keep = /(^|\s)btn(\s|$)/.test(b.className) ? `btn${small ? ' btn-sm' : /\bbtn-lg\b/.test(b.className) ? ' btn-lg' : ''}` : b.className.replace(/\bpq-btn-gold\b/, '');
+    const link = el('a', `${keep} owned-btn${onDark(b) ? ' on-dark' : ''}`);
     (link as HTMLAnchorElement).href = href;
-    link.innerHTML = `${tick} ${b.dataset.ownedLabel ? esc(b.dataset.ownedLabel) : kind === 'jeet' ? `Active till ${esc(fmt(until))}` : small ? 'Purchased · Start' : 'Purchased · Start test'}`;
+    link.title = `Active till ${fmt(until)}`;
+    link.innerHTML = `${tick} ${b.dataset.ownedLabel ? esc(b.dataset.ownedLabel) : kind === 'jeet' ? 'Start practice' : small ? 'Purchased · Start' : 'Purchased · Start test'}`;
     b.after(link);
   });
+}
+
+/** True when the button sits on a dark banner (light text around it): the owned link turns gold there instead of blue. */
+function onDark(b: HTMLElement) {
+  const p = b.parentElement; if (!p) return false;
+  const m = getComputedStyle(p).color.match(/\d+(\.\d+)?/g); if (!m) return false;
+  const [r, g, bl] = m.map(Number);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * bl > 170;
 }
 
 /** Re-applies when the page content changes (client-side navigation renders new buy buttons). */

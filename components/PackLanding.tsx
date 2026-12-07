@@ -2,14 +2,17 @@
 // Every buy button opens the pack checkout directly (data-checkout="bundle"); buyers see "Purchased" (data-own)
 // and the test lists let them start at once. Prices shown are the server's (snippet "SRO · CCE 2.0 Selection Pack").
 import Link from './SmartLink';
+import TrackExam from '@/components/TrackExam';
 import Breadcrumbs from './Breadcrumbs';
 import JsonLd from './JsonLd';
 import I3D from './I3D';
+import BoardLogo from './BoardLogo';
+import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { ICheck, ILock, IPlay, IClock, IGlobe, IAward, IZap, IShield } from './Icons';
 import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mockSize, lockedSolvedCount, SITE } from '@/lib/data';
 import { lockOf, freePaperOf } from '@/lib/locks';
 import { bundleById, seriesOf } from '@/lib/bundles';
-import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs } from '@/lib/seo';
+import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs, seriesLd } from '@/lib/seo';
 import type { Paper, Exam } from '@/lib/types';
 
 const FULL_TARGET = 15;
@@ -47,9 +50,12 @@ export const PACK_COPY: Record<string, PackCopy> = {
   },
 };
 
+/** Share / schema image of a pack: the one set in Studio, else the generated pack card. */
+const packImage = (e: Exam) => e.seriesImage || (e.slug === 'gsssb-cce' ? '/covers/gsssb-cce/cce-selection-pack.webp' : undefined);
+
 export function packMeta(e: Exam) {
   const c = PACK_COPY[e.slug];
-  return c ? meta({ title: c.title, description: c.desc, path: `/test-series/${e.slug}/` }) : null;
+  return c ? meta({ title: c.title, description: c.desc, path: `/test-series/${e.slug}/`, image: packImage(e) }) : null;
 }
 
 const yearOf = (p: Paper) => p.year || Number(String(p.slug).slice(0, 4)) || 0;
@@ -60,6 +66,7 @@ export default function PackLanding({ e }: { e: Exam }) {
   const b = bundleById(l.bundle)!;
   const path = `/test-series/${e.slug}/`;
   const buy = { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': b.id } as Record<string, string>;
+  const board = boardOfExam(e.slug) ?? getBoard(boardSlugFor(e) ?? '');
   const own = { 'data-own': `exam:${e.slug}`, 'data-own-label': l.pack } as Record<string, string>;
 
   const ms = mocksForExam(e.slug);
@@ -93,7 +100,7 @@ export default function PackLanding({ e }: { e: Exam }) {
 
   return (
     <div className="pk">
-      <div className="wrap"><Breadcrumbs items={crumbs} /></div>
+      <div className="wrap"><TrackExam exam={e.slug} /><Breadcrumbs items={crumbs} /></div>
 
       {/* hero */}
       <section className="pk-hero">
@@ -200,12 +207,33 @@ export default function PackLanding({ e }: { e: Exam }) {
 
         {/* tests */}
         <section className="section card pad-lg" aria-labelledby="mock-h">
-          <h2 id="mock-h" style={{ marginTop: 0 }}>CCE mock test 2026: {e.short} 2.0 full mock tests</h2>
-          <ul className="pk-tests">
-            {full.map((m) => (
-              <li key={m.slug}><Link href={mockUrl(m)}><b>{m.title}</b></Link><span className="tiny muted"><IClock size={12} /> {m.minutes || 120} min · {mockSize(m)} Q</span></li>
+          <h2 id="mock-h" style={{ marginTop: 0 }} className="mk-h">CCE mock test 2026: {e.short} 2.0 full mock tests</h2>
+          <ul className="mk-list">
+            {full.map((m, i) => {
+              const [head, focus] = m.title.split(/\s+[–-]\s+/, 2);
+              const no = head.match(/(\d+)\s*$/)?.[1] ?? String(i + 1);
+              return (
+                <li key={m.slug}>
+                  <Link href={mockUrl(m)} className="mk-row">
+                    <span className="mk-logo">{board ? <BoardLogo board={board} size={44} /> : <I3D name="stopwatch" size={40} />}<span className="mk-no">{no}</span></span>
+                    <span className="mk-main">
+                      <span className="mk-k">Mock test {no}</span>
+                      <b className="mk-t">{focus || head}</b>
+                      <span className="mk-meta"><span><IClock size={12} /> {m.minutes || 120} min</span><span>{mockSize(m)} Qs</span><span>−0.25</span></span>
+                    </span>
+                    <span className="mk-go">Start<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span>
+                  </Link>
+                </li>
+              );
+            })}
+            {Array.from({ length: soon }, (_, i) => (
+              <li key={`s${i}`}>
+                <div className="mk-row is-soon">
+                  <span className="mk-logo">{board ? <BoardLogo board={board} size={44} /> : <I3D name="stopwatch" size={40} />}<span className="mk-no">{fresh.length + i + 1}</span></span>
+                  <span className="mk-main"><span className="mk-k">Mock test {fresh.length + i + 1}</span><b className="mk-t">Releasing soon</b><span className="mk-meta"><span>Free for pack owners</span></span></span>
+                </div>
+              </li>
             ))}
-            {Array.from({ length: soon }, (_, i) => <li key={`s${i}`} className="soon"><b>{e.short} 2.0 Prelims Mock Test {fresh.length + i + 1}</b><span className="tiny muted">Releasing soon · free for pack owners</span></li>)}
           </ul>
           <h3 style={{ marginTop: 22 }}>Topic-wise tests: CCE reasoning, maths, GK, English and Gujarati</h3>
           {Object.entries(subjBy).map(([k, v]) => (
@@ -267,11 +295,11 @@ export default function PackLanding({ e }: { e: Exam }) {
         <button type="button" className="btn btn-gold" {...buy}>Unlock</button>
       </div>
 
-      <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(c.faqs), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))), {
-        '@type': 'Product', name: `${l.pack} – ${e.name}`, description: c.desc, brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series',
-        url: abs(path),
-        offers: { '@type': 'Offer', price: String(b.price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path), seller: { '@type': 'Organization', name: SITE.name } },
-      })} />
+      <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(c.faqs), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))),
+        ...seriesLd({
+          name: `${l.pack} – ${e.name}`, description: c.desc, path, image: packImage(e), exam: e.short, languages: ['gu', 'en'],
+          tests, updated: SITE.updated, offers: [{ price: b.price }],
+        }))} />
     </div>
   );
 }

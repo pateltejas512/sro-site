@@ -9,6 +9,11 @@ import { active } from './Account';
 import { bookmarks, dueCount, recent, type Bookmark, type Recent } from '@/lib/local';
 import { bundleById } from '@/lib/bundles';
 import I3D from './I3D';
+import ScoreBooster from './ScoreBooster';
+import TodayPlan from './journey/TodayPlan';
+import Notices from './journey/Notices';
+import Devices from './journey/Devices';
+import type { Boost } from '@/lib/booster';
 
 export interface PaperRef { t: string; u: string; e: string }
 export interface ExamRef { slug: string; short: string; name: string; papers: number; mocks: number; logo: ReactNode }
@@ -54,6 +59,10 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
   const last = tests[0];
   const ref = (k: string): PaperRef => index[k] || { t: k.replace(/^mock\//, '').split('/').pop()!.replace(/-/g, ' '), u: k.startsWith('mock/') ? `/test-series/${k.split('/').slice(1).join('/')}/` : `/pyq/${k}/`, e: '' };
   const testUrl = (k: string) => `${ref(k).u}test/`;
+  const boosts: Boost[] = (prog?.weak ?? []).filter((w) => (w.gain ?? 0) > 0).map((w) => ({
+    topic: w.topic, seen: w.seen, right: w.right, wrong: w.wrong ?? Math.max(0, w.answered - w.right), acc: w.accuracy,
+    now: w.now ?? Math.round((100 * w.right) / Math.max(1, w.seen)), target: w.target ?? 85, gain: w.gain ?? 0, practice: w.practice ?? 20,
+  }));
 
   return (
     <div className="mt-4 space-y-6">
@@ -76,13 +85,33 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
         </div>
       </section>
 
+      <TodayPlan exams={exams.map(({ slug, short, name }) => ({ slug, short, name }))} topics={topics} />
+      <Notices />
+
+      {/* Score Booster: which topics add the most marks to the next paper (server, same formula as after a test) */}
+      {boosts.length > 0 ? (
+        <ScoreBooster items={boosts} total={Math.round(boosts.reduce((t, x) => t + x.gain, 0) * 10) / 10} links={topics}
+          sub={`From your last ${Math.min(40, st?.tests ?? 0)} tests: practise these topics and your next paper can go up by about ${Math.round(boosts.reduce((t, x) => t + x.gain, 0) * 10) / 10} marks.`} />
+      ) : (
+        <section className="sb">
+          <div className="sb-head">
+            <div className="sb-total" aria-hidden="true"><b>+?</b><span>marks</span></div>
+            <div className="sb-title">
+              <h2>Score Booster</h2>
+              <p>Take one full paper in real exam mode. We find the topics where you lose marks and tell you exactly how many marks each one can add.</p>
+            </div>
+            <a className="sb-go ml-auto hidden md:inline-flex" href={owned[0] ? `/pyq/${owned[0].slug}/` : '/pyq/'}>Take a paper</a>
+          </div>
+        </section>
+      )}
+
       {/* numbers */}
       <section aria-label="Your numbers" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           ['Tests taken', st ? String(st.tests) : '0', st ? `${st.papers} different papers` : 'start your first'],
           ['Questions solved', st ? st.questions.toLocaleString('en-IN') : '0', 'in tests'],
           ['Accuracy', st?.accuracy != null ? `${st.accuracy}%` : '—', 'right ÷ attempted'],
-          ['Streak', st ? `${st.streak} day${st.streak === 1 ? '' : 's'}` : '0 days', st ? `${st.days} active days` : 'one test a day'],
+          ['Test days', st ? String(st.days) : '0', st ? `${st.streak}-day test streak` : 'one test a day'],
         ].map(([l, v, s], i) => (
           <div key={l} className="flex flex-col items-start gap-2 rounded-[20px] bg-paper p-3.5 shadow-[var(--shadow-lift)] md:flex-row md:gap-3 md:p-4">
             <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${['bg-lilac', 'bg-sky', 'bg-mint', 'bg-peach'][i]}`}><I3D name={['memo', 'books2', 'bullseye', 'fire'][i]} size={28} /></span>
@@ -116,36 +145,6 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
       </section>
 
       {/* library */}
-      {/* topics to work on (server: weakest topics weighted by how often they come) */}
-      {prog?.weak && prog.weak.length > 0 && (
-        <section aria-labelledby="weak-h" className="overflow-hidden rounded-[22px] bg-paper shadow-[var(--shadow-lift)]">
-          <div className="flex items-center gap-3 bg-gradient-to-r from-[#fff0f0] via-[#fff6ea] to-[#eef1ff] px-5 py-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-paper shadow-sm"><I3D name="target" size={30} /></span>
-            <span><h2 id="weak-h" className="m-0 text-[1.05rem] font-bold md:text-[1.15rem]">Topics to work on</h2>
-            <span className="text-[0.82rem] text-muted">From your recent tests: where you lose the most marks</span></span>
-          </div>
-          <ul className="m-0 grid list-none gap-3 p-4 md:grid-cols-2 md:p-5">
-            {prog.weak.map((w, i) => {
-              const pct = w.accuracy ?? 0;
-              const href = topics[w.topic.toLowerCase()];
-              return (
-                <li key={w.topic} className="rounded-2xl border border-line bg-paper p-3.5 transition-shadow hover:shadow-[var(--shadow-lift)]">
-                  <div className="flex items-center justify-between gap-3">
-                    <b className="flex min-w-0 items-center gap-2"><span className={`grid size-6 shrink-0 place-items-center rounded-lg text-[0.75rem] text-paper ${pct < 50 ? 'bg-[#e04f3a]' : 'bg-[#f2a516]'}`}>{i + 1}</span><span className="truncate">{w.topic}</span></b>
-                    <span className={`shrink-0 text-[0.85rem] font-bold ${pct < 50 ? 'text-[#b42318]' : 'text-[#a15c00]'}`}>{w.accuracy === null ? 'Skipped' : `${pct}% right`}</span>
-                  </div>
-                  <span aria-hidden="true" className="mt-2 block h-2 overflow-hidden rounded-full bg-[#eef0f6]"><span className={`block h-full rounded-full ${pct < 50 ? 'bg-[#e04f3a]' : 'bg-[#f2a516]'}`} style={{ width: `${Math.max(4, pct)}%` }} /></span>
-                  <div className="mt-2 flex items-center justify-between gap-3 text-[0.8rem] text-muted">
-                    <span>{w.right}/{w.seen} right · {w.lost} marks lost</span>
-                    {href && <a href={href} className="shrink-0 rounded-lg bg-ink-soft px-2.5 py-1 font-bold text-ink">Practise</a>}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
       <section aria-labelledby="lib-h">
         <h2 id="lib-h" className="m-0 text-[1.2rem] font-bold">My library</h2>
         {owned.length ? (
@@ -193,7 +192,8 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
                     <span className="text-[0.82rem] text-muted">{r.e ? `${r.e} · ` : ''}best {p.best} · {acc2}% accuracy · {mins(p.seconds)} · {p.attempts} attempt{p.attempts > 1 ? 's' : ''} · {day(p.last)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {p.rank ? <span className="mr-auto whitespace-nowrap rounded-lg bg-ink-soft px-2 py-1 text-[0.78rem] font-bold text-ink">Rank {p.rank.toLocaleString('en-IN')} / {p.of?.toLocaleString('en-IN')} · {p.percentile}%ile</span> : null}
+                    {p.rank ? <span className="mr-auto whitespace-nowrap rounded-lg bg-[#eef1ff] px-2 py-1 text-[0.78rem] font-bold text-[#2f3bdb]">Rank {p.rank.toLocaleString('en-IN')} / {p.of?.toLocaleString('en-IN')} · {p.percentile}%ile</span> : null}
+                    {p.attempts > 1 && p.best != null && p.first != null && p.best > p.first ? <span className="whitespace-nowrap rounded-lg bg-[#fff1cf] px-2 py-1 text-[0.78rem] font-bold text-[#8a5a00]">+{Math.round((p.best - p.first) * 100) / 100} since first try</span> : null}
                     <a className="inline-flex min-h-9 items-center rounded-lg border border-line px-3 text-[0.85rem] font-bold" href={r.u}>Review</a>
                     <a className="inline-flex min-h-9 items-center rounded-lg bg-ink px-3 text-[0.85rem] font-bold text-paper" href={`${r.u}test/`}>Retake</a>
                   </div>
@@ -211,6 +211,8 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
           {local.bm.length > 0 && <div className="rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)]"><h2 className="m-0 text-[1.05rem] font-bold">Saved questions</h2><ul className="m-0 mt-2 list-none divide-y divide-line p-0">{local.bm.map((b) => <li key={b.id}><a className="flex min-h-11 items-center justify-between gap-2 py-2 hover:text-ink" href={b.url}><span className="truncate">{b.text}</span><span className="shrink-0 text-[0.78rem] text-muted">{b.topic}</span></a></li>)}</ul></div>}
         </section>
       )}
+
+      <Devices />
 
       {/* payments + partner */}
       <section className="grid gap-3 md:grid-cols-2">

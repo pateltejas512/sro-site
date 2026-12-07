@@ -6,6 +6,8 @@ import HubSearch from '@/components/HubSearch';
 import ContinueCard from '@/components/ContinueCard';
 import I3D from '@/components/I3D';
 import ExamIcon from '@/components/ExamIcon';
+import TopicPicks from '@/components/TopicPicks';
+import { topicPickData } from '@/lib/topicPicks';
 import { ICheck, IArrowRight, ITelegram } from '@/components/Icons';
 import {
   exams, papers, categories, papersForExam, questionsForExam, topicGroups, playable, totalStats,
@@ -28,16 +30,6 @@ export default function PyqHub() {
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Previous Year Papers', path: '/pyq/' }];
   const starter = live.find((p) => p.examSlug === 'gsssb-cce') ?? live[0];
 
-  const practice = [
-    { name: 'Number Series', i3d: 'numbers', tint: 'tint-violet', g: topics.find((t) => t.topicSlug === 'number-series') },
-    { name: 'Blood Relations', i3d: 'handshake', tint: 'tint-pink', g: topics.find((t) => t.topicSlug === 'blood-relations') },
-    { name: 'Induction Motors', i3d: 'gear', tint: 'tint-teal', g: topics.find((t) => t.topicSlug === 'induction-motors') },
-    { name: 'AC Circuits', i3d: 'bolt', tint: 'tint-gold', g: topics.find((t) => t.topicSlug === 'ac-circuits') },
-    { name: 'Measurement', i3d: 'stopwatch', tint: 'tint-sky', g: topics.find((t) => t.topicSlug === 'analog-instruments') },
-    { name: 'Current Affairs', i3d: 'news', tint: 'tint-orange' },
-    { name: 'General Knowledge', i3d: 'globe', tint: 'tint-green' },
-    { name: 'Maths', i3d: 'abacus', tint: 'tint-red' },
-  ];
 
   return (
     <div className="wrap">
@@ -110,9 +102,9 @@ export default function PyqHub() {
             const qn = questionsForExam(e.slug).length;
             return (
               <Link key={e.slug} id={e.category} href={examUrl(e)} className="card tile" style={{ scrollMarginTop: 90 }}>
-                <span className={`ic ${c.tint}`}><ExamIcon exam={e} size={38} /></span>
+                <span className={`ic ${c.tint}`}><ExamIcon exam={e} size={44} /></span>
                 <span style={{ minWidth: 0 }} className="grow">
-                  <span className="tiny muted" style={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.06em', display: 'block' }}>{c.name}</span>
+                  <span className="tiny" style={{ fontWeight: 700, display: 'block', color: '#2f3bdb' }}>{c.name}</span>
                   <b>{e.short}</b>
                   <span className="muted">{ps.length} paper{ps.length > 1 ? 's' : ''}{qn ? ` · ${qn} solved Qs` : ' · importing'}</span>
                 </span>
@@ -124,22 +116,8 @@ export default function PyqHub() {
       </section>
 
       <section className="section" aria-labelledby="prac-h">
-        <div className="sec-head"><div><h2 id="prac-h"><I3D name="muscle" size={30} /> Practise by topic</h2><p>Every PYQ on one topic across all exams — the fastest way to fix a weak area.</p></div><Link href="/mcq/" className="more">All topics →</Link></div>
-        <div className="grid g4">
-          {practice.map((t) => t.g ? (
-            <Link key={t.name} href={topicUrl(t.g.questions[0])} className="card tile v">
-              <span className={`ic ${t.tint}`}><I3D name={t.i3d} size={38} /></span>
-              <b>{t.name}</b>
-              <span className="chip brand">{t.g.questions.length} PYQs</span>
-            </Link>
-          ) : (
-            <div key={t.name} className="card tile v" style={{ opacity: 0.75 }}>
-              <span className={`ic ${t.tint}`}><I3D name={t.i3d} size={38} /></span>
-              <b>{t.name}</b>
-              <span className="chip">Coming soon</span>
-            </div>
-          ))}
-        </div>
+        <div className="sec-head"><div><h2 id="prac-h"><I3D name="muscle" size={30} /> Practise by topic</h2><p>Topics ranked for your exam — from the test series you bought, the exams you open and the questions you got wrong.</p></div><Link href="/mcq/" className="more">All topics →</Link></div>
+        <TopicPicks data={topicPickData()} />
       </section>
 
       <section className="section grid g2" aria-label="Why SRO">

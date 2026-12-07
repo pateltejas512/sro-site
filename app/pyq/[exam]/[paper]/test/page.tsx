@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { type TPaper } from '@/components/TestEngine';
 import PaperTest from '@/components/PaperTest';
-import { papers, getExam, getPaper, questionsForPaper, playable, paperUrl, orderLangs, partsOf, partOfQ } from '@/lib/data';
+import { papers, getExam, getPaper, questionsForPaper, playable, paperUrl, orderLangs, partsOf, partOfQ, topicUrl } from '@/lib/data';
 import { meta } from '@/lib/seo';
 import Link from '@/components/SmartLink';
 import I3D from '@/components/I3D';
@@ -33,9 +33,11 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
     paperUrl: paperUrl(p),
     seconds: Math.round(perQ * qs.length),
     negative: p.negative ?? 0,
+    qPages: true,
     langs: orderLangs(p.languages),
     heldOn: p.heldOn,
     cover: { t1: e.cover.t1, t2: e.cover.t2, t3: String(p.year), cls: `c-${e.category}` },
+    topicLinks: Object.fromEntries(qs.filter((q) => q.topic).map((q) => [q.topic.toLowerCase(), topicUrl(q)])),
     questions: qs.map((q) => ({
       id: q.id, qNo: q.qNo, section: (parts.length > 1 && partOfQ(parts, q.qNo)?.name) || q.section, chapter: q.chapter, topic: q.topic, answer: q.answer, slug: q.slug,
       ...(q.figure ? { figure: q.figure } : {}),

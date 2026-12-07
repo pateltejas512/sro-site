@@ -209,6 +209,12 @@ export function hasTopicPage(q: Pick<Question, 'subject' | 'chapter' | 'topic'>)
 }
 export const topicUrl = (q: Pick<Question, 'subject' | 'chapter' | 'topic'>) =>
   hasTopicPage(q) ? `${chapterUrlOf(q)}${slugify(q.topic)}/` : `${chapterUrlOf(q)}#${slugify(q.topic)}`;
+/** topic (lower case) → its practice page, for every topic asked in an exam's papers (Score Booster links). */
+export function topicLinksOfExam(examSlug: string): Record<string, string> {
+  const m: Record<string, string> = {};
+  for (const q of allQuestions) if (q.examSlug === examSlug && q.topic) { const k = q.topic.toLowerCase(); if (!m[k]) m[k] = topicUrl(q); }
+  return m;
+}
 export const subtopicAnchor = (q: Pick<Question, 'topic' | 'subtopic'>) => `${slugify(q.topic)}--${slugify(q.subtopic ?? 'general')}`;
 export const questionsForChapter = (subjectSlug: string, chapter: string) =>
   allQuestions.filter((q) => { const c = chapterInfo(q); return c.subjectSlug === subjectSlug && c.slug === chapter; });

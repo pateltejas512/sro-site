@@ -5,9 +5,9 @@ import BoardSeal from './BoardSeal';
 import { asset } from './I3D';
 
 /** Logos shipped with the site (public/logos/<slug>.webp). Boards not listed use their seal until a logo is uploaded. */
-const SHIPPED = new Set(['ssc', 'banking', 'gsssb', 'gpsc', 'gpssb', 'guvnl', 'gujarat-police']);
+const SHIPPED = new Set(['rrb', 'ssc', 'banking', 'gsssb', 'gpsc', 'gpssb', 'guvnl', 'gujarat-police']);
 /** Logos that fill the whole badge (their own background colour). */
-const FULL = new Set(['gsssb']);
+const FULL = new Set(['gsssb', 'rrb']);
 
 export type LogoBoard = Pick<Board, 'slug' | 'seal' | 'short'> & { logo?: string };
 
