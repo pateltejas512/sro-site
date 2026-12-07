@@ -30,7 +30,8 @@ function panel(kind: string, until: string, href: string, compact: boolean, labe
   const what = kind === 'pyq' ? `All ${label || 'previous'} papers are unlocked` : kind === 'mock' ? 'You own this test' : kind === 'exam' ? `All ${label || 'exam'} tests are unlocked` : kind === 'bundle' ? `${label || 'This batch'} is unlocked` : 'SRO Jeet is active';
   const cta = kind === 'pyq' ? 'Open papers' : kind === 'mock' ? 'Start test' : kind === 'exam' || kind === 'bundle' ? 'Open my tests' : 'Open mock tests';
   const p = el('div', 'owned-panel' + (compact ? ' compact' : ''));
-  p.innerHTML = `<span class="op-badge">${tick} Purchased</span><span class="op-txt"><b>${esc(what)}</b><small>Access till ${esc(fmt(until))}</small></span><a class="btn btn-primary${compact ? '' : ' btn-lg btn-block'}" href="${esc(href)}">${esc(cta)}</a>`;
+  const via = kind === 'pyq' ? 'Full solutions + real exam mode' : kind === 'mock' || kind === 'exam' || kind === 'bundle' ? 'All-India rank + full solutions' : 'Every exam';
+  p.innerHTML = `<span class="op-ic" aria-hidden="true">${tick}</span><span class="op-txt"><span class="op-badge">Purchased</span><b>${esc(what)}</b><small>${esc(via)} · access till ${esc(fmt(until))}</small></span><a class="op-cta" href="${esc(href)}">${esc(cta)}<span aria-hidden="true"> →</span></a>`;
   return p;
 }
 

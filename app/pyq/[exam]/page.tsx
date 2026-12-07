@@ -101,7 +101,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
   };
 
   const UnlockBanner = ({ compact = false }: { compact?: boolean }) => (
-    <div className={`relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#15226b] via-[#1f3aa8] to-[#2f3bdb] text-paper ${compact ? 'p-4' : 'p-5 md:p-6'}`} data-own={`pyq:${e.slug}`} data-own-label={`${e.short}`} data-own-variant="compact">
+    <div className={`relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#15226b] via-[#1f3aa8] to-[#2f3bdb] text-paper ${compact ? 'own-hide p-4' : 'p-5 md:p-6'}`} data-own={`pyq:${e.slug}`} data-own-label={`${live.length} ${e.short}`}>
       <div aria-hidden="true" className="absolute -right-10 -top-12 size-44 rounded-full bg-[#f28a1a]/25 blur-2xl" />
       <div className="relative flex items-center gap-4">
         <div className="min-w-0 flex-1">
@@ -142,7 +142,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
           </dl>
           <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap">
             {free && <Link href={`${paperUrl(free)}test/`} prefetch={false} rel="nofollow" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-pass px-4 font-bold text-paper hover:brightness-110"><Play /> Attempt free paper</Link>}
-            {locked.length > 0 && <button type="button" {...checkoutAttrs(e.slug)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffc21a] px-4 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all {live.length} papers</button>}
+            {locked.length > 0 && <button type="button" {...unlockAttrs(e.slug, '#papers', 'All papers unlocked')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffc21a] px-4 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all {live.length} papers</button>}
           </div>
         </header>
 
