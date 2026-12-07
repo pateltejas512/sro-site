@@ -43,7 +43,7 @@ export default function ExamPicker({ boards }: { boards: PickerBoard[] }) {
     return (
       <button type="button" onClick={() => pick(e.key)} aria-pressed={on}
         className={`min-h-11 rounded-full border px-3.5 text-[0.92rem] font-semibold ${on ? 'border-ink bg-ink text-paper' : 'border-line bg-paper text-text hover:border-ink/50'}`}>
-        {e.short}{e.live && !on && <span className="ml-1.5 rounded bg-pass-soft px-1 text-[0.7rem] font-bold text-pass">LIVE</span>}
+        {e.short}{e.live && !on && <span className="ml-1.5 rounded bg-[#fff1cf] px-1 text-[0.7rem] font-bold text-[#8a5a00]">LIVE</span>}
       </button>
     );
   };
@@ -84,7 +84,7 @@ export default function ExamPicker({ boards }: { boards: PickerBoard[] }) {
                     <button type="button" onClick={() => pick(e.key)} className="flex min-h-14 w-full items-center gap-3 py-2 text-left">
                       <BoardLogo board={b} size={40} />
                       <span className="min-w-0 flex-1"><b className="block truncate">{e.short}</b><span className="block truncate text-sm text-muted">{e.name} · {b.short}</span></span>
-                      {e.live ? <span className="rounded-md bg-pass-soft px-1.5 py-0.5 text-[0.72rem] font-bold text-pass">LIVE</span> : <span className="text-[0.75rem] text-muted">Alerts</span>}
+                      {e.live ? <span className="rounded-md bg-[#fff1cf] px-1.5 py-0.5 text-[0.72rem] font-bold text-[#8a5a00]">LIVE</span> : <span className="text-[0.75rem] text-muted">Alerts</span>}
                     </button>
                   </li>
                 ))}

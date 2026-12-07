@@ -117,7 +117,7 @@ export function applyOwned(a: Access | null) {
     const link = el('a', `${keep} owned-btn${onDark(b) ? ' on-dark' : ''}`);
     (link as HTMLAnchorElement).href = href;
     link.title = `Active till ${fmt(until)}`;
-    link.innerHTML = `${tick} ${b.dataset.ownedLabel ? esc(b.dataset.ownedLabel) : kind === 'jeet' ? 'Jeet active · Start practice' : small ? 'Purchased · Start' : 'Purchased · Start test'}`;
+    link.innerHTML = `${tick} ${b.dataset.ownedLabel ? esc(b.dataset.ownedLabel) : kind === 'jeet' ? 'Start practice' : small ? 'Purchased · Start' : 'Purchased · Start test'}`;
     b.after(link);
   });
 }

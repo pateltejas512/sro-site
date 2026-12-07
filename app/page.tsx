@@ -111,14 +111,14 @@ export default function Home() {
         <div className="min-w-0 flex-1">
           <b className="block truncate text-[0.98rem] leading-tight sm:whitespace-normal">{x.e.short}</b>
           <span className="mt-0.5 hidden text-[0.8rem] leading-snug text-muted sm:line-clamp-2">{x.e.name}</span>
-          <span className="mt-0.5 block text-[0.8rem] text-muted sm:hidden"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · {x.qs.toLocaleString('en-IN')} Qs · <b className="text-pass">1 free</b></span>
+          <span className="mt-0.5 block text-[0.8rem] text-muted sm:hidden"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · {x.qs.toLocaleString('en-IN')} Qs · <b className="text-[#2f3bdb]">1 free</b></span>
         </div>
       </div>
       <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
         {x.years.slice(0, 4).map((y) => <span key={y} className="rounded-md bg-[#f2f3f8] px-1.5 py-0.5 text-[0.75rem] font-semibold text-text">{y}</span>)}
       </div>
       <div className="flex shrink-0 items-center justify-between gap-2 sm:mt-auto sm:pt-3">
-        <span className="hidden text-[0.85rem] text-muted sm:inline"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · <b className="text-text">{x.qs.toLocaleString('en-IN')}</b> Qs · <b className="text-pass">1 free</b></span>
+        <span className="hidden text-[0.85rem] text-muted sm:inline"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · <b className="text-text">{x.qs.toLocaleString('en-IN')}</b> Qs · <b className="text-[#2f3bdb]">1 free</b></span>
         {x.papers > 1
           ? <span className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffb21a] px-3 py-1.5 text-[0.84rem] font-bold text-[#2b1600] shadow-[0_6px_14px_-7px_rgba(242,138,26,.8)] group-hover:brightness-105"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>Unlock</span>
           : <span className="rounded-xl bg-[#2f3bdb] px-3 py-1.5 text-[0.84rem] font-bold text-paper">Free paper</span>}
@@ -133,13 +133,13 @@ export default function Home() {
 
         {/* 1 · Offers — SRO Jeet first, then banners uploaded in Studio */}
         <Banners label="Offers">
-          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-[#1d1660] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
-            <div aria-hidden="true" className="absolute -right-10 -top-16 size-64 rounded-full bg-[#5b3df5]/40 blur-2xl md:right-40 md:size-96" />
+          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-gradient-to-br from-[#2433c8] via-[#3a52ec] to-[#5b8cff] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
+            <div aria-hidden="true" className="absolute -right-10 -top-16 size-64 rounded-full bg-[#ffd36b]/25 blur-3xl md:right-40 md:size-96" />
             <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold px-2.5 py-1 text-[0.75rem] font-bold text-[#1d1660]">Launch offer</span>
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold px-2.5 py-1 text-[0.75rem] font-bold text-[#2b1600]">Launch offer</span>
               <h2 className="m-0 mt-3 text-[1.35rem] font-[780] leading-[1.05] md:text-[2.8rem]">SRO Jeet <span className="whitespace-nowrap">₹{jeet.price}/year</span></h2>
-              <p className="m-0 mt-1.5 text-[0.84rem] leading-snug text-[#d9d4ff] md:text-[1.1rem]">Solutions of every past paper, All-India rank, all exams. Code <b className="text-gold">{LAUNCH_COUPON}</b>: ₹50 off</p>
-              <button type="button" data-checkout={jeet.id} className="mt-auto min-h-11 w-fit rounded-xl bg-gold px-5 pt-0.5 font-bold text-[#1d1660] hover:brightness-105 md:mt-5 md:min-h-12 md:text-[1.05rem]">Get SRO Jeet</button>
+              <p className="m-0 mt-1.5 text-[0.84rem] leading-snug text-[#e6ebff] md:text-[1.1rem]">Solutions of every past paper, All-India rank, all exams. Code <b className="text-gold">{LAUNCH_COUPON}</b>: ₹50 off</p>
+              <button type="button" data-checkout={jeet.id} className="pq-btn-gold mt-auto min-h-11 w-fit rounded-xl px-5 pt-0.5 font-bold hover:brightness-105 md:mt-5 md:min-h-12 md:text-[1.05rem]">Get SRO Jeet</button>
             </div>
             <I3D name="crown2-lg" size={104} eager className="absolute -right-2 bottom-3 drop-shadow-xl md:bottom-6 md:right-16 md:size-[210px]" />
             <I3D name="star" size={40} className="absolute right-3 top-4 md:right-12 md:top-8" />
@@ -163,12 +163,12 @@ export default function Home() {
             </div>
             <I3D name="voltage-lg" size={96} className="absolute -right-1 bottom-4 drop-shadow-xl md:bottom-6 md:right-16 md:size-[200px]" />
           </div>
-          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-gradient-to-br from-[#078a5b] to-[#2ccf8b] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
+          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-gradient-to-br from-[#ff8a00] via-[#ffa31a] to-[#ffc93c] p-5 text-[#2b1600] md:min-h-[272px] md:px-10 md:py-8">
             <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
-              <span className="w-fit rounded-full bg-paper/20 px-2.5 py-1 text-[0.75rem] font-bold">GSSSB CCE 2.0</span>
+              <span className="w-fit rounded-full bg-paper/60 px-2.5 py-1 text-[0.75rem] font-bold">GSSSB CCE 2.0</span>
               <h2 className="m-0 mt-3 text-[1.3rem] font-[780] leading-[1.05] md:text-[2.6rem]">CCE Selection Pack ₹{cce.price}</h2>
-              <p className="m-0 mt-1.5 text-[0.84rem] leading-snug text-[#dcfbe9] md:text-[1.1rem]">15 full mocks{cceStat ? ` + ${cceStat.papers} PYQ papers` : ''} in real exam mode</p>
-              <button type="button" data-checkout="bundle" data-bundle={cce.id} className="mt-auto min-h-11 w-fit rounded-xl bg-paper px-5 font-bold text-[#06704a] md:mt-5 md:min-h-12">Buy pack</button>
+              <p className="m-0 mt-1.5 text-[0.84rem] leading-snug text-[#4a2a00] md:text-[1.1rem]">15 full mocks{cceStat ? ` + ${cceStat.papers} PYQ papers` : ''} in real exam mode</p>
+              <button type="button" data-checkout="bundle" data-bundle={cce.id} className="mt-auto min-h-11 w-fit rounded-xl bg-[#2f3bdb] px-5 font-bold text-paper md:mt-5 md:min-h-12">Buy pack</button>
             </div>
             <span className="absolute -right-1 bottom-5 origin-bottom-right md:bottom-8 md:right-16 md:scale-150"><BoardLogo board={logoOf(boardBySlug('gsssb')!)} size={112} className="shadow-xl ring-4 ring-white/40" /></span>
           </div>
@@ -200,7 +200,7 @@ export default function Home() {
                 <Link href={`/exams/${b.slug}/`} className="flex h-full flex-col items-center gap-2 rounded-[20px] border border-line bg-paper px-2 pb-3.5 pt-4 text-center transition-shadow hover:shadow-[var(--shadow-lift)]">
                   <BoardLogo board={logoOf(b)} size={60} />
                   <b className="text-[0.92rem] leading-tight md:text-[1rem]">{boardName(b)}</b>
-                  <span className="text-[0.72rem] leading-snug text-muted md:text-[0.8rem]">{boardExams(b).length} exams{live(b) ? <> · <span className="font-semibold text-pass">{live(b)} live</span></> : ''}</span>
+                  <span className="text-[0.72rem] leading-snug text-muted md:text-[0.8rem]">{boardExams(b).length} exams{live(b) ? <> · <span className="font-semibold text-[#2f3bdb]">{live(b)} live</span></> : ''}</span>
                 </Link>
               </li>
             ))}
@@ -222,20 +222,20 @@ export default function Home() {
               return (
                 <li key={b.id} className="w-[74%] shrink-0 sm:w-[46%] md:w-auto">
                   <article className="flex h-full flex-col overflow-hidden rounded-[22px] bg-paper shadow-[var(--shadow-lift)]">
-                    <div className={`flex items-center gap-3 px-4 pb-3 pt-4 ${BG[(k + 2) % BG.length]}`}>
+                    <div className={`flex items-center gap-3 px-4 pb-3 pt-4 bg-gradient-to-br from-[#eef1ff] via-[#f6f7ff] to-[#fff4dc]`}>
                       {bd ? <BoardLogo board={logoOf(bd)} size={46} /> : <I3D name="stopwatch" size={46} />}
                       <div className="min-w-0 flex-1">
                         <p className="m-0 text-[0.8rem] font-semibold text-muted">{getExam(b.exam)?.short}</p>
                         <h3 className="m-0 text-[1.08rem] font-bold leading-tight">{b.badge}</h3>
                       </div>
-                      {b.best && <span className="self-start rounded-full bg-[#d11f4e] px-2 py-0.5 text-[0.7rem] font-bold text-paper">Bestseller</span>}
+                      {b.best && <span className="self-start rounded-full bg-gradient-to-b from-[#ffe08a] to-[#f2a91e] px-2 py-0.5 text-[0.7rem] font-bold text-[#5a3800]">Bestseller</span>}
                     </div>
                     <ul className="m-0 flex list-none flex-col gap-1.5 px-4 pt-3 text-[0.88rem] leading-snug text-text">
-                      {b.perks.slice(0, 3).map((p) => <li key={p} className="flex gap-2"><span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-full bg-pass" />{p}</li>)}
+                      {b.perks.slice(0, 3).map((p) => <li key={p} className="flex gap-2"><span aria-hidden="true" className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[#f2b01e]" />{p}</li>)}
                     </ul>
                     <div className="mt-auto flex items-center gap-2 px-4 pb-4 pt-4">
                       <div className="flex-1 leading-tight"><b className="font-[family-name:var(--font-display)] text-[1.25rem] md:text-[1.5rem]">₹{b.price}</b>{b.was && <s className="ml-1.5 text-sm text-muted">₹{b.was}</s>}</div>
-                      <button type="button" data-checkout="bundle" data-bundle={b.id} className="min-h-11 rounded-xl bg-ink px-4 font-bold text-paper hover:bg-ink-deep">Buy now</button>
+                      <button type="button" data-checkout="bundle" data-bundle={b.id} className="pq-btn-gold min-h-11 rounded-xl px-4 font-bold">Buy now</button>
                     </div>
                   </article>
                 </li>
@@ -276,7 +276,7 @@ export default function Home() {
                         <span className={`grid size-12 place-items-center rounded-2xl ${BG[(k + 1) % BG.length]}`}><I3D name={s.i3d} size={34} /></span>
                         <b className="text-[0.98rem] leading-tight">{s.name}</b>
                         <span className="line-clamp-2 text-[0.78rem] leading-snug text-muted">{chapters.filter((c) => c.count > 0).slice(0, 3).map((c) => c.chapter.name).join(' · ') || 'Chapters coming soon'}</span>
-                        <span className={`mt-auto text-[0.82rem] font-bold ${count ? 'text-pass' : 'text-muted'}`}>{count ? `${count.toLocaleString('en-IN')} MCQs` : 'Coming soon'}</span>
+                        <span className={`mt-auto text-[0.82rem] font-bold ${count ? 'text-[#2f3bdb]' : 'text-muted'}`}>{count ? `${count.toLocaleString('en-IN')} MCQs` : 'Coming soon'}</span>
                       </Link>
                     </li>
                   ))}

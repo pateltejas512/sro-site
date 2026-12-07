@@ -23,7 +23,7 @@ export default function ForYou({ cards, quick }: { cards: ExamCard[]; quick: str
 
   if (!ready || !c) {
     return (
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-[#2f3bdb] via-[#4636e0] to-[#7a3cf0] p-5 text-paper md:flex md:items-center md:gap-8 md:p-7">
+      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-[#2433c8] via-[#3a52ec] to-[#5b8cff] p-5 text-paper md:flex md:items-center md:gap-8 md:p-7">
         <div aria-hidden="true" className="absolute -right-16 -top-20 size-64 rounded-full bg-white/10" />
         <div className="relative min-w-0 md:flex-1">
           <h2 className="m-0 text-[1.2rem] font-bold leading-tight md:text-[1.8rem]">Choose your exam</h2>

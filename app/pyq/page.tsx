@@ -110,9 +110,9 @@ export default function PyqHub() {
             const qn = questionsForExam(e.slug).length;
             return (
               <Link key={e.slug} id={e.category} href={examUrl(e)} className="card tile" style={{ scrollMarginTop: 90 }}>
-                <span className={`ic ${c.tint}`}><ExamIcon exam={e} size={38} /></span>
+                <span className={`ic ${c.tint}`}><ExamIcon exam={e} size={44} /></span>
                 <span style={{ minWidth: 0 }} className="grow">
-                  <span className="tiny muted" style={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.06em', display: 'block' }}>{c.name}</span>
+                  <span className="tiny" style={{ fontWeight: 700, display: 'block', color: '#2f3bdb' }}>{c.name}</span>
                   <b>{e.short}</b>
                   <span className="muted">{ps.length} paper{ps.length > 1 ? 's' : ''}{qn ? ` · ${qn} solved Qs` : ' · importing'}</span>
                 </span>

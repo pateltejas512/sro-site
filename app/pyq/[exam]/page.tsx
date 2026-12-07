@@ -100,7 +100,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
   };
 
   const UnlockBanner = ({ compact = false }: { compact?: boolean }) => (
-    <div className={`relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#15226b] via-[#1f3aa8] to-[#2f3bdb] text-paper ${compact ? 'own-hide p-4' : 'p-5 md:p-6'}`} data-own={`pyq:${e.slug}`} data-own-label={`${live.length} ${e.short}`}>
+    <div className={`relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#2433c8] via-[#3a52ec] to-[#5b8cff] text-paper ${compact ? 'own-hide p-4' : 'p-5 md:p-6'}`} data-own={`pyq:${e.slug}`} data-own-label={`${live.length} ${e.short}`}>
       <div aria-hidden="true" className="absolute -right-10 -top-12 size-44 rounded-full bg-[#f28a1a]/25 blur-2xl" />
       <div className="relative flex items-center gap-4">
         <div className="min-w-0 flex-1">
