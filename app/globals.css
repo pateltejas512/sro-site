@@ -2053,3 +2053,65 @@ li:first-child > .tp-card .tp-bar i { background: linear-gradient(90deg, #f2a91e
 .tp-go { margin-top: auto; font-size: .8rem; font-weight: 700; color: #1d3bd1; }
 .tpk { text-align: left; }
 .ftr .btn-glass { background: linear-gradient(180deg, #3a46e6, #2f3bdb) !important; color: #fff !important; border: 0 !important; }
+
+/* home offer slides (app/page.tsx Slide) */
+.sl { position: relative; display: flex; align-items: center; gap: 8px; height: 100%; min-height: 206px; padding: 16px 14px 16px 18px; overflow: hidden; color: #fff; }
+.sl-blue { background: linear-gradient(125deg, #1d3bd1 0%, #2563eb 55%, #1592e6 100%); }
+.sl-sky { background: linear-gradient(125deg, #0f5fd6 0%, #1592e6 55%, #22b8f0 100%); }
+.sl-gold { background: linear-gradient(125deg, #ff8a00 0%, #ffa31a 50%, #ffd060 100%); color: #2b1600; }
+.sl-glow { position: absolute; right: -60px; top: -80px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 211, 107, .45), transparent 65%); pointer-events: none; }
+.sl-gold .sl-glow { background: radial-gradient(circle, rgba(255, 255, 255, .55), transparent 65%); }
+.sl-body { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sl-chip { align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 10px; border-radius: 999px; font-size: .7rem; font-weight: 800; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .28); }
+.sl-blue .sl-chip { background: #ffd36b; color: #2b1600; border-color: transparent; }
+.sl-gold .sl-chip { background: rgba(255, 255, 255, .7); border-color: transparent; }
+.sl-title { margin: 8px 0 0; font-family: var(--font-display); font-size: 1.32rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; color: inherit; }
+.sl-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin: 4px 0 0; }
+.sl-price b { font-family: var(--font-display); font-size: 1.55rem; line-height: 1; color: #ffd36b; }
+.sl-gold .sl-price b { color: #15226b; }
+.sl-price span { font-size: .8rem; font-weight: 600; opacity: .9; }
+.sl-price s { font-size: .8rem; opacity: .75; }
+.sl-price em { font-style: normal; font-size: .68rem; font-weight: 800; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .22); }
+.sl-gold .sl-price em { background: #15226b; color: #fff; }
+.sl-points { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .74rem; font-weight: 600; }
+.sl-points li { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.sl-points li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #ffd36b; }
+.sl-gold .sl-points li::before { background: #15226b; }
+.sl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.sl-cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 12px; font-weight: 800; font-size: .92rem; white-space: nowrap; border: 0; cursor: pointer; }
+.sl-white { background: #fff; color: #0f5fd6; box-shadow: 0 10px 22px -14px rgba(0, 0, 0, .5); }
+.sl-coupon { padding: 4px 9px; border-radius: 9px; border: 1.5px dashed rgba(255, 255, 255, .7); font-size: .72rem; font-weight: 800; letter-spacing: .02em; }
+.sl-art { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 110px; }
+@media (min-width: 768px) {
+  .sl { min-height: 272px; padding: 30px 56px; gap: 24px; }
+  .sl-chip { font-size: .8rem; padding: 4px 12px; }
+  .sl-title { font-size: 2.5rem; margin-top: 12px; }
+  .sl-price b { font-size: 2.3rem; }
+  .sl-price span, .sl-price s { font-size: 1rem; }
+  .sl-price em { font-size: .8rem; }
+  .sl-points { font-size: .95rem; gap: 6px 16px; margin-top: 12px; }
+  .sl-foot { margin-top: 18px; }
+  .sl-cta { min-height: 50px; padding: 0 24px; font-size: 1.05rem; }
+  .sl-coupon { font-size: .85rem; }
+  .sl-art { width: 240px; }
+}
+@media (max-width: 360px) { .sl-art { width: 84px; } .sl-art img, .sl-art > span { transform: scale(.82); } }
+
+/* home test series cards */
+.ts-card { height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #fff; border: 1px solid #e6eaf6; box-shadow: 0 18px 36px -28px rgba(21, 34, 107, .6); }
+.ts-perks { list-style: none; margin: 0; padding: 12px 14px 0; display: grid; gap: 7px; }
+.ts-perks li { display: flex; gap: 8px; font-size: .84rem; line-height: 1.38; color: #33405e; }
+.ts-perks li svg { flex: none; margin-top: 2px; color: #fff; background: linear-gradient(180deg, #ffd36b, #f2a91e); border-radius: 50%; padding: 2px; width: 17px; height: 17px; }
+.ts-perks li span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ts-foot { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 14px; border-top: 1px dashed #e3e7f3; margin-top: 14px; }
+.ts-price { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.ts-price b { font-family: var(--font-display); font-size: 1.35rem; line-height: 1; color: #0e1a44; }
+.ts-price s { font-size: .8rem; color: #8a93ab; }
+.ts-price em, .ts-price span { font-style: normal; font-size: .7rem; font-weight: 700; color: #1d3bd1; }
+.ts-price em { padding: 1px 6px; border-radius: 6px; background: #eef1ff; }
+.ts-buy { flex: none; min-height: 42px; padding: 0 16px; border-radius: 12px; font-weight: 800; font-size: .9rem; border: 0; cursor: pointer; }
+/* globals.css sits in the lowest cascade layer; the v2 button reset would win without !important */
+.sl-cta { min-height: 42px !important; padding: 0 16px !important; border-radius: 12px !important; font-weight: 800 !important; font-size: .92rem !important; }
+.sl-white { background: #fff !important; color: #0f5fd6 !important; box-shadow: 0 10px 22px -14px rgba(0, 0, 0, .5) !important; }
+.ts-buy { min-height: 42px !important; padding: 0 16px !important; border-radius: 12px !important; font-weight: 800 !important; font-size: .9rem !important; }
+@media (min-width: 768px) { .sl-cta { min-height: 50px !important; padding: 0 24px !important; font-size: 1.05rem !important; } }

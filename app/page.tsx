@@ -90,6 +90,23 @@ const H2 = ({ id, children, href, more = 'See all' }: { id: string; children: Re
   </div>
 );
 
+/** One offer slide: chip, title, price, three short points, coupon and the buy button, with art on the right. */
+function Slide({ tone, art, chip, title, price, was, per, points, coupon, cta }: { tone: 'blue' | 'sky' | 'gold'; art: ReactNode; chip: string; title: string; price: number; was?: number | null; per: string; points: string[]; coupon?: string; cta: ReactNode }) {
+  return (
+    <div className={`sl sl-${tone}`}>
+      <div aria-hidden="true" className="sl-glow" />
+      <div className="sl-body">
+        <span className="sl-chip">{chip}</span>
+        <h2 className="sl-title">{title}</h2>
+        <p className="sl-price"><b>₹{price}</b><span>{per}</span>{was && was > price ? <s>₹{was}</s> : null}{was && was > price ? <em>{Math.round((1 - price / was) * 100)}% off</em> : null}</p>
+        <ul className="sl-points">{points.map((p) => <li key={p}>{p}</li>)}</ul>
+        <div className="sl-foot">{cta}{coupon && <span className="sl-coupon">{coupon}</span>}</div>
+      </div>
+      <div className="sl-art">{art}</div>
+    </div>
+  );
+}
+
 export default function Home() {
   const { cards, boards } = examCards();
   const pe = paperExams();
@@ -135,17 +152,11 @@ export default function Home() {
 
         {/* 1 · Offers — SRO Jeet first, then banners uploaded in Studio */}
         <Banners label="Offers">
-          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-gradient-to-br from-[#1d3bd1] via-[#2563eb] to-[#1592e6] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
-            <div aria-hidden="true" className="absolute -right-10 -top-16 size-64 rounded-full bg-[#ffd36b]/25 blur-3xl md:right-40 md:size-96" />
-            <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold px-2.5 py-1 text-[0.75rem] font-bold text-[#2b1600]">Launch offer</span>
-              <h2 className="m-0 mt-3 text-[1.35rem] font-[780] leading-[1.05] md:text-[2.8rem]">SRO Jeet <span className="whitespace-nowrap">₹{jeet.price}/year</span></h2>
-              <p className="m-0 mt-1.5 text-[0.84rem] leading-snug text-[#e6ebff] md:text-[1.1rem]">Solutions of every past paper, All-India rank, all exams. Code <b className="text-gold">{LAUNCH_COUPON}</b>: ₹50 off</p>
-              <button type="button" data-checkout={jeet.id} className="pq-btn-gold mt-auto min-h-11 w-fit rounded-xl px-5 pt-0.5 font-bold hover:brightness-105 md:mt-5 md:min-h-12 md:text-[1.05rem]">Get SRO Jeet</button>
-            </div>
-            <I3D name="crown2-lg" size={104} eager className="absolute -right-2 bottom-3 drop-shadow-xl md:bottom-6 md:right-16 md:size-[210px]" />
-            <I3D name="star" size={40} className="absolute right-3 top-4 md:right-12 md:top-8" />
-          </div>
+          <Slide tone="blue" art={<I3D name="crown2-lg" size={112} eager className="drop-shadow-xl md:size-[210px]" />}
+            chip="Launch offer · every exam" title="SRO Jeet" price={jeet.price} was={499} per="/year"
+            points={['All PYQ solutions', 'All-India rank', 'Real exam mode']}
+            coupon={`${LAUNCH_COUPON} = ₹50 off`}
+            cta={<button type="button" data-checkout={jeet.id} className="sl-cta pq-btn-gold">Get SRO Jeet</button>} />
           {IMAGE_BANNERS.map((b) => {
             const img = (
               <picture>
@@ -156,24 +167,14 @@ export default function Home() {
             );
             return <div key={b.image}>{b.link ? <a href={b.link} className="block">{img}</a> : img}</div>;
           })}
-          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-gradient-to-br from-[#1257e8] to-[#3fa3ff] p-5 text-paper md:min-h-[272px] md:px-10 md:py-8">
-            <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
-              <span className="w-fit rounded-full bg-paper/20 px-2.5 py-1 text-[0.75rem] font-bold">GUVNL Vidyut Sahayak JE</span>
-              <h2 className="m-0 mt-3 text-[1.3rem] font-[780] leading-[1.05] md:text-[2.6rem]">Tier 1 + Tier 2 Combo</h2>
-              <p className="m-0 mt-1.5 text-[0.84rem] leading-snug text-[#e3efff] md:text-[1.1rem]">20 full mocks · Gujarati + English solutions · <b>₹{combo.price}</b> <s className="opacity-80">₹{combo.was}</s></p>
-              <button type="button" data-checkout="bundle" data-bundle={combo.id} className="mt-auto min-h-11 w-fit rounded-xl bg-paper px-5 font-bold text-[#1257e8] md:mt-5 md:min-h-12">Buy Combo</button>
-            </div>
-            <I3D name="voltage-lg" size={96} className="absolute -right-1 bottom-4 drop-shadow-xl md:bottom-6 md:right-16 md:size-[200px]" />
-          </div>
-          <div className="relative flex h-full min-h-[184px] overflow-hidden bg-gradient-to-br from-[#ff8a00] via-[#ffa31a] to-[#ffc93c] p-5 text-[#2b1600] md:min-h-[272px] md:px-10 md:py-8">
-            <div className="relative z-10 flex max-w-[64%] flex-col md:max-w-[56%]">
-              <span className="w-fit rounded-full bg-paper/60 px-2.5 py-1 text-[0.75rem] font-bold">GSSSB CCE 2.0</span>
-              <h2 className="m-0 mt-3 text-[1.3rem] font-[780] leading-[1.05] md:text-[2.6rem]">CCE Selection Pack ₹{cce.price}</h2>
-              <p className="m-0 mt-1.5 text-[0.84rem] leading-snug text-[#4a2a00] md:text-[1.1rem]">15 full mocks{cceStat ? ` + ${cceStat.papers} PYQ papers` : ''} in real exam mode</p>
-              <button type="button" data-checkout="bundle" data-bundle={cce.id} className="mt-auto min-h-11 w-fit rounded-xl bg-[#2f3bdb] px-5 font-bold text-paper md:mt-5 md:min-h-12">Buy pack</button>
-            </div>
-            <span className="absolute -right-1 bottom-5 origin-bottom-right md:bottom-8 md:right-16 md:scale-150"><BoardLogo board={logoOf(boardBySlug('gsssb')!)} size={112} className="shadow-xl ring-4 ring-white/40" /></span>
-          </div>
+          <Slide tone="sky" art={<BoardLogo board={logoOf(boardBySlug('guvnl')!)} size={104} className="shadow-xl ring-4 ring-white/40 md:size-[180px]" />}
+            chip="MGVCL JE · GUVNL Vidyut Sahayak" title="Tier 1 + Tier 2 Combo" price={combo.price} was={combo.was} per=" till exam"
+            points={['20 full mocks', 'Old GETCO · MGVCL papers', 'ગુજરાતી + English']}
+            cta={<button type="button" data-checkout="bundle" data-bundle={combo.id} className="sl-cta sl-white">Buy Combo</button>} />
+          <Slide tone="gold" art={<BoardLogo board={logoOf(boardBySlug('gsssb')!)} size={104} className="shadow-xl ring-4 ring-white/50 md:size-[180px]" />}
+            chip="GSSSB CCE 2.0 · 2026 pattern" title="CCE Selection Pack" price={cce.price} was={cce.was} per="/year"
+            points={['15 full mocks', `${cceStat?.papers ?? 111} PYQ papers`, '34 topic tests']}
+            cta={<button type="button" data-checkout="bundle" data-bundle={cce.id} className="sl-cta pq-btn-blue">Buy pack</button>} />
         </Banners>
 
         {/* 2 · Quick actions */}
@@ -223,21 +224,21 @@ export default function Home() {
               const bd = boardOfExam(b.exam) ?? boardBySlug(boardSlugFor({ slug: b.exam }) ?? '');
               return (
                 <li key={b.id} className="w-[74%] shrink-0 sm:w-[46%] md:w-auto">
-                  <article className="flex h-full flex-col overflow-hidden rounded-[22px] bg-paper shadow-[var(--shadow-lift)]">
+                  <article className="ts-card">
                     <div className={`flex items-center gap-3 px-4 pb-3 pt-4 bg-gradient-to-br from-[#eef1ff] via-[#f6f7ff] to-[#fff4dc]`}>
                       {bd ? <BoardLogo board={logoOf(bd)} size={46} /> : <I3D name="stopwatch" size={46} />}
                       <div className="min-w-0 flex-1">
                         <p className="m-0 text-[0.8rem] font-semibold text-muted">{getExam(b.exam)?.short}</p>
-                        <h3 className="m-0 text-[1.08rem] font-bold leading-tight">{b.badge}</h3>
+                        <h3 className="m-0 text-[1.02rem] font-bold leading-tight text-[#0e1a44]">{b.badge}</h3>
                       </div>
                       {b.best && <span className="self-start rounded-full bg-gradient-to-b from-[#ffe08a] to-[#f2a91e] px-2 py-0.5 text-[0.7rem] font-bold text-[#5a3800]">Bestseller</span>}
                     </div>
-                    <ul className="m-0 flex list-none flex-col gap-1.5 px-4 pt-3 text-[0.88rem] leading-snug text-text">
-                      {b.perks.slice(0, 3).map((p) => <li key={p} className="flex gap-2"><span aria-hidden="true" className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[#f2b01e]" />{p}</li>)}
+                    <ul className="ts-perks">
+                      {b.perks.slice(0, 3).map((p) => <li key={p}><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>{p}</span></li>)}
                     </ul>
-                    <div className="mt-auto flex items-center gap-2 px-4 pb-4 pt-4">
-                      <div className="flex-1 leading-tight"><b className="font-[family-name:var(--font-display)] text-[1.25rem] md:text-[1.5rem]">₹{b.price}</b>{b.was && <s className="ml-1.5 text-sm text-muted">₹{b.was}</s>}</div>
-                      <button type="button" data-checkout="bundle" data-bundle={b.id} className="pq-btn-gold min-h-11 rounded-xl px-4 font-bold">Buy now</button>
+                    <div className="ts-foot">
+                      <div className="ts-price"><b>₹{b.price}</b>{b.was && b.was > b.price ? <><s>₹{b.was}</s><em>Save ₹{b.was - b.price}</em></> : <span>· one-time payment</span>}</div>
+                      <button type="button" data-checkout="bundle" data-bundle={b.id} className="pq-btn-gold ts-buy">Buy now</button>
                     </div>
                   </article>
                 </li>
