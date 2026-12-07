@@ -121,7 +121,7 @@ let accessP: Promise<Access | null> | null = null;
 export function myAccess(fresh = false): Promise<Access | null> {
   if (DEMO) { // preview: a demo SRO Jeet buyer owns every previous year paper
     const u = readDemo();
-    return Promise.resolve(u && u.plan !== 'free' && u.planUntil ? { signedIn: true, name: u.name, email: u.email, all: u.planUntil, mocks: null, orders: [{ title: 'SRO Jeet — 1 year', amount: 499, date: '2026-12-05', payment: 'pay_DEMO' }] } as Access : null);
+    return Promise.resolve(u && u.plan !== 'free' && u.planUntil ? { signedIn: true, name: u.name, email: u.email, all: u.planUntil, mocks: null, orders: [{ title: 'SRO Jeet — 1 year', amount: 499, date: '2026-12-05', payment: 'pay_DEMO' }], ...((u as User & { access?: Partial<Access> }).access ?? {}) } as Access : null); // preview QA: demo user may carry extra access (exams, bundles, papers)
   }
   if (!STUDIO) return Promise.resolve(null);
   if (!accessP || fresh) {
@@ -235,9 +235,23 @@ export async function submitAttempt(a: { paperKey: string; answers: Record<strin
   return call('/attempts', a);
 }
 
-export async function leaderboard(paperKey: string): Promise<{ rows: { rank: number; name: string; score: number }[]; total: number }> {
-  if (DEMO) return { rows: [], total: 0 };
-  return call(`/leaderboard?paper=${encodeURIComponent(paperKey)}`);
+export interface LeaderboardData {
+  rows: { rank: number; name: string; score: number; seconds?: number; acc?: number | null }[];
+  total: number;
+  stats: { top: number; avg: number; median: number; seconds: number; max: number } | null;
+  /** 10 score bands (share of the maximum marks) → students */
+  dist: number[];
+  /** question id → [% of students right, % who attempted] */
+  q: Record<string, [number, number]>;
+  me: { rank: number; score: number; seconds: number; name: string; percentile: number } | null;
+}
+/** Public leaderboard + paper statistics (server caches 2 min); "me" only when signed in. */
+export async function leaderboard(paperKey: string): Promise<LeaderboardData> {
+  if (DEMO) { // preview: a believable board so the screen can be designed and tested
+    const names = ['Asha P.', 'Ravi S.', 'Neel D.', 'Mira J.', 'Karan V.', 'Priya M.', 'Dev T.', 'Isha R.', 'Yash B.', 'Riya K.'];
+    return { rows: names.map((name, i) => ({ rank: i + 1, name, score: Math.round((128 - i * 9.25) * 4) / 4, seconds: 5400 + i * 210, acc: 92 - i * 4 })), total: 1284, stats: { top: 128, avg: 61.4, median: 58, seconds: 6120, max: 150 }, dist: [14, 38, 96, 188, 262, 271, 214, 132, 51, 18], q: {}, me: readDemo() ? { rank: 912, score: 0, seconds: 169, name: 'You', percentile: 29 } : null };
+  }
+  return call<LeaderboardData>(`/leaderboard?paper=${encodeURIComponent(paperKey)}`);
 }
 
 export async function referrals(): Promise<{ joined: number; qualified: number; rewards: number; perReward: number }> {

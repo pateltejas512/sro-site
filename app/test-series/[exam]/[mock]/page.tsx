@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import I3D from '@/components/I3D';
-import ExamCover from '@/components/ExamCover';
+import BoardLogo from '@/components/BoardLogo';
+import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import MockQuestion from '@/components/MockQuestion';
 import Practice from '@/components/Practice';
 import { IPlay, ICheck, IClock, IList, IGlobe, IAward, ILock } from '@/components/Icons';
@@ -81,6 +82,8 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Test Series', path: '/test-series/' }, { name: `${e.short} Mock Test`, path: `/test-series/${e.slug}/` }, { name: p.shortTitle || p.title, path }];
   const start = `${path}test/`;
   const cover = coverOf(p);
+  const board = boardOfExam(e.slug) ?? getBoard(boardSlugFor(e) ?? '');
+  const testName = (p.shortTitle || p.title).match(/Mock Test\s*\d+$/i)?.[0] ?? (p.shortTitle || p.title).replace(new RegExp(`^${e.short.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*`, 'i'), '');
   const examMocks = mocksForExam(e.slug);
   const jeetMocks = examMocks.filter((m) => m.premium).length;
   const freeMock = p.premium ? examMocks.find((m) => !m.premium) : undefined;
@@ -119,7 +122,16 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
           {cover
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={cover} width={1200} height={675} alt={`${p.title} – ${f.total} questions, ${f.minutes} minutes`} fetchPriority="high" decoding="async" />
-            : <div className="mh-fallback"><ExamCover exam={e} tag="MOCK" sub={String(YEAR)} /></div>}
+            : (
+              <div className="mh-cover" aria-hidden="true">
+                <span className="mhc-logo">{board ? <BoardLogo board={board} size={60} /> : <I3D name="stopwatch" size={52} />}</span>
+                <span className="mhc-txt">
+                  <span className="mhc-k">{e.short} · {YEAR} pattern</span>
+                  <b className="mhc-n">{testName}</b>
+                  <span className="mhc-meta"><span>{f.total} Qs</span><span>{f.minutes} min</span><span>{p.premium ? 'Rank + solutions' : 'Free'}</span></span>
+                </span>
+              </div>
+            )}
           {p.gallery?.length ? (
             <div className="mh-gallery">{p.gallery.slice(0, 4).map((g) => (
               // eslint-disable-next-line @next/next/no-img-element
@@ -250,10 +262,10 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
           <section className="section card pad-lg" aria-labelledby="how-h">
             <h2 id="how-h">How to attempt {p.title}</h2>
             <ol className="how">
-              <li><ICheck size={15} /> Tap <b>{p.premium ? 'Start test' : 'Start free test'}</b>{p.premium ? ' and sign in (SRO Jeet members get the full test at once).' : ' — no sign-up needed to begin.'}</li>
-              <li><ICheck size={15} /> Choose your language and answer in the real exam screen: palette, mark for review, timer.</li>
-              <li><ICheck size={15} /> Submit to see your score, accuracy, time per question and section-wise analysis.</li>
-              <li><ICheck size={15} /> Sign in to see your All-India rank, then read the solution of every question.</li>
+              <li><ICheck size={15} /><span>Tap <b>{p.premium ? 'Start test' : 'Start free test'}</b>{p.premium ? ' and sign in (SRO Jeet members get the full test at once).' : ' — no sign-up needed to begin.'}</span></li>
+              <li><ICheck size={15} /><span>Choose your language and answer in the real exam screen: palette, mark for review, timer.</span></li>
+              <li><ICheck size={15} /><span>Submit to see your score, accuracy, time per question and section-wise analysis.</span></li>
+              <li><ICheck size={15} /><span>Sign in to see your All-India rank, then read the solution of every question.</span></li>
             </ol>
           </section>
 

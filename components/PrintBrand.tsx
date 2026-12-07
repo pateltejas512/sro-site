@@ -21,7 +21,7 @@ export default function PrintBrand({ title, path, meta, kind = 'Study online' }:
           <div className="pb-word"><b>{SITE.name}</b><span>Previous year papers · MCQs · Mock tests</span></div>
           <span className="pb-kind">{kind}</span>
         </div>
-        <h1 className="pb-title">{title}</h1>
+        <p className="pb-title" role="presentation">{title}</p>
         {meta && <div className="pb-meta">{meta}</div>}
         <div className="pb-strip">
           <div><b>Practise online</b><span>Instant answer check &amp; solution</span></div>

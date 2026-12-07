@@ -125,7 +125,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
         <span className="verified"><IShield /> Verified · {q.verifiedBy}</span>
         {mode === 'paper' && <Link href={questionUrl(q)}>Open as a page →</Link>}
         {mode === 'list' && <Link href={questionUrl(q)}>Solution page →</Link>}
-        <a href={`/report/?q=${q.id}`} className="muted" rel="nofollow"><IFlag /> Report</a>
+        <a href={`/request-paper/?report=${encodeURIComponent(q.id)}#rq`} className="muted" rel="nofollow"><IFlag /> Report</a>
       </div>
     </article>
   );
