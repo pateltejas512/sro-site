@@ -54,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             (Chrome / Google Translate) machine-translate them — a translated option can change the meaning. */}
         <meta name="google" content="notranslate" />
         {/* Printed / saved-PDF page header and footer (brand + domain from lib/site.ts). */}
-        <style dangerouslySetInnerHTML={{ __html: `@media print{@page{@top-left{content:'${SITE.name}';font:700 9pt system-ui,sans-serif;color:#2f3bdb}@top-right{content:'${SITE.host} · Free PDF';font:500 8pt system-ui,sans-serif;color:#64748b}@bottom-left{content:'Practise online with answers & All-India rank: ${SITE.host}';font:500 7.5pt system-ui,sans-serif;color:#64748b}}}` }} />
+        <style dangerouslySetInnerHTML={{ __html: `@media print{@page{@top-left{content:'${SITE.name}';font:700 9pt system-ui,sans-serif;color:#2f3bdb}@top-right{content:'${SITE.host} · Study online';font:500 8pt system-ui,sans-serif;color:#64748b}@bottom-left{content:'Practise online with answers & All-India rank: ${SITE.host}';font:500 7.5pt system-ui,sans-serif;color:#64748b}}}` }} />
         {/* One premium light theme everywhere: phones in dark mode (and Chrome's forced dark) get the same, readable
             design. The old saved dark choice is cleared. */}
         <script dangerouslySetInnerHTML={{ __html: "try{localStorage.removeItem('sro:theme')}catch(e){}" }} />

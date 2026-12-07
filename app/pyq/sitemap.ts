@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { SUBJECTS } from '@/lib/taxonomy';
 import { currentAffairs } from '@/data/current-affairs';
 import { BOARDS } from '@/data/boards';
-import { subjectStats } from '@/lib/practice';
+import { subjectStats, chapterPages, chapterPageUrl } from '@/lib/practice';
 import { exams, papers, mocks, mockUrl, allQuestions, topicPageGroups, topicGroupUrl, chapterUrl, playable, paperUrl, questionUrl, questionUrlIn, pageLangs, defaultLang, SITE } from '@/lib/data';
 export const dynamic = 'force-static';
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -24,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...SUBJECTS.map((s) => u(`/mcq/${s.slug}/`, 0.7)),
     u('/current-affairs/', 0.8),
     ...currentAffairs.map((d) => u(`/current-affairs/${d.date}/`, 0.6)),
-    ...SUBJECTS.flatMap((s) => subjectStats(s.slug)!.chapters.filter((c) => c.count > 0).map((c) => u(chapterUrl(s.slug, c.slug), 0.7))),
+    ...SUBJECTS.flatMap((s) => subjectStats(s.slug)!.chapters.filter((c) => c.count > 0).flatMap((c) => [u(chapterUrl(s.slug, c.slug), 0.7), ...Array.from({ length: chapterPages(s.slug, c.slug) - 1 }, (_, i) => u(chapterPageUrl(s.slug, c.slug, i + 2), 0.5))])),
     ...topicPageGroups().map((g) => u(topicGroupUrl(g), 0.6)),
     ...allQuestions.map((q) => ({ ...u(questionUrl(q), 0.5), lastModified: q.updated ?? SITE.updated })),
     ...allQuestions.flatMap((q) => pageLangs(q).filter((l) => l !== defaultLang(q)).map((l) => ({ ...u(questionUrlIn(q, l), 0.5), lastModified: q.updated ?? SITE.updated }))),

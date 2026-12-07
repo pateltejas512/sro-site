@@ -6,7 +6,7 @@ import liveQuestions from '@/data/live/questions.json';
 import liveI18n from '@/data/live/i18n.json';
 import type { Exam, Lang, Paper, Question, QuestionText } from './types';
 import { slugify, plain } from './slug';
-import { chapterOf, chapterSlug, getSubject, type Chapter } from './taxonomy';
+import { chapterOf, chapterSlug, getSubject, refineTopic, moveSubject, type Chapter } from './taxonomy';
 import { isLockedPaper, lockOf, setFreePapers, PYQ_LOCKS } from './locks';
 export { slugify, plain };
 
@@ -77,7 +77,14 @@ const normSubject = (q: Question): Question => {
   const hit = SUBJECT_HINTS.find(([re]) => re.test(q.subject || ''));
   return hit ? { ...q, subject: hit[1], section: q.section && q.section === q.subject ? hit[1] : q.section } : q;
 };
-const studioQuestions = (ST.questions ?? []).filter((q) => !baseIds.has(q.id) && !isMockQ(q)).map(normSubject).map((q) => (takenSlug.has(q.id) ? { ...q, slug: takenSlug.get(q.id)! } : baseSlugs.has(q.slug) ? { ...q, slug: `${q.slug}-${q.id.slice(-4).toLowerCase()}` } : q));
+/** Give catch-all topics ("English", "General") a real topic from the question text (lib/taxonomy refineTopic). */
+const normTopic = (q: Question): Question => {
+  const stem = (q.text?.en ?? Object.values(q.text ?? {})[0])?.stem;
+  const topic = refineTopic(slugify(q.subject), { ...q, stem });
+  const subject = moveSubject(slugify(q.subject), topic) ?? q.subject;
+  return topic === q.topic && subject === q.subject ? q : { ...q, topic, subject, section: q.section === q.subject ? subject : q.section };
+};
+const studioQuestions = (ST.questions ?? []).filter((q) => !baseIds.has(q.id) && !isMockQ(q)).map(normSubject).map(normTopic).map((q) => (takenSlug.has(q.id) ? { ...q, slug: takenSlug.get(q.id)! } : baseSlugs.has(q.slug) ? { ...q, slug: `${q.slug}-${q.id.slice(-4).toLowerCase()}` } : q));
 /* Locked PYQs (lib/locks.ts: every paper but each exam's free sample): the public site keeps question, options,
    answer and the one-line reason only. */
 const solvedLocked: Record<string, number> = {};
@@ -102,7 +109,7 @@ const lockQ = (q: Question): Question => {
 /* The free sample paper of every exam (lib/locks.ts), fixed before any question is locked:
    Studio's choice (paper.free), else PYQ_LOCKS, else the paper with the most full solutions, newest first. */
 {
-  const raw = [...baseQuestions, ...studioQuestions];
+  const raw = [...baseQuestions.map(normTopic), ...studioQuestions];
   const n = new Map<string, number>(), solved = new Map<string, number>();
   for (const q of raw) {
     const k = `${q.examSlug}/${q.paperSlug}`;
@@ -121,7 +128,7 @@ const lockQ = (q: Question): Question => {
   }
   setFreePapers(free);
 }
-export const allQuestions: Question[] = [...baseQuestions, ...studioQuestions].map(lockQ);
+export const allQuestions: Question[] = [...baseQuestions.map(normTopic), ...studioQuestions].map(lockQ);
 /** Locked PYQs (of an exam, or of "exam/paper") that have a full solution for buyers. */
 export const lockedSolvedCount = (key: string) => solvedLocked[key] || 0;
 const mockQs: Question[] = (ST.questions ?? []).filter(isMockQ);
