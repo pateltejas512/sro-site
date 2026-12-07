@@ -93,16 +93,16 @@ const H2 = ({ id, children, href, more = 'See all' }: { id: string; children: Re
 /** One offer slide: chip, title, price, three short points, coupon and the buy button, with art on the right. */
 function Slide({ tone, art, chip, title, price, was, per, points, coupon, cta }: { tone: 'blue' | 'sky' | 'gold'; art: ReactNode; chip: string; title: string; price: number; was?: number | null; per: string; points: string[]; coupon?: string; cta: ReactNode }) {
   return (
-    <div className={`sl sl-${tone}`}>
-      <div aria-hidden="true" className="sl-glow" />
-      <div className="sl-body">
-        <span className="sl-chip">{chip}</span>
-        <h2 className="sl-title">{title}</h2>
-        <p className="sl-price"><b>₹{price}</b><span>{per}</span>{was && was > price ? <s>₹{was}</s> : null}{was && was > price ? <em>{Math.round((1 - price / was) * 100)}% off</em> : null}</p>
-        <ul className="sl-points">{points.map((p) => <li key={p}>{p}</li>)}</ul>
-        <div className="sl-foot">{cta}{coupon && <span className="sl-coupon">{coupon}</span>}</div>
+    <div className={`ofr ofr-${tone}`}>
+      <div aria-hidden="true" className="ofr-glow" />
+      <div className="ofr-body">
+        <span className="ofr-chip">{chip}</span>
+        <h2 className="ofr-title">{title}</h2>
+        <p className="ofr-price"><b>₹{price}</b><span>{per}</span>{was && was > price ? <s>₹{was}</s> : null}{was && was > price ? <em>{Math.round((1 - price / was) * 100)}% off</em> : null}</p>
+        <ul className="ofr-points">{points.map((p) => <li key={p}>{p}</li>)}</ul>
+        <div className="ofr-foot">{cta}{coupon && <span className="ofr-coupon">{coupon}</span>}</div>
       </div>
-      <div className="sl-art">{art}</div>
+      <div className="ofr-art">{art}</div>
     </div>
   );
 }
@@ -156,7 +156,7 @@ export default function Home() {
             chip="Launch offer · every exam" title="SRO Jeet" price={jeet.price} was={499} per="/year"
             points={['All PYQ solutions', 'All-India rank', 'Real exam mode']}
             coupon={`${LAUNCH_COUPON} = ₹50 off`}
-            cta={<button type="button" data-checkout={jeet.id} className="sl-cta pq-btn-gold">Get SRO Jeet</button>} />
+            cta={<button type="button" data-checkout={jeet.id} className="ofr-cta pq-btn-gold">Get SRO Jeet</button>} />
           {IMAGE_BANNERS.map((b) => {
             const img = (
               <picture>
@@ -170,11 +170,11 @@ export default function Home() {
           <Slide tone="sky" art={<BoardLogo board={logoOf(boardBySlug('guvnl')!)} size={104} className="shadow-xl ring-4 ring-white/40 md:size-[180px]" />}
             chip="MGVCL JE · GUVNL Vidyut Sahayak" title="Tier 1 + Tier 2 Combo" price={combo.price} was={combo.was} per=" till exam"
             points={['20 full mocks', 'Old GETCO · MGVCL papers', 'ગુજરાતી + English']}
-            cta={<button type="button" data-checkout="bundle" data-bundle={combo.id} className="sl-cta sl-white">Buy Combo</button>} />
+            cta={<button type="button" data-checkout="bundle" data-bundle={combo.id} className="ofr-cta ofr-white">Buy Combo</button>} />
           <Slide tone="gold" art={<BoardLogo board={logoOf(boardBySlug('gsssb')!)} size={104} className="shadow-xl ring-4 ring-white/50 md:size-[180px]" />}
             chip="GSSSB CCE 2.0 · 2026 pattern" title="CCE Selection Pack" price={cce.price} was={cce.was} per="/year"
             points={['15 full mocks', `${cceStat?.papers ?? 111} PYQ papers`, '34 topic tests']}
-            cta={<button type="button" data-checkout="bundle" data-bundle={cce.id} className="sl-cta pq-btn-blue">Buy pack</button>} />
+            cta={<button type="button" data-checkout="bundle" data-bundle={cce.id} className="ofr-cta pq-btn-blue">Buy pack</button>} />
         </Banners>
 
         {/* 2 · Quick actions */}
@@ -224,7 +224,7 @@ export default function Home() {
               const bd = boardOfExam(b.exam) ?? boardBySlug(boardSlugFor({ slug: b.exam }) ?? '');
               return (
                 <li key={b.id} className="w-[74%] shrink-0 sm:w-[46%] md:w-auto">
-                  <article className="ts-card">
+                  <article className="srs-card">
                     <div className={`flex items-center gap-3 px-4 pb-3 pt-4 bg-gradient-to-br from-[#eef1ff] via-[#f6f7ff] to-[#fff4dc]`}>
                       {bd ? <BoardLogo board={logoOf(bd)} size={46} /> : <I3D name="stopwatch" size={46} />}
                       <div className="min-w-0 flex-1">
@@ -233,12 +233,12 @@ export default function Home() {
                       </div>
                       {b.best && <span className="self-start rounded-full bg-gradient-to-b from-[#ffe08a] to-[#f2a91e] px-2 py-0.5 text-[0.7rem] font-bold text-[#5a3800]">Bestseller</span>}
                     </div>
-                    <ul className="ts-perks">
+                    <ul className="srs-perks">
                       {b.perks.slice(0, 3).map((p) => <li key={p}><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>{p}</span></li>)}
                     </ul>
-                    <div className="ts-foot">
-                      <div className="ts-price"><b>₹{b.price}</b>{b.was && b.was > b.price ? <><s>₹{b.was}</s><em>Save ₹{b.was - b.price}</em></> : <span>· one-time payment</span>}</div>
-                      <button type="button" data-checkout="bundle" data-bundle={b.id} className="pq-btn-gold ts-buy">Buy now</button>
+                    <div className="srs-foot">
+                      <div className="srs-price"><b>₹{b.price}</b>{b.was && b.was > b.price ? <><s>₹{b.was}</s><em>Save ₹{b.was - b.price}</em></> : <span>· one-time payment</span>}</div>
+                      <button type="button" data-checkout="bundle" data-bundle={b.id} className="pq-btn-gold srs-buy">Buy now</button>
                     </div>
                   </article>
                 </li>
