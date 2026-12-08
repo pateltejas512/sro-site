@@ -7,7 +7,7 @@ import { shareWa } from './Account';
 import { IWhatsApp, IArrowRight, ICheck } from './Icons';
 
 type L = 'en' | 'gu' | 'hi';
-interface PQ { id: string; u: string; ex: string; tp: string; a: 'A' | 'B' | 'C' | 'D'; t: Partial<Record<L, { s: string; o: string[]; q: string }>> }
+interface PQ { id: string; u: string; ex: string; tp: string; a: 'A' | 'B' | 'C' | 'D'; f?: string; t: Partial<Record<L, { s: string; o: string[]; q: string }>> }
 const K = ['A', 'B', 'C', 'D'] as const;
 const LL: Record<L, string> = { gu: 'ગુજ', en: 'EN', hi: 'हिं' };
 
@@ -100,6 +100,7 @@ export default function DailyQuiz() {
         <div className="row between small muted"><span>Question {i + 1} of {qs.length} · {q.ex} · {q.tp}</span><span className="nums">⏱ {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</span></div>
       </div>
       <p className="dq-stem">{tx.s}</p>
+      {q.f && <figure className="q-fig"><img src={q.f} alt={`Figure for question ${i + 1} – ${q.tp}`} decoding="async" /></figure>}
       <div className="dq-opts">
         {tx.o.map((o, n) => {
           const k = K[n];
