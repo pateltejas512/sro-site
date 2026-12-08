@@ -26,6 +26,14 @@ function el(tag: string, cls: string, html?: string) {
 }
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
+/** Slim one-line version for the sticky bottom bar: it must never cover the page. */
+function bar(kind: string, until: string, href: string) {
+  const cta = kind === 'pyq' ? 'Open papers' : kind === 'mock' ? 'Start test' : kind === 'exam' || kind === 'bundle' ? 'My tests' : 'Open';
+  const p = el('div', 'owned-panel owned-bar');
+  p.innerHTML = `<span class="ob-ic" aria-hidden="true">${tick}</span><span class="ob-txt"><b>Purchased</b><small>Access till ${esc(fmt(until))}</small></span><a class="ob-cta" href="${esc(href)}">${esc(cta)}<span aria-hidden="true"> →</span></a>`;
+  return p;
+}
+
 function panel(kind: string, until: string, href: string, compact: boolean, label?: string) {
   const what = kind === 'pyq' ? `All ${label || 'previous'} papers are unlocked` : kind === 'mock' ? 'You own this test' : kind === 'exam' ? `All ${label || 'exam'} tests are unlocked` : kind === 'bundle' ? `${label || 'This batch'} is unlocked` : 'SRO Jeet is active';
   const cta = kind === 'pyq' ? 'Open papers' : kind === 'mock' ? 'Start test' : kind === 'exam' || kind === 'bundle' ? 'Open my tests' : 'Open mock tests';
@@ -95,7 +103,7 @@ export function applyOwned(a: Access | null) {
     if (had && box.dataset.ownUntil === until) return;
     had?.remove();
     const [k, , href] = target(kind, key);
-    box.prepend(panel(k, until, href, box.dataset.ownVariant === 'compact', box.dataset.ownLabel));
+    box.prepend(box.classList.contains('buybar') || box.dataset.ownVariant === 'bar' ? bar(k, until, href) : panel(k, until, href, box.dataset.ownVariant === 'compact', box.dataset.ownLabel));
     box.dataset.ownUntil = until;
     box.classList.add('is-owned');
   });

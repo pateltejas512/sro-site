@@ -58,6 +58,8 @@ export function packMeta(e: Exam) {
   return c ? meta({ title: c.title, description: c.desc, path: `/test-series/${e.slug}/`, image: packImage(e) }) : null;
 }
 
+/** 3D icon for a topic-wise test group ("Reasoning", "GK & Current Affairs", …). */
+const subjIcon = (k: string) => (/reason/i.test(k) ? 'brain' : /math|quant/i.test(k) ? 'abacus' : /gk|general|current/i.test(k) ? 'globe' : /english/i.test(k) ? 'bookopen' : /gujarati/i.test(k) ? 'write' : 'target');
 const yearOf = (p: Paper) => p.year || Number(String(p.slug).slice(0, 4)) || 0;
 
 export default function PackLanding({ e }: { e: Exam }) {
@@ -235,11 +237,41 @@ export default function PackLanding({ e }: { e: Exam }) {
               </li>
             ))}
           </ul>
-          <h3 style={{ marginTop: 22 }}>Topic-wise tests: CCE reasoning, maths, GK, English and Gujarati</h3>
-          {Object.entries(subjBy).map(([k, v]) => (
-            <p key={k} className="pk-chips"><b>{k}:</b> {v.map((m) => <Link key={m.slug} className="chip" href={mockUrl(m)}>Test {m.shortTitle.match(/\d+$/)?.[0]}</Link>)}</p>
-          ))}
-          {sect.length > 0 && <p className="pk-chips"><b>Sectional:</b> {sect.map((m) => <Link key={m.slug} className="chip" href={mockUrl(m)}>{m.shortTitle}</Link>)}</p>}
+          <div className="tw-head">
+            <h3>Topic-wise tests: CCE reasoning, maths, GK, English and Gujarati</h3>
+            <p>Real CCE questions, one subject at a time — timed, with rank and solutions.</p>
+          </div>
+          <div className="tw-grid">
+            {Object.entries(subjBy).map(([k, v]) => {
+              const qn = v.reduce((a, m) => a + mockSize(m), 0);
+              return (
+                <section key={k} className="tw-card" aria-label={`${k} topic-wise tests`}>
+                  <div className="tw-top">
+                    <span className="tw-ic"><I3D name={subjIcon(k)} size={30} /></span>
+                    <span className="tw-name"><b>{k}</b><small>{v.length} tests · {nf(qn)} questions</small></span>
+                    <span className="tw-state" data-own-swap={`exam:${e.slug}`}>
+                      <span className="own-off tw-lock"><ILock size={12} /> In pack</span>
+                      <span className="own-on tw-open"><ICheck size={12} /> Open</span>
+                    </span>
+                  </div>
+                  <ol className="tw-tests">
+                    {v.map((m, i) => (
+                      <li key={m.slug}><Link className="tw-t" href={mockUrl(m)} aria-label={`${k} test ${i + 1}`}><span>{m.shortTitle.match(/\d+$/)?.[0] ?? i + 1}</span></Link></li>
+                    ))}
+                  </ol>
+                </section>
+              );
+            })}
+            {sect.length > 0 && (
+              <section className="tw-card" aria-label="Sectional tests">
+                <div className="tw-top">
+                  <span className="tw-ic"><I3D name="stopwatch" size={30} /></span>
+                  <span className="tw-name"><b>Sectional tests</b><small>{sect.length} tests</small></span>
+                </div>
+                <div className="tw-list">{sect.map((m) => <Link key={m.slug} className="tw-pill" href={mockUrl(m)}>{m.shortTitle}</Link>)}</div>
+              </section>
+            )}
+          </div>
         </section>
 
         {/* pattern */}

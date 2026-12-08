@@ -12,7 +12,7 @@ function Logo({ size = 40 }: { size?: number }) {
   );
 }
 
-export default function PrintBrand({ title, path, meta, kind = 'Free PDF' }: { title: string; path: string; meta?: string; kind?: string }) {
+export default function PrintBrand({ title, path, meta, kind = 'Study online' }: { title: string; path: string; meta?: string; kind?: string }) {
   return (
     <>
       <div className="print-only pb-cover">
@@ -21,7 +21,7 @@ export default function PrintBrand({ title, path, meta, kind = 'Free PDF' }: { t
           <div className="pb-word"><b>{SITE.name}</b><span>Previous year papers · MCQs · Mock tests</span></div>
           <span className="pb-kind">{kind}</span>
         </div>
-        <h1 className="pb-title">{title}</h1>
+        <p className="pb-title" role="presentation">{title}</p>
         {meta && <div className="pb-meta">{meta}</div>}
         <div className="pb-strip">
           <div><b>Practise online</b><span>Instant answer check &amp; solution</span></div>

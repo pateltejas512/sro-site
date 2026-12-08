@@ -1,11 +1,13 @@
+import { CHAPTER_RULES, STEM_TOPICS, SUBJECT_MOVES } from './classify';
 // Subject → chapter tree for /mcq/ (the "Practice" section). Questions attach to a chapter through their
 // `subject` + `chapter` fields (aliases map old chapter names). Chapters with no questions yet still show,
 // marked "Coming soon", so students see the full syllabus map from day one.
 import { slugify } from './slug';
 import studio from '@/data/studio/export.json';
 
-export interface Chapter { name: string; i3d: string; aliases?: string[]; topics?: string[]; slug?: string; hidden?: boolean }
-export interface Subject { slug: string; name: string; short: string; i3d: string; tint: string; group: GroupId; blurb: string; chapters: Chapter[] }
+/** keys: lower-case regex sources tried against "chapter topic" of a question when no name matches (first chapter wins). */
+export interface Chapter { name: string; i3d: string; aliases?: string[]; topics?: string[]; slug?: string; hidden?: boolean; keys?: string[] }
+export interface Subject { slug: string; name: string; short: string; i3d: string; tint: string; group: GroupId; blurb: string; chapters: Chapter[]; /** chapter for questions no rule places (default: the first) */ fallback?: string }
 export type GroupId = 'engineering' | 'general' | 'language';
 
 export const GROUPS: { id: GroupId; name: string; blurb: string }[] = [
@@ -173,15 +175,16 @@ export const SUBJECTS: Subject[] = [
   {
     slug: 'english', name: 'English', short: 'English', i3d: 'bookopen', tint: 'tint-sky', group: 'language',
     blurb: 'Grammar, vocabulary and comprehension',
+    fallback: 'Grammar & Sentence Transformation',
     chapters: [
-      { name: 'Reading Comprehension', i3d: 'bookopen' },
-      { name: 'Error Spotting', i3d: 'search' },
-      { name: 'Fill in the Blanks & Cloze Test', i3d: 'write' },
-      { name: 'Synonyms & Antonyms', i3d: 'abc' },
-      { name: 'Idioms & One-word Substitution', i3d: 'speech2' },
-      { name: 'Voice & Narration', i3d: 'chat' },
-      { name: 'Sentence Rearrangement', i3d: 'repeat' },
-      { name: 'Grammar & Sentence Transformation', i3d: 'memo', topics: ['Tenses', 'Articles', 'Sentence Transformation', 'Sentence Improvement'] },
+      { name: 'Reading Comprehension', i3d: 'bookopen', keys: ['comprehension', 'passage', 'inference', 'central (theme|idea)', 'main idea', 'title of', 'theme', 'passage title', 'tone of', "author'?s", 'unseen', 'not.?true', 'summary'] },
+      { name: 'Error Spotting', i3d: 'search', keys: ['error', 'spot(ting)? the', 'subject.?verb', 'agreement', 'sentence improvement', 'correct (the )?sentence'] },
+      { name: 'Fill in the Blanks & Cloze Test', i3d: 'write', keys: ['fill in', 'blank', 'cloze'] },
+      { name: 'Synonyms & Antonyms', i3d: 'abc', keys: ['synonym', 'antonym', 'homonym', 'homophone', 'spelling', 'vocabulary', 'word meaning', 'similar meaning', 'opposite', 'polysemy'] },
+      { name: 'Idioms & One-word Substitution', i3d: 'speech2', keys: ['idiom', 'phrase', 'proverb', 'one.?word'] },
+      { name: 'Voice & Narration', i3d: 'chat', keys: ['voice', 'passive', 'active', 'speech', 'narration'] },
+      { name: 'Sentence Rearrangement', i3d: 'repeat', keys: ['rearrang', 'jumbled', 'segment', 'ordering', 'para.?jumble', 'pqrs', 'sequence'] },
+      { name: 'Grammar & Sentence Transformation', i3d: 'memo', topics: ['Tenses', 'Articles', 'Sentence Transformation', 'Sentence Improvement'], keys: ['tense', 'article', 'preposition', 'conjunction', 'determiner', 'modal', 'clause', 'complex', 'compound', 'simple sentence', 'transformation', 'degree', 'noun', 'pronoun', 'verb', 'adverb', 'adjective', 'grammar', 'translation', 'gujarati', 'ગુજરાતી', 'hindi', 'question tag', 'conditional', 'a vs an'] },
     ],
   },
   {
@@ -235,14 +238,62 @@ export const getSubject = (slug: string) => SUBJECTS.find((s) => s.slug === slug
 export const chapterSlug = (c: Chapter) => c.slug ?? slugify(c.name);
 
 /** Which taxonomy chapter a question belongs to: exact chapter name first, then by topic, then by an old chapter alias. */
+const GENERIC_TOPIC = /^(general|mixed|misc(ellaneous)?|others?|all|-)?$/i;
+const RX = new Map<string, RegExp>();
+const rx = (src: string) => { let r = RX.get(src); if (!r) { r = new RegExp(src, 'i'); RX.set(src, r); } return r; };
+
+/** Chapter rules for a subject in priority order: lib/classify CHAPTER_RULES, else each chapter's own `keys`. */
+const RULES = new Map<string, [Chapter, RegExp][]>();
+function rulesOf(s: Subject): [Chapter, RegExp][] {
+  let r = RULES.get(s.slug);
+  if (r) return r;
+  const listed = CHAPTER_RULES[s.slug];
+  r = listed
+    ? listed.flatMap(([name, src]) => { const c = s.chapters.find((x) => x.name === name); return c ? [[c, rx(src)] as [Chapter, RegExp]] : []; })
+    : s.chapters.flatMap((c) => (c.keys ?? []).map((k) => [c, rx(k)] as [Chapter, RegExp]));
+  RULES.set(s.slug, r);
+  return r;
+}
+const byRule = (s: Subject, text: string) => (text ? rulesOf(s).find(([, re]) => re.test(text))?.[0] : undefined);
+
+/** Subject a question really belongs to (e.g. Data Interpretation filed under Reasoning → Quantitative Aptitude). */
+export function moveSubject(subjectSlug: string, topic: string): string | undefined {
+  return SUBJECT_MOVES[subjectSlug]?.find(([src]) => rx(src).test(topic))?.[1];
+}
+
+/** Topic to file a question under: its own topic, unless that is just the subject name or a catch-all —
+    then its subtopic, else a topic read from the question text, else unchanged. */
+export function refineTopic(subjectSlug: string, q: { subject: string; topic: string; subtopic?: string; stem?: string }): string {
+  const t = (q.topic || '').trim();
+  const s = getSubject(subjectSlug);
+  const low = t.toLowerCase();
+  const generic = GENERIC_TOPIC.test(t) || low === (q.subject || '').toLowerCase() || (!!s && (low === s.name.toLowerCase() || low === s.short.toLowerCase()));
+  if (!generic) return t;
+  if (q.subtopic && !GENERIC_TOPIC.test(q.subtopic) && q.subtopic.toLowerCase() !== low) return q.subtopic;
+  const stem = q.stem ?? '';
+  const hit = STEM_TOPICS[subjectSlug]?.find(([src]) => rx(src).test(stem));
+  if (hit) return hit[1];
+  const c = s && !STEM_TOPICS[subjectSlug] ? byRule(s, stem) : undefined;
+  return c ? c.name : t || 'General';
+}
+
+/** Chapter of a question. Studio tends to file everything under the subject's first chapter, so a label naming the
+    first chapter (or nothing we know) is not trusted: the topic decides. A label naming any other chapter is kept. */
 export function chapterOf(subjectSlug: string, chapterName: string, topic: string): Chapter | undefined {
   const s = getSubject(subjectSlug);
   if (!s) return undefined;
   const n = chapterName.toLowerCase();
   const t = topic.toLowerCase();
+  const first = s.chapters[0];
+  const label = s.chapters.find((c) => c.name.toLowerCase() === n) ?? s.chapters.find((c) => c.aliases?.some((a) => a.toLowerCase() === n));
   return (
-    s.chapters.find((c) => c.name.toLowerCase() === n) ??
     s.chapters.find((c) => c.topics?.some((x) => x.toLowerCase() === t)) ??
-    s.chapters.find((c) => c.aliases?.some((a) => a.toLowerCase() === n))
+    s.chapters.find((c) => c.name.toLowerCase() === t) ??
+    (label && label !== first ? label : undefined) ??
+    byRule(s, t) ??
+    (label ? undefined : byRule(s, n)) ??
+    (s.fallback ? s.chapters.find((c) => c.name === s.fallback) : undefined) ??
+    label ??
+    first
   );
 }

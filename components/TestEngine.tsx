@@ -13,6 +13,7 @@ export interface TQ { id: string; qNo: number; section: string; chapter: string;
 export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */ }
 
 import ScoreBooster from './ScoreBooster';
+import { useRankAndBoard, ShareBar, Leaderboard, TrendBars, ChapterBars, SplitBar } from './ResultParts';
 import { boost, rowsOf, total as boostTotal } from '@/lib/booster';
 
 const KEYS: K[] = ['A', 'B', 'C', 'D'];
@@ -27,61 +28,8 @@ const mmss = (s: number) => `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
 const hm = (s: number) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h} h ${m} min` : m ? `${m} min` : `${Math.round(s)} s`; };
 const neg = (n: number) => (Math.abs(n - 1 / 3) < 1e-6 ? '1/3' : String(n));
 
-/** Shift rank: server-scored on the first attempt (answers re-checked server-side), shown after sign-in. */
-function RankBox({ paperKey, answers, seconds }: { paperKey: string; answers: Record<string, string>; seconds: number }) {
-  const [user, setUser] = useState<api.User | null | undefined>(undefined);
-  const [rank, setRank] = useState<{ rank: number; total: number; percentile: number | null } | null>(null);
-  const [err, setErr] = useState('');
-  const sent = useRef(false);
-  useEffect(() => {
-    api.me().then(setUser);
-    const on = (e: Event) => setUser((e as CustomEvent<api.User | null>).detail);
-    window.addEventListener('sro:user', on);
-    return () => window.removeEventListener('sro:user', on);
-  }, []);
-  useEffect(() => {
-    if (!user || api.DEMO || sent.current) return;
-    sent.current = true;
-    api.submitAttempt({ paperKey, answers, seconds }).then(setRank).catch((e) => setErr((e as Error).message));
-  }, [user, paperKey, answers, seconds]);
-  if (rank) return (<><div style={{ fontSize: '1.5rem', fontWeight: 850 }} className="nums">#{rank.rank}<small className="muted"> / {rank.total}</small></div>{rank.percentile !== null && <span className="chip good">{rank.percentile}%ile</span>}</>);
-  if (user) return <div className="small muted" style={{ maxWidth: 180, margin: '6px auto 0' }}>{err || (api.DEMO ? 'Live shift rank opens when the SRO API is connected.' : 'Calculating your rank…')}</div>;
-  return (<><div className="blur" aria-hidden="true" style={{ fontSize: '1.4rem', fontWeight: 850 }}>— / —</div><button type="button" className="btn btn-primary btn-sm" data-login="Sign in to see your rank in this shift." style={{ marginTop: 6 }}>Sign in to unlock</button></>);
-}
-
 function Cover({ c, size = 64, tag = 'PYQ' }: { c: TPaper['cover']; size?: number; tag?: string }) {
   return (<div className={`cover ${c.cls}`} style={{ width: size, fontSize: size / 6.2 }} aria-hidden="true"><span className="t1">{c.t1}</span><span className="t2">{c.t2}</span><span className="t3">{c.t3}</span><span className="tag">{tag}</span></div>);
-}
-
-function Donut({ parts, size = 150, label, sub }: { parts: { v: number; c: string }[]; size?: number; label: string; sub: string }) {
-  const r = 40, C = 2 * Math.PI * r, total = parts.reduce((s, p) => s + p.v, 0) || 1;
-  let acc = 0;
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={`${label} ${sub}`}>
-      <circle cx="50" cy="50" r={r} fill="none" stroke="var(--surface-3)" strokeWidth="12" />
-      {parts.map((p, i) => { const len = (p.v / total) * C; const el = <circle key={i} cx="50" cy="50" r={r} fill="none" stroke={p.c} strokeWidth="12" strokeDasharray={`${Math.max(0, len - 0.8)} ${C}`} strokeDashoffset={-acc} transform="rotate(-90 50 50)" />; acc += len; return el; })}
-      <text x="50" y="50" textAnchor="middle" fontSize="15" fontWeight="800" fill="var(--ink)">{label}</text>
-      <text x="50" y="62" textAnchor="middle" fontSize="7.5" fontWeight="600" fill="var(--muted)">{sub}</text>
-    </svg>
-  );
-}
-
-function Trend({ pts }: { pts: { x: string; y: number | null }[] }) {
-  const W = 320, H = 150, L = 30, B = 22, T = 14;
-  const xs = (i: number) => L + 12 + (i * (W - L - 40)) / Math.max(1, pts.length - 1);
-  const ys = (v: number) => T + (1 - v / 100) * (H - T - B);
-  const valid = pts.map((p, i) => ({ ...p, i })).filter((p) => p.y !== null) as { x: string; y: number; i: number }[];
-  const d = valid.map((p, k) => `${k ? 'L' : 'M'}${xs(p.i)},${ys(p.y)}`).join(' ');
-  const area = valid.length ? `${d} L${xs(valid.at(-1)!.i)},${ys(0)} L${xs(valid[0].i)},${ys(0)} Z` : '';
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Accuracy across the paper">
-      {[0, 50, 100].map((g) => (<g key={g}><line x1={L} x2={W - 6} y1={ys(g)} y2={ys(g)} stroke="var(--line)" /><text x={L - 6} y={ys(g) + 3} textAnchor="end" fontSize="9" fill="var(--muted)">{g}%</text></g>))}
-      {area && <path d={area} fill="rgba(22,179,100,0.12)" />}
-      {d && <path d={d} fill="none" stroke="var(--good-2)" strokeWidth="2.5" strokeLinejoin="round" />}
-      {valid.map((p) => (<g key={p.i}><circle cx={xs(p.i)} cy={ys(p.y)} r="3.5" fill="var(--surface)" stroke="var(--good-2)" strokeWidth="2" /><text x={xs(p.i)} y={ys(p.y) - 7} textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--ink)">{Math.round(p.y)}%</text></g>))}
-      {pts.map((p, i) => (<text key={i} x={xs(i)} y={H - 6} textAnchor="middle" fontSize="8.5" fill="var(--muted)">{p.x}</text>))}
-    </svg>
-  );
 }
 
 export default function TestEngine({ paper }: { paper: TPaper }) {
@@ -169,16 +117,21 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
       ch.set(x.chapter, c);
     });
     const skipped = qs.length - right - wrong, lost = wrong * paper.negative, score = right - lost, used = paper.seconds - s.left;
-    const blocks = Math.min(6, Math.max(2, Math.ceil(qs.length / 5)));
+    const blocks = Math.min(qs.length >= 60 ? 6 : 5, Math.max(2, Math.ceil(qs.length / 5)));
     const per = Math.ceil(qs.length / blocks);
     const trend = Array.from({ length: blocks }, (_, b) => {
       const part = qs.slice(b * per, (b + 1) * per);
       const att = part.filter((x) => s.ans[x.id]); const ok = att.filter((x) => s.ans[x.id] === x.answer).length;
-      return { x: `Q${b * per + 1}-${Math.min(qs.length, (b + 1) * per)}`, y: att.length ? (ok / att.length) * 100 : null };
+      const secs = att.reduce((t2, x) => t2 + (s.spent[x.id] ?? 0), 0);
+      return { x: `Q${b * per + 1}-${Math.min(qs.length, (b + 1) * per)}`, y: att.length ? (ok / att.length) * 100 : null, att: att.length, ok, secs, n: part.length };
     });
     const chapters = [...ch.entries()].map(([name, v]) => ({ name, ...v, acc: v.r + v.w ? (v.r / (v.r + v.w)) * 100 : null })).sort((a, b) => b.n - a.n);
     return { right, wrong, skipped, lost, score, used, acc: right + wrong ? (right / (right + wrong)) * 100 : 0, chapters, trend };
   }, [qs, s.ans, s.left, s.spent, paper]);
+
+  const RB = useRankAndBoard(paper.key, s.ans, R.used, s.stage === 'result' && !paper.noRank && R.right + R.wrong > 0);
+  const resTop = useRef<HTMLDivElement>(null);
+  const openTab = (k: 'overview' | 'chapters' | 'time' | 'solutions') => { setTab(k); requestAnimationFrame(() => resTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
 
   useEffect(() => {
     if (s.stage !== 'result' || logged.current || R.right + R.wrong === 0) return;
@@ -249,7 +202,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
   if (s.stage === 'result') {
     const pctScore = Math.max(0, (R.score / qs.length) * 100);
     const verdict = pctScore >= 70 ? ['Excellent!', 'good'] : pctScore >= 45 ? ['Good attempt', 'brand'] : ['Keep going', 'warn'];
-    const shareText = `I scored ${R.score.toFixed(2)}/${qs.length} (${Math.round(R.acc)}% accuracy) in ${paper.title} on ${SITE.name}. Try it free: ${SITE.url}${paper.paperUrl}`;
+    const shareText = `I scored ${R.score.toFixed(2)}/${qs.length} (${Math.round(R.acc)}% accuracy) in ${paper.title} on ${SITE.name}. Can you beat me? Try it free:`;
     const strong = R.chapters.filter((c) => c.acc !== null && c.acc >= 70 && c.r + c.w >= 1).slice(0, 3);
     const weak = R.chapters.filter((c) => c.acc !== null && c.acc < 50).slice(0, 3);
     const ideal = paper.seconds / qs.length;
@@ -266,123 +219,108 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const maxT = Math.max(1, ...slow.map((x) => s.spent[x.id] ?? 0));
     const boosts = boost(rowsOf(qs, s.ans), 1, paper.negative);
 
-    const scorecard = () => {
-      const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d')!;
-      const grd = g.createLinearGradient(0, 0, 1080, 1350); grd.addColorStop(0, '#14161f'); grd.addColorStop(1, '#3a2350'); g.fillStyle = grd; g.fillRect(0, 0, 1080, 1350);
-      g.fillStyle = '#f5b82e'; g.font = '800 44px system-ui'; g.fillText(SITE.name, 80, 130);
-      g.fillStyle = '#fff'; g.font = '800 64px system-ui'; const words = paper.title.split(' '); let line = '', y = 260;
-      words.forEach((w) => { if (g.measureText(line + w).width > 920) { g.fillText(line, 80, y); line = ''; y += 76; } line += w + ' '; }); g.fillText(line, 80, y);
-      g.font = '900 200px system-ui'; g.fillText(R.score.toFixed(1), 80, y + 280); g.font = '700 60px system-ui'; g.fillStyle = '#c9c2b6'; g.fillText(`out of ${qs.length}`, 80, y + 360);
-      g.fillStyle = '#fff'; g.font = '700 48px system-ui'; g.fillText(`✓ ${R.right} correct   ✗ ${R.wrong} wrong   ${Math.round(R.acc)}% accuracy`, 80, y + 480);
-      g.fillStyle = '#f5b82e'; g.font = '800 46px system-ui'; g.fillText('Can you beat my score?', 80, 1180); g.fillStyle = '#fff'; g.font = '600 38px system-ui'; g.fillText(`${SITE.host}  ·  t.me/nataregistration`, 80, 1250);
-      c.toBlob((b) => { if (!b) return; const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'sro-scorecard.png'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); });
-    };
+    const maxMarks = qs.length;
+    const scorePct = Math.max(0, Math.min(100, (R.score / Math.max(1, maxMarks)) * 100));
+    const ringC = pctScore >= 60 ? '#16a34a' : pctScore >= 35 ? '#f2a91e' : '#2f3bdb';
+    const fullUrl = `${SITE.url}${paper.paperUrl}`;
+    const qStat = RB.board?.q ?? {};
+    const rk = RB.board?.me ? { rank: RB.board.me.rank, total: Math.max(RB.board.total, RB.board.me.rank), percentile: RB.board.me.percentile } : RB.rank;
 
     return (
-      <div className="wrap" style={{ maxWidth: 1060 }}>
-        <div className="card pad section row" style={{ gap: 14, marginTop: 16 }}>
-          <Cover c={paper.cover} size={72} tag={paper.tag} />
-          <div className="grow" style={{ minWidth: 0 }}><span className="chip brand">Test result</span><h1 style={{ fontSize: 'clamp(1.15rem,1rem+0.8vw,1.5rem)', margin: '6px 0 2px' }}>{paper.title}</h1><span className="muted small">{qs.length} questions · time used {fmt(R.used)}</span></div>
-        </div>
-
-        <div className="card res-hero" style={{ marginTop: 14 }}>
-          <div className="res-score">
-            <span className="muted small">Your score</span><br /><b className="nums">{R.score.toFixed(2)}</b><small> / {qs.length}</small><br />
-            <span className={`chip ${verdict[1]}`} style={{ marginTop: 8 }}>{verdict[0]}</span>
+      <div className="wrap rs-wrap">
+        <section className="rs-hero">
+          <div className="rs-top">
+            <Cover c={paper.cover} size={64} tag={paper.tag} />
+            <div className="rs-title"><span className="rs-kick">Test result</span><h1>{paper.title}</h1><p>{qs.length} questions · time used {fmt(R.used)}</p></div>
           </div>
-          <div className="ring-wrap"><div className="ring" style={{ ['--p' as string]: Math.round(R.acc), ['--c' as string]: R.acc >= 60 ? 'var(--good-2)' : R.acc >= 40 ? 'var(--gold)' : 'var(--bad-2)' } as React.CSSProperties}><div><span><b className="nums">{Math.round(R.acc)}%</b><br /><span className="muted tiny">accuracy</span></span></div></div></div>
-          <div style={{ textAlign: 'center' }}>
-            {I('trophy', 64)}
-            <div className="muted small" style={{ fontWeight: 700 }}>Shift rank</div>
-            {paper.noRank ? <div className="small muted" style={{ maxWidth: 200, margin: '6px auto 0' }}>{paper.noRank}</div> : <RankBox paperKey={paper.key} answers={s.ans} seconds={R.used} />}
+          <div className="rs-score">
+            <div className="rs-ring" style={{ ['--p' as string]: scorePct, ['--c' as string]: ringC } as React.CSSProperties} role="img" aria-label={`Score ${R.score.toFixed(2)} out of ${maxMarks}`}>
+              <div><b className="nums">{R.score.toFixed(R.score % 1 ? 2 : 0)}</b><small>/ {maxMarks}</small></div>
+            </div>
+            <div className="rs-sum">
+              <span className={`rs-verdict v-${verdict[1]}`}>{verdict[0]}</span>
+              <div className="rs-kpis">
+                <div><span>Accuracy</span><b className="nums">{Math.round(R.acc)}%</b></div>
+                <div><span>All-India rank</span>{paper.noRank ? <b className="rs-na">—</b> : rk ? <b className="nums">#{rk.rank}<small>/{rk.total}</small></b> : RB.user === null ? <button type="button" className="rs-link" data-login="Sign in to see your All-India rank for this paper.">Sign in</button> : <b className="rs-na">…</b>}</div>
+                <div><span>Percentile</span><b className="nums">{rk && rk.percentile !== null ? rk.percentile : '—'}</b></div>
+              </div>
+            </div>
           </div>
-        </div>
+          <div className="rs-tiles">
+            <div className="t-ok"><b className="nums">{R.right}</b><span>Correct</span></div>
+            <div className="t-bad"><b className="nums">{R.wrong}</b><span>Wrong{R.lost ? ` · −${R.lost.toFixed(2)}` : ''}</span></div>
+            <div><b className="nums">{R.skipped}</b><span>Skipped</span></div>
+            <div><b className="nums">{Math.round(avg)}s</b><span>per question</span></div>
+          </div>
+        </section>
 
-        <div className="stat-tiles" style={{ marginTop: 12 }}>
-          <div className="card stat"><span className="lbl">{I('check', 20)} Correct</span><b className="nums">{R.right}</b><span className="pct" style={{ color: 'var(--good)' }}>{Math.round((R.right / qs.length) * 100)}%</span></div>
-          <div className="card stat"><span className="lbl">{I('target', 20)} Incorrect</span><b className="nums">{R.wrong}</b><span className="pct" style={{ color: 'var(--bad)' }}>−{R.lost.toFixed(2)} marks</span></div>
-          <div className="card stat"><span className="lbl">{I('hourglass', 20)} Unattempted</span><b className="nums">{R.skipped}</b><span className="pct muted">{Math.round((R.skipped / qs.length) * 100)}%</span></div>
-          <div className="card stat"><span className="lbl">{I('stopwatch', 20)} Time / question</span><b className="nums">{Math.round(avg)}s</b><span className="pct muted">ideal {Math.round(ideal)}s</span></div>
-        </div>
+        <ShareBar text={shareText} url={fullUrl} card={{ title: paper.title, score: R.score, total: qs.length, right: R.right, wrong: R.wrong, acc: R.acc, rank: rk }} onRetry={restart} />
 
-        <div className="row" style={{ marginTop: 14 }}>
-          <a className="btn btn-primary" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} rel="noopener nofollow">Share on WhatsApp</a>
-          <a className="btn btn-soft" href={`https://t.me/share/url?url=${encodeURIComponent(SITE.url + paper.paperUrl)}&text=${encodeURIComponent(shareText)}`} rel="noopener nofollow">Telegram</a>
-          <button className="btn btn-ghost" onClick={scorecard}>Download scorecard</button>
-          <button className="btn btn-ghost" onClick={restart}>Re-attempt</button>
-        </div>
+        <button type="button" className="rs-solcta" onClick={() => openTab('solutions')}>
+          <span className="rs-solic" aria-hidden="true">{I('bookopen', 30)}</span>
+          <span className="rs-soltx"><b>Solutions are ready</b><small>All {qs.length} questions with the right answer and explanation{R.wrong ? ` · start with your ${R.wrong} wrong` : ''}</small></span>
+          <span className="rs-solgo" aria-hidden="true">View →</span>
+        </button>
 
-        <nav className="tabs" style={{ top: 0, position: 'relative' }}>
-          {(['overview', 'chapters', 'time', 'solutions'] as const).map((k) => (<a key={k} href={`#${k}`} aria-current={tab === k ? 'true' : undefined} onClick={(e) => { e.preventDefault(); setTab(k); }}>{k === 'overview' ? 'Overview' : k === 'chapters' ? 'Chapter analysis' : k === 'time' ? 'Time analysis' : `Solutions (${qs.length})`}</a>))}
+        <div ref={resTop} className="rs-anchor" />
+        <nav className="rs-tabs" aria-label="Result sections">
+          {(['overview', 'chapters', 'time', 'solutions'] as const).map((k) => (
+            <button key={k} type="button" aria-pressed={tab === k} onClick={() => openTab(k)}>{k === 'overview' ? 'Overview' : k === 'chapters' ? 'Chapters' : k === 'time' ? 'Time' : <>Solutions<small>{qs.length}</small></>}</button>
+          ))}
         </nav>
 
         {tab === 'overview' && (
-          <div className="stack">
-            <ScoreBooster items={boosts} total={boostTotal(boosts)} links={paper.topicLinks} sub={`From this paper: practise these topics and your next ${paper.examShort} paper can go up by about ${boostTotal(boosts)} marks.`} />
-            <div className="grid g2">
-              <div className="card pad">
-                <h3>Chapter-wise score</h3>
-                <div className="row" style={{ gap: 16, flexWrap: 'nowrap' }}>
-                  <Donut size={140} label={`${Math.round(pctScore)}%`} sub="overall" parts={R.chapters.map((c, i) => ({ v: Math.max(0.0001, c.r), c: COLORS[i % COLORS.length] }))} />
-                  <div className="chart-legend grow">{R.chapters.slice(0, 6).map((c, i) => (<div key={c.name}><i style={{ background: COLORS[i % COLORS.length] }} /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span><b className="nums">{c.r}/{c.n}</b><span className="muted nums">{c.acc === null ? '—' : `${Math.round(c.acc)}%`}</span></div>))}</div>
-                </div>
-              </div>
-              <div className="card pad"><h3>Accuracy across the paper</h3><Trend pts={R.trend} /></div>
-              <div className="card pad">
-                <h3>Time management</h3>
-                <div className="row" style={{ gap: 16, flexWrap: 'nowrap' }}>
-                  <Donut size={130} label={`${Math.round(R.used / 60)}m`} sub="time used" parts={[{ v: R.used, c: '#c9480f' }, { v: Math.max(0, paper.seconds - R.used), c: 'var(--surface-3)' }]} />
-                  <div className="chart-legend grow"><div><i style={{ background: '#c9480f' }} /><span>Time taken</span><b>{mmss(R.used)}</b><span /></div><div><i style={{ background: '#12a150' }} /><span>Time allowed</span><b>{mmss(paper.seconds)}</b><span /></div><div><i style={{ background: '#f97316' }} /><span>Time saved</span><b>{mmss(Math.max(0, paper.seconds - R.used))}</b><span /></div></div>
-                </div>
-              </div>
-              <div className="card pad">
-                <h3>Attempt breakdown</h3>
-                <div className="row" style={{ gap: 16, flexWrap: 'nowrap' }}>
-                  <Donut size={130} label={`${qs.length}`} sub="questions" parts={[{ v: R.right, c: '#12a150' }, { v: R.wrong, c: '#ef5656' }, { v: R.skipped, c: '#94a3b8' }]} />
-                  <div className="chart-legend grow"><div><i style={{ background: '#12a150' }} /><span>Correct</span><b>{R.right}</b><span /></div><div><i style={{ background: '#ef5656' }} /><span>Incorrect</span><b>{R.wrong}</b><span /></div><div><i style={{ background: '#94a3b8' }} /><span>Unattempted</span><b>{R.skipped}</b><span /></div></div>
-                </div>
-              </div>
+          <div className="rs-stack">
+            <Leaderboard board={RB.board} rank={RB.rank} user={RB.user} myScore={R.score} max={maxMarks} noRank={paper.noRank} err={RB.err} />
+            <ScoreBooster items={boosts} total={boostTotal(boosts)} links={paper.topicLinks} sub={`Practise these topics and your next ${paper.examShort} paper can go up by about ${boostTotal(boosts)} marks.`} />
+            <section className="rs-card"><h3 className="rs-h">Accuracy across the paper</h3><p className="rs-sub">Tap a block to see how you did in it.</p><TrendBars pts={R.trend} /></section>
+            <section className="rs-card"><h3 className="rs-h">Chapter-wise performance</h3><p className="rs-sub">Weakest first — fix these to gain the most marks.</p><ChapterBars rows={R.chapters} /></section>
+            <div className="rs-two">
+              <section className="rs-card"><h3 className="rs-h">Attempt breakdown</h3><SplitBar parts={[{ label: 'Correct', v: R.right, cls: 'k-ok', text: String(R.right) }, { label: 'Wrong', v: R.wrong, cls: 'k-bad', text: String(R.wrong) }, { label: 'Skipped', v: R.skipped, cls: 'k-skip', text: String(R.skipped) }]} /></section>
+              <section className="rs-card"><h3 className="rs-h">Time management</h3><SplitBar parts={[{ label: 'Time used', v: R.used, cls: 'k-used', text: mmss(R.used) }, { label: 'Time left', v: Math.max(0, paper.seconds - R.used), cls: 'k-left', text: mmss(Math.max(0, paper.seconds - R.used)) }]} /><p className="rs-sub" style={{ marginTop: 10 }}>{Math.round(avg)}s per attempted question · ideal {Math.round(ideal)}s</p></section>
             </div>
-            <div className="grid g2">
-              <div className="card pad strength"><h3 className="row" style={{ gap: 8 }}>{I('muscle', 26)} Your strengths</h3>{strong.length ? strong.map((c) => (<div key={c.name} className="row between small" style={{ padding: '4px 0' }}><span>✓ {c.name}</span><b>{Math.round(c.acc!)}%</b></div>)) : <p className="small muted" style={{ margin: 0 }}>Attempt more questions to see strengths.</p>}</div>
-              <div className="card pad weak"><h3 className="row" style={{ gap: 8 }}>{I('trend', 26)} Needs improvement</h3>{weak.length ? weak.map((c) => (<div key={c.name} className="row between small" style={{ padding: '4px 0' }}><span>↗ {c.name}</span><b>{Math.round(c.acc!)}%</b></div>)) : <p className="small muted" style={{ margin: 0 }}>No weak chapter in this attempt — great!</p>}</div>
+            <div className="rs-two">
+              <section className="rs-card rs-sw k-ok"><h3 className="rs-h">{I('muscle', 24)} Strengths</h3>{strong.length ? strong.map((c) => (<div key={c.name} className="rs-swr"><span>{c.name}</span><b>{Math.round(c.acc!)}%</b></div>)) : <p className="rs-muted">Attempt more questions to see your strengths.</p>}</section>
+              <section className="rs-card rs-sw k-bad"><h3 className="rs-h">{I('trend', 24)} Needs work</h3>{weak.length ? weak.map((c) => (<div key={c.name} className="rs-swr"><span>{c.name}</span><b>{Math.round(c.acc!)}%</b></div>)) : <p className="rs-muted">No weak chapter in this attempt — great!</p>}</section>
             </div>
-            <div className="card pad-lg" style={{ background: 'var(--brand-50)', borderColor: 'transparent' }}>
-              <h3 className="row" style={{ gap: 8 }}>{I('bulb', 28)} Personalised insights</h3>
-              {insights.map((x) => (<div key={x} className="insight"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg><span>{x}</span></div>))}
-            </div>
-            <div className="card pad">
-              <h3 className="row" style={{ gap: 8 }}>{I('medal', 26)} Shift leaderboard</h3>
-              <p className="small muted" style={{ margin: '0 0 10px' }}>Live ranks for this shift appear here once you sign in and other students submit. Your attempt is already saved on this device.</p>
-              {[1, 2, 3].map((n) => (<div key={n} className="lb-row blur" aria-hidden="true"><b>#{n}</b><span className="avatar" style={{ background: COLORS[n] }}>S</span><span>Student</span><b>—</b></div>))}
-              <button type="button" className="btn btn-primary btn-sm" data-login="Sign in to see the leaderboard for this paper." style={{ marginTop: 10 }}>Sign in to see the leaderboard</button>
-            </div>
+            <section className="rs-card rs-ins"><h3 className="rs-h">{I('bulb', 26)} Personalised insights</h3>{insights.map((x) => (<div key={x} className="rs-in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg><span>{x}</span></div>))}</section>
           </div>
         )}
 
         {tab === 'chapters' && (
-          <div className="card pad tbl-wrap">
-            <table className="tbl">
-              <thead><tr><th>Chapter</th><th className="num">Qs</th><th className="num">✓</th><th className="num">✗</th><th>Accuracy</th><th className="num">Time</th></tr></thead>
-              <tbody>{R.chapters.map((c, i) => (<tr key={c.name}><td><span className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><i style={{ width: 10, height: 10, borderRadius: 3, background: COLORS[i % COLORS.length], flex: 'none' }} />{c.name}</span></td><td className="num">{c.n}</td><td className="num" style={{ color: 'var(--good)' }}>{c.r}</td><td className="num" style={{ color: 'var(--bad)' }}>{c.w}</td><td style={{ minWidth: 140 }}>{c.acc === null ? <span className="muted">Not attempted</span> : <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><div className="bar grow"><i style={{ width: `${c.acc}%`, background: c.acc >= 70 ? 'var(--good-2)' : c.acc >= 40 ? 'var(--gold)' : 'var(--bad-2)' }} /></div><b className="small nums">{Math.round(c.acc)}%</b></div>}</td><td className="num">{mmss(c.t)}</td></tr>))}</tbody>
-            </table>
+          <div className="rs-stack">
+            <section className="rs-card"><h3 className="rs-h">Chapter-wise performance</h3><ChapterBars rows={R.chapters} /></section>
+            <section className="rs-card rs-tbl">
+              <div className="tbl-wrap"><table className="tbl">
+                <thead><tr><th>Chapter</th><th className="num">Qs</th><th className="num">✓</th><th className="num">✗</th><th className="num">Acc.</th><th className="num">Time</th></tr></thead>
+                <tbody>{R.chapters.map((c) => (<tr key={c.name}><td>{c.name}</td><td className="num">{c.n}</td><td className="num" style={{ color: 'var(--good)' }}>{c.r}</td><td className="num" style={{ color: 'var(--bad)' }}>{c.w}</td><td className="num">{c.acc === null ? '—' : `${Math.round(c.acc)}%`}</td><td className="num">{mmss(c.t)}</td></tr>))}</tbody>
+              </table></div>
+            </section>
           </div>
         )}
 
         {tab === 'time' && (
-          <div className="grid g2">
-            <div className="card pad"><h3>Slowest questions</h3>{slow.map((x) => (<div key={x.id} style={{ padding: '6px 0' }}><div className="row between small"><span>Q{x.qNo} · {x.topic}</span><b className="nums">{s.spent[x.id] ?? 0}s</b></div><div className="bar"><i style={{ width: `${((s.spent[x.id] ?? 0) / maxT) * 100}%`, background: s.ans[x.id] === x.answer ? 'var(--good-2)' : s.ans[x.id] ? 'var(--bad-2)' : '#94a3b8' }} /></div></div>))}</div>
-            <div className="card pad"><h3>How to use this</h3><div className="insight">{I('stopwatch', 24)}<span>Questions above {Math.round(ideal * 1.5)} s are time sinks. In the real exam, mark them for review and come back.</span></div><div className="insight">{I('target', 24)}<span>A slow <b>wrong</b> answer costs twice: time and negative marks.</span></div></div>
+          <div className="rs-stack">
+            <section className="rs-card">
+              <h3 className="rs-h">Slowest questions</h3>
+              <ol className="rs-slow">{slow.map((x) => { const a = s.ans[x.id]; return (
+                <li key={x.id}>
+                  <div className="rs-sl-t"><span className="rs-sl-q">Q{x.qNo}</span><span className="rs-sl-n">{x.topic || x.chapter}</span><b className="nums">{s.spent[x.id] ?? 0}s</b></div>
+                  <i><em className={a === x.answer ? 'k-ok' : a ? 'k-bad' : 'k-skip'} style={{ width: `${((s.spent[x.id] ?? 0) / maxT) * 100}%` }} /></i>
+                </li>); })}</ol>
+              <div className="rs-legend"><span><i className="k-ok" /> Correct</span><span><i className="k-bad" /> Wrong</span><span><i /> Skipped</span></div>
+            </section>
+            <section className="rs-card rs-ins"><h3 className="rs-h">{I('stopwatch', 24)} How to use this</h3><div className="rs-in"><span>Questions above {Math.round(ideal * 1.5)}s are time sinks. In the real exam, mark them for review and come back.</span></div><div className="rs-in"><span>A slow <b>wrong</b> answer costs twice: time and negative marks.</span></div></section>
           </div>
         )}
 
         {tab === 'solutions' && (
           <div>
-            <div className="filters" style={{ marginBottom: 12 }}>{([['all', `All ${qs.length}`], ['right', `Correct ${R.right}`], ['wrong', `Wrong ${R.wrong}`], ['skip', `Skipped ${R.skipped}`]] as const).map(([k, l]) => (<button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>))}</div>
+            <div className="rs-filters" role="group" aria-label="Filter solutions">{([['all', `All`, qs.length], ['wrong', `Wrong`, R.wrong], ['right', `Correct`, R.right], ['skip', `Skipped`, R.skipped]] as const).map(([k, l, n]) => (<button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}<small>{n}</small></button>))}</div>
             <div className="stack">
-              {list.map((x) => { const tx = t(x), a = s.ans[x.id]; return (
+              {list.map((x) => { const tx = t(x), a = s.ans[x.id]; const qs2 = qStat[x.id]; return (
                 <div key={x.id} className="card q" lang={s.lang}>
-                  <div className="q-head"><span className="q-no">Q{x.qNo}</span>{!a ? <span className="chip">Skipped</span> : a === x.answer ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}<span className="chip">{x.topic}</span><span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
+                  <div className="q-head"><span className="q-no">Q{x.qNo}</span>{!a ? <span className="chip">Skipped</span> : a === x.answer ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}{qs2 && <span className={`chip rs-qp ${qs2[0] < 30 ? 'hard' : qs2[0] < 60 ? 'mid' : 'easy'}`} title={`${qs2[1]}% of students attempted it`}>{qs2[0]}% got it right</span>}<span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
                   <div className={`q-stem ${s.lang}`}><Stem text={tx.stem} /></div>
                   {x.figure && <figure className="q-fig"><img src={x.figure} alt={`Figure for question ${x.qNo}`} loading="lazy" /></figure>}
                   <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = k === x.answer ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: k === x.answer ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>

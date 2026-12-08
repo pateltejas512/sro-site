@@ -16,6 +16,8 @@ export default function RequestPaper({ boards }: { boards: Opt[] }) {
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [note, setNote] = useState('');
+  const [report, setReport] = useState('');
   const input = useRef<HTMLInputElement>(null);
 
   // Pre-fill from ?board=&exam= (links from board pages).
@@ -25,6 +27,9 @@ export default function RequestPaper({ boards }: { boards: Opt[] }) {
     if (boards.some((x) => x.slug === b)) setBoard(b);
     const e = p.get('exam');
     if (e) setExam(e.slice(0, 160));
+    // "Report" on a question card: /request-paper/?report=<question id> files a correction request with the editors
+    const rep = (p.get('report') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
+    if (rep) { setExam(`Mistake in question ${rep}`); setNote(`Question ${rep}: `); setReport(rep); }
   }, [boards]);
 
   const add = (list: FileList | null) => {
@@ -56,8 +61,8 @@ export default function RequestPaper({ boards }: { boards: Opt[] }) {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error((d as { message?: string }).message || 'Could not send. Please try again.');
       }
-      setMsg({ ok: true, t: files.length ? `Thank you! Your request and ${files.length} file${files.length > 1 ? 's' : ''} reached our editors. We solve the paper and notify you when it is live.` : 'Thank you! Your request reached our editors. Most-requested papers are published first.' });
-      form.reset(); setFiles([]); setExam('');
+      setMsg({ ok: true, t: report ? 'Thank you! Our editors will check this question and fix it.' : files.length ? `Thank you! Your request and ${files.length} file${files.length > 1 ? 's' : ''} reached our editors. We solve the paper and notify you when it is live.` : 'Thank you! Your request reached our editors. Most-requested papers are published first.' });
+      form.reset(); setFiles([]); setExam(''); setNote(''); setReport('');
     } catch (e) {
       setMsg({ ok: false, t: (e as Error).message });
     } finally { setBusy(false); }
@@ -66,7 +71,7 @@ export default function RequestPaper({ boards }: { boards: Opt[] }) {
   const sel = boards.find((b) => b.slug === board);
   const year = new Date().getFullYear();
   return (
-    <form className="rq-form card" onSubmit={submit} noValidate>
+    <form id="rq" className="rq-form card" onSubmit={submit} noValidate>
       <div className="rq-row">
         <label>Exam board
           <select name="board" value={board} onChange={(e) => setBoard(e.target.value)}>
@@ -119,7 +124,7 @@ export default function RequestPaper({ boards }: { boards: Opt[] }) {
         <ul className="rq-files">{files.map((f, i) => <li key={f.name + f.size}><span>{f.name} · {kb(f.size)}</span><button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}>✕</button></li>)}</ul>
       )}
       <label>Anything else?
-        <textarea name="note" rows={3} maxLength={600} placeholder="Post name, source of the paper, answer key link…" />
+        <textarea name="note" rows={3} maxLength={600} value={note} onChange={(e) => setNote(e.target.value)} autoFocus={!!report} placeholder={report ? "What is wrong — question, option, answer or solution? Add the correct answer if you know it." : "Post name, source of the paper, answer key link…"} />
       </label>
       <div className="rq-hp" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       {msg && <p className={`rq-msg ${msg.ok ? 'ok' : 'err'}`} role={msg.ok ? 'status' : 'alert'}>{msg.t}</p>}

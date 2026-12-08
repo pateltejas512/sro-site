@@ -16,8 +16,8 @@ import {
 import { meta, graph, breadcrumbLd, itemListLd } from '@/lib/seo';
 
 export const metadata = meta({
-  title: 'Previous Year Question Papers with Solutions [PDF] – All Govt Exams',
-  description: 'Solved previous year question papers for RRB JE, SSC, State and Engineering exams — shift-wise, in English, Hindi and Gujarati, with verified answers, real CBT practice and free PDF.',
+  title: 'Previous Year Question Papers with Solutions – All Govt Exams',
+  description: 'Solved previous year question papers for RRB JE, SSC, State and Engineering exams — shift-wise, in English, Hindi and Gujarati, with verified answers and real CBT practice.',
   path: '/pyq/',
 });
 

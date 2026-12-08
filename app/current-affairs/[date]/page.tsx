@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import I3D from '@/components/I3D';
-import PrintButton from '@/components/PrintButton';
 import PrintBrand, { PrintEnd } from '@/components/PrintBrand';
 import { ITelegram } from '@/components/Icons';
 import { currentAffairs, type CADay } from '@/data/current-affairs';
@@ -21,7 +20,7 @@ export function generateMetadata({ params }: { params: { date: string } }) {
   if (d === undefined) return {};
   if (!d) return meta({ title: "Today's Current Affairs MCQ", description: 'Daily current affairs MCQs with answers.', path: '/current-affairs/today/', noindex: true });
   const nice = formatDate(d.date);
-  return meta({ title: `${nice} Current Affairs MCQ [Free PDF] – ${d.items.length} Questions with Answers`, description: `Current affairs of ${nice} for SSC, Railway, Banking and State exams: ${d.items.slice(0, 3).map((i) => i.fact).join(' ')}`.slice(0, 158), path: `/current-affairs/${d.date}/`, noindex: params.date === 'today' });
+  return meta({ title: `${nice} Current Affairs MCQ – ${d.items.length} Questions with Answers`, description: `Current affairs of ${nice} for SSC, Railway, Banking and State exams: ${d.items.slice(0, 3).map((i) => i.fact).join(' ')}`.slice(0, 158), path: `/current-affairs/${d.date}/`, noindex: params.date === 'today' });
 }
 
 export default function CADayPage({ params }: { params: { date: string } }) {
@@ -45,12 +44,11 @@ export default function CADayPage({ params }: { params: { date: string } }) {
   return (
     <div className="wrap">
       <Breadcrumbs items={crumbs} />
-      <PrintBrand title={`${formatDate(d.date)} Current Affairs MCQ`} path={`/current-affairs/${d.date}/`} kind="Free PDF" meta="Daily current affairs MCQs with answers and explanations" />
+      <PrintBrand title={`${formatDate(d.date)} Current Affairs MCQ`} path={`/current-affairs/${d.date}/`} kind="Current affairs" meta="Daily current affairs MCQs with answers and explanations" />
       <header className="phead"><div className="phead-in" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><div>
         <span className="chip gold" style={{ marginBottom: 10 }}>{d.items.length} questions</span>
         <h1>{formatDate(d.date)} Current Affairs MCQ with answers</h1>
         <p>The day&apos;s most important news for SSC, Railway, Banking and State exams — read the fact, then test yourself.</p>
-        <div className="row no-print" style={{ marginTop: 12 }}><PrintButton className="btn btn-gold" label="Download PDF" what={`the ${formatDate(d.date)} current affairs PDF`} /></div>
       </div><I3D name="newspaper" size={120} className="side-art" /></div></header>
       <ol className="stack section ca-list">
         {d.items.map((it, i) => (
