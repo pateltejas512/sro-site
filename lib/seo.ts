@@ -106,7 +106,8 @@ export const graph = (...nodes: object[]) => ({ '@context': 'https://schema.org'
 
 // Title formulas from the blueprint (≤ 60 chars where possible).
 export const titles = {
-  exam: (e: Exam, from: number, to: number) => e.seoTitle || `${e.short} Previous Year Question Paper ${from === to ? from : `${from}–${to}`} with Solutions`,
+  // students search "<exam> question paper <year>" and "<exam> answer key": both in the title, newest year first
+  exam: (e: Exam, from: number, to: number) => e.seoTitle || `${e.short} Previous Year Question Paper ${to} with Answer Key & Solutions`,
   paper: (p: Paper) => p.seoTitle || `${p.title} with Answers`,
   question: (q: Question) => `[Solved] ${truncate(plain(seoText(q).stem), 62)}`,
   topic: (topic: string, n: number) => `${topic} MCQ – ${n} Objective Questions with Answers`,
