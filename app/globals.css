@@ -2850,3 +2850,22 @@ html { -webkit-tap-highlight-color: transparent; }
 .cf-miss a { display: block; padding: 8px 10px; border-radius: 10px; background: #f7f8fd; color: #33405e; font-size: .82rem; text-decoration: none; }
 .cf-empty h1 { font-size: 1.2rem; margin: 0 0 6px; }
 @media (min-width: 768px) { .cfx { padding: 20px; } .cf-card { padding: 22px; } .cf-head { padding: 22px; } .cf-title { font-size: 1.6rem; } }
+
+/* pack page: buyers see their tests, not the sales pitch */
+.is-owner .pk-sell, .is-owner .pk-sell-txt, .pk-own-txt { display: none !important; }
+.is-owner .pk-own-txt { display: block !important; }
+.is-owner .pk-hero .pk-trust, .is-owner .pk-hero .pk-lead { display: none; }
+/* PYQ rows inside a year (pack page) */
+.pyr-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+@media (min-width: 900px) { .pyr-list { grid-template-columns: 1fr 1fr; } }
+.pyr-list .pyr { grid-template-columns: 52px minmax(0, 1fr) auto; padding: 10px 12px; border-radius: 16px; }
+.pyr-list .pyr-logo { width: 52px; height: 52px; border-radius: 16px; }
+.pyr-list .pyr-main { text-decoration: none; gap: 4px; }
+.pyr-list .pyr-t { font-size: .92rem; }
+.pyr-go { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 12px; border-radius: 11px; background: #eef0f8; color: #15226b !important; font-weight: 800; font-size: .82rem; text-decoration: none; white-space: nowrap; }
+.pyr-go:hover { background: #e2e6f4; }
+.pyr-more { margin-top: 10px; }
+.pyr-more > summary { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px dashed #c9cfe6; color: #15226b; font-weight: 800; font-size: .86rem; cursor: pointer; list-style: none; }
+.pyr-more > summary::-webkit-details-marker { display: none; }
+.pyr-more[open] > summary { display: none; }
+.pk-year > summary { font-weight: 850; color: #0e1a44; }

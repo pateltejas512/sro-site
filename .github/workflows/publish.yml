@@ -89,12 +89,22 @@ jobs:
         if: steps.check.outputs.go == '1'
         run: node scripts/split-sitemap.mjs out
 
+      - name: IndexNow list (new pages vs the live sitemap)
+        if: steps.check.outputs.go == '1'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs prepare out
+
       - name: Upload changed files
         if: steps.check.outputs.go == '1'
         env:
           SRO_DEPLOY_KEY: ${{ secrets.SRO_DEPLOY_KEY }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node scripts/deploy.mjs out
+
+      - name: IndexNow submit (Bing, Yandex → ChatGPT search, Copilot)
+        if: steps.check.outputs.go == '1'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs send
 
       - name: Tell Studio the build failed
         if: failure() && steps.check.outputs.go == '1'

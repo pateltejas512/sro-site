@@ -62,7 +62,8 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
   const separate = ms.reduce((s, m) => s + (m.price ?? 0), 0); // what the tests cost one by one
   const save = separate > price ? separate - price : 0;
   const attempts = ms.reduce((s, m) => s + (m.legacyAttempts ?? 0), 0);
-  const langs = orderLangs([...new Set([...ps, ...ms].flatMap((p) => p.languages))]);
+  // languages the TESTS are in (a PYQ paper in Hindi does not make the mock series Hindi)
+  const langs = orderLangs([...new Set((ms.length ? ms : ps).flatMap((p) => p.languages))]);
   const totalQs = ms.reduce((s, m) => s + mockSize(m), 0);
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Test Series', path: '/test-series/' }, { name: `${sn} Mock Test`, path }];
   // Exams sold as batches (VS-JE: Tier 1 / Tier 2 / Combo) instead of one "all tests" plan
@@ -99,7 +100,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
   ];
 
   return (
-    <div className="wrap has-buybar">
+    <div className="wrap has-buybar" data-own-page={combo ? `bundle:${combo.id}` : `exam:${e.slug}`}>
       <TrackExam exam={e.slug} /><Breadcrumbs items={crumbs} />
 
       <header className="series-hero">
@@ -161,7 +162,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
 
       <ShareBar path={`/test-series/${e.slug}/`} text={`${e.short} Mock Test Series ${YEAR} — ${ms.length + pyqN} tests with solutions and All-India rank on ${SITE.name}`} />
 
-      {combo && <BatchPlans exam={e.slug} counts={tierCounts} />}
+      {combo && <div className="pk-sell"><BatchPlans exam={e.slug} counts={tierCounts} /></div>}
 
       {ms.length > 0 && (
         <section className="section" aria-labelledby="mock-h">
@@ -230,7 +231,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
       )}
 
 
-      <section className="section card pad-lg" aria-labelledby="why-h">
+      <section className="section card pad-lg pk-sell" aria-labelledby="why-h">
         <h2 id="why-h">Why students choose the SRO {sn} test series</h2>
         <div className="grid g3 why-grid">
           {[

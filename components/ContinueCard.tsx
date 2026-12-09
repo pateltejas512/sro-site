@@ -9,7 +9,7 @@ import BoardLogo, { type LogoBoard } from './BoardLogo';
 const examOf = (url: string) => url.match(/\/(?:pyq|test-series)\/([a-z0-9-]+)\//)?.[1] ?? '';
 
 /** "Continue where you left" (from this device). Shows a starter card for new visitors. Icon = the exam's official logo. */
-export default function ContinueCard({ starter, logos = {} }: { starter: { url: string; title: string; exam: string }; logos?: Record<string, LogoBoard> }) {
+export default function ContinueCard({ starter, logos = {} }: { starter: { url: string; title: string; exam: string; langs?: string }; logos?: Record<string, LogoBoard> }) {
   const [r, setR] = useState<Recent | null | undefined>(undefined);
   useEffect(() => { setR(recent()[0] ?? null); }, []);
   const item = r ?? { ...starter, done: 0, total: 0 };
@@ -29,7 +29,7 @@ export default function ContinueCard({ starter, logos = {} }: { starter: { url: 
             <span className="tiny muted nums">{r.done}/{r.total} done · {pct}%</span>
           </div>
         ) : (
-          <div className="tiny muted" style={{ marginTop: 4 }}>{item.exam} · free · instant answers · English, हिन्दी, ગુજરાતી</div>
+          <div className="tiny muted" style={{ marginTop: 4 }}>{item.exam} · free · instant answers{starter.langs ? ` · ${starter.langs}` : ''}</div>
         )}
       </div>
       <a className="btn btn-primary" href={item.url}><IPlay /> {r ? 'Continue' : 'Start practice'}</a>

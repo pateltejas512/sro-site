@@ -13,7 +13,7 @@ import { topicPickData } from '@/lib/topicPicks';
 import { ICheck, IArrowRight, ITelegram } from '@/components/Icons';
 import {
   exams, papers, categories, papersForExam, questionsForExam, topicGroups, playable, totalStats,
-  examUrl, paperUrl, topicUrl, questionUrl, seoText, truncate, SITE, formatDate, allQuestions, getExam, LANGS, LIVE_LANGS,
+  examUrl, paperUrl, topicUrl, questionUrl, seoText, truncate, SITE, formatDate, allQuestions, getExam, LANGS, LIVE_LANGS, LANG_LABEL, orderLangs,
 } from '@/lib/data';
 import { meta, graph, breadcrumbLd, itemListLd } from '@/lib/seo';
 
@@ -83,7 +83,7 @@ export default function PyqHub() {
       </section>
 
       <section className="section" style={{ marginTop: 18 }} aria-label="Your progress">
-        <ContinueCard starter={{ url: paperUrl(starter), title: starter.title, exam: getExam(starter.examSlug)!.short }} logos={examLogos()} />
+        <ContinueCard starter={{ url: paperUrl(starter), title: starter.title, exam: getExam(starter.examSlug)!.short, langs: orderLangs(starter.languages).map((l) => LANG_LABEL[l]).join(', ') }} logos={examLogos()} />
       </section>
 
       <section className="section" aria-labelledby="latest-h">

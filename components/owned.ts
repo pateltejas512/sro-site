@@ -94,6 +94,11 @@ export function applyOwned(a: Access | null) {
     const own = (el.dataset.ownSwap || '').split('|').some((x) => { const [kind, key = ''] = x.split(':'); return !!ownedUntil(a, kind, key); });
     el.classList.toggle('is-own', own);
   });
+  // 0d. whole pages: <div data-own-page="exam:slug|bundle:id"> gets .is-owner, so sales-only sections hide for buyers
+  document.querySelectorAll<HTMLElement>('[data-own-page]').forEach((el) => {
+    const own = (el.dataset.ownPage || '').split('|').some((x) => { const [kind, key = ''] = x.split(':'); return !!ownedUntil(a, kind, key); });
+    el.classList.toggle('is-owner', own);
+  });
   // 1. whole buy boxes
   document.querySelectorAll<HTMLElement>('[data-own]').forEach((box) => {
     const [kind, key = ''] = (box.dataset.own || '').split(':');
