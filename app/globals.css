@@ -2605,7 +2605,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .ti-ready:has(input:checked) { border-color: #c9d3f5; background: #f5f7ff; }
 .ti-ready input { width: 22px; height: 22px; accent-color: #1c2a74; flex: none; }
 .ti-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.ti-start { flex: 1 1 260px; min-height: 52px; padding: 0 20px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #1c2a74 0%, #22328a 55%, #2d3f9e 100%); color: #fff; font-weight: 800; font-size: 1.02rem; cursor: pointer; box-shadow: 0 14px 26px -14px rgba(79, 70, 229, .9); -webkit-tap-highlight-color: transparent; }
+.ti-start { flex: 1 1 260px; min-height: 52px; padding: 0 20px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #2a2fc7 0%, #4f46e5 55%, #6d5dfc 100%); color: #fff; font-weight: 800; font-size: 1.02rem; cursor: pointer; box-shadow: 0 14px 26px -14px rgba(79, 70, 229, .9); -webkit-tap-highlight-color: transparent; }
 .ti-start:disabled { background: #eef0f6; color: #6b7590; box-shadow: none; cursor: not-allowed; }
 .ti-sec { flex: 0 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border-radius: 16px; border: 1px solid #dfe5f6; background: #fff; color: #1b2a5c; font-weight: 800; font-size: .92rem; text-decoration: none; cursor: pointer; }
 @media (max-width: 520px) { .ti-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ti-sec { flex: 1 1 40%; } .ti-legend { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
@@ -2658,11 +2658,11 @@ html { -webkit-tap-highlight-color: transparent; }
 .pyr-act { display: flex; gap: 8px; }
 .pyr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid #dfe5f6; background: #fff; color: #1b2a5c !important; font-weight: 800; font-size: .86rem; text-decoration: none; white-space: nowrap; }
 .pyr-btn:hover { border-color: #c9d3f5; background: #f6f8ff; }
-.pyr-go { border: 0; background: linear-gradient(135deg, #1c2a74 0%, #22328a 55%, #2d3f9e 100%); color: #fff !important; box-shadow: 0 10px 20px -12px rgba(79, 70, 229, .9); }
+.pyr-go { border: 0; background: linear-gradient(135deg, #2a2fc7 0%, #4f46e5 55%, #6d5dfc 100%); color: #fff !important; box-shadow: 0 10px 20px -12px rgba(79, 70, 229, .9); }
 @media (max-width: 640px) { .pyr { grid-template-columns: 52px minmax(0, 1fr); } .pyr-logo { width: 52px; height: 52px; } .pyr-act { grid-column: 1 / -1; } .pyr-act > * { flex: 1; } }
 
 /* ---- Primary buttons: rich indigo→violet gradient instead of flat blue (site-wide) ---- */
-.btn-primary, .rs-btn, .rs-solgo, .ob-cta:not(.owned-bar .ob-cta) { background: linear-gradient(135deg, #1c2a74 0%, #22328a 55%, #2d3f9e 100%) !important; border-color: transparent !important; color: #fff !important; box-shadow: 0 12px 24px -14px rgba(79, 70, 229, .85) !important; }
+.btn-primary, .rs-btn, .rs-solgo, .ob-cta:not(.owned-bar .ob-cta) { background: linear-gradient(135deg, #2a2fc7 0%, #4f46e5 55%, #6d5dfc 100%) !important; border-color: transparent !important; color: #fff !important; box-shadow: 0 12px 24px -14px rgba(79, 70, 229, .85) !important; }
 .btn-primary:hover { background: linear-gradient(135deg, #2328b0 0%, #4338ca 55%, #5b4bf0 100%) !important; }
 .btn-primary:disabled, .btn-primary[aria-disabled='true'] { background: #eef0f6 !important; color: #6b7590 !important; box-shadow: none !important; }
 .ti-legend .pal { width: 22px; height: 22px; flex: none; display: inline-block; cursor: default; }
@@ -2701,7 +2701,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .ofr-coupon { font-size: .7rem; padding: 3px 7px; }
 .ofr-art { width: 88px; }
 .ofr-art img, .ofr-art > span { width: 84px !important; height: 84px !important; }
-.ofr .pq-btn-blue, .ofr-light .pq-btn-blue { background: linear-gradient(180deg, #1b2a78, #0f1a4f) !important; box-shadow: 0 10px 20px -14px rgba(11, 22, 64, .9) !important; }
+.ofr .pq-btn-blue, .ofr-light .pq-btn-blue { background: linear-gradient(135deg, #2a2fc7 0%, #4f46e5 55%, #6d5dfc 100%) !important; box-shadow: 0 12px 22px -12px rgba(79, 70, 229, .85) !important; }
 .ofr-light .ofr-chip { background: #fff4d6; color: #6b4300; }
 .ofr-light .ofr-price b { color: #15226b; }
 @media (min-width: 768px) {
@@ -2777,7 +2777,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .cfx-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .cfx-meter { flex: 1; height: 8px; border-radius: 99px; background: #edf0f7; overflow: hidden; }
 .cfx-meter em { display: block; height: 100%; border-radius: 99px; transition: width .4s; }
-.cfx-go { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 12px; background: linear-gradient(180deg, #1b2a78, #0f1a4f); color: #fff !important; font-weight: 800; font-size: .84rem; text-decoration: none; white-space: nowrap; }
+.cfx-go { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 12px; background: linear-gradient(135deg, #2a2fc7 0%, #4f46e5 55%, #6d5dfc 100%); color: #fff !important; font-weight: 800; font-size: .84rem; text-decoration: none; white-space: nowrap; }
 .cfx-go.cfx-sec { background: #eef0f8; color: #15226b !important; }
 .cfx-ok { flex: none; color: #0f7a43; font-weight: 850; font-size: .86rem; }
 .cfx-foot { margin: 12px 2px 0; font-size: .76rem; color: #6a7390; }
@@ -2835,7 +2835,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .cf-sol a { display: inline-block; margin-top: 6px; color: #15226b; font-weight: 750; }
 .cf-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
 .cf-hint { font-size: .8rem; color: #6a7390; }
-.cf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border-radius: 13px; border: 0; background: linear-gradient(180deg, #1b2a78, #0f1a4f); color: #fff !important; font-weight: 800; font-size: .95rem; text-decoration: none; cursor: pointer; }
+.cf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border-radius: 13px; border: 0; background: linear-gradient(135deg, #2a2fc7 0%, #4f46e5 55%, #6d5dfc 100%); color: #fff !important; font-weight: 800; font-size: .95rem; text-decoration: none; cursor: pointer; }
 .cf-btn.cf-sec { background: #eef0f8; color: #15226b !important; }
 .cf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .cf-end { text-align: center; }
@@ -2869,3 +2869,16 @@ html { -webkit-tap-highlight-color: transparent; }
 .pyr-more > summary::-webkit-details-marker { display: none; }
 .pyr-more[open] > summary { display: none; }
 .pk-year > summary { font-weight: 850; color: #0e1a44; }
+
+/* lighter brand: gradient buttons (as on the test series), light glowing panels instead of dark navy blocks */
+.bg-ink { background-image: linear-gradient(135deg, #2a2fc7 0%, #4f46e5 55%, #6d5dfc 100%); }
+.cfx-badge { background: linear-gradient(135deg, #2a2fc7 0%, #4f46e5 55%, #6d5dfc 100%) !important; color: #ffe08a !important; }
+.cf-head { color: #0e1a44 !important; border: 1px solid #e1e6f5; box-shadow: 0 1px 0 #fff inset, 0 24px 48px -36px rgba(21, 34, 107, .55);
+  background: radial-gradient(420px 220px at 100% 0%, rgba(79, 70, 229, .14), transparent 62%), radial-gradient(360px 200px at 0% 100%, rgba(242, 176, 30, .18), transparent 60%), linear-gradient(180deg, #ffffff, #fbfcff) !important; }
+.cf-head .cf-kick { color: #4a5470; }
+.cf-head .cf-title { color: #0e1a44; }
+.cf-head .cf-prog, .cf-head .cf-level i { background: #eceffa; }
+.cf-head .cf-level { color: #4a5470; } .cf-head .cf-level b { color: #0e1a44; }
+.cf-head .cf-count { color: #2a2fc7; }
+/* Concept Fix is a focus screen: no site footer under the questions */
+body:has(.cf-wrap) .ftr, body:has(.cf-wrap) footer.site-footer { display: none !important; }

@@ -47,15 +47,17 @@ export default function PracticeSet() {
     const day = new Date().toISOString().slice(0, 10);
     const qs = pickSet(file.qs, { n: want, exclude: skip, mastery: base, seed: `${day}:${round}:${base.sets}`, exam: prm?.get('e') ?? undefined });
     setM(base); setSet(qs); setI(0); setPick({}); setExtra(0);
-    const langs = new Set(qs.flatMap((q) => Object.keys(q.t)));
+    const all = ['gu', 'en', 'hi'].filter((l) => qs.length > 0 && qs.every((q) => !!q.t[l]?.s?.trim()));
     const pref = (() => { try { return localStorage.getItem('sro:lang') || ''; } catch { return ''; } })();
-    setLang(langs.has(pref) ? pref : langs.has('en') ? 'en' : [...langs][0] ?? 'en');
+    setLang(all.includes(pref) ? pref : all.includes('en') ? 'en' : all[0] ?? Object.keys(qs[0]?.t ?? {})[0] ?? 'en');
   }, [file, round, want, prm]);
 
   const q = set[i];
   const done = set.filter((x) => pick[x.id]).length;
   const answers = set.filter((x) => pick[x.id]).map((x) => pick[x.id] === x.a);
-  const langs = useMemo(() => [...new Set(set.flatMap((x) => Object.keys(x.t)))].filter((l) => LBL[l]), [set]);
+  // only languages that every question of this set really has (a switch never falls back silently)
+  const has = (x: PQ, l: string) => !!x.t[l]?.s?.trim();
+  const langs = useMemo(() => ['gu', 'en', 'hi'].filter((l) => set.length > 0 && set.every((x) => has(x, l))), [set]);
 
   const choose = (key: string) => {
     if (!q || pick[q.id] || !file) return;
