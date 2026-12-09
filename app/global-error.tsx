@@ -19,8 +19,8 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         <div style={{ maxWidth: 360, padding: 24, textAlign: 'center' }}>
           <h1 style={{ fontSize: 22, margin: '0 0 8px' }}>Updating to the latest version…</h1>
           <p style={{ margin: '0 0 18px', color: '#4b5a73', lineHeight: 1.5 }}>The page did not load completely. Tap below to open it fresh.</p>
-          <button type="button" onClick={() => { try { sessionStorage.removeItem(KEY); } catch {} location.reload(); }} style={{ minHeight: 46, padding: '0 22px', border: 0, borderRadius: 14, background: 'linear-gradient(180deg,#3a46e6,#2632c9)', color: '#fff', fontWeight: 800, fontSize: 16 }}>Reload page</button>
-          <p style={{ marginTop: 14 }}><a href="/" style={{ color: '#2f3bdb', fontWeight: 700 }} onClick={() => reset()}>Go to home</a></p>
+          <button type="button" onClick={() => { try { sessionStorage.removeItem(KEY); } catch {} location.reload(); }} style={{ minHeight: 46, padding: '0 22px', border: 0, borderRadius: 14, background: 'linear-gradient(180deg,#26368f,#15226b)', color: '#fff', fontWeight: 800, fontSize: 16 }}>Reload page</button>
+          <p style={{ marginTop: 14 }}><a href="/" style={{ color: '#1c2a74', fontWeight: 700 }} onClick={() => reset()}>Go to home</a></p>
         </div>
       </body>
     </html>

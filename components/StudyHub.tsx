@@ -124,14 +124,14 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
       <section className="grid gap-3 md:grid-cols-2">
         {last ? (
           <div className="rounded-[22px] border border-[#dfe4f5] bg-gradient-to-br from-[#eef1ff] to-[#f8f9ff] p-5">
-            <p className="m-0 text-[0.85rem] font-semibold text-[#2f3bdb]">Pick up where you left</p>
+            <p className="m-0 text-[0.85rem] font-semibold text-[#1c2a74]">Pick up where you left</p>
             <b className="mt-1 block text-[1.05rem]">{ref(last.key).t}</b>
             <p className="m-0 mt-1 text-[0.88rem] text-muted">Last score {last.lastScore} · {day(last.last)}{last.rank ? ` · first attempt rank ${last.rank} of ${last.of}` : ''}</p>
             <div className="mt-3 flex flex-wrap gap-2"><a className="inline-flex min-h-11 items-center rounded-xl bg-gold px-4 font-bold text-[#2b1c00]" href={ref(last.key).u}>Review answers</a><a className="inline-flex min-h-11 items-center rounded-xl border border-[#c9d0ea] bg-paper px-4 font-bold text-[#15226b]" href={testUrl(last.key)}>Re-attempt</a></div>
           </div>
         ) : (
           <div className="rounded-[22px] border border-[#dfe4f5] bg-gradient-to-br from-[#eef1ff] to-[#f8f9ff] p-5">
-            <p className="m-0 text-[0.85rem] font-semibold text-[#2f3bdb]">Start here</p>
+            <p className="m-0 text-[0.85rem] font-semibold text-[#1c2a74]">Start here</p>
             <b className="mt-1 block text-[1.05rem]">Take your first full paper in real exam mode</b>
             <p className="m-0 mt-1 text-[0.88rem] text-muted">Timer, palette and negative marking, then your All-India rank.</p>
             <a className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-gold px-4 font-bold text-[#2b1c00]" href={owned[0] ? `/pyq/${owned[0].slug}/` : '/pyq/'}>Choose a paper</a>
@@ -192,7 +192,7 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
                     <span className="text-[0.82rem] text-muted">{r.e ? `${r.e} · ` : ''}best {p.best} · {acc2}% accuracy · {mins(p.seconds)} · {p.attempts} attempt{p.attempts > 1 ? 's' : ''} · {day(p.last)}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    {p.rank ? <span className="mr-auto whitespace-nowrap rounded-lg bg-[#eef1ff] px-2 py-1 text-[0.78rem] font-bold text-[#2f3bdb]">Rank {p.rank.toLocaleString('en-IN')} / {p.of?.toLocaleString('en-IN')} · {p.percentile}%ile</span> : null}
+                    {p.rank ? <span className="mr-auto whitespace-nowrap rounded-lg bg-[#eef1ff] px-2 py-1 text-[0.78rem] font-bold text-[#1c2a74]">Rank {p.rank.toLocaleString('en-IN')} / {p.of?.toLocaleString('en-IN')} · {p.percentile}%ile</span> : null}
                     {p.attempts > 1 && p.best != null && p.first != null && p.best > p.first ? <span className="whitespace-nowrap rounded-lg bg-[#fff1cf] px-2 py-1 text-[0.78rem] font-bold text-[#8a5a00]">+{Math.round((p.best - p.first) * 100) / 100} since first try</span> : null}
                     <a className="inline-flex min-h-9 items-center rounded-lg border border-line px-3 text-[0.85rem] font-bold" href={r.u}>Review</a>
                     <a className="inline-flex min-h-9 items-center rounded-lg bg-ink px-3 text-[0.85rem] font-bold text-paper" href={`${r.u}test/`}>Retake</a>

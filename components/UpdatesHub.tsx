@@ -10,7 +10,7 @@ import { asset } from './I3D';
 
 const ORDER: BoardKey[] = ['jobs', 'results', 'admit', 'keys', 'syllabus', 'admission'];
 const TONE: Record<BoardKey, { bar: string; chip: string; art: string }> = {
-  jobs: { bar: 'from-[#2f3bdb] to-[#5b6cff]', chip: 'bg-ink-soft text-ink', art: 'megaphone' },
+  jobs: { bar: 'from-[#1c2a74] to-[#5b6cff]', chip: 'bg-ink-soft text-ink', art: 'megaphone' },
   results: { bar: 'from-[#0a7a4f] to-[#22b07a]', chip: 'bg-pass-soft text-pass', art: 'trophy2' },
   admit: { bar: 'from-[#d42a45] to-[#ff6b81]', chip: 'bg-omr-soft text-omr', art: 'ticket' },
   keys: { bar: 'from-[#c25e00] to-[#ff9a2e]', chip: 'bg-peach text-[#9a4a00]', art: 'key' },

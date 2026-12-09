@@ -39,7 +39,7 @@ export default function ForYou({ cards, quick }: { cards: ExamCard[]; quick: str
               <BoardLogo board={x.logo} size={30} />{x.short}
             </button>
           ); })}
-          <button type="button" onClick={() => openExamPicker()} className="min-h-11 rounded-full bg-[#eef1ff] px-4 text-[0.9rem] font-semibold text-[#1d3bd1]">All exams</button>
+          <button type="button" onClick={() => openExamPicker()} className="min-h-11 rounded-full bg-[#eef1ff] px-4 text-[0.9rem] font-semibold text-[#1c2a74]">All exams</button>
         </div>
       </div>
     );

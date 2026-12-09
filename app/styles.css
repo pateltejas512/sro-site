@@ -9,9 +9,9 @@
 
 /* MockExam v2 tokens — taken from the exam itself: OMR sheet print red, ballpoint ink blue, white paper. */
 @theme {
-  --color-ink: #2f3bdb;        /* royal blue: primary actions, filled bubbles */
-  --color-ink-deep: #1e27a8;
-  --color-ink-soft: #eceeff;
+  --color-ink: #1c2a74;        /* navy: primary actions, filled bubbles */
+  --color-ink-deep: #121c55;
+  --color-ink-soft: #eef0f8;
   --color-omr: #d42a45;        /* OMR print red: bubble rings, live markers */
   --color-omr-soft: #fdf1f3;
   --color-pass: #0a7a4f;       /* correct answer */

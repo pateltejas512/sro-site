@@ -104,7 +104,7 @@ export default function PyqHub() {
               <Link key={e.slug} id={e.category} href={examUrl(e)} className="card tile" style={{ scrollMarginTop: 90 }}>
                 <span className={`ic ${c.tint}`}><ExamIcon exam={e} size={44} /></span>
                 <span style={{ minWidth: 0 }} className="grow">
-                  <span className="tiny" style={{ fontWeight: 700, display: 'block', color: '#2f3bdb' }}>{c.name}</span>
+                  <span className="tiny" style={{ fontWeight: 700, display: 'block', color: '#1c2a74' }}>{c.name}</span>
                   <b>{e.short}</b>
                   <span className="muted">{ps.length} paper{ps.length > 1 ? 's' : ''}{qn ? ` · ${qn} solved Qs` : ' · importing'}</span>
                 </span>

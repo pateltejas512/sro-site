@@ -41,7 +41,7 @@ export function useRankAndBoard(paperKey: string, answers: Record<string, string
 /* ---------- icons (simple glyphs, brand colours) ---------- */
 const WA = () => (<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#25d366" /><path fill="#fff" d="M12 5.6a6.3 6.3 0 0 0-5.4 9.6l-.8 2.9 3-.8A6.3 6.3 0 1 0 12 5.6zm3.6 8.8c-.2.4-.9.8-1.3.8-.3 0-.7.1-2.3-.6-1.9-.8-3.1-2.8-3.2-2.9-.1-.1-.8-1-.8-2s.5-1.4.7-1.6c.2-.2.4-.2.5-.2h.4c.1 0 .3 0 .4.3l.6 1.4c0 .1.1.3 0 .4l-.2.4-.3.3c-.1.1-.2.2-.1.4.1.2.6 1 1.3 1.6.9.8 1.6 1 1.8 1.1.2.1.3.1.4-.1l.6-.7c.1-.2.3-.2.4-.1l1.3.6c.2.1.3.1.4.2 0 .1 0 .5-.2.9z" /></svg>);
 const TG = () => (<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#229ed9" /><path fill="#fff" d="M5.5 11.7l10.8-4.2c.5-.2.9.1.8.8l-1.8 8.6c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2 0-.3-.3-.1l-6.5 4.1-2.8-.9c-.6-.2-.6-.6.2-.9z" /></svg>);
-const ShareIc = () => (<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2f3bdb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" /></svg>);
+const ShareIc = () => (<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1c2a74" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" /></svg>);
 const Redo = () => (<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#8a5a00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" /></svg>);
 
 /** Score card image (1080×1350, light blue-gold) shared through the phone's share sheet, or saved where sharing files is not possible. */
@@ -53,9 +53,9 @@ async function cardImage(o: { title: string; score: number; total: number; right
   g.fillStyle = '#f2a91e'; g.fillRect(80, 146, 120, 8);
   g.fillStyle = '#0e1a44'; g.font = '800 58px system-ui, sans-serif';
   let line = '', y = 260; for (const w of o.title.split(' ')) { if (g.measureText(line + w).width > 920) { g.fillText(line.trim(), 80, y); line = ''; y += 70; } line += w + ' '; } g.fillText(line.trim(), 80, y);
-  g.fillStyle = '#2f3bdb'; g.font = '900 220px system-ui, sans-serif'; const sc = o.score.toFixed(o.score % 1 ? 2 : 0); g.fillText(sc, 80, y + 290);
+  g.fillStyle = '#1c2a74'; g.font = '900 220px system-ui, sans-serif'; const sc = o.score.toFixed(o.score % 1 ? 2 : 0); g.fillText(sc, 80, y + 290);
   const w0 = g.measureText(sc).width; g.fillStyle = '#5a6684'; g.font = '700 64px system-ui, sans-serif'; g.fillText(`/ ${o.total}`, 100 + w0, y + 290);
-  const chips: [string, string, string][] = [[`${o.right} correct`, '#e8f8ef', '#0f7a43'], [`${o.wrong} wrong`, '#fdecec', '#b42318'], [`${Math.round(o.acc)}% accuracy`, '#eef1ff', '#2f3bdb']];
+  const chips: [string, string, string][] = [[`${o.right} correct`, '#e8f8ef', '#0f7a43'], [`${o.wrong} wrong`, '#fdecec', '#b42318'], [`${Math.round(o.acc)}% accuracy`, '#eef1ff', '#1c2a74']];
   let x = 80; g.font = '800 40px system-ui, sans-serif';
   for (const [t, b, f] of chips) { const wd = g.measureText(t).width + 56; g.fillStyle = b; g.beginPath(); g.roundRect(x, y + 360, wd, 76, 38); g.fill(); g.fillStyle = f; g.fillText(t, x + 28, y + 412); x += wd + 18; }
   if (o.rank) { g.fillStyle = '#0e1a44'; g.font = '800 64px system-ui, sans-serif'; g.fillText(`Rank #${o.rank.rank} of ${o.rank.total}`, 80, y + 560); }

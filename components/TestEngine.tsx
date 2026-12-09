@@ -251,7 +251,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
 
     const maxMarks = qs.length;
     const scorePct = Math.max(0, Math.min(100, (R.score / Math.max(1, maxMarks)) * 100));
-    const ringC = pctScore >= 60 ? '#16a34a' : pctScore >= 35 ? '#f2a91e' : '#2f3bdb';
+    const ringC = pctScore >= 60 ? '#16a34a' : pctScore >= 35 ? '#f2a91e' : '#1c2a74';
     const fullUrl = `${SITE.url}${paper.paperUrl}`;
     const qStat = RB.board?.q ?? {};
     const rk = RB.board?.me ? { rank: RB.board.me.rank, total: Math.max(RB.board.total, RB.board.me.rank), percentile: RB.board.me.percentile } : RB.rank;
