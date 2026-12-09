@@ -62,9 +62,6 @@ export default function ResultInsights({ part, inp, score, right, wrong, used, p
       {part === 'mid' && types.length > 0 && (
         <section className="ri" aria-labelledby="ri-dna-h">
           <h3 id="ri-dna-h" className="ri-h2">Mistake DNA <small>why each of your {P.wrong.length} wrong answers went wrong</small></h3>
-          <div className="ri-dnabar" role="img" aria-label="Share of each mistake type">
-            {types.map((t) => <i key={t} className={TYPES[t].cls} style={{ flex: byType(t).length }} />)}
-          </div>
           <ul className="ri-dna">
             {types.map((t) => (
               <li key={t} className={TYPES[t].cls}>

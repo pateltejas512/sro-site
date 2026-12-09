@@ -14,6 +14,7 @@ export interface TPaper { /** questions have their own /question/ pages (PYQ): m
 
 import BoardLogo, { type LogoBoard } from './BoardLogo';
 import ResultInsights from './ResultInsights';
+import { SyllabusWeb, SectionSummary, DifficultySpeed, TopicMap } from './ResultAnalysis';
 import { useRankAndBoard, ShareBar, Leaderboard, ChapterBars, SplitBar, PerfChart, ConceptFix, SmartPicks, demoStats, type FixRow } from './ResultParts';
 import { boost, rowsOf } from '@/lib/booster';
 
@@ -348,26 +349,21 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           <div className="rs-stack">
             <ResultInsights part="top" {...ri} />
             <ConceptFix rows={fixRows} exam={paper.examSlug ?? ''} back={typeof window !== 'undefined' ? location.pathname : paper.paperUrl} backLabel={`Back to ${paper.examShort} result`} />
+            <SyllabusWeb inp={ri.inp} />
+            <SectionSummary inp={ri.inp} />
             <section className="rs-card"><h3 className="rs-h">Your paper, question by question</h3><p className="rs-sub">Slide your finger along the chart — compare every part of the paper with All-India.</p><PerfChart qs={qs} ans={s.ans} spent={s.spent} stat={qStat} negative={paper.negative} ideal={ideal} /></section>
             <ResultInsights part="mid" {...ri} />
+            <DifficultySpeed inp={ri.inp} />
             <SmartPicks qs={qs} ans={s.ans} stat={qStat} onOpen={(f) => { setFilter(f); openTab('solutions'); }} />
             <ResultInsights part="end" {...ri} />
             <Leaderboard board={RB.board} rank={RB.rank} user={RB.user} myScore={R.score} max={maxMarks} noRank={paper.noRank} err={RB.err} />
-            <section className="rs-card"><h3 className="rs-h">Chapter-wise performance</h3><p className="rs-sub">Weakest first — fix these to gain the most marks.</p><ChapterBars rows={R.chapters} /></section>
-            <div className="rs-two">
-              <section className="rs-card"><h3 className="rs-h">Attempt breakdown</h3><SplitBar parts={[{ label: 'Correct', v: R.right, cls: 'k-ok', text: String(R.right) }, { label: 'Wrong', v: R.wrong, cls: 'k-bad', text: String(R.wrong) }, { label: 'Skipped', v: R.skipped, cls: 'k-skip', text: String(R.skipped) }]} /></section>
-              <section className="rs-card"><h3 className="rs-h">Time management</h3><SplitBar parts={[{ label: 'Time used', v: R.used, cls: 'k-used', text: mmss(R.used) }, { label: 'Time left', v: Math.max(0, paper.seconds - R.used), cls: 'k-left', text: mmss(Math.max(0, paper.seconds - R.used)) }]} /><p className="rs-sub" style={{ marginTop: 10 }}>{Math.round(avg)}s per attempted question · ideal {Math.round(ideal)}s</p></section>
-            </div>
-            <div className="rs-two">
-              <section className="rs-card rs-sw k-ok"><h3 className="rs-h">{I('muscle', 24)} Strengths</h3>{strong.length ? strong.map((c) => (<div key={c.name} className="rs-swr"><span>{c.name}</span><b>{Math.round(c.acc!)}%</b></div>)) : <p className="rs-muted">Attempt more questions to see your strengths.</p>}</section>
-              <section className="rs-card rs-sw k-bad"><h3 className="rs-h">{I('trend', 24)} Needs work</h3>{weak.length ? weak.map((c) => (<div key={c.name} className="rs-swr"><span>{c.name}</span><b>{Math.round(c.acc!)}%</b></div>)) : <p className="rs-muted">No weak chapter in this attempt — great!</p>}</section>
-            </div>
             <section className="rs-card rs-ins"><h3 className="rs-h">{I('bulb', 26)} Personalised insights</h3>{insights.map((x) => (<div key={x} className="rs-in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg><span>{x}</span></div>))}</section>
           </div>
         )}
 
         {tab === 'chapters' && (
           <div className="rs-stack">
+            <TopicMap inp={ri.inp} links={paper.topicLinks} />
             <section className="rs-card"><h3 className="rs-h">Chapter-wise performance</h3><ChapterBars rows={R.chapters} /></section>
             <section className="rs-card rs-tbl">
               <div className="tbl-wrap"><table className="tbl">

@@ -86,3 +86,60 @@ export function badges(i: Inputs, r: { right: number; wrong: number; score: numb
   if (att === total && total > 0) out.push({ id: 'all', icon: '💪', name: 'Never gave up', why: 'attempted every question' });
   return out;
 }
+
+/* ---------- syllabus web, section summary, difficulty, topic levels, speed ---------- */
+export interface IQx extends IQ { chapter?: string }
+export interface Area { name: string; n: number; att: number; right: number; wrong: number; score: number; pct: number; acc: number | null; secs: number; avg: number | null }
+
+/** One row per syllabus area (sections when the paper has 3+, else chapters), with the All-India expected score. */
+export function areas(i: Inputs & { qs: IQx[] }, by: 'section' | 'chapter' = 'section'): Area[] {
+  const m = new Map<string, { n: number; att: number; right: number; wrong: number; secs: number; exp: number; has: number }>();
+  for (const q of i.qs) {
+    const k = (by === 'section' ? q.section : q.chapter) || q.topic || 'Questions';
+    const v = m.get(k) ?? { n: 0, att: 0, right: 0, wrong: 0, secs: 0, exp: 0, has: 0 };
+    const a = i.ans[q.id]; v.n++; v.secs += i.spent[q.id] ?? 0;
+    if (a) { v.att++; if (a === q.answer) v.right++; else v.wrong++; }
+    const st = i.stat[q.id];
+    if (st && st[1] > 0) { v.has++; v.exp += st[0] / 100 - i.negative * Math.max(0, st[1] - st[0]) / 100; }
+    m.set(k, v);
+  }
+  return [...m].map(([name, v]) => {
+    const score = v.right - v.wrong * i.negative;
+    return { name, n: v.n, att: v.att, right: v.right, wrong: v.wrong, score: Math.round(score * 100) / 100, pct: Math.max(0, score) / v.n, acc: v.att ? v.right / v.att : null, secs: v.secs, avg: v.has >= Math.ceil(v.n / 2) ? Math.max(0, v.exp) / v.n : null };
+  });
+}
+/** The axes of the syllabus web: sections when there are 3 or more, else the biggest chapters (max 8). */
+export function webAreas(i: Inputs & { qs: IQx[] }): Area[] {
+  const s = areas(i, 'section');
+  if (s.length >= 3) return s.slice(0, 8);
+  return areas(i, 'chapter').sort((a, b) => b.n - a.n).slice(0, 8);
+}
+
+export function byDifficulty(i: Inputs) {
+  const rows = [['Easy', (e: number) => e >= 60], ['Moderate', (e: number) => e >= 35 && e < 60], ['Hard', (e: number) => e < 35]] as const;
+  return rows.map(([name, test]) => {
+    const qs = i.qs.filter((q) => test(easeOf(q, i.stat)));
+    const att = qs.filter((q) => i.ans[q.id]);
+    const right = att.filter((q) => i.ans[q.id] === q.answer).length;
+    const secs = att.reduce((s, q) => s + (i.spent[q.id] ?? 0), 0);
+    return { name, n: qs.length, att: att.length, right, acc: att.length ? right / att.length : null, avgSecs: att.length ? secs / att.length : 0 };
+  }).filter((r) => r.n > 0);
+}
+
+export type Level = 'vstrong' | 'strong' | 'weak' | 'vweak' | 'none';
+export function topicLevels(i: Inputs) {
+  const m = new Map<string, { n: number; right: number; wrong: number }>();
+  for (const q of i.qs) { const v = m.get(q.topic || 'General') ?? { n: 0, right: 0, wrong: 0 }; v.n++; const a = i.ans[q.id]; if (a) { if (a === q.answer) v.right++; else v.wrong++; } m.set(q.topic || 'General', v); }
+  return [...m].map(([topic, v]) => {
+    const att = v.right + v.wrong, acc = att ? v.right / att : null, cover = att / v.n;
+    const level: Level = acc === null ? 'none' : acc >= 0.8 && cover >= 0.5 ? 'vstrong' : acc >= 0.6 ? 'strong' : acc >= 0.35 ? 'weak' : 'vweak';
+    return { topic, ...v, acc, level };
+  }).sort((a, b) => b.n - a.n);
+}
+
+export function speed(i: Inputs) {
+  const avg = (f: (q: IQ) => boolean) => { const xs = i.qs.filter(f).map((q) => i.spent[q.id] ?? 0); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; };
+  const used = i.qs.reduce((s, q) => s + (i.spent[q.id] ?? 0), 0);
+  const att = i.qs.filter((q) => i.ans[q.id]).length;
+  return { right: avg((q) => i.ans[q.id] === q.answer), wrong: avg((q) => !!i.ans[q.id] && i.ans[q.id] !== q.answer), skipped: avg((q) => !i.ans[q.id] && (i.spent[q.id] ?? 0) > 0), perMin: used ? att / (used / 60) : 0 };
+}
