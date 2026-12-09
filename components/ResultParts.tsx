@@ -280,7 +280,8 @@ export function PerfChart({ qs, ans, spent, stat, negative, ideal }: { qs: Chart
   const youLine = line('you'), avgLine = line('avg');
   const firstYou = pts.findIndex((p) => p.you !== null);
   const area = youLine && mode !== 'time' ? `M${x(firstYou)},${y(min)} L${youLine.replace(/ /g, ' L')} L${x(pts.length - 1 - [...pts].reverse().findIndex((p) => p.you !== null))},${y(min)} Z` : '';
-  const at = sel === null ? null : Math.max(0, Math.min(n - 1, sel));
+  // nothing touched yet: show the last point, so the numbers are there before the first touch
+  const at = n ? Math.max(0, Math.min(n - 1, sel ?? n - 1)) : null;
   const cur = at === null ? null : pts[at];
 
   const scrub = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -299,13 +300,13 @@ export function PerfChart({ qs, ans, spent, stat, negative, ideal }: { qs: Chart
         ))}
       </div>
       <div className="pc-read" aria-live="polite">
-        {cur ? <><b>{cur.label}</b><span className="pc-you">You {fmt(cur.you)}</span>{cur.avg !== null && <span className="pc-avg">{mode === 'time' ? 'Ideal' : 'All-India'} {fmt(cur.avg)}</span>}<small>{cur.note}</small></>
+        {cur ? <><b>{cur.label}</b><span className="pc-you">You {fmt(cur.you)}</span>{cur.avg !== null && <span className="pc-avg">{mode === 'time' ? 'Ideal' : 'All-India'} {fmt(cur.avg)}</span>}{cur.avg !== null && cur.you !== null && (() => { const d = cur.you - cur.avg; const good = mode === 'time' ? d <= 0 : d >= 0; const v = mode === 'score' ? Math.abs(Math.round(d * 100) / 100) : Math.abs(Math.round(d)); return <span className={`pc-gap ${good ? 'up' : 'down'}`}>{mode === 'time' ? (d <= 0 ? `${v}s faster` : `${v}s slower`) : `${good ? '▲' : '▼'} ${v}${data.unit} ${good ? 'ahead' : 'behind'}`}</span>; })()}<small>{cur.note}</small></>
           : <small>{mode === 'time' ? 'Slide along the chart: tall red bars are time lost on wrong answers.' : 'Slide your finger along the chart to read every point.'}</small>}
       </div>
       <svg ref={box} viewBox={`0 0 ${W} ${H}`} className="pc-svg" role="img" aria-label={`${mode === 'acc' ? 'Accuracy' : mode === 'score' ? 'Score' : 'Time'} chart`}
         onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); scrub(e); }} onPointerMove={(e) => { if (e.pointerType === 'mouse' || e.buttons || e.pointerType === 'touch') scrub(e); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSel(null); }}>
         <defs>
-          <linearGradient id="pcFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f2a91e" stopOpacity=".38" /><stop offset="1" stopColor="#f2a91e" stopOpacity="0" /></linearGradient>
+          <linearGradient id="pcFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6d5dfc" stopOpacity=".32" /><stop offset="1" stopColor="#6d5dfc" stopOpacity="0" /></linearGradient>
         </defs>
         {grid.map((g, i) => <g key={i}><line x1={L} x2={W - R} y1={y(g)} y2={y(g)} className="pc-grid" /><text x={L - 5} y={y(g) + 3} className="pc-ax" textAnchor="end">{mode === 'score' ? Math.round(g) : `${Math.round(g)}${data.unit}`}</text></g>)}
         {mode === 'score' && min < 0 && <line x1={L} x2={W - R} y1={y(0)} y2={y(0)} className="pc-zero" />}
