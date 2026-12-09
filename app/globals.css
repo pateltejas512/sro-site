@@ -2691,14 +2691,14 @@ html { -webkit-tap-highlight-color: transparent; }
 .ofr-blue, .ofr-sky { background: radial-gradient(300px 200px at 90% 30%, rgba(242, 176, 30, .34), transparent 64%), linear-gradient(150deg, #0a1236 0%, #111b4f 60%, #18245f 100%) !important; }
 .ofr-blue .ofr-glow, .ofr-sky .ofr-glow { opacity: .55; }
 .ofr { min-height: 168px !important; padding: 12px 10px 12px 14px !important; }
-.ofr-chip { font-size: .66rem; padding: 2px 9px; }
+.ofr-chip { font-size: .7rem; padding: 2px 9px; }
 .ofr-title { font-size: 1.16rem; margin-top: 6px; }
 .ofr-price { margin-top: 2px; }
 .ofr-price b { font-size: 1.34rem; }
 .ofr-points { margin-top: 6px; font-size: .7rem; gap: 2px 9px; }
 .ofr-foot { margin-top: 9px; gap: 6px; }
 .ofr-cta { min-height: 36px; padding: 0 13px; font-size: .84rem; border-radius: 10px; }
-.ofr-coupon { font-size: .66rem; padding: 3px 7px; }
+.ofr-coupon { font-size: .7rem; padding: 3px 7px; }
 .ofr-art { width: 88px; }
 .ofr-art img, .ofr-art > span { width: 84px !important; height: 84px !important; }
 .ofr .pq-btn-blue, .ofr-light .pq-btn-blue { background: linear-gradient(180deg, #1b2a78, #0f1a4f) !important; box-shadow: 0 10px 20px -14px rgba(11, 22, 64, .9) !important; }
@@ -2720,7 +2720,7 @@ html { -webkit-tap-highlight-color: transparent; }
 
 /* readable minimums on mock cover + PYQ rows */
 .sgc-chips i { font-size: .7rem !important; }
-.sgc-foot span { font-size: .68rem !important; }
-.pyr-logo em { font-size: .68rem !important; }
+.sgc-foot span, .sgc-top small { font-size: .7rem !important; }
+.pyr-logo em { font-size: .7rem !important; }
 .sb-tag { font-size: 11px !important; }
 .plan .badge-top { font-size: .7rem !important; }

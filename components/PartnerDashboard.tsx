@@ -163,7 +163,7 @@ function Dashboard({ me, setMe, items }: { me: AffMe; setMe: (m: AffMe) => void;
         <section className="rounded-[22px] bg-paper p-5 shadow-[var(--shadow-lift)]" aria-labelledby="wd-h">
           <h2 id="wd-h" className="m-0 text-[1.05rem] font-bold">Withdraw to UPI</h2>
           <p className="m-0 mt-1 text-[0.88rem] text-muted">From {rs(me.min)}. Paid within 3 working days{me.gst ? '. Commission is on the price without GST' : ''}.</p>
-          <button type="button" onClick={withdraw} disabled={!me.canWithdraw || busy} className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-ink font-bold text-paper disabled:cursor-not-allowed disabled:bg-[#c9cde0]">
+          <button type="button" onClick={withdraw} disabled={!me.canWithdraw || busy} className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-ink font-bold text-paper disabled:cursor-not-allowed disabled:bg-[#e3e6ef] disabled:text-[#4a5470]">
             {busy ? 'Requesting…' : me.open ? 'Withdrawal in process' : `Withdraw ${rs(me.totals.available)}`}
           </button>
           {!me.canWithdraw && !me.open && <p className="m-0 mt-2 text-[0.82rem] text-muted">{!me.profile ? 'Add your UPI details below first.' : me.totals.available < me.min ? `${rs(Math.max(0, me.min - me.totals.available))} more to reach ${rs(me.min)}.` : ''}</p>}
