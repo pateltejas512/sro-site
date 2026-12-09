@@ -230,7 +230,15 @@ export function PerfChart({ qs, ans, spent, stat, negative, ideal }: { qs: Chart
   const [sel, setSel] = useState<number | null>(null);
   const box = useRef<SVGSVGElement>(null);
   const hasAvg = qs.some((q) => stat[q.id]);
-  const W = 340, H = 170, L = 30, R = 10, T = 14, B = 24;
+  // the drawing is sized to its box in real pixels, so labels stay small on a laptop and the line keeps its shape
+  const wrap = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(340);
+  useEffect(() => {
+    const el = wrap.current; if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(280, Math.min(1100, Math.round(e.contentRect.width)))));
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const H = W >= 640 ? 230 : 170, L = 34, R = 12, T = 14, B = 24;
 
   const data = useMemo(() => {
     if (mode === 'acc') {
@@ -262,6 +270,7 @@ export function PerfChart({ qs, ans, spent, stat, negative, ideal }: { qs: Chart
     return { pts, max: Math.max(ideal * 1.6, ...pts.map((p) => p.you)), unit: 's' };
   }, [mode, qs, ans, spent, stat, negative, ideal, hasAvg]);
 
+
   const pts = data.pts as { label: string; you: number | null; avg: number | null; note: string; ok?: number }[];
   const min = (data as { min?: number }).min ?? 0;
   const n = pts.length;
@@ -283,7 +292,7 @@ export function PerfChart({ qs, ans, spent, stat, negative, ideal }: { qs: Chart
   const grid = mode === 'acc' ? [0, 50, 100] : [min, (min + data.max) / 2, data.max];
 
   return (
-    <div className="pc">
+    <div className="pc" ref={wrap}>
       <div className="pc-tabs" role="tablist" aria-label="Chart">
         {([['acc', 'Accuracy'], ['score', 'Score journey'], ['time', 'Time per question']] as const).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => { setMode(k); setSel(null); }}>{l}</button>
