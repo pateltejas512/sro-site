@@ -3036,3 +3036,10 @@ body:has(.ti-wrap) .ftr, body:has(.cbt) .ftr, body:has(.rs-wrap) .ftr { display:
 .tm-v { flex: none; font-size: .78rem; font-weight: 800; color: #33405e; }
 @media (min-width: 768px) { .ra { padding: 20px; } .tm { grid-template-columns: 1fr 1fr; } }
 .sp-miss, .sp-win { border-top: 1px solid #e6e9f3 !important; }
+.pc-gap { padding: 2px 8px; border-radius: 999px; font-size: .74rem; font-weight: 850; }
+.pc-gap.up { background: #dcfce7; color: #0f7a43; } .pc-gap.down { background: #fdecec; color: #b42318; }
+/* one colour language for every result chart: You = indigo→violet, All-India = gold dashed */
+.pc-l-you { stroke: #4f46e5 !important; } .pc-dot { stroke: #4f46e5 !important; } .pc-knob { fill: #4f46e5 !important; }
+.pc-l-avg { stroke: #f2a91e !important; opacity: 1 !important; }
+.pc-you { color: #2a2fc7 !important; } .pc-avg { color: #9a5b00 !important; }
+.pc-k-you { background: linear-gradient(90deg, #4f46e5, #a78bfa) !important; } .pc-k-avg { background: repeating-linear-gradient(90deg, #f2a91e 0 5px, transparent 5px 8px) !important; }
