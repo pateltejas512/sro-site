@@ -9,6 +9,8 @@ import Practice from '@/components/Practice';
 import PrintBrand, { PrintEnd } from '@/components/PrintBrand';
 import ExamCover from '@/components/ExamCover';
 import I3D from '@/components/I3D';
+import BoardLogo from '@/components/BoardLogo';
+import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { ICal, IClock, IList, IGlobe, IPlay, ITelegram, IWhatsApp, IAward, ILock } from '@/components/Icons';
 import { plain, papers, getExam, getPaper, questionsForPaper, papersForExam, topicGroups, playable, paperUrl, examUrl, topicUrl, LANG_LABEL, SITE, formatDate, seoText, truncate, orderLangs, partsOf, partOfQ } from '@/lib/data';
 import { meta, graph, breadcrumbLd, quizLd, paywallLd, titles } from '@/lib/seo';
@@ -30,6 +32,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
   const p = getPaper(params.exam, params.paper);
   if (!p) notFound();
   const e = getExam(p.examSlug)!;
+  const board = boardOfExam(e.slug) ?? getBoard(boardSlugFor(e) ?? '');
   const qs = questionsForPaper(p);
   const topics = topicGroups(qs);
   const others = papersForExam(e.slug).filter((x) => x.slug !== p.slug);
@@ -67,7 +70,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
               <a className="btn btn-glass" href={`https://wa.me/?text=${encodeURIComponent(share)}`} rel="noopener nofollow"><IWhatsApp /> Share</a>
             </div>
           </div>
-          <I3D name="stopwatch" size={120} className="side-art" />
+          {board ? <span className="side-art side-logo"><BoardLogo board={board} size={120} className="ring-4 ring-white/70" /></span> : <I3D name="stopwatch" size={120} className="side-art" />}
         </div>
       </header>
 
