@@ -1,3 +1,4 @@
+import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { notFound } from 'next/navigation';
 import MockRunner from '@/components/MockRunner';
 import { bundleForMock, packFor } from '@/lib/bundles';
@@ -28,6 +29,8 @@ export default function MockTestPage({ params }: { params: { exam: string; mock:
     key: `mock/${p.examSlug}/${p.slug}`,
     title: p.title,
     examShort: e.short,
+    board: (() => { const b = boardOfExam(e.slug) ?? getBoard(boardSlugFor(e) ?? ''); return b ? { slug: b.slug, seal: b.seal, short: b.short, ...(b.logo ? { logo: b.logo } : {}) } : undefined; })(),
+    examName: e.name,
     paperUrl: mockUrl(p),
     backLabel: 'Back to the test page',
     tag: 'MOCK',

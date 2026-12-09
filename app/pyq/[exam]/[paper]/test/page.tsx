@@ -1,3 +1,4 @@
+import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { notFound } from 'next/navigation';
 import { type TPaper } from '@/components/TestEngine';
 import PaperTest from '@/components/PaperTest';
@@ -30,6 +31,8 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
     key: `${p.examSlug}/${p.slug}`,
     title: p.title,
     examShort: e.short,
+    board: (() => { const b = boardOfExam(e.slug) ?? getBoard(boardSlugFor(e) ?? ''); return b ? { slug: b.slug, seal: b.seal, short: b.short, ...(b.logo ? { logo: b.logo } : {}) } : undefined; })(),
+    examName: e.name,
     paperUrl: paperUrl(p),
     seconds: Math.round(perQ * qs.length),
     negative: p.negative ?? 0,

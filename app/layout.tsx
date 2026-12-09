@@ -27,6 +27,8 @@ const GA_ID = 'G-GFV56B1XH0';
 
 const jakarta = localFont({ src: './fonts/jakarta-latin.woff2', weight: '200 800', display: 'swap', variable: '--font-jakarta', preload: true, fallback: ['system-ui', 'Segoe UI', 'Roboto', 'sans-serif'], adjustFontFallback: 'Arial' });
 
+const RECOVER = "(function(){var K='sro:recover',bad=/ChunkLoadError|Loading (CSS )?chunk|dynamically imported module|Importing a module script failed|reading 'call'/i;function go(m){try{var t=+sessionStorage.getItem(K)||0;if(Date.now()-t<30000)return;sessionStorage.setItem(K,String(Date.now()))}catch(e){return}location.reload()}addEventListener('error',function(e){var m=(e&&(e.message||(e.error&&e.error.message)))||'';if(bad.test(m)||(e&&e.target&&e.target.tagName==='SCRIPT'&&/_next\\/static/.test(e.target.src||'')))go(m)},true);addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(bad.test(String(r&&(r.message||r.name)||r)))go()})})();";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `Previous Year Question Papers with Solutions – ${SITE.name}`, template: `%s | ${SITE.short}` },
@@ -58,6 +60,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* One premium light theme everywhere: phones in dark mode (and Chrome's forced dark) get the same, readable
             design. The old saved dark choice is cleared. */}
         <script dangerouslySetInnerHTML={{ __html: "try{localStorage.removeItem('sro:theme')}catch(e){}" }} />
+        {/* A tab left open across a deploy can fail to load a code file: reload the page once instead of showing an error */}
+        <script dangerouslySetInnerHTML={{ __html: RECOVER }} />
         <meta name="sro-stats" content={STATS} />
       </head>
       <body>

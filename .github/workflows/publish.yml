@@ -66,10 +66,16 @@ jobs:
           SRO_DEPLOY_KEY: ${{ secrets.SRO_DEPLOY_KEY }}
         run: node scripts/pull-studio.mjs
 
+      # Build id = hash of the code (not the content). A content-only publish keeps it, so only changed pages are
+      # uploaded; a code change gets a new id, so an open tab that still runs the old code notices the new version
+      # on its next tap and loads the page fresh instead of crashing ("Application error").
+      - name: Build id from the code
+        if: steps.check.outputs.go == '1'
+        run: echo "SRO_BUILD_ID=c$(git rev-parse HEAD:app HEAD:components HEAD:lib HEAD:package-lock.json HEAD:next.config.mjs | sha1sum | cut -c1-20)" >> "$GITHUB_ENV"
+
       - name: Build
         if: steps.check.outputs.go == '1'
         env:
-          SRO_BUILD_ID: C2m19grJpO0s6qazJa7Xb
           NEXT_PUBLIC_SRO_API: /wp-json/sro/v1
           NEXT_TELEMETRY_DISABLED: 1
         run: npx next build

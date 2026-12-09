@@ -6,6 +6,8 @@ import JsonLd from '@/components/JsonLd';
 import { pyqSeo } from '@/lib/examSeo';
 import I3D from '@/components/I3D';
 import ExamCover from '@/components/ExamCover';
+import BoardLogo from '@/components/BoardLogo';
+import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { IPlay, ICheck, ILock, IClock, IList, IGlobe, IAward } from '@/components/Icons';
 import { exams, getExam, papersForExam, questionsForPaper, playable, paperUrl, examUrl, LANG_SHORT, LANG_LABEL, orderLangs, SITE, formatDate, mocksForExam, mockUrl, mockSize } from '@/lib/data';
 import { planById } from '@/lib/plans';
@@ -49,6 +51,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
   const ps = papersForExam(e.slug);
   const pyqs = ps.filter(playable);
   const lockedEx = !!lockOf(e.slug);
+  const board = boardOfExam(e.slug) ?? getBoard(boardSlugFor(e) ?? '');
   const pyqN = lockedEx ? 0 : pyqs.length; // pack exams: PYQ real exam mode is not a separate test (answers stay free on the paper pages)
   const allMs = mocksForExam(e.slug);
   const ms = [...allMs.filter((m) => !m.premium), ...allMs.filter((m) => m.premium)]; // the free test first
@@ -173,7 +176,21 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
                 <article key={m.slug} className="sg-card">
                   <Link href={mockUrl(m)} className="sg-media" aria-label={m.title}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {cv ? <img src={cv} alt="" width={400} height={225} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" /> : <span className="sg-fallback"><ExamCover exam={e} tag="MOCK" /></span>}
+                    {cv ? <img src={cv} alt="" width={400} height={225} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" /> : (() => {
+                      const tier = m.title.match(/Tier\s*\d/i)?.[0];
+                      const no = m.title.match(/(Mock Test|Test)\s*\d+/i)?.[0];
+                      const subj = m.title.match(/\(([^)]+)\)/)?.[1];
+                      return (
+                        <span className="sgc" aria-hidden="true">
+                          <span className="sgc-top">{board ? <BoardLogo board={board} size={30} /> : null}<span><b>{SITE.name}</b><small>Mock test · {YEAR}</small></span></span>
+                          <span className="sgc-k">{sn}</span>
+                          <b className="sgc-t">{tier && no ? `${tier} ${no}` : m.shortTitle || m.title}</b>
+                          {subj && <span className="sgc-s">{subj}</span>}
+                          <span className="sgc-chips"><i>{mockSize(m)} Questions</i>{m.minutes ? <i>{m.minutes} Minutes</i> : null}<i>{m.negative ? `${neg(m.negative)} Negative` : "No negative"}</i></span>
+                          <span className="sgc-foot"><span>✓ Real exam interface</span><span>✓ All-India rank</span><span>✓ Full solutions</span></span>
+                        </span>
+                      );
+                    })()}
                     {m.premium ? <span className="sg-lock"><ILock size={13} /> Premium</span> : <span className="sg-lock sg-free">FREE TEST</span>}
                   </Link>
                   <div className="sg-body">
@@ -197,13 +214,15 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
           <div className="sec-head"><div><h2 id="pyq-h">{lockedEx ? `${sn} previous year papers with answers` : `${sn} previous year papers as timed tests`}</h2><p>{lockedEx ? 'Question, options, correct answer and a one-line reason are free on every paper. Full solutions are inside the pack tests.' : 'The real papers in exam mode — shift-wise rank and analysis.'}</p></div></div>
           <div className="stack">
             {pyqs.map((p) => (
-              <div key={p.slug} className="card ts-row">
-                <span className="chip">PYQ</span>
-                <div style={{ minWidth: 0 }} className="grow">
-                  <Link href={paperUrl(p)}><b>{p.title}</b></Link>
-                  <div className="ts-facts small muted"><span><IList /> {questionsForPaper(p).length}{p.totalQuestions ? ` of ${p.totalQuestions}` : ''} questions</span>{p.minutes && <span><IClock /> {p.minutes} min</span>}<span><IGlobe /> {orderLangs(p.languages).map((l) => LANG_SHORT[l]).join(' · ')}</span></div>
+              <div key={p.slug} className="pyr">
+                <span className="pyr-logo">{board ? <BoardLogo board={board} size={44} /> : <I3D name="books" size={40} />}<em>{p.year}</em></span>
+                <div className="pyr-main">
+                  <Link className="pyr-t" href={paperUrl(p)}>{p.title}</Link>
+                  <div className="pyr-meta"><span><IList size={12} /> {questionsForPaper(p).length}{p.totalQuestions && p.totalQuestions !== questionsForPaper(p).length ? ` of ${p.totalQuestions}` : ''} questions</span>{p.minutes ? <span><IClock size={12} /> {p.minutes} min</span> : null}<span><IGlobe size={12} /> {orderLangs(p.languages).map((l) => LANG_SHORT[l]).join(' · ')}</span></div>
                 </div>
-                {lockedEx ? <Link className="btn btn-ghost btn-sm" href={paperUrl(p)}>Answers</Link> : <Link className="btn btn-ghost btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt</Link>}
+                <div className="pyr-act">
+                  {lockedEx ? <Link className="pyr-btn" href={paperUrl(p)}>View answers</Link> : <><Link className="pyr-btn pyr-go" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Attempt</Link><Link className="pyr-btn" href={paperUrl(p)}>Answers</Link></>}
+                </div>
               </div>
             ))}
           </div>
