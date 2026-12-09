@@ -10,6 +10,8 @@ import Banners from '@/components/home/Banners';
 import ForYou, { type ExamCard } from '@/components/home/ForYou';
 import ExamPicker, { type PickerBoard } from '@/components/home/ExamPicker';
 import TabSet from '@/components/home/TabSet';
+import SarkariBoard from '@/components/home/SarkariBoard';
+import { getBoard as getWpBoard } from '@/lib/wp';
 import { BOARDS, boardExams, boardOfExam, boardSlugFor, getBoard as boardBySlug, requestUrl, type Board } from '@/data/boards';
 import { IMAGE_BANNERS } from '@/data/banners';
 import { BUNDLES, packFor, bundlesFor } from '@/lib/bundles';
@@ -22,8 +24,8 @@ import { slugify } from '@/lib/slug';
 import { meta, graph, itemListLd, faqLd } from '@/lib/seo';
 
 export const metadata = meta({
-  title: `${SITE.name} – Mock Tests, Solved PYQs, Latest Govt Jobs & Results 2026`,
-  description: 'Mock tests and solved previous year papers for GSSSB, GUVNL, GPSC, GPSSB, Gujarat Police, RRB, SSC and Banking with step-by-step solutions in English, Hindi and Gujarati, All-India rank, and the latest govt jobs, results and admit cards.',
+  title: `Sarkari Result 2026 – Latest Jobs, Results, Admit Card, Mock Test | ${SITE.name}`,
+  description: 'Sarkari Result 2026: latest govt jobs, results, admit cards and answer keys every day, plus mock tests and solved previous year papers for GSSSB, GUVNL, GPSC, GPSSB, Gujarat Police, RRB, SSC and Banking with step-by-step solutions in English, Hindi and Gujarati, All-India rank, and the latest govt jobs, results and admit cards.',
   path: '/',
 });
 
@@ -107,7 +109,8 @@ function Slide({ tone, art, chip, title, price, was, per, points, coupon, cta }:
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const { board: wpBoard, asOf } = await getWpBoard();
   const { cards, boards } = examCards();
   const pe = paperExams();
   const quick = ['gsssb-cce', 'guvnl-vidyut-sahayak-je', 'rrb-je', 'gpsc-ae-electrical-class-2'].filter((k) => cards.some((c) => c.key === k));
@@ -147,7 +150,7 @@ export default function Home() {
 
   return (
     <div className="v2 bg-[#f5f6fb] pb-12">
-      <h1 className="sr-only">{SITE.name} – mock tests, solved previous year papers and latest government jobs</h1>
+      <h1 className="sr-only">Sarkari Result 2026 – latest govt jobs, results, admit cards, answer keys, mock tests and solved previous year papers | {SITE.name}</h1>
       <div className="mx-auto max-w-[1200px] px-4 pt-4 md:px-6 md:pt-6">
 
         {/* 1 · Offers — SRO Jeet first, then banners uploaded in Studio */}
@@ -190,6 +193,9 @@ export default function Home() {
             ))}
           </ul>
         </nav>
+
+        {/* 2b · Sarkari Result board — latest jobs / results / admit cards / answer keys (SEO: the home page's core topic) */}
+        <div className="mt-5"><SarkariBoard board={wpBoard} asOf={asOf} /></div>
 
         {/* 3 · Your exam */}
         <div className="mt-5"><ForYou cards={cards} quick={quick} /></div>
