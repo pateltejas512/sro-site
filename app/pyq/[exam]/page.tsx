@@ -264,7 +264,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
             {locked.length > 0 && <div className="hidden lg:block"><UnlockBanner compact /></div>}
             {(mocksForExam(e.slug).length > 0 || hasBundles(e.slug)) && (
               <Link href={`/test-series/${e.slug}/`} className="pq-card pq-series">
-                <span className="pq-card-h"><I3D name="stopwatch" size={36} /><span className="min-w-0"><b className="block text-[1.02rem] text-[#0e1a44]">{SERIES_NAME[e.slug] ?? e.short} Mock Test Series {new Date(SITE.updated).getFullYear()}</b><span className="block text-[0.8rem] text-[#5a6684]">{mocksForExam(e.slug).length ? `${mocksForExam(e.slug).length} full mocks · ` : ''}real exam mode · All-India rank</span></span></span>
+                <span className="pq-card-h"><Logo size={40} /><span className="min-w-0"><b className="block text-[1.02rem] text-[#0e1a44]">{SERIES_NAME[e.slug] ?? e.short} Mock Test Series {new Date(SITE.updated).getFullYear()}</b><span className="block text-[0.8rem] text-[#5a6684]">{mocksForExam(e.slug).length ? `${mocksForExam(e.slug).length} full mocks · ` : ''}real exam mode · All-India rank</span></span></span>
                 <span className="pq-more">Open the test series</span>
               </Link>
             )}

@@ -101,7 +101,7 @@ export default function PackLanding({ e }: { e: Exam }) {
   );
 
   return (
-    <div className="pk">
+    <div className="pk" data-own-page={`exam:${e.slug}`}>
       <div className="wrap"><TrackExam exam={e.slug} /><Breadcrumbs items={crumbs} /></div>
 
       {/* hero */}
@@ -134,79 +134,6 @@ export default function PackLanding({ e }: { e: Exam }) {
       </section>
 
       <div className="wrap">
-        {/* inside the pack */}
-        <section className="section" aria-labelledby="in-h">
-          <div className="pk-sh"><h2 id="in-h">What's inside the {l.pack}</h2><p>Three ways to practise, one payment.</p></div>
-          <div className="pk-grid3">
-            <div className="pk-card">
-              <I3D name="stopwatch" size={52} />
-              <h3>{FULL_TARGET} full-length mock tests</h3>
-              <p>150 questions · 120 minutes · −0.25 — the exact CCE 2026 pattern, built from the 40 shifts of 2026. Each mock has its own focus (latest pattern, reasoning power, Gujarat GK, topper's challenge…) with 30% easy, 50% moderate and 20% hard questions.</p>
-              <p className="pk-meta"><b>{full.length} live now</b>{soon ? ` · ${soon} more releasing before the exam` : ''}</p>
-            </div>
-            <div className="pk-card">
-              <I3D name="books" size={52} />
-              <h3>{pyqs.length} PYQ papers ({yearsText})</h3>
-              <p>Every CCE Prelims shift of 2026 and 2024 in the real exam screen. {solvedPapers.length} papers already have the complete step-by-step solution of every question — concept, method, shortcut, common mistake and memory trick — and the remaining {e.short} 2024 papers are being added every week at no extra cost. Real exam mode for all {pyqs.length} papers.</p>
-              <p className="pk-meta"><b>{nf(solved)} solved questions</b> · of {nf(pyqQ)} PYQs · answers matched with the official keys</p>
-            </div>
-            <div className="pk-card">
-              <I3D name="target" size={52} />
-              <h3>{subj.length} topic-wise PYQ tests</h3>
-              <p>Real CCE questions sorted by subject, so you fix one weak area at a time: {Object.entries(subjBy).map(([k, v]) => `${k} ${v.length}`).join(' · ')}.</p>
-              <p className="pk-meta"><b>{nf(subjQ)} questions</b> · timed, with rank and solutions</p>
-            </div>
-          </div>
-        </section>
-
-        {/* free vs pack */}
-        <section className="section card pad-lg" aria-labelledby="cmp-h">
-          <h2 id="cmp-h" style={{ marginTop: 0 }}>Free vs {l.pack}</h2>
-          <div className="tbl-wrap">
-            <table className="tbl cmp">
-              <thead><tr><th scope="col" /><th scope="col">Free</th><th scope="col" className="us">{l.pack} · ₹{b.price}</th></tr></thead>
-              <tbody>
-                {([
-                  ['PYQ questions & options', 'Yes', 'Yes'],
-                  ['Correct answer + one-line reason (PYQ)', '1 sample paper', `All ${pyqs.length} papers`],
-                  ['Full step-by-step PYQ solutions', `1 sample paper`, `${solvedPapers.length} papers now, more every week`],
-                  ['Real exam mode (timed CBT) on PYQ papers', '1 sample paper', `All ${pyqs.length} papers (${yearsText})`],
-                  [`${FULL_TARGET} full mock tests (2026 pattern)`, '—', 'All'],
-                  [`${subj.length} topic-wise PYQ tests`, '—', 'All'],
-                  ['All-India rank & weak-topic report', '—', 'Yes'],
-                  ['Gujarati + English on every question', 'Yes', 'Yes'],
-                ] as const).map(([k, a, p]) => <tr key={k}><th scope="row">{k}</th><td>{a}</td><td className="us">{p}</td></tr>)}
-              </tbody>
-            </table>
-          </div>
-          <div className="row" style={{ gap: 10, marginTop: 14, flexWrap: 'wrap' }} {...own}><CtaBtn /></div>
-        </section>
-
-        {/* free sample */}
-        {free && (
-          <section className="section pk-sample">
-            <I3D name="gift" size={64} />
-            <div className="grow">
-              <h2 style={{ margin: 0 }}>Check the quality first — one paper is fully free</h2>
-              <p className="muted" style={{ margin: '6px 0 0' }}>{free.title}: every question with the complete premium solution, and the real exam mode with rank.</p>
-            </div>
-            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <Link className="btn btn-primary" href={paperUrl(free)}>Open free paper</Link>
-              <Link className="btn btn-ghost" href={`${paperUrl(free)}test/`} prefetch={false} rel="nofollow"><IPlay size={15} /> Take it as a test</Link>
-            </div>
-          </section>
-        )}
-
-        {/* how it works */}
-        <section className="section" aria-labelledby="how-h">
-          <div className="pk-sh"><h2 id="how-h">Unlock in under a minute</h2></div>
-          <ol className="pk-steps">
-            <li><b>1</b><div><h3>Sign in with Google</h3><p>One tap. Your pack stays on this account on every phone and computer.</p></div></li>
-            <li><b>2</b><div><h3>Pay ₹{b.price} by UPI</h3><p>Google Pay, PhonePe, Paytm, any UPI app — or card / net banking. Secured by Razorpay.</p></div></li>
-            <li><b>3</b><div><h3>Start practising</h3><p>Everything unlocks instantly. A receipt reaches your email. Valid for 1 year, no auto-renewal.</p></div></li>
-          </ol>
-        </section>
-
         {/* tests */}
         <section className="section card pad-lg" aria-labelledby="mock-h">
           <h2 id="mock-h" style={{ marginTop: 0 }} className="mk-h">CCE mock test 2026: {e.short} 2.0 full mock tests</h2>
@@ -274,6 +201,79 @@ export default function PackLanding({ e }: { e: Exam }) {
           </div>
         </section>
 
+        {/* inside the pack */}
+        <section className="section pk-sell" aria-labelledby="in-h">
+          <div className="pk-sh"><h2 id="in-h">What's inside the {l.pack}</h2><p>Three ways to practise, one payment.</p></div>
+          <div className="pk-grid3">
+            <div className="pk-card">
+              <I3D name="stopwatch" size={52} />
+              <h3>{FULL_TARGET} full-length mock tests</h3>
+              <p>150 questions · 120 minutes · −0.25 — the exact CCE 2026 pattern, built from the 40 shifts of 2026. Each mock has its own focus (latest pattern, reasoning power, Gujarat GK, topper's challenge…) with 30% easy, 50% moderate and 20% hard questions.</p>
+              <p className="pk-meta"><b>{full.length} live now</b>{soon ? ` · ${soon} more releasing before the exam` : ''}</p>
+            </div>
+            <div className="pk-card">
+              <I3D name="books" size={52} />
+              <h3>{pyqs.length} PYQ papers ({yearsText})</h3>
+              <p>Every CCE Prelims shift of 2026 and 2024 in the real exam screen. {solvedPapers.length} papers already have the complete step-by-step solution of every question — concept, method, shortcut, common mistake and memory trick — and the remaining {e.short} 2024 papers are being added every week at no extra cost. Real exam mode for all {pyqs.length} papers.</p>
+              <p className="pk-meta"><b>{nf(solved)} solved questions</b> · of {nf(pyqQ)} PYQs · answers matched with the official keys</p>
+            </div>
+            <div className="pk-card">
+              <I3D name="target" size={52} />
+              <h3>{subj.length} topic-wise PYQ tests</h3>
+              <p>Real CCE questions sorted by subject, so you fix one weak area at a time: {Object.entries(subjBy).map(([k, v]) => `${k} ${v.length}`).join(' · ')}.</p>
+              <p className="pk-meta"><b>{nf(subjQ)} questions</b> · timed, with rank and solutions</p>
+            </div>
+          </div>
+        </section>
+
+        {/* free vs pack */}
+        <section className="section card pad-lg pk-sell" aria-labelledby="cmp-h">
+          <h2 id="cmp-h" style={{ marginTop: 0 }}>Free vs {l.pack}</h2>
+          <div className="tbl-wrap">
+            <table className="tbl cmp">
+              <thead><tr><th scope="col" /><th scope="col">Free</th><th scope="col" className="us">{l.pack} · ₹{b.price}</th></tr></thead>
+              <tbody>
+                {([
+                  ['PYQ questions & options', 'Yes', 'Yes'],
+                  ['Correct answer + one-line reason (PYQ)', '1 sample paper', `All ${pyqs.length} papers`],
+                  ['Full step-by-step PYQ solutions', `1 sample paper`, `${solvedPapers.length} papers now, more every week`],
+                  ['Real exam mode (timed CBT) on PYQ papers', '1 sample paper', `All ${pyqs.length} papers (${yearsText})`],
+                  [`${FULL_TARGET} full mock tests (2026 pattern)`, '—', 'All'],
+                  [`${subj.length} topic-wise PYQ tests`, '—', 'All'],
+                  ['All-India rank & weak-topic report', '—', 'Yes'],
+                  ['Gujarati + English on every question', 'Yes', 'Yes'],
+                ] as const).map(([k, a, p]) => <tr key={k}><th scope="row">{k}</th><td>{a}</td><td className="us">{p}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          <div className="row" style={{ gap: 10, marginTop: 14, flexWrap: 'wrap' }} {...own}><CtaBtn /></div>
+        </section>
+
+        {/* free sample */}
+        {free && (
+          <section className="section pk-sample pk-sell">
+            <I3D name="gift" size={64} />
+            <div className="grow">
+              <h2 style={{ margin: 0 }}>Check the quality first — one paper is fully free</h2>
+              <p className="muted" style={{ margin: '6px 0 0' }}>{free.title}: every question with the complete premium solution, and the real exam mode with rank.</p>
+            </div>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <Link className="btn btn-primary" href={paperUrl(free)}>Open free paper</Link>
+              <Link className="btn btn-ghost" href={`${paperUrl(free)}test/`} prefetch={false} rel="nofollow"><IPlay size={15} /> Take it as a test</Link>
+            </div>
+          </section>
+        )}
+
+        {/* how it works */}
+        <section className="section pk-sell" aria-labelledby="how-h">
+          <div className="pk-sh"><h2 id="how-h">Unlock in under a minute</h2></div>
+          <ol className="pk-steps">
+            <li><b>1</b><div><h3>Sign in with Google</h3><p>One tap. Your pack stays on this account on every phone and computer.</p></div></li>
+            <li><b>2</b><div><h3>Pay ₹{b.price} by UPI</h3><p>Google Pay, PhonePe, Paytm, any UPI app — or card / net banking. Secured by Razorpay.</p></div></li>
+            <li><b>3</b><div><h3>Start practising</h3><p>Everything unlocks instantly. A receipt reaches your email. Valid for 1 year, no auto-renewal.</p></div></li>
+          </ol>
+        </section>
+
         {/* pattern */}
         <section className="section card pad-lg" aria-labelledby="pat-h">
           <h2 id="pat-h" style={{ marginTop: 0 }}>GSSSB CCE Prelims exam pattern (2026)</h2>
@@ -288,22 +288,36 @@ export default function PackLanding({ e }: { e: Exam }) {
         </section>
 
         {/* Gujarati */}
-        <section className="section card pad-lg" aria-labelledby="gu-h" lang="gu">
+        <section className="section card pad-lg pk-sell" aria-labelledby="gu-h" lang="gu">
           <h2 id="gu-h" style={{ marginTop: 0 }}>{c.gu.h}</h2>
           {c.gu.p.map((t) => <p key={t}>✅ {t}</p>)}
           <div {...own}><CtaBtn label={`હમણાં અનલૉક કરો · ₹${b.price}`} /></div>
         </section>
 
-        {/* PYQ papers */}
-        <section className="section card pad-lg" aria-labelledby="pyq-h">
+        {/* PYQ papers: official logo rows, newest year open, 8 per year then "show all" */}
+        <section className="section card pad-lg pq-sec" aria-labelledby="pyq-h">
           <h2 id="pyq-h" style={{ marginTop: 0 }}>{e.short} previous year papers with solutions</h2>
-          <p className="muted small">Read any paper's questions free. Answers, full solutions and real exam mode open with the pack — the 16 Sep 2026 Shift 1 paper is a full free sample.</p>
-          {years.map((y) => (
-            <details key={y} className="pk-year" open={y === years[0]}>
-              <summary>{e.short} {y} · {pyqs.filter((p) => yearOf(p) === y).length} papers · {pyqs.filter((p) => yearOf(p) === y && isSolved(p)).length} fully solved</summary>
-              <ul className="pk-papers">{pyqs.filter((p) => yearOf(p) === y).map((p) => <li key={p.slug}><Link href={paperUrl(p)}>{p.shortTitle || p.title}</Link>{p.slug === free?.slug ? <span className="chip gold">Free</span> : isSolved(p) ? <span className="chip">Solved</span> : <span className="tiny muted">solutions coming</span>}</li>)}</ul>
-            </details>
-          ))}
+          <p className="muted small pk-sell-txt">Read any paper's questions free. Answers, full solutions and real exam mode open with the pack — {free ? `the ${free.shortTitle || free.title} paper is a full free sample` : 'one paper is a full free sample'}.</p>
+          <p className="muted small pk-own-txt">Every paper below is open for you: full solutions and real exam mode with All-India rank.</p>
+          {years.map((y) => {
+            const list = pyqs.filter((p) => yearOf(p) === y);
+            const row = (p: Paper) => (
+              <li key={p.slug} className="pyr">
+                <span className="pyr-logo">{board ? <BoardLogo board={board} size={40} /> : <I3D name="books" size={36} />}<em>{y}</em></span>
+                <Link href={paperUrl(p)} className="pyr-main"><b className="pyr-t">{p.shortTitle || p.title}</b><span className="pyr-meta"><span>{questionsForPaper(p).length} Qs</span>{p.slug === free?.slug ? <span className="chip gold">Free</span> : isSolved(p) ? <span className="chip good">Solved</span> : <span>solutions coming</span>}</span></Link>
+                <Link href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow" className="pyr-go" aria-label={`Attempt ${p.shortTitle || p.title} as a test`}><IPlay size={13} /> Test</Link>
+              </li>
+            );
+            return (
+              <details key={y} className="pk-year" open={y === years[0]}>
+                <summary>{e.short} {y} · {list.length} papers · {list.filter(isSolved).length} fully solved</summary>
+                <ul className="pyr-list">{list.slice(0, 8).map(row)}</ul>
+                {list.length > 8 && (
+                  <details className="pyr-more"><summary>Show all {list.length} papers of {y}</summary><ul className="pyr-list">{list.slice(8).map(row)}</ul></details>
+                )}
+              </details>
+            );
+          })}
         </section>
 
         {/* FAQ */}
@@ -313,7 +327,7 @@ export default function PackLanding({ e }: { e: Exam }) {
         </section>
 
         {/* final CTA */}
-        <section className="section pk-final" {...own}>
+        <section className="section pk-final pk-sell" {...own}>
           <I3D name="trophy" size={72} />
           <h2>Your CCE 2.0 selection starts today</h2>
           <p>{FULL_TARGET} full mocks · {pyqs.length} PYQ papers ({yearsText}) · {subj.length} topic tests · ₹{b.price} for 1 year</p>

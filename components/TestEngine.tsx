@@ -10,12 +10,11 @@ import { track } from '@/lib/track';
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
 export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; slug: string; figure?: string; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
-export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */ }
+export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string }
 
-import ScoreBooster from './ScoreBooster';
 import BoardLogo, { type LogoBoard } from './BoardLogo';
-import { useRankAndBoard, ShareBar, Leaderboard, TrendBars, ChapterBars, SplitBar } from './ResultParts';
-import { boost, rowsOf, total as boostTotal } from '@/lib/booster';
+import { useRankAndBoard, ShareBar, Leaderboard, ChapterBars, SplitBar, PerfChart, ConceptFix, SmartPicks, demoStats, type FixRow } from './ResultParts';
+import { boost, rowsOf } from '@/lib/booster';
 
 const KEYS: K[] = ['A', 'B', 'C', 'D'];
 const LBL: Record<string, string> = { en: 'English', gu: 'ગુજરાતી', hi: 'हिन्दी', mr: 'मराठी', bn: 'বাংলা', ta: 'தமிழ்', te: 'తెలుగు', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ', or: 'ଓଡ଼ିଆ', ur: 'اردو' };
@@ -130,6 +129,23 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const chapters = [...ch.entries()].map(([name, v]) => ({ name, ...v, acc: v.r + v.w ? (v.r / (v.r + v.w)) * 100 : null })).sort((a, b) => b.n - a.n);
     return { right, wrong, skipped, lost, score, used, acc: right + wrong ? (right / (right + wrong)) * 100 : 0, chapters, trend };
   }, [qs, s.ans, s.left, s.spent, paper]);
+
+  // Concept Fix files for topics the page did not map (mock tests load their questions in the browser)
+  const [pIndex, setPIndex] = useState<Record<string, [string, number, string[]][]> | null>(null);
+  useEffect(() => {
+    if (s.stage !== 'result' || pIndex) return;
+    const missing = qs.some((x) => x.topic && !paper.practice?.[x.topic.toLowerCase()]);
+    if (!missing) return;
+    fetch(asset('/practice-data/index.json')).then((r) => (r.ok ? r.json() : {})).then(setPIndex).catch(() => setPIndex({}));
+  }, [s.stage, qs, paper.practice, pIndex]);
+  const practiceOf = (topic: string) => {
+    const t = topic.toLowerCase();
+    if (paper.practice?.[t]) return paper.practice[t];
+    const list = pIndex?.[t];
+    if (!list?.length) return undefined;
+    const best = [...list].sort((a, b) => Number(b[2].includes(paper.examSlug ?? '')) - Number(a[2].includes(paper.examSlug ?? '')) || b[1] - a[1])[0];
+    return { k: best[0], n: best[1] };
+  };
 
   const RB = useRankAndBoard(paper.key, s.ans, R.used, s.stage === 'result' && !paper.noRank && R.right + R.wrong > 0);
   const resTop = useRef<HTMLDivElement>(null);
@@ -247,13 +263,26 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const list = qs.filter((x) => { const a = s.ans[x.id]; return filter === 'right' ? a === x.answer : filter === 'wrong' ? a && a !== x.answer : filter === 'skip' ? !a : true; });
     const slow = [...qs].sort((a, b) => (s.spent[b.id] ?? 0) - (s.spent[a.id] ?? 0)).slice(0, 6);
     const maxT = Math.max(1, ...slow.map((x) => s.spent[x.id] ?? 0));
-    const boosts = boost(rowsOf(qs, s.ans), 1, paper.negative);
+    const rows = rowsOf(qs, s.ans);
+    const boosts = boost(rows, 1, paper.negative, 8, 2);
+    const fixRows: FixRow[] = rows
+      .filter((t) => t.right < t.seen)
+      .map((t) => {
+        const b = boosts.find((x) => x.topic === t.topic);
+        const skippedN = t.seen - t.right - t.wrong;
+        const fallback = Math.round(((t.wrong * (1 + paper.negative) + skippedN * 0.5) / Math.max(1, t.seen)) * Math.min(t.seen, 3) * 10) / 10;
+        const pr = practiceOf(t.topic);
+        return { topic: t.topic, k: pr?.k, url: paper.topicLinks?.[t.topic.toLowerCase()], pool: pr?.n ?? 0, seen: t.seen, right: t.right, wrong: t.wrong, gain: b ? b.gain : fallback, ids: qs.filter((x) => (x.topic || x.chapter) === t.topic).map((x) => x.id) };
+      })
+      .filter((t) => t.k || t.url)
+      .sort((a, b) => Number(!!b.k) - Number(!!a.k) || b.gain - a.gain || b.wrong - a.wrong)
+      .slice(0, 5);
 
     const maxMarks = qs.length;
     const scorePct = Math.max(0, Math.min(100, (R.score / Math.max(1, maxMarks)) * 100));
     const ringC = pctScore >= 60 ? '#16a34a' : pctScore >= 35 ? '#f2a91e' : '#1c2a74';
     const fullUrl = `${SITE.url}${paper.paperUrl}`;
-    const qStat = RB.board?.q ?? {};
+    const qStat = RB.board?.q && Object.keys(RB.board.q).length ? RB.board.q : api.DEMO ? demoStats(qs.map((x) => x.id)) : {};
     const rk = RB.board?.me ? { rank: RB.board.me.rank, total: Math.max(RB.board.total, RB.board.me.rank), percentile: RB.board.me.percentile } : RB.rank;
 
     return (
@@ -301,9 +330,10 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
 
         {tab === 'overview' && (
           <div className="rs-stack">
+            <ConceptFix rows={fixRows} exam={paper.examSlug ?? ''} back={typeof window !== 'undefined' ? location.pathname : paper.paperUrl} backLabel={`Back to ${paper.examShort} result`} />
+            <section className="rs-card"><h3 className="rs-h">Your paper, question by question</h3><p className="rs-sub">Slide your finger along the chart — compare every part of the paper with All-India.</p><PerfChart qs={qs} ans={s.ans} spent={s.spent} stat={qStat} negative={paper.negative} ideal={ideal} /></section>
+            <SmartPicks qs={qs} ans={s.ans} stat={qStat} onOpen={(f) => { setFilter(f); openTab('solutions'); }} />
             <Leaderboard board={RB.board} rank={RB.rank} user={RB.user} myScore={R.score} max={maxMarks} noRank={paper.noRank} err={RB.err} />
-            <ScoreBooster items={boosts} total={boostTotal(boosts)} links={paper.topicLinks} sub={`Practise these topics and your next ${paper.examShort} paper can go up by about ${boostTotal(boosts)} marks.`} />
-            <section className="rs-card"><h3 className="rs-h">Accuracy across the paper</h3><p className="rs-sub">Tap a block to see how you did in it.</p><TrendBars pts={R.trend} /></section>
             <section className="rs-card"><h3 className="rs-h">Chapter-wise performance</h3><p className="rs-sub">Weakest first — fix these to gain the most marks.</p><ChapterBars rows={R.chapters} /></section>
             <div className="rs-two">
               <section className="rs-card"><h3 className="rs-h">Attempt breakdown</h3><SplitBar parts={[{ label: 'Correct', v: R.right, cls: 'k-ok', text: String(R.right) }, { label: 'Wrong', v: R.wrong, cls: 'k-bad', text: String(R.wrong) }, { label: 'Skipped', v: R.skipped, cls: 'k-skip', text: String(R.skipped) }]} /></section>

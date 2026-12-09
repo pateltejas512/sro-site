@@ -317,7 +317,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
       </div>
 
       <div className="buybar" {...(p.premium ? { 'data-own': `mock:${p.examSlug}/${p.slug}`, 'data-own-variant': 'compact' } : {})}>
-        <I3D name={p.premium ? 'crown' : 'stopwatch'} size={34} />
+        {board ? <BoardLogo board={board} size={38} /> : <I3D name={p.premium ? 'crown' : 'stopwatch'} size={34} />}
         <div className="grow"><b>{p.title}</b><div className="tiny muted">{p.premium ? (p.price ? `₹${p.price} · ` : `₹${price}/yr · `) : 'Free · '}{f.total} Qs · {f.minutes} min</div></div>
         {p.premium && p.price ? <button type="button" className="btn btn-primary" {...buyAttrs}>Buy ₹{p.price}</button> : <Link className="btn btn-primary" href={start} prefetch={false} rel="nofollow">{p.premium ? 'Start' : 'Start free'}</Link>}
       </div>

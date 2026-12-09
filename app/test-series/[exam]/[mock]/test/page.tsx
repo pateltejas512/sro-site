@@ -40,6 +40,7 @@ export default function MockTestPage({ params }: { params: { exam: string; mock:
     cover: { t1: e.cover.t1, t2: e.cover.t2, t3: p.shortTitle.slice(0, 18), cls: `c-${e.category}` },
     questions: qs.map((q) => toTQ(q, false)),
     topicLinks: topicLinksOfExam(p.examSlug),
+    examSlug: p.examSlug,
   };
   const pack = packFor(p.examSlug); // exam sold only as a pack (CCE 2.0 Selection Pack): that is the one way in
   const tb = pack ?? bundleForMock(p.examSlug, p.slug);

@@ -214,3 +214,211 @@ export function SplitBar({ parts }: { parts: { label: string; v: number; cls: st
     </div>
   );
 }
+
+/* ---------- Performance chart: drag a finger (or mouse) across it ---------- */
+export type ChartQ = { id: string; qNo: number; answer: string; topic: string };
+type Mode = 'acc' | 'score' | 'time';
+/**
+ * Three views of one attempt, all scrubbable:
+ *  - Accuracy: your accuracy per block of questions vs the All-India accuracy on the same questions
+ *  - Score journey: your running score question by question vs what an average student scores there
+ *  - Time: seconds you spent on each question vs the ideal pace (paper time ÷ questions)
+ * All-India numbers come from the leaderboard's per-question stats ([% right, % attempted]).
+ */
+export function PerfChart({ qs, ans, spent, stat, negative, ideal }: { qs: ChartQ[]; ans: Record<string, string | undefined>; spent: Record<string, number>; stat: Record<string, [number, number]>; negative: number; ideal: number }) {
+  const [mode, setMode] = useState<Mode>('acc');
+  const [sel, setSel] = useState<number | null>(null);
+  const box = useRef<SVGSVGElement>(null);
+  const hasAvg = qs.some((q) => stat[q.id]);
+  // the drawing is sized to its box in real pixels, so labels stay small on a laptop and the line keeps its shape
+  const wrap = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(340);
+  useEffect(() => {
+    const el = wrap.current; if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(280, Math.min(1100, Math.round(e.contentRect.width)))));
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const H = W >= 640 ? 230 : 170, L = 34, R = 12, T = 14, B = 24;
+
+  const data = useMemo(() => {
+    if (mode === 'acc') {
+      const blocks = Math.min(10, Math.max(3, Math.round(qs.length / 10)));
+      const per = Math.ceil(qs.length / blocks);
+      const pts = Array.from({ length: Math.ceil(qs.length / per) }, (_, b) => {
+        const part = qs.slice(b * per, (b + 1) * per);
+        const att = part.filter((q) => ans[q.id]); const ok = att.filter((q) => ans[q.id] === q.answer).length;
+        const st = part.map((q) => stat[q.id]).filter(Boolean) as [number, number][];
+        const avg = st.length ? st.reduce((s, x) => s + (x[1] ? (x[0] / x[1]) * 100 : 0), 0) / st.length : null;
+        return { label: `Q${b * per + 1}–${b * per + part.length}`, you: att.length ? (ok / att.length) * 100 : null, avg, note: att.length ? `${ok} of ${att.length} attempted right · ${part.length - att.length} skipped` : `All ${part.length} skipped` };
+      });
+      return { pts, max: 100, unit: '%' };
+    }
+    if (mode === 'score') {
+      let you = 0, avg = 0;
+      const pts = qs.map((q) => {
+        const a = ans[q.id];
+        if (a) you += a === q.answer ? 1 : -negative;
+        const st = stat[q.id];
+        if (st) avg += st[0] / 100 - negative * Math.max(0, st[1] - st[0]) / 100;
+        return { label: `Q${q.qNo}`, you: Math.round(you * 100) / 100, avg: hasAvg ? Math.round(avg * 100) / 100 : null, note: !a ? 'Skipped' : a === q.answer ? 'Correct +1' : `Wrong −${negative}` };
+      });
+      const max = Math.max(1, ...pts.map((p) => Math.max(p.you, p.avg ?? 0)));
+      const min = Math.min(0, ...pts.map((p) => Math.min(p.you, p.avg ?? 0)));
+      return { pts, max, min, unit: '' };
+    }
+    const pts = qs.map((q) => { const a = ans[q.id]; return { label: `Q${q.qNo}`, you: spent[q.id] ?? 0, avg: Math.round(ideal), note: `${q.topic || 'Question'} · ${!a ? 'skipped' : a === q.answer ? 'correct' : 'wrong'}`, ok: !a ? 0 : a === q.answer ? 1 : -1 } as { label: string; you: number; avg: number; note: string; ok: number }; });
+    return { pts, max: Math.max(ideal * 1.6, ...pts.map((p) => p.you)), unit: 's' };
+  }, [mode, qs, ans, spent, stat, negative, ideal, hasAvg]);
+
+
+  const pts = data.pts as { label: string; you: number | null; avg: number | null; note: string; ok?: number }[];
+  const min = (data as { min?: number }).min ?? 0;
+  const n = pts.length;
+  const x = (i: number) => L + (n <= 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (n - 1));
+  const y = (v: number) => T + (1 - (v - min) / Math.max(1e-9, data.max - min)) * (H - T - B);
+  const line = (k: 'you' | 'avg') => pts.map((p, i) => (p[k] === null ? null : `${x(i).toFixed(1)},${y(p[k]!).toFixed(1)}`)).filter(Boolean).join(' ');
+  const youLine = line('you'), avgLine = line('avg');
+  const firstYou = pts.findIndex((p) => p.you !== null);
+  const area = youLine && mode !== 'time' ? `M${x(firstYou)},${y(min)} L${youLine.replace(/ /g, ' L')} L${x(pts.length - 1 - [...pts].reverse().findIndex((p) => p.you !== null))},${y(min)} Z` : '';
+  const at = sel === null ? null : Math.max(0, Math.min(n - 1, sel));
+  const cur = at === null ? null : pts[at];
+
+  const scrub = (e: React.PointerEvent<SVGSVGElement>) => {
+    const r = box.current?.getBoundingClientRect(); if (!r) return;
+    const px = ((e.clientX - r.left) / r.width) * W;
+    setSel(n <= 1 ? 0 : Math.round(((px - L) / (W - L - R)) * (n - 1)));
+  };
+  const fmt = (v: number | null) => (v === null ? '—' : `${mode === 'score' ? v.toFixed(v % 1 ? 2 : 0) : Math.round(v)}${data.unit}`);
+  const grid = mode === 'acc' ? [0, 50, 100] : [min, (min + data.max) / 2, data.max];
+
+  return (
+    <div className="pc" ref={wrap}>
+      <div className="pc-tabs" role="tablist" aria-label="Chart">
+        {([['acc', 'Accuracy'], ['score', 'Score journey'], ['time', 'Time per question']] as const).map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => { setMode(k); setSel(null); }}>{l}</button>
+        ))}
+      </div>
+      <div className="pc-read" aria-live="polite">
+        {cur ? <><b>{cur.label}</b><span className="pc-you">You {fmt(cur.you)}</span>{cur.avg !== null && <span className="pc-avg">{mode === 'time' ? 'Ideal' : 'All-India'} {fmt(cur.avg)}</span>}<small>{cur.note}</small></>
+          : <small>{mode === 'time' ? 'Slide along the chart: tall red bars are time lost on wrong answers.' : 'Slide your finger along the chart to read every point.'}</small>}
+      </div>
+      <svg ref={box} viewBox={`0 0 ${W} ${H}`} className="pc-svg" role="img" aria-label={`${mode === 'acc' ? 'Accuracy' : mode === 'score' ? 'Score' : 'Time'} chart`}
+        onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); scrub(e); }} onPointerMove={(e) => { if (e.pointerType === 'mouse' || e.buttons || e.pointerType === 'touch') scrub(e); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSel(null); }}>
+        <defs>
+          <linearGradient id="pcFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f2a91e" stopOpacity=".38" /><stop offset="1" stopColor="#f2a91e" stopOpacity="0" /></linearGradient>
+        </defs>
+        {grid.map((g, i) => <g key={i}><line x1={L} x2={W - R} y1={y(g)} y2={y(g)} className="pc-grid" /><text x={L - 5} y={y(g) + 3} className="pc-ax" textAnchor="end">{mode === 'score' ? Math.round(g) : `${Math.round(g)}${data.unit}`}</text></g>)}
+        {mode === 'score' && min < 0 && <line x1={L} x2={W - R} y1={y(0)} y2={y(0)} className="pc-zero" />}
+        {mode === 'time' ? (
+          <>
+            {pts.map((p, i) => { const bw = Math.max(1.5, (W - L - R) / n - 1.5); const h = y(min) - y(p.you ?? 0); return <rect key={i} x={x(i) - bw / 2} y={y(p.you ?? 0)} width={bw} height={Math.max(0, h)} rx={Math.min(3, bw / 2)} className={`pc-bar ${p.ok === 1 ? 'ok' : p.ok === -1 ? 'bad' : 'skip'}${at === i ? ' on' : ''}`} />; })}
+            <line x1={L} x2={W - R} y1={y(ideal)} y2={y(ideal)} className="pc-ideal" />
+          </>
+        ) : (
+          <>
+            {area && <path d={area} fill="url(#pcFill)" />}
+            {avgLine && <polyline points={avgLine} className="pc-l-avg" />}
+            {youLine && <polyline points={youLine} className="pc-l-you" />}
+            {n <= 16 && pts.map((p, i) => p.you !== null && <circle key={i} cx={x(i)} cy={y(p.you)} r={at === i ? 5 : 3} className="pc-dot" />)}
+          </>
+        )}
+        {at !== null && <line x1={x(at)} x2={x(at)} y1={T - 6} y2={H - B} className="pc-cross" />}
+        {at !== null && cur?.you !== null && mode !== 'time' && <circle cx={x(at)} cy={y(cur!.you!)} r={6} className="pc-knob" />}
+        <text x={L} y={H - 6} className="pc-ax">{pts[0]?.label}</text>
+        <text x={W - R} y={H - 6} className="pc-ax" textAnchor="end">{pts[n - 1]?.label}</text>
+      </svg>
+      <div className="pc-legend">
+        <span><i className="pc-k-you" /> You</span>
+        {mode === 'time' ? <span><i className="pc-k-ideal" /> Ideal pace {Math.round(ideal)}s</span> : hasAvg ? <span><i className="pc-k-avg" /> All-India average</span> : <span className="pc-muted">All-India line appears as more students take this paper</span>}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Concept Fix plan: what to practise next, and how much ---------- */
+export type FixRow = { topic: string; k?: string; url?: string; pool: number; seen: number; right: number; wrong: number; gain: number; ids: string[] };
+type Mx = { level: number; sets: number; clear: boolean; seen: number; right: number };
+export function ConceptFix({ rows, exam, back, backLabel }: { rows: FixRow[]; exam: string; back: string; backLabel: string }) {
+  const [mx, setMx] = useState<Record<string, Mx>>({});
+  useEffect(() => {
+    const read = () => { try { setMx(JSON.parse(localStorage.getItem('sro:cfix') || '{}')); } catch { /* blocked storage */ } };
+    read(); window.addEventListener('sro:cfix', read); window.addEventListener('focus', read);
+    return () => { window.removeEventListener('sro:cfix', read); window.removeEventListener('focus', read); };
+  }, []);
+  if (!rows.length) return null;
+  const sets = rows.map((r) => Math.min(10, Math.max(5, r.pool - r.ids.length)));
+  const totalQ = sets.reduce((s, v) => s + v, 0);
+  const gain = Math.round(rows.reduce((s, r) => s + r.gain, 0) * 10) / 10;
+  const href = (r: FixRow, n: number) => {
+    const lv = r.seen ? Math.round(((r.right / r.seen) * Math.min(1, r.seen / 6) + 0.4 * (1 - Math.min(1, r.seen / 6))) * 100) / 100 : 0.4;
+    const p = new URLSearchParams({ k: r.k!, n: String(n), x: r.ids.slice(0, 40).join(','), lv: String(lv), e: exam, b: back, bt: backLabel });
+    return `/practice-set/?${p.toString()}`;
+  };
+  return (
+    <section className="cfx" aria-labelledby="cfx-h">
+      <div className="cfx-head">
+        <div className="cfx-badge" aria-hidden="true"><b>+{gain}</b><span>marks</span></div>
+        <div className="min-w-0">
+          <h3 id="cfx-h">Concept Fix — your practice plan</h3>
+          <p>{totalQ} real PYQs picked from your mistakes · about {Math.max(5, Math.round(totalQ * 0.9))} min. Each set adapts: miss one and the next question is on the same idea.</p>
+        </div>
+      </div>
+      <ol className="cfx-list">
+        {rows.map((r, i) => {
+          const m = r.k ? mx[r.k] : undefined;
+          const lvl = Math.round((m ? m.level : r.seen ? r.right / r.seen : 0) * 100);
+          return (
+            <li key={r.topic} className={m?.clear ? 'is-clear' : ''}>
+              <div className="cfx-top">
+                <b className="cfx-t">{r.topic}</b>
+                {r.gain > 0 && <span className="cfx-g">+{r.gain}</span>}
+              </div>
+              <div className="cfx-why">{r.wrong ? `${r.wrong} wrong` : ''}{r.wrong && r.seen - r.right - r.wrong ? ' · ' : ''}{r.seen - r.right - r.wrong ? `${r.seen - r.right - r.wrong} skipped` : ''}{m ? ` · ${m.sets} set${m.sets === 1 ? '' : 's'} done` : ''}</div>
+              <div className="cfx-row">
+                <span className="cfx-meter" aria-label={`Level ${lvl}%`}><em style={{ width: `${Math.max(4, lvl)}%`, background: m?.clear || lvl >= 70 ? '#16a34a' : lvl >= 40 ? '#f2a91e' : '#ef4444' }} /></span>
+                {m?.clear ? <span className="cfx-ok">✓ Clear</span>
+                  : r.k ? <a className="cfx-go" href={href(r, sets[i])}>{m?.sets ? 'Next' : 'Practise'} {sets[i]} MCQs</a>
+                    : r.url ? <a className="cfx-go cfx-sec" href={r.url}>Open topic</a> : null}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="cfx-foot">Your level on each topic updates with every answer. Wrong answers also go to <a href="/revise/">My Revision</a> and come back after 1, 3, 7 days.</p>
+    </section>
+  );
+}
+
+/* ---------- Smart analysis from All-India stats ---------- */
+export function SmartPicks({ qs, ans, stat, onOpen }: { qs: ChartQ[]; ans: Record<string, string | undefined>; stat: Record<string, [number, number]>; onOpen: (filter: 'wrong' | 'right') => void }) {
+  const easyMissed = qs.filter((q) => stat[q.id] && stat[q.id][0] >= 60 && ans[q.id] !== q.answer).sort((a, b) => stat[b.id][0] - stat[a.id][0]);
+  const toughWon = qs.filter((q) => stat[q.id] && stat[q.id][0] <= 35 && ans[q.id] === q.answer).sort((a, b) => stat[a.id][0] - stat[b.id][0]);
+  if (!easyMissed.length && !toughWon.length) return null;
+  return (
+    <div className="rs-two">
+      {easyMissed.length > 0 && (
+        <section className="rs-card sp sp-miss">
+          <h3 className="rs-h">Easy marks you dropped</h3>
+          <p className="rs-sub">Most students got these right. Each one is a mark you can win back.</p>
+          <ul>{easyMissed.slice(0, 5).map((q) => <li key={q.id}><span>Q{q.qNo}</span><em>{q.topic || 'Question'}</em><b>{stat[q.id][0]}% got it</b></li>)}</ul>
+          <button type="button" className="rs-link" onClick={() => onOpen('wrong')}>See solutions</button>
+        </section>
+      )}
+      {toughWon.length > 0 && (
+        <section className="rs-card sp sp-win">
+          <h3 className="rs-h">Tough ones you cracked</h3>
+          <p className="rs-sub">Few students solved these. Your edge over the competition.</p>
+          <ul>{toughWon.slice(0, 5).map((q) => <li key={q.id}><span>Q{q.qNo}</span><em>{q.topic || 'Question'}</em><b>only {stat[q.id][0]}%</b></li>)}</ul>
+          <button type="button" className="rs-link" onClick={() => onOpen('right')}>See them</button>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Preview only: believable per-question stats so the All-India lines can be designed and tested. */
+export function demoStats(ids: string[]): Record<string, [number, number]> {
+  const out: Record<string, [number, number]> = {};
+  for (const id of ids) { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; const att = 55 + (h % 40); out[id] = [Math.min(att, 18 + ((h >>> 5) % 70)), att]; }
+  return out;
+}
