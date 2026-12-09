@@ -102,7 +102,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
   };
 
   const UnlockBanner = ({ compact = false }: { compact?: boolean }) => (
-    <div className={`relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#1d3bd1] via-[#2563eb] to-[#1592e6] text-paper ${compact ? 'own-hide p-4' : 'p-5 md:p-6'}`} data-own={`pyq:${e.slug}`} data-own-label={`${live.length} ${e.short}`}>
+    <div className={`relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#1c2a74] via-[#1c2a74] to-[#1592e6] text-paper ${compact ? 'own-hide p-4' : 'p-5 md:p-6'}`} data-own={`pyq:${e.slug}`} data-own-label={`${live.length} ${e.short}`}>
       <div aria-hidden="true" className="absolute -right-10 -top-12 size-44 rounded-full bg-[#f28a1a]/25 blur-2xl" />
       <div className="relative flex items-center gap-4">
         <div className="min-w-0 flex-1">
@@ -124,7 +124,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
 
         {/* hero */}
         <header className="pq-hero mt-2 p-5 md:p-8">
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#15226b] via-[#2f3bdb] to-[#f28a1a]" />
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#15226b] via-[#1c2a74] to-[#f28a1a]" />
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_290px] lg:items-center lg:gap-8">
           <div className="min-w-0">
           <div className="flex items-start gap-4">

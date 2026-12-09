@@ -38,7 +38,11 @@ jobs:
           NEW=$(curl -fsS -H "X-SRO-Deploy-Key: $SRO_DEPLOY_KEY" "${SITE}wp-json/sro-studio/v1/export" | jq -r '.stamp // ""' || echo "")
           LIVE=$(curl -fsS "${SITE}studio-build.json?t=$(date +%s)" | jq -r '.stamp // ""' || echo "")
           echo "studio=$NEW website=$LIVE event=${{ github.event_name }}"
-          if [ "${{ github.event_name }}" != "schedule" ] || [ -z "$LIVE" ] || [ "$NEW" != "$LIVE" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "Website is up to date."; fi
+          # a new WordPress post (job, result, admit card…) also rebuilds, so the home page lists it for Google
+          POST=$(curl -fsS "${SITE}wp-json/wp/v2/posts?per_page=1&_fields=date_gmt" | jq -r '.[0].date_gmt // ""' || echo "")
+          BUILT=$(curl -fsS "${SITE}studio-build.json?t=$(date +%s)" | jq -r '.builtAt // ""' || echo "")
+          echo "latest post=$POST built=$BUILT"
+          if [ "${{ github.event_name }}" != "schedule" ] || [ -z "$LIVE" ] || [ "$NEW" != "$LIVE" ] || { [ -n "$POST" ] && [ -n "$BUILT" ] && [ "$(date -d "${POST}Z" +%s 2>/dev/null || echo 0)" -gt "$(date -d "$BUILT" +%s 2>/dev/null || echo 0)" ]; }; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "Website is up to date."; fi
 
       - name: Free disk space
         if: steps.check.outputs.go == '1'
@@ -66,13 +70,24 @@ jobs:
           SRO_DEPLOY_KEY: ${{ secrets.SRO_DEPLOY_KEY }}
         run: node scripts/pull-studio.mjs
 
+      # Build id = hash of the code (not the content). A content-only publish keeps it, so only changed pages are
+      # uploaded; a code change gets a new id, so an open tab that still runs the old code notices the new version
+      # on its next tap and loads the page fresh instead of crashing ("Application error").
+      - name: Build id from the code
+        if: steps.check.outputs.go == '1'
+        run: echo "SRO_BUILD_ID=c$(git rev-parse HEAD:app HEAD:components HEAD:lib HEAD:package-lock.json HEAD:next.config.mjs | sha1sum | cut -c1-20)" >> "$GITHUB_ENV"
+
       - name: Build
         if: steps.check.outputs.go == '1'
         env:
-          SRO_BUILD_ID: C2m19grJpO0s6qazJa7Xb
+          WP_URL: ${{ vars.WP_URL || 'https://sarkariresultout.com' }}
           NEXT_PUBLIC_SRO_API: /wp-json/sro/v1
           NEXT_TELEMETRY_DISABLED: 1
         run: npx next build
+
+      - name: Split the sitemap (10,000 URLs per file)
+        if: steps.check.outputs.go == '1'
+        run: node scripts/split-sitemap.mjs out
 
       - name: Upload changed files
         if: steps.check.outputs.go == '1'

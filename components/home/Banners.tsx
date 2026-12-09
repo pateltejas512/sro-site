@@ -42,7 +42,7 @@ export default function Banners({ children, label }: { children: ReactNode; labe
           <div className="mt-2 flex justify-center gap-0.5">
             {Array.from({ length: n }, (_, k) => (
               <button key={k} type="button" onClick={() => go(k)} aria-label={`Show offer ${k + 1}`} aria-current={i === k}
-                className="grid h-6 w-6 place-items-center"><span className={`block h-2 rounded-full transition-all ${i === k ? 'w-5 bg-ink' : 'w-2 bg-[#c9cde0]'}`} /></button>
+                className="grid h-6 w-6 place-items-center"><span className={`block h-2 rounded-full transition-all ${i === k ? 'w-5 bg-[#15226b]' : 'w-2 bg-[#c9cde0]'}`} /></button>
             ))}
           </div>
         </>

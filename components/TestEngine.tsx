@@ -10,9 +10,10 @@ import { track } from '@/lib/track';
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
 export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; slug: string; figure?: string; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
-export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */ }
+export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */ }
 
 import ScoreBooster from './ScoreBooster';
+import BoardLogo, { type LogoBoard } from './BoardLogo';
 import { useRankAndBoard, ShareBar, Leaderboard, TrendBars, ChapterBars, SplitBar } from './ResultParts';
 import { boost, rowsOf, total as boostTotal } from '@/lib/booster';
 
@@ -28,7 +29,8 @@ const mmss = (s: number) => `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
 const hm = (s: number) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h} h ${m} min` : m ? `${m} min` : `${Math.round(s)} s`; };
 const neg = (n: number) => (Math.abs(n - 1 / 3) < 1e-6 ? '1/3' : String(n));
 
-function Cover({ c, size = 64, tag = 'PYQ' }: { c: TPaper['cover']; size?: number; tag?: string }) {
+function Cover({ c, size = 64, tag = 'PYQ', board }: { c: TPaper['cover']; size?: number; tag?: string; board?: LogoBoard }) {
+  if (board) return (<span className="ti-logo" style={{ width: size + 16, height: size + 16 }} aria-hidden="true"><BoardLogo board={board} size={size} /><em>{tag}</em></span>);
   return (<div className={`cover ${c.cls}`} style={{ width: size, fontSize: size / 6.2 }} aria-hidden="true"><span className="t1">{c.t1}</span><span className="t2">{c.t2}</span><span className="t3">{c.t3}</span><span className="tag">{tag}</span></div>);
 }
 
@@ -157,43 +159,71 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
   /* ---------------- Intro ---------------- */
   if (s.stage === 'intro') {
     const resumable = Object.keys(s.ans).length > 0 && s.left < paper.seconds;
+    // exam pattern from the paper itself: sections in order with their question counts
+    const secs: { name: string; n: number }[] = [];
+    for (const q of qs) { const k = q.section || q.chapter || 'General'; const last = secs.find((x) => x.name === k); if (last) last.n++; else secs.push({ name: k, n: 1 }); }
+    const mins = Math.round(paper.seconds / 60);
+    const isMock = paper.tag === 'MOCK';
     return (
-      <div className="wrap" style={{ maxWidth: 900 }}>
-        <div className="phead section" style={{ marginTop: 16 }}>
-          <div className="phead-in" style={{ gridTemplateColumns: 'auto minmax(0,1fr)' }}>
-            <Cover c={paper.cover} size={96} tag={paper.tag} />
-            <div><span className="chip gold" style={{ marginBottom: 8 }}>Real exam mode</span><h1 style={{ fontSize: 'clamp(1.2rem,1rem + 0.8vw,1.6rem)' }}>{paper.title}</h1><div className="facts"><span>{qs.length} questions</span><span>{Math.round(paper.seconds / 60)} minutes</span><span>+1 / −{neg(paper.negative)}</span><span>{paper.langs.map((l) => LBL[l]).join(' · ')}</span></div></div>
+      <div className="wrap ti-wrap">
+        <section className="ti-hero">
+          <div className="ti-top">
+            <Cover c={paper.cover} size={64} tag={paper.tag ?? 'PYQ'} board={paper.board} />
+            <div className="ti-title">
+              <span className="ti-kick">{paper.examShort} · {isMock ? 'Mock test' : 'PYQ'} · Real exam mode</span>
+              <h1>{paper.title}</h1>
+              {paper.heldOn && <p>Held on {paper.heldOn}</p>}
+            </div>
           </div>
+          <div className="ti-stats">
+            {([['memo', `${qs.length}`, 'questions'], ['stopwatch', `${mins} min`, 'time limit'], ['check', '+1', 'per correct'], ['target', paper.negative ? `−${neg(paper.negative)}` : '0', 'per wrong']] as const).map(([i, b, l]) => (
+              <div key={l}><span className="ti-si" aria-hidden="true">{I(i, 26)}</span><b className="nums">{b}</b><small>{l}</small></div>
+            ))}
+          </div>
+        </section>
+
+        <div className="ti-grid">
+          <section className="ti-card">
+            <h2 className="ti-h">Exam pattern</h2>
+            <p className="ti-sub">{secs.length > 1 ? `${secs.length} sections` : '1 section'} · {qs.length} marks · {mins} minutes{paper.negative ? ` · ${neg(paper.negative)} mark cut for every wrong answer` : ' · no negative marking'}</p>
+            <ol className="ti-secs">{secs.slice(0, 12).map((x, i) => (<li key={x.name}><span className="ti-sn">{i + 1}</span><span className="ti-sx">{x.name}</span><b className="nums">{x.n} Qs</b></li>))}</ol>
+            {secs.length > 12 && <p className="ti-sub" style={{ marginTop: 8 }}>+ {secs.length - 12} more sections</p>}
+          </section>
+          <section className="ti-card ti-get">
+            <h2 className="ti-h">After you submit</h2>
+            <ul>
+              <li>{I('trophy', 26)}<span><b>All-India rank & percentile</b><small>Your first attempt is ranked against every student</small></span></li>
+              <li>{I('bulb', 26)}<span><b>Answer + solution for every question</b><small>And how many students got each one right</small></span></li>
+              <li>{I('trend', 26)}<span><b>Chapter-wise analysis</b><small>Weak topics first, with practice links</small></span></li>
+              <li>{I('globe', 26)}<span><b>{paper.langs.map((l) => LBL[l]).join(' · ')}</b><small>Switch language any time during the test</small></span></li>
+            </ul>
+          </section>
         </div>
-        <div className="grid g4 section" style={{ marginTop: 16 }}>
-          {[['memo', `${qs.length}`, 'questions'], ['stopwatch', `${Math.round(paper.seconds / 60)} min`, 'time limit'], ['check', '+1', 'per correct'], ['target', `−${neg(paper.negative)}`, 'per wrong']].map(([i, b, l]) => (
-            <div key={l} className="card pad row" style={{ gap: 10 }}>{I(i, 34)}<div><b style={{ fontSize: '1.2rem', display: 'block', lineHeight: 1.1 }}>{b}</b><span className="muted tiny">{l}</span></div></div>
-          ))}
-        </div>
-        <div className="card pad-lg section" style={{ marginTop: 14 }}>
-          <h2>Instructions</h2>
-          <ol style={{ paddingLeft: 20, margin: '0 0 14px', display: 'grid', gap: 6 }}>
-            <li>The clock starts when you press Start; the test submits itself when time ends.</li>
-            <li>Select an option, then <b>Save &amp; Next</b>. <b>Mark for Review</b> flags a question; a marked question with an answer is still evaluated.</li>
-            <li>Use the palette to jump to any question. Colours show each question’s status.</li>
-            <li>Progress is saved on this device — you can close the tab and resume.</li>
+
+        <section className="ti-card ti-ins">
+          <h2 className="ti-h">Instructions</h2>
+          <ol className="ti-steps">
+            <li><span>The clock starts when you press <b>Start test</b>; the test submits itself when time ends.</span></li>
+            <li><span>Pick an option, then <b>Save &amp; Next</b>. <b>Mark for Review</b> flags a question — a marked question with an answer is still counted.</span></li>
+            <li><span>Use the question palette to jump to any question. Colours show each question’s status.</span></li>
+            <li><span>Progress is saved on this device — you can close the tab and resume later.</span></li>
           </ol>
-          <div className="legend" style={{ maxWidth: 520 }}>
+          <div className="ti-legend">
             <span><i className="pal" /> Not visited</span><span><i className="pal visited" /> Not answered</span><span><i className="pal answered" /> Answered</span><span><i className="pal marked" /> Marked for review</span>
           </div>
           {paper.langs.length > 1 && (
-            <div className="row" style={{ marginBottom: 14 }}>
-              <b className="small">Default language</b>
+            <div className="ti-lang">
+              <b>Default language</b>
               <div className="seg" role="group" aria-label="Default language">{paper.langs.map((l) => <button key={l} type="button" aria-pressed={s.lang === l} onClick={() => setS((p) => ({ ...p, lang: l }))}>{LBL[l]}</button>)}</div>
             </div>
           )}
-          <label className="check-line"><input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} /><span>I have read the instructions and I am ready.</span></label>
-          <div className="row">
-            <button className="btn btn-primary btn-lg" disabled={!ready && !resumable} onClick={() => { track('test_start', 'test'); setS((p) => ({ ...p, stage: 'test' })); }}>{resumable ? `Resume (${fmt(s.left)} left)` : 'Start test'}</button>
-            {resumable && <button className="btn btn-ghost" onClick={restart}>Start over</button>}
-            <a className="btn btn-ghost" href={paper.paperUrl}>{paper.backLabel ?? 'Back to practice'}</a>
+          {!resumable && <label className="ti-ready"><input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} /><span>I have read the instructions and I am ready.</span></label>}
+          <div className="ti-actions">
+            <button type="button" className="ti-start" disabled={!ready && !resumable} onClick={() => { track('test_start', 'test'); setS((p) => ({ ...p, stage: 'test' })); }}>{resumable ? `Resume test · ${fmt(s.left)} left` : ready ? 'Start test →' : 'Tick the box above to start'}</button>
+            {resumable && <button type="button" className="ti-sec" onClick={restart}>Start over</button>}
+            <a className="ti-sec" href={paper.paperUrl}>{paper.backLabel ?? 'Back to practice'}</a>
           </div>
-        </div>
+        </section>
       </div>
     );
   }
@@ -221,7 +251,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
 
     const maxMarks = qs.length;
     const scorePct = Math.max(0, Math.min(100, (R.score / Math.max(1, maxMarks)) * 100));
-    const ringC = pctScore >= 60 ? '#16a34a' : pctScore >= 35 ? '#f2a91e' : '#2f3bdb';
+    const ringC = pctScore >= 60 ? '#16a34a' : pctScore >= 35 ? '#f2a91e' : '#1c2a74';
     const fullUrl = `${SITE.url}${paper.paperUrl}`;
     const qStat = RB.board?.q ?? {};
     const rk = RB.board?.me ? { rank: RB.board.me.rank, total: Math.max(RB.board.total, RB.board.me.rank), percentile: RB.board.me.percentile } : RB.rank;
@@ -230,7 +260,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
       <div className="wrap rs-wrap">
         <section className="rs-hero">
           <div className="rs-top">
-            <Cover c={paper.cover} size={64} tag={paper.tag} />
+            <Cover c={paper.cover} size={56} tag={paper.tag ?? 'PYQ'} board={paper.board} />
             <div className="rs-title"><span className="rs-kick">Test result</span><h1>{paper.title}</h1><p>{qs.length} questions · time used {fmt(R.used)}</p></div>
           </div>
           <div className="rs-score">

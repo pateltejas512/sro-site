@@ -22,8 +22,8 @@ import { slugify } from '@/lib/slug';
 import { meta, graph, itemListLd, faqLd } from '@/lib/seo';
 
 export const metadata = meta({
-  title: `${SITE.name} – Mock Tests, Solved PYQs, Latest Govt Jobs & Results 2026`,
-  description: 'Mock tests and solved previous year papers for GSSSB, GUVNL, GPSC, GPSSB, Gujarat Police, RRB, SSC and Banking with step-by-step solutions in English, Hindi and Gujarati, All-India rank, and the latest govt jobs, results and admit cards.',
+  title: `Sarkari Result 2026, Mock Tests & Solved PYQs | ${SITE.name}`,
+  description: 'Latest govt jobs, results and admit cards, plus mock tests and solved PYQs for GSSSB, GUVNL, GPSC, RRB and SSC in English, Hindi and Gujarati.',
   path: '/',
 });
 
@@ -130,14 +130,14 @@ export default function Home() {
         <div className="min-w-0 flex-1">
           <b className="block truncate text-[0.98rem] leading-tight sm:whitespace-normal">{x.e.short}</b>
           <span className="mt-0.5 hidden text-[0.8rem] leading-snug text-muted sm:line-clamp-2">{x.e.name}</span>
-          <span className="mt-0.5 block text-[0.8rem] text-muted sm:hidden"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · {x.qs.toLocaleString('en-IN')} Qs · <b className="text-[#2f3bdb]">1 free</b></span>
+          <span className="mt-0.5 block text-[0.8rem] text-muted sm:hidden"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · {x.qs.toLocaleString('en-IN')} Qs · <b className="text-[#1c2a74]">1 free</b></span>
         </div>
       </div>
       <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
         {x.years.slice(0, 4).map((y) => <span key={y} className="rounded-md bg-[#f2f3f8] px-1.5 py-0.5 text-[0.75rem] font-semibold text-text">{y}</span>)}
       </div>
       <div className="flex shrink-0 items-center justify-between gap-2 sm:mt-auto sm:pt-3">
-        <span className="hidden text-[0.85rem] text-muted sm:inline"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · <b className="text-text">{x.qs.toLocaleString('en-IN')}</b> Qs · <b className="text-[#2f3bdb]">1 free</b></span>
+        <span className="hidden text-[0.85rem] text-muted sm:inline"><b className="text-text">{x.papers}</b> {x.papers === 1 ? 'paper' : 'papers'} · <b className="text-text">{x.qs.toLocaleString('en-IN')}</b> Qs · <b className="text-[#1c2a74]">1 free</b></span>
         {x.papers > 1
           ? <span data-own-swap={`pyq:${x.e.slug}`} className="shrink-0"><span className="own-off"><span className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffb21a] px-3 py-1.5 text-[0.84rem] font-bold text-[#2b1600] shadow-[0_6px_14px_-7px_rgba(242,138,26,.8)] group-hover:brightness-105"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>Unlock</span></span><span className="own-on own-chip"><i aria-hidden="true">✓</i>Open papers</span></span>
           : <span className="free-chip">Free paper</span>}
@@ -147,7 +147,7 @@ export default function Home() {
 
   return (
     <div className="v2 bg-[#f5f6fb] pb-12">
-      <h1 className="sr-only">{SITE.name} – mock tests, solved previous year papers and latest government jobs</h1>
+      <h1 className="sr-only">Sarkari Result 2026 – latest govt jobs, results, admit cards, answer keys, mock tests and solved previous year papers | {SITE.name}</h1>
       <div className="mx-auto max-w-[1200px] px-4 pt-4 md:px-6 md:pt-6">
 
         {/* 1 · Offers — SRO Jeet first, then banners uploaded in Studio */}
@@ -162,7 +162,7 @@ export default function Home() {
               <picture>
                 {b.mobile && <source media="(max-width: 767px)" srcSet={b.mobile} />}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={b.image} alt={b.alt} className="block h-[184px] w-full object-cover md:h-[272px]" loading="lazy" decoding="async" />
+                <img src={b.image} alt={b.alt} className="block h-[168px] w-full object-cover md:h-[224px]" loading="lazy" decoding="async" />
               </picture>
             );
             return <div key={b.image}>{b.link ? <a href={b.link} className="block">{img}</a> : img}</div>;
@@ -191,6 +191,8 @@ export default function Home() {
           </ul>
         </nav>
 
+        {/* 2b · Sarkari Result board — latest jobs / results / admit cards / answer keys (SEO: the home page's core topic) */}
+
         {/* 3 · Your exam */}
         <div className="mt-5"><ForYou cards={cards} quick={quick} /></div>
 
@@ -203,7 +205,7 @@ export default function Home() {
                 <Link href={`/exams/${b.slug}/`} className="flex h-full flex-col items-center gap-2 rounded-[20px] border border-line bg-paper px-2 pb-3.5 pt-4 text-center transition-shadow hover:shadow-[var(--shadow-lift)]">
                   <BoardLogo board={logoOf(b)} size={60} />
                   <b className="text-[0.92rem] leading-tight md:text-[1rem]">{boardName(b)}</b>
-                  <span className="text-[0.72rem] leading-snug text-muted md:text-[0.8rem]">{boardExams(b).length} exams{live(b) ? <> · <span className="font-semibold text-[#2f3bdb]">{live(b)} live</span></> : ''}</span>
+                  <span className="text-[0.72rem] leading-snug text-muted md:text-[0.8rem]">{boardExams(b).length} exams{live(b) ? <> · <span className="font-semibold text-[#1c2a74]">{live(b)} live</span></> : ''}</span>
                 </Link>
               </li>
             ))}
@@ -287,7 +289,7 @@ export default function Home() {
                         <span className={`grid size-12 place-items-center rounded-2xl ${BG[(k + 1) % BG.length]}`}><I3D name={s.i3d} size={34} /></span>
                         <b className="text-[0.98rem] leading-tight">{s.name}</b>
                         <span className="line-clamp-2 text-[0.78rem] leading-snug text-muted">{chapters.filter((c) => c.count > 0).slice(0, 3).map((c) => c.chapter.name).join(' · ') || 'Chapters coming soon'}</span>
-                        <span className={`mt-auto text-[0.82rem] font-bold ${count ? 'text-[#2f3bdb]' : 'text-muted'}`}>{count ? `${count.toLocaleString('en-IN')} MCQs` : 'Coming soon'}</span>
+                        <span className={`mt-auto text-[0.82rem] font-bold ${count ? 'text-[#1c2a74]' : 'text-muted'}`}>{count ? `${count.toLocaleString('en-IN')} MCQs` : 'Coming soon'}</span>
                       </Link>
                     </li>
                   ))}
