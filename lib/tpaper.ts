@@ -9,6 +9,7 @@ export function toTQ(q: Question, withSlug = true): TQ {
   return {
     id: q.id, qNo: q.qNo, section: q.section || q.subject, chapter: q.chapter, topic: q.topic, answer: q.answer, slug: withSlug ? q.slug : '',
     ...(q.figure ? { figure: q.figure } : {}),
+    ...(q.difficulty ? { d: (({ Easy: 1, Moderate: 2, Hard: 3 } as const)[q.difficulty] ?? 2) as 1 | 2 | 3 } : {}),
     text: Object.fromEntries(Object.entries(q.text).map(([l, t]) => [l, {
       stem: strip(t!.stem),
       options: t!.options.map(strip),

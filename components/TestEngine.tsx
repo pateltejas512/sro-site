@@ -9,10 +9,11 @@ import { track } from '@/lib/track';
 
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
-export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; slug: string; figure?: string; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
+export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; slug: string; figure?: string; /** difficulty from the editors: 1 easy, 2 moderate, 3 hard */ d?: 1 | 2 | 3; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
 export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string }
 
 import BoardLogo, { type LogoBoard } from './BoardLogo';
+import ResultInsights from './ResultInsights';
 import { useRankAndBoard, ShareBar, Leaderboard, ChapterBars, SplitBar, PerfChart, ConceptFix, SmartPicks, demoStats, type FixRow } from './ResultParts';
 import { boost, rowsOf } from '@/lib/booster';
 
@@ -297,6 +298,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const ringC = pctScore >= 60 ? '#16a34a' : pctScore >= 35 ? '#f2a91e' : '#1c2a74';
     const fullUrl = `${SITE.url}${paper.paperUrl}`;
     const qStat = RB.board?.q && Object.keys(RB.board.q).length ? RB.board.q : api.DEMO ? demoStats(qs.map((x) => x.id)) : {};
+    const ri = { inp: { qs, ans: s.ans, spent: s.spent, stat: qStat, negative: paper.negative, ideal }, score: R.score, right: R.right, wrong: R.wrong, used: R.used, paperKey: paper.key, onOpen: (f: 'wrong' | 'skip' | 'right') => { setFilter(f); openTab('solutions'); } };
     const rk = RB.board?.me ? { rank: RB.board.me.rank, total: Math.max(RB.board.total, RB.board.me.rank), percentile: RB.board.me.percentile } : RB.rank;
 
     return (
@@ -344,9 +346,12 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
 
         {tab === 'overview' && (
           <div className="rs-stack">
+            <ResultInsights part="top" {...ri} />
             <ConceptFix rows={fixRows} exam={paper.examSlug ?? ''} back={typeof window !== 'undefined' ? location.pathname : paper.paperUrl} backLabel={`Back to ${paper.examShort} result`} />
             <section className="rs-card"><h3 className="rs-h">Your paper, question by question</h3><p className="rs-sub">Slide your finger along the chart — compare every part of the paper with All-India.</p><PerfChart qs={qs} ans={s.ans} spent={s.spent} stat={qStat} negative={paper.negative} ideal={ideal} /></section>
+            <ResultInsights part="mid" {...ri} />
             <SmartPicks qs={qs} ans={s.ans} stat={qStat} onOpen={(f) => { setFilter(f); openTab('solutions'); }} />
+            <ResultInsights part="end" {...ri} />
             <Leaderboard board={RB.board} rank={RB.rank} user={RB.user} myScore={R.score} max={maxMarks} noRank={paper.noRank} err={RB.err} />
             <section className="rs-card"><h3 className="rs-h">Chapter-wise performance</h3><p className="rs-sub">Weakest first — fix these to gain the most marks.</p><ChapterBars rows={R.chapters} /></section>
             <div className="rs-two">
