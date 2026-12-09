@@ -198,35 +198,49 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           </div>
         </section>
 
-        <div className="ti-grid">
-          <section className="ti-card">
-            <h2 className="ti-h">Exam pattern</h2>
-            <p className="ti-sub">{secs.length > 1 ? `${secs.length} sections` : '1 section'} · {qs.length} marks · {mins} minutes{paper.negative ? ` · ${neg(paper.negative)} mark cut for every wrong answer` : ' · no negative marking'}</p>
-            <ol className="ti-secs">{secs.slice(0, 12).map((x, i) => (<li key={x.name}><span className="ti-sn">{i + 1}</span><span className="ti-sx">{x.name}</span><b className="nums">{x.n} Qs</b></li>))}</ol>
-            {secs.length > 12 && <p className="ti-sub" style={{ marginTop: 8 }}>+ {secs.length - 12} more sections</p>}
-          </section>
-          <section className="ti-card ti-get">
-            <h2 className="ti-h">After you submit</h2>
-            <ul>
-              <li>{I('trophy', 26)}<span><b>All-India rank & percentile</b><small>Your first attempt is ranked against every student</small></span></li>
-              <li>{I('bulb', 26)}<span><b>Answer + solution for every question</b><small>And how many students got each one right</small></span></li>
-              <li>{I('trend', 26)}<span><b>Chapter-wise analysis</b><small>Weak topics first, with practice links</small></span></li>
-              <li>{I('globe', 26)}<span><b>{paper.langs.map((l) => LBL[l]).join(' · ')}</b><small>Switch language any time during the test</small></span></li>
-            </ul>
-          </section>
-        </div>
+        <section className="ti-card">
+          <h2 className="ti-h">Exam pattern</h2>
+          <div className="ti-tbl" role="table" aria-label="Sections, questions and marks">
+            <div className="ti-tr ti-th" role="row"><span role="columnheader">Section</span><span role="columnheader">Questions</span><span role="columnheader">Marks</span></div>
+            {secs.map((x) => <div key={x.name} className="ti-tr" role="row"><span role="cell">{x.name}</span><b role="cell" className="nums">{x.n}</b><b role="cell" className="nums">{x.n}</b></div>)}
+            <div className="ti-tr ti-tt" role="row"><span role="cell">Total · {mins} minutes</span><b role="cell" className="nums">{qs.length}</b><b role="cell" className="nums">{qs.length}</b></div>
+          </div>
+        </section>
 
         <section className="ti-card ti-ins">
-          <h2 className="ti-h">Instructions</h2>
+          <h2 className="ti-h">Instructions — read before you start</h2>
+
+          <h3 className="ti-h3">General</h3>
           <ol className="ti-steps">
-            <li><span>The clock starts when you press <b>Start test</b>; the test submits itself when time ends.</span></li>
-            <li><span>Pick an option, then <b>Save &amp; Next</b>. <b>Mark for Review</b> flags a question — a marked question with an answer is still counted.</span></li>
-            <li><span>Use the question palette to jump to any question. Colours show each question’s status.</span></li>
-            <li><span>Progress is saved on this device — you can close the tab and resume later.</span></li>
+            <li><span>The test has <b>{qs.length} questions</b>{secs.length > 1 ? <> in <b>{secs.length} sections</b></> : null} and lasts <b>{mins} minutes</b>. Every question has four options and only one is correct.</span></li>
+            <li><span>The timer at the top counts down. At <b>00:00</b> the test is submitted on its own — answers you have picked till then are evaluated.</span></li>
+            <li><span>Marking: <b>+1</b> for a correct answer, {paper.negative ? <><b>−{neg(paper.negative)}</b> for a wrong answer</> : <>no marks cut for a wrong answer</>}, and <b>0</b> for a question left unanswered.{paper.negative ? ' If you cannot rule out at least two options, leaving it is safer.' : ''}</span></li>
           </ol>
-          <div className="ti-legend">
-            <span><i className="pal" /> Not visited</span><span><i className="pal visited" /> Not answered</span><span><i className="pal answered" /> Answered</span><span><i className="pal marked" /> Marked for review</span>
-          </div>
+
+          <h3 className="ti-h3">Question palette</h3>
+          <p className="ti-p">The palette (on a phone, the <b>grid button</b> at the top) shows every question number in the colour of its status:</p>
+          <ul className="ti-legend2">
+            <li><i className="pal" /><span><b>Not visited</b> — you have not opened it yet</span></li>
+            <li><i className="pal visited" /><span><b>Not answered</b> — opened, no option picked</span></li>
+            <li><i className="pal answered" /><span><b>Answered</b> — will be evaluated</span></li>
+            <li><i className="pal marked" /><span><b>Marked for review</b> — no answer, flagged to come back</span></li>
+            <li><i className="pal marked ans" /><span><b>Answered &amp; marked</b> — will be evaluated, flagged to re-check</span></li>
+          </ul>
+
+          <h3 className="ti-h3">Answering a question</h3>
+          <ol className="ti-steps">
+            <li><span>Tap an option to select it; tap another option to change it. Your choice is <b>saved the moment you pick it</b>.</span></li>
+            <li><span><b>Clear response</b> removes the selected answer. <b>Mark for review &amp; next</b> flags the question and moves on.</span></li>
+            <li><span><b>Save &amp; next</b> and <b>Previous</b> move one question at a time; a number in the palette opens that question directly.{secs.length > 1 ? ' The section tabs at the top jump to the first question of a section.' : ''}</span></li>
+            {paper.langs.length > 1 && <li><span>Switch the question language ({paper.langs.map((l) => LBL[l]).join(' / ')}) from the top bar at any time — the answer stays the same.</span></li>}
+            <li><span>The <b>A A</b> button changes the text size. On a computer: <kbd>A</kbd>–<kbd>D</kbd> select, <kbd>→</kbd> next, <kbd>←</kbd> previous, <kbd>M</kbd> mark.</span></li>
+          </ol>
+
+          <h3 className="ti-h3">Submitting</h3>
+          <ol className="ti-steps">
+            <li><span><b>Submit test</b> shows how many questions are answered, not answered and not visited before you confirm. Answers cannot be changed after submitting.</span></li>
+            <li><span>Your progress is saved on this device. If the page closes, open the test again on the same device to resume; the timer pauses while the test is closed.</span></li>
+          </ol>
           {paper.langs.length > 1 && (
             <div className="ti-lang">
               <b>Default language</b>

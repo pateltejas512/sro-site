@@ -2882,3 +2882,21 @@ html { -webkit-tap-highlight-color: transparent; }
 .cf-head .cf-count { color: #2a2fc7; }
 /* Concept Fix is a focus screen: no site footer under the questions */
 body:has(.cf-wrap) .ftr, body:has(.cf-wrap) footer.site-footer { display: none !important; }
+
+/* test intro: pattern table + exam-style instructions */
+.ti-tbl { display: grid; border: 1px solid #e6e9f3; border-radius: 14px; overflow: hidden; margin-top: 8px; }
+.ti-tr { display: grid; grid-template-columns: minmax(0, 1fr) 84px 64px; align-items: center; gap: 8px; padding: 10px 14px; font-size: .9rem; color: #33405e; border-top: 1px solid #eef0f7; }
+.ti-tr:first-child { border-top: 0; }
+.ti-tr > :not(:first-child) { text-align: right; }
+.ti-tr > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.ti-th { background: #f5f7fc; font-size: .76rem; font-weight: 800; color: #5a6684; }
+.ti-tt { background: #fbf7ea; font-weight: 800; color: #0e1a44; }
+.ti-h3 { margin: 18px 0 8px; font-size: .98rem; font-weight: 850; color: #0e1a44; }
+.ti-ins .ti-h3:first-of-type { margin-top: 6px; }
+.ti-p { margin: 0 0 8px; font-size: .9rem; line-height: 1.5; color: #33405e; }
+.ti-legend2 { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ti-legend2 li { display: flex; align-items: center; gap: 10px; font-size: .88rem; color: #33405e; line-height: 1.4; }
+.ti-legend2 .pal { flex: none; width: 26px !important; height: 26px !important; min-width: 0 !important; padding: 0 !important; pointer-events: none; }
+.ti-ins kbd { padding: 1px 6px; border-radius: 6px; border: 1px solid #d9deec; background: #f7f8fc; font-size: .78rem; font-family: inherit; }
+@media (min-width: 768px) { .ti-legend2 { grid-template-columns: 1fr 1fr; } }
+body:has(.ti-wrap) .ftr, body:has(.cbt) .ftr, body:has(.rs-wrap) .ftr { display: none !important; }
