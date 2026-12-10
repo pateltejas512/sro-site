@@ -25,7 +25,7 @@ export function getConfig(): Promise<Config> {
   return cfgP;
 }
 
-export interface User { id: number; name: string; phone?: string; email?: string; plan: PlanId | 'free'; planUntil?: string; refCode: string }
+export interface User { id: number; name: string; phone?: string; email?: string; plan: PlanId | 'free'; planUntil?: string; refCode: string; askSource?: boolean }
 export interface Order { orderId: string; keyId: string; amount: number; currency: 'INR'; plan: PlanId; name: string; contact: string }
 
 const DEMO_KEY = 'sro:demo-user';
@@ -397,6 +397,11 @@ export async function saveGoal(g: Partial<{ exam: string; examDate: string; minu
     return demoJourney();
   }
   return call<Journey>('/me/goal', g);
+}
+/** "Where did you first find us?" — saved once per account. */
+export async function saveHeard(src: string): Promise<void> {
+  if (DEMO) { await wait(250); return; }
+  await call('/me/heard', { src });
 }
 export async function myNotices(): Promise<{ items: Notice[]; unread: number }> {
   if (DEMO) return { unread: 2, items: [

@@ -13,7 +13,7 @@ const anon = () => {
   } catch { return ''; }
 };
 
-export function track(e: 'test_start' | 'test_submit' | 'paywall' | 'login_view' | 'checkout_open' | 'pay_open' | 'pay_fail', item = '') {
+export function track(e: 'visit' | 'test_start' | 'test_submit' | 'paywall' | 'login_view' | 'checkout_open' | 'pay_open' | 'pay_fail', item = '') {
   if (typeof window === 'undefined') return;
   const k = `${e}|${item}|${location.pathname}`;
   if (once.has(k)) return;
