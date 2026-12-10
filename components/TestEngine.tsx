@@ -449,7 +449,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     <div className="cbt">
       <header className="cbt-head">
         <div className="cbt-top">
-          <span className="cbt-logo" aria-hidden="true">SRO</span>
+          <span className="cbt-logo" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand-mark.webp" alt="" decoding="async" /></span>
           <div className="cbt-name"><span className="title">{paper.title}</span><span className="cbt-meta">{paper.examShort} · {qs.length} questions · +1 / −{neg(paper.negative)}</span></div>
           <span className={`timer${s.left <= 300 ? ' low' : ''}`} role="timer" aria-live="off" aria-label={`Time left ${fmt(s.left)}`}><Ico d="M12 7v5l3 2M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 2h6" /><span><small>Time left</small>{fmt(s.left)}</span></span>
           <button type="button" className="cbt-submit" onClick={() => setConfirm(true)}><Ico d="M5 12l5 5L20 7" /> <span className="lg-only">Submit test</span><span className="sm-only">Submit</span></button>

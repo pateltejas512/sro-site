@@ -9,6 +9,8 @@ import { active } from './Account';
 import { bookmarks, dueCount, recent, type Bookmark, type Recent } from '@/lib/local';
 import { bundleById } from '@/lib/bundles';
 import MyPurchases from './MyPurchases';
+import HeardAsk from './HeardAsk';
+import { DEMO as DEMO_ASK } from '@/lib/api';
 import I3D from './I3D';
 import ScoreBooster from './ScoreBooster';
 import TodayPlan from './journey/TodayPlan';
@@ -85,6 +87,8 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
           ) : <a href="/jeet/" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold px-4 font-bold text-[#2b1c00]"><I3D name="crown2" size={22} /> Get SRO Jeet</a>}
         </div>
       </section>
+
+      {(user.askSource || (DEMO_ASK && typeof window !== 'undefined' && /[?&]ask=1/.test(location.search))) && <HeardAsk />}
 
       {/* my purchases — first thing a buyer sees: each purchase, tests attended, last attempt, next test */}
       <section id="purchases" aria-label="My purchases">
