@@ -10,12 +10,12 @@ import { asset } from './I3D';
 
 const ORDER: BoardKey[] = ['jobs', 'results', 'admit', 'keys', 'syllabus', 'admission'];
 const TONE: Record<BoardKey, { bar: string; chip: string; art: string }> = {
-  jobs: { bar: 'from-[#1c2a74] to-[#5b6cff]', chip: 'bg-ink-soft text-ink', art: 'megaphone' },
-  results: { bar: 'from-[#0a7a4f] to-[#22b07a]', chip: 'bg-pass-soft text-pass', art: 'trophy2' },
-  admit: { bar: 'from-[#d42a45] to-[#ff6b81]', chip: 'bg-omr-soft text-omr', art: 'ticket' },
-  keys: { bar: 'from-[#c25e00] to-[#ff9a2e]', chip: 'bg-peach text-[#9a4a00]', art: 'key' },
-  syllabus: { bar: 'from-[#6a35e8] to-[#9b6bff]', chip: 'bg-lilac text-[#5b2fd0]', art: 'books2' },
-  admission: { bar: 'from-[#0b6fa8] to-[#2fa6e6]', chip: 'bg-sky text-[#14508a]', art: 'gradcap' },
+  jobs: { bar: 'from-[#1c2a74] to-[#4453e0]', chip: 'bg-ink-soft text-ink', art: 'megaphone' },
+  results: { bar: 'from-[#0a7a4f] to-[#13925f]', chip: 'bg-pass-soft text-pass', art: 'trophy2' },
+  admit: { bar: 'from-[#d42a45] to-[#df3d58]', chip: 'bg-omr-soft text-omr', art: 'ticket' },
+  keys: { bar: 'from-[#c25e00] to-[#d9700a]', chip: 'bg-peach text-[#9a4a00]', art: 'key' },
+  syllabus: { bar: 'from-[#6a35e8] to-[#7a48ee]', chip: 'bg-lilac text-[#5b2fd0]', art: 'books2' },
+  admission: { bar: 'from-[#0b6fa8] to-[#1584c4]', chip: 'bg-sky text-[#14508a]', art: 'gradcap' },
 };
 const NEW_DAYS = 4;
 const fmt = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -87,7 +87,7 @@ export default function UpdatesHub({ initial }: { initial: Board }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={asset(`/i3d/${TONE[k].art}.webp`)} alt="" width={34} height={34} />
                 <h2 id={`h-${k}`} className="m-0 flex-1 text-[1.15rem] font-bold">{b.label}</h2>
-                <span className="rounded-full bg-paper/20 px-2 py-0.5 text-[0.8rem] font-bold">{list.length}</span>
+                <span className="rounded-full bg-[rgba(0,0,0,.22)] px-2 py-0.5 text-[0.8rem] font-bold">{list.length}</span>
               </div>
               <ul className="m-0 list-none p-0">
                 {list.slice(0, 10).map((p) => (

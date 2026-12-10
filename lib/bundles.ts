@@ -63,6 +63,8 @@ export const hasBundles = (exam: string) => bundlesFor(exam).length > 0;
 export function seriesOf(exam: string, slug: string): Series | null {
   return (SERIES[exam] || []).find((s) => s.match.test(slug)) || null;
 }
+/** The one thing a premium mock is sold as: its tier's batch, else the exam's pack, else nothing (sold on its own). */
+export const sellAs = (exam: string, slug: string): Bundle | null => bundleForMock(exam, slug) ?? packFor(exam) ?? null;
 /** The cheapest batch that opens this mock (its own tier). */
 export function bundleForMock(exam: string, slug: string): Bundle | null {
   const s = seriesOf(exam, slug);

@@ -47,7 +47,7 @@ export default function JeetPage() {
               <button type="button" className="btn btn-gold btn-lg" data-checkout="jeet-yr"><IZap /> Get SRO Jeet · ₹349/year</button>
               <Link className="btn btn-glass btn-lg" href="#plans">See all plans</Link>
             </div>
-            <div className="row tiny" style={{ marginTop: 12, color: 'var(--on-dark)', gap: 14 }}>
+            <div className="row tiny" style={{ marginTop: 12, color: '#3d4566', gap: 14 }}>
               <span className="row" style={{ gap: 6 }}><ILock size={14} /> Secure UPI payment</span>
               <span className="row" style={{ gap: 6 }}><IZap size={14} /> Unlocks instantly</span>
               <span className="row" style={{ gap: 6 }}><IShield size={14} /> No auto-renewal</span>

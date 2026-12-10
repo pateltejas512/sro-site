@@ -57,15 +57,15 @@ export default function MockRunner({ paper, premium, exam, slug, total, perQ, pr
             {msg && gate === 'error' && <p className="small" style={{ color: 'var(--bad)' }}>{msg}</p>}
             <div className="row" style={{ justifyContent: 'center', gap: 10, marginTop: 8 }}>
               {gate === 'login' && <button type="button" className="btn btn-primary btn-lg" data-login="Sign in to start this mock test. If you bought it on the old site, use the same Google account.">Sign in to start</button>}
-              {(gate === 'locked' || gate === 'login') && testPrice > 0 && <button type="button" className="btn btn-primary btn-lg" data-checkout="mock" data-direct="1" data-paper={`${exam}/${slug}`} data-price={testPrice} data-title={paper.title} data-exam={exam} data-exam-short={paper.examShort}>Buy this test · ₹{testPrice}</button>}
+              {(gate === 'locked' || gate === 'login') && testPrice > 0 && !bundle && <button type="button" className="btn btn-primary btn-lg" data-checkout="mock" data-direct="1" data-paper={`${exam}/${slug}`} data-price={testPrice} data-title={paper.title} data-exam={exam} data-exam-short={paper.examShort}>Buy this test · ₹{testPrice}</button>}
               {(gate === 'locked' || gate === 'login') && (bundle
                 ? <button type="button" className="btn btn-gold btn-lg" data-checkout="bundle" data-direct="1" data-bundle={bundle.id}>{bundle.pack ? `Unlock ${bundle.label} · ₹${bundle.price}` : `${bundle.label} batch · ₹${bundle.price}`}</button>
-                : <button type="button" className="btn btn-gold btn-lg" data-checkout="jeet-exam" data-direct="1" data-exam={exam}>All {paper.examShort} tests · ₹{price}/yr</button>)}
+                : testPrice > 0 ? null : <button type="button" className="btn btn-gold btn-lg" data-checkout="jeet-exam" data-direct="1" data-exam={exam}>All {paper.examShort} tests · ₹{price}/yr</button>)}
               {gate === 'error' && <button type="button" className="btn btn-primary" onClick={load}>Try again</button>}
             </div>
             {n > 0 && !bundle?.pack && <button type="button" className="btn btn-ghost" style={{ marginTop: 12 }} onClick={() => setGate('preview')}>Attempt the free preview ({n} question{n === 1 ? '' : 's'})</button>}
             {bundle?.pack && <p style={{ marginTop: 12 }}><a className="small" href={`/test-series/${exam}/`}><b>See everything inside the {bundle.label} →</b></a></p>}
-            <p className="tiny muted" style={{ marginTop: 12 }}>One payment unlocks every {paper.examShort} mock test, previous year paper test and chapter test for a year. No auto-renewal.</p>
+            <p className="tiny muted" style={{ marginTop: 12 }}>{bundle ? (bundle.pack ? `One payment unlocks every ${paper.examShort} mock test and PYQ test for a year.` : `One payment unlocks every ${bundle.label} mock test till your exam date.`) : testPrice > 0 ? 'This test stays open for a year with unlimited re-attempts.' : `One payment unlocks every ${paper.examShort} mock test, previous year paper test and chapter test for a year.`} No auto-renewal.</p>
           </>
         )}
         <p style={{ marginTop: 6 }}><a className="small" href={paper.paperUrl}>← Back to the test page</a></p>

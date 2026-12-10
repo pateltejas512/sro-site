@@ -77,7 +77,7 @@ export function Header({ active }: { active?: string }) {
           <MobileMenu>
             <DrawerAccount />
             <section className="drawer-sec"><h3>Study</h3><ul className="drawer-list">{PRIMARY.map((m) => <DrawerLink key={m.href} m={m} />)}</ul></section>
-            <a className="drawer-jeet" href="/jeet/"><I3D name="crown" size={44} /><span className="grow"><b>SRO Jeet · ₹349/year</b><small>Every PYQ, full solutions, All-India rank. Code JEET50 = ₹50 off.</small></span></a>
+            <a className="drawer-jeet" href="/jeet/"><I3D name="crown" size={44} /><span className="grow"><b>SRO Jeet · ₹349/year</b><small>Every PYQ, full solutions, All-India rank.</small></span></a>
             <a className="drawer-jeet drawer-partner" href="/partner/"><I3D name="money" size={44} /><span className="grow"><b>Earn up to 45%</b><small>Share test series with friends — MockExam Partner, paid to your UPI.</small></span></a>
             <section className="drawer-sec"><h3>Popular exams</h3><DrawerTiles items={MENU_EXAMS} /><ul className="drawer-list" style={{ marginTop: 8 }}><DrawerLink m={REQUEST} /></ul></section>
             <section className="drawer-sec"><h3>Practice by subject</h3><DrawerTiles items={MENU_SUBJECTS} /></section>
