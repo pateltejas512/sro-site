@@ -29,7 +29,7 @@ export function generateMetadata(props: P) {
 export default function TopicPage(props: P) {
   const g = find(props);
   if (!g) notFound();
-  const s = getSubject(g.subjectSlug)!;
+  const s = getSubject(g.subjectSlug); // a subject added in Studio may not be in the taxonomy yet
   const path = topicGroupUrl(g);
   const ex = [...new Set(g.questions.map((q) => examOf(q).short))];
   const subs = subtopicGroups(g.questions);
@@ -49,7 +49,7 @@ export default function TopicPage(props: P) {
             <p>Every {g.topic} question asked in {ex.join(', ')} — solve, check instantly, then read the formula and exam tip.</p>
             <div className="facts"><span>{g.questions.length} PYQs</span><span>{subs.length} subtopic{subs.length > 1 ? 's' : ''}</span><span>{ex.length} exam{ex.length > 1 ? 's' : ''}</span><span>Updated {formatDate(SITE.updated)}</span></div>
           </div>
-          <I3D name={s.chapters.find((c) => c.name === g.chapter)?.i3d ?? 'muscle'} size={120} className="side-art" />
+          <I3D name={s?.chapters.find((c) => c.name === g.chapter)?.i3d ?? 'muscle'} size={120} className="side-art" />
         </div>
       </header>
       {subs.length > 1 && (
