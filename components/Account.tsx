@@ -15,6 +15,7 @@ import * as api from '@/lib/api';
 import type { User } from '@/lib/api';
 import { ICrown } from './Icons';
 import { applyOwned, watchOwned } from './owned';
+import { markAttended } from './attended';
 import { captureSource } from '@/lib/attrib';
 import { track } from '@/lib/track';
 
@@ -73,6 +74,19 @@ export default function AccountHost() {
   // What this student owns → "Purchased" instead of buy buttons on every page (and again after each navigation).
   const [paid, setPaid] = useState(0);
   useEffect(() => { const on = () => setPaid((n) => n + 1); window.addEventListener('sro:paid', on); return () => window.removeEventListener('sro:paid', on); }, []);
+  // "✓ Attended" on tests already taken (server history when signed in, this device's log always)
+  useEffect(() => {
+    let prog: api.Progress | null = null;
+    let live = true;
+    let t = 0;
+    const run = () => { clearTimeout(t); t = window.setTimeout(() => markAttended(prog), 150); };
+    run();
+    if (user) api.myProgress().then((p) => { if (live) { prog = p; run(); } }).catch(() => {});
+    const mo = new MutationObserver((list) => { if (!list.every((m) => [...m.addedNodes].every((n) => n instanceof HTMLElement && n.classList.contains('att-badge')))) run(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { live = false; mo.disconnect(); clearTimeout(t); };
+  }, [user?.id, paid]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     let acc: api.Access | null = null;
     let live = true;

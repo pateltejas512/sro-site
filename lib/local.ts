@@ -36,9 +36,13 @@ export function toggleBookmark(b: Omit<Bookmark, 'at'>) {
   return !has;
 }
 
-export interface AttemptLog { key: string; title: string; url: string; score: number; total: number; right: number; wrong: number; seconds: number; at: number }
+/** ans / spent: the answers and seconds per question, kept for the 30 newest tests so "View analysis" can reopen an older try. */
+export interface AttemptLog { key: string; title: string; url: string; score: number; total: number; right: number; wrong: number; seconds: number; at: number; ans?: Record<string, string>; spent?: Record<string, number> }
 export const attempts = () => get<AttemptLog[]>('sro:attempts', []);
-export function logAttempt(a: Omit<AttemptLog, 'at'>) { set('sro:attempts', [{ ...a, at: Date.now() }, ...attempts()].slice(0, 100)); }
+export function logAttempt(a: Omit<AttemptLog, 'at'>) {
+  const list = [{ ...a, at: Date.now() }, ...attempts()].slice(0, 100).map((x, i) => (i < 30 ? x : { ...x, ans: undefined, spent: undefined }));
+  set('sro:attempts', list);
+}
 
 export function toast(msg: string) {
   const d = document.createElement('div');

@@ -320,9 +320,14 @@ export function trackEvent(e: string, anon: string, src: string, item: string) {
 }
 
 /* ---------- My study (sro-api /me/progress): every paper this student took, rank and overall numbers ---------- */
-export interface PaperProgress { key: string; attempts: number; best: number | null; first: number | null; last: string; lastScore: number; correct: number; wrong: number; seconds: number; rank?: number; of?: number; percentile?: number }
+export interface PaperProgress { key: string; attempts: number; best: number | null; first: number | null; last: string; lastScore: number; correct: number; wrong: number; seconds: number; rank?: number; of?: number; percentile?: number; /** newest first: [marks, IST date, first attempt 1/0, attempt id, right, wrong, seconds] */ history?: [number, string, number, number?, number?, number?, number?][] }
 export interface WeakTopic { topic: string; seen: number; answered: number; right: number; wrong?: number; accuracy: number | null; lost: number; now?: number; target?: number; gain?: number; practice?: number }
 export interface Progress { weak?: WeakTopic[]; papers: PaperProgress[]; stats: { tests: number; papers: number; questions: number; accuracy: number | null; days: number; streak: number } }
+/** One earlier attempt of this student, with its answers (server keeps every attempt). */
+export interface AttemptDetail { id: number; key: string; score: number; correct: number; wrong: number; seconds: number; first: boolean; date: string; answers: Record<string, string> }
+export function myAttempt(id: number): Promise<AttemptDetail> {
+  return call<AttemptDetail>(`/me/attempt?id=${id}`);
+}
 export async function myProgress(): Promise<Progress | null> {
   if (DEMO) {
     await wait(250);
