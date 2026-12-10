@@ -12,7 +12,7 @@ import { asset } from './I3D';
 import { bundleById, bundlesFor, type Bundle } from '@/lib/bundles';
 import { ICheck, ILock, IShield, IZap } from './Icons';
 
-type Step = 'form' | 'paying' | 'otp' | 'done';
+type Step = 'form' | 'paying' | 'otp' | 'done' | 'owned';
 
 /** Library size for the offer header (app/layout.tsx writes it into <meta name="sro-stats">). */
 const libStats = (): { p: number; q: number; e: number } | null => { try { return JSON.parse(document.querySelector('meta[name="sro-stats"]')?.getAttribute('content') || 'null'); } catch { return null; } };
@@ -269,6 +269,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
       </div>
 
       {err && <p className="err" role="alert">{err}</p>}
+      {/already own/i.test(err) && <a className="btn btn-gold btn-block btn-lg" href={item?.exam || exam ? `/test-series/${item?.exam || exam}/#mock-h` : '/my/#purchases'} onClick={onClose}>Open my tests</a>}
 
       {needSignIn ? (
         <div className="pay-signin">
@@ -313,11 +314,28 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
   const onSignedIn = useCallback(() => setErr(''), []);
   const onGErr = useCallback((m: string) => setErr(m), []);
   const autoPaid = useRef(false);
+  // Signed in (now or just now inside this sheet): if this batch / pack is already on the account, never ask to pay again.
+  const [ownTill, setOwnTill] = useState<string | null>(null);
+  const who = api.DEMO ? 'demo' : String(user?.id ?? '');
+  const [checkedFor, setCheckedFor] = useState<string | null>(null); // the account whose purchases were checked for this batch
   useEffect(() => {
-    if (!direct || autoPaid.current || step !== 'form' || !(user || api.DEMO)) return;
+    if (api.DEMO) { setCheckedFor('demo'); return; }
+    if (!user) return;
+    let live = true;
+    api.myAccess(true).then((a) => {
+      if (!live) return;
+      const till = api.ownedUntil(a, 'bundle', b.id);
+      setOwnTill(till);
+      if (till) setStep('owned');
+      setCheckedFor(String(user.id));
+    });
+    return () => { live = false; };
+  }, [user?.id, b.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!direct || autoPaid.current || step !== 'form' || !who || checkedFor !== who) return;
     autoPaid.current = true;
     pay();
-  }, [direct, user]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [direct, who, checkedFor, step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function pay() {
     setErr('');
@@ -345,9 +363,29 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
       rzp.open();
     } catch (e) {
       const m = (e as Error).message;
+      if (/already own/i.test(m)) { const d = m.match(/till ([^)]+)\)/); setOwnTill(d ? d[1] : null); setStep('owned'); return; }
       setErr(/choose a plan/i.test(m) ? 'This batch is already on your account, or this offer is not available for your email.' : m);
       setStep('form');
     }
+  }
+
+  if (step === 'owned') {
+    const till = ownTill && /^\d{4}-\d{2}-\d{2}$/.test(ownTill) ? new Date(ownTill + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ownTill;
+    const open = () => {
+      onClose();
+      const to = `/test-series/${b.exam}/`;
+      if (location.pathname === to) { location.hash = 'mock-h'; document.getElementById('mock-h')?.scrollIntoView({ block: 'start' }); }
+      else location.href = to + '#mock-h';
+    };
+    return (
+      <div className="sheet-body center">
+        <div className="burst" aria-hidden="true"><img src={asset('/i3d/party.webp')} width={96} height={96} alt="" /></div>
+        <h2 id="sheet-h">Already yours ✅</h2>
+        <p className="muted"><b>{b.short}</b> is on your account{till ? <> till <b>{till}</b></> : null}. No need to pay again.</p>
+        <button type="button" className="btn btn-gold btn-block btn-lg" onClick={open}>Open my tests</button>
+        <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => { onClose(); location.href = '/my/#purchases'; }}>My purchases</button>
+      </div>
+    );
   }
 
   if (step === 'done') {
