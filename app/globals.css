@@ -3063,3 +3063,6 @@ body:has(.ti-wrap) .ftr, body:has(.cbt) .ftr, body:has(.rs-wrap) .ftr { display:
 .mk-row.is-soon .mk-logo img { filter: grayscale(.6); opacity: .75; }
 .mk-row.is-soon .mk-t { color: #4b5a73; }
 .pk-big i { color: #5f6886; opacity: 1; }
+.g-busy { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; margin: 0; font-weight: 600; color: #1c2a74; }
+.g-busy .spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #d3dbf5; border-top-color: #3b3fd8; animation: gspin .8s linear infinite; }
+@keyframes gspin { to { transform: rotate(360deg); } }

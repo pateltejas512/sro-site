@@ -30,25 +30,44 @@ const GLogo = () => (
 );
 
 /** "Continue with Google": the real Google Identity Services button in production, a labelled stand-in in preview. */
+// Google Identity is set up once per page; every Continue-with-Google button sends its answer to the sheet on screen.
+let gInitFor = '';
+let gHandler: ((credential: string) => void) | null = null;
 function GoogleButton({ cfg, onSignedIn, onError }: { cfg: api.Config | null; onSignedIn: (u: User) => void; onError: (m: string) => void }) {
   const gRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const clientId = cfg?.google || '';
+  const cb = useRef({ onSignedIn, onError });
+  cb.current = { onSignedIn, onError };
+  useEffect(() => {
+    // the answer from Google: verify on our server, show progress so nobody taps again meanwhile
+    gHandler = async (credential: string) => {
+      setBusy(true);
+      try { const u = await api.googleLogin(credential, api.refCode()); api.emitUser(u); cb.current.onSignedIn(u); }
+      catch (e) { cb.current.onError((e as Error).message); setBusy(false); }
+    };
+    return () => { gHandler = null; };
+  }, []);
   useEffect(() => {
     if (api.DEMO || !clientId || !gRef.current) return;
+    const el = gRef.current;
     const draw = () => {
       const g = (window as unknown as { google?: { accounts: { id: { initialize(o: unknown): void; renderButton(el: HTMLElement, o: unknown): void } } } }).google;
-      if (!g || !gRef.current) return;
-      g.accounts.id.initialize({ client_id: clientId, ux_mode: 'popup', callback: async (r: { credential: string }) => {
-        try { const u = await api.googleLogin(r.credential, api.refCode()); api.emitUser(u); onSignedIn(u); } catch (e) { onError((e as Error).message); }
-      } });
-      g.accounts.id.renderButton(gRef.current, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(400, gRef.current.offsetWidth || 320) });
+      if (!g || !el.isConnected) return;
+      if (gInitFor !== clientId) {
+        g.accounts.id.initialize({ client_id: clientId, ux_mode: 'popup', use_fedcm_for_button: true, callback: (r: { credential: string }) => gHandler?.(r.credential) });
+        gInitFor = clientId;
+      }
+      el.innerHTML = '';
+      g.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(400, el.offsetWidth || 320) });
     };
     if ((window as unknown as { google?: unknown }).google) { draw(); return; }
+    const old = document.querySelector<HTMLScriptElement>('script[src="https://accounts.google.com/gsi/client"]');
+    if (old) { old.addEventListener('load', draw); return () => old.removeEventListener('load', draw); }
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = draw;
     document.head.appendChild(s);
-  }, [clientId, onSignedIn, onError]);
+  }, [clientId]);
 
   if (api.DEMO) {
     return (
@@ -59,7 +78,12 @@ function GoogleButton({ cfg, onSignedIn, onError }: { cfg: api.Config | null; on
   }
   if (!cfg) return <div className="g-slot" aria-busy="true" />;
   if (!clientId) return <p className="muted small" role="status" style={{ textAlign: 'center' }}>Sign-in is opening shortly. You can keep practising for free meanwhile.</p>;
-  return <div ref={gRef} className="g-slot" />;
+  return (
+    <div className="g-wrap">
+      <div ref={gRef} className="g-slot" hidden={busy} />
+      {busy && <p className="g-busy" role="status"><span className="spin" aria-hidden="true" /> Signing you in…</p>}
+    </div>
+  );
 }
 
 /* ---------- the sheets (loaded on first tap by AccountHost) ---------- */
@@ -91,6 +115,44 @@ export default function AccountSheets({ sheet, onClose: close }: { sheet: NonNul
   );
 }
 
+/* ---------- already bought? (any series, pack, batch or single test — now and in future) ---------- */
+/** Checks the signed-in account's purchases for what this sheet sells. ready = checked for this exact account. */
+function useOwned(user: User | null, kind: string, key: string) {
+  const who = api.DEMO ? 'demo' : String(user?.id ?? '');
+  const [state, setState] = useState<{ for: string; till: string | null } | null>(null);
+  useEffect(() => {
+    if (api.DEMO) { setState({ for: 'demo', till: null }); return; }
+    if (!user || !key) return;
+    let live = true;
+    api.myAccess(true).then((a) => { if (live) setState({ for: String(user.id), till: api.ownedUntil(a, kind, key) }); });
+    return () => { live = false; };
+  }, [user?.id, kind, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ready = !!who && state?.for === who;
+  return { ready, till: ready ? state!.till : null };
+}
+const niceDate = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? (d >= '2099' ? null : new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })) : d);
+/** Where a buyer goes instead of paying again; same page → just close and jump to the tests. */
+function openOwned(href: string, onClose: () => void) {
+  onClose();
+  const [path, hash] = href.split('#');
+  if (location.pathname === path) { if (hash) { location.hash = hash; document.getElementById(hash)?.scrollIntoView({ block: 'start' }); } }
+  else location.href = href;
+}
+function OwnedView({ name, till, href, onClose }: { name: string; till: string | null; href: string; onClose: () => void }) {
+  const t = niceDate(till);
+  // a buyer goes straight to the tests: open them by itself after a moment (the button is there for slow phones)
+  useEffect(() => { const id = window.setTimeout(() => openOwned(href, onClose), 1200); return () => clearTimeout(id); }, [href]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="sheet-body center">
+      <div className="burst" aria-hidden="true"><img src={asset('/i3d/party.webp')} width={96} height={96} alt="" /></div>
+      <h2 id="sheet-h">Already yours ✅</h2>
+      <p className="muted"><b>{name}</b> is on your account{t ? <> till <b>{t}</b></> : null}. No need to pay again — opening your tests…</p>
+      <button type="button" className="btn btn-gold btn-block btn-lg" onClick={() => openOwned(href, onClose)}>Open my tests</button>
+      <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => openOwned('/my/#purchases', onClose)}>My purchases</button>
+    </div>
+  );
+}
+
 /* ---------- checkout ---------- */
 /** direct: tapped on a lock — skip the form; payment opens at once (after a one-tap sign-in when needed). */
 function Checkout({ initial, exam, item, direct, user, onClose }: { initial: PlanId | 'mock'; exam?: string; item?: MockItem; direct?: boolean; user: User | null; onClose: () => void }) {
@@ -115,16 +177,24 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
     ? { id: 'mock', name: item!.title, short: 'This test', price: item!.price, per: '1 test · 1 year', i3d: 'ticket', tagline: '', yes: ['Full test with every question', 'All-India rank & percentile', 'Solutions and section analysis', 'Unlimited re-attempts for a year'] } as unknown as NonNullable<ReturnType<typeof planById>>
     : planById(planId as PlanId)!;
   const total = Math.max(1, plan.price - off);
+  // what this sheet sells, as the access check names it (SRO Jeet plans: handled by active(user) below)
+  const ownKind = isMock ? 'mock' : planId === 'jeet-exam' && exam ? 'exam' : '';
+  const ownKey = isMock ? item!.key : planId === 'jeet-exam' && exam ? exam : '';
+  const ownHref = isMock ? `/test-series/${item!.key}/` : `/test-series/${exam}/#mock-h`;
+  const owned = useOwned(user, ownKind, ownKey);
 
   useEffect(() => { if (user && !user.phone && !direct) setTimeout(() => phoneRef.current?.focus(), 250); }, [user, direct]);
   // Lock → payment: as soon as we know who is paying, open Razorpay (once).
   const autoPaid = useRef(false);
   useEffect(() => {
     if (!direct || autoPaid.current || step !== 'form') return;
+    if (user && ownKind && !owned.ready) return; // first make sure it is not already bought
+    if (owned.till) return;
     if (user || api.DEMO || (cfg && cfg.otp && api.validPhone(phone))) { autoPaid.current = true; pay(); }
-  }, [direct, user, cfg]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [direct, user, cfg, owned.ready, owned.till]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setOff(0); setCMsg(''); if (coupon) applyCoupon(coupon); /* re-price on plan switch */ }, [planId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (owned.till && step === 'form') return <OwnedView name={isMock ? item!.title : 'This test series'} till={owned.till} href={ownHref} onClose={onClose} />;
   if (active(user) && step === 'form' && initial !== 'mock') {
     return (
       <div className="sheet-body center">
@@ -315,27 +385,14 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
   const onGErr = useCallback((m: string) => setErr(m), []);
   const autoPaid = useRef(false);
   // Signed in (now or just now inside this sheet): if this batch / pack is already on the account, never ask to pay again.
+  const owned = useOwned(user, 'bundle', b.id);
   const [ownTill, setOwnTill] = useState<string | null>(null);
-  const who = api.DEMO ? 'demo' : String(user?.id ?? '');
-  const [checkedFor, setCheckedFor] = useState<string | null>(null); // the account whose purchases were checked for this batch
+  useEffect(() => { if (owned.till) { setOwnTill(owned.till); setStep('owned'); } }, [owned.till]);
   useEffect(() => {
-    if (api.DEMO) { setCheckedFor('demo'); return; }
-    if (!user) return;
-    let live = true;
-    api.myAccess(true).then((a) => {
-      if (!live) return;
-      const till = api.ownedUntil(a, 'bundle', b.id);
-      setOwnTill(till);
-      if (till) setStep('owned');
-      setCheckedFor(String(user.id));
-    });
-    return () => { live = false; };
-  }, [user?.id, b.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!direct || autoPaid.current || step !== 'form' || !who || checkedFor !== who) return;
+    if (!direct || autoPaid.current || step !== 'form' || !owned.ready || owned.till) return;
     autoPaid.current = true;
     pay();
-  }, [direct, who, checkedFor, step]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [direct, owned.ready, owned.till, step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function pay() {
     setErr('');
@@ -369,24 +426,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
     }
   }
 
-  if (step === 'owned') {
-    const till = ownTill && /^\d{4}-\d{2}-\d{2}$/.test(ownTill) ? new Date(ownTill + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ownTill;
-    const open = () => {
-      onClose();
-      const to = `/test-series/${b.exam}/`;
-      if (location.pathname === to) { location.hash = 'mock-h'; document.getElementById('mock-h')?.scrollIntoView({ block: 'start' }); }
-      else location.href = to + '#mock-h';
-    };
-    return (
-      <div className="sheet-body center">
-        <div className="burst" aria-hidden="true"><img src={asset('/i3d/party.webp')} width={96} height={96} alt="" /></div>
-        <h2 id="sheet-h">Already yours ✅</h2>
-        <p className="muted"><b>{b.short}</b> is on your account{till ? <> till <b>{till}</b></> : null}. No need to pay again.</p>
-        <button type="button" className="btn btn-gold btn-block btn-lg" onClick={open}>Open my tests</button>
-        <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => { onClose(); location.href = '/my/#purchases'; }}>My purchases</button>
-      </div>
-    );
-  }
+  if (step === 'owned') return <OwnedView name={b.short} till={ownTill} href={`/test-series/${b.exam}/#mock-h`} onClose={onClose} />;
 
   if (step === 'done') {
     return (
