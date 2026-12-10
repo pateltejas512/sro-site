@@ -93,6 +93,11 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
   const tb = bundleForMock(e.slug, p.slug);
   const allAttrs = (tb ? { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': tb.id } : { 'data-checkout': 'jeet-exam', 'data-direct': '1', 'data-exam': e.slug }) as Record<string, string>;
   const allLabel = pack ? `All ${examMocks.length}+ ${e.short} tests + PYQ solutions · ₹${pack.price}` : tb ? `${tb.badge} batch · ₹${tb.price}` : `All ${examMocks.length} ${e.short} tests · ₹${price}/yr`;
+  // one price per test: what a batch/pack opens is sold only as that batch/pack; else the test's own price; else the exam plan
+  const one = tb ?? pack;
+  const ownPrice = one ? 0 : p.price ?? 0;
+  const allPrice = tb ? tb.price : price;
+  const upCount = tb ? examMocks.filter((m) => m.premium && bundleForMock(e.slug, m.slug)?.id === tb.id).length : jeetMocks; // the one price shown when the test has no own price
   const buyAttrs = { 'data-direct': '1', 'data-checkout': 'mock', 'data-paper': `${p.examSlug}/${p.slug}`, 'data-price': String(p.price ?? 0), 'data-title': p.title, 'data-exam': e.slug, 'data-exam-short': e.short };
   const points = p.highlights?.length ? p.highlights : [
     `${f.total} questions in the latest ${e.short} pattern`,
@@ -104,9 +109,9 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
 
   const faqs = [
     p.premium
-      ? { q: `Is ${p.title} free?`, a: `No. ${p.title} is a premium test${tb ? ` in the ${tb.name} (₹${tb.price} a year${p.price ? `, or ₹${p.price} for this test alone` : ''})` : p.price ? ` (₹${p.price} for this test, or ₹${price} a year for every ${e.short} test)` : ` in SRO Jeet Exam (₹${price} a year for every ${e.short} test)`}, with no auto-renewal. ${freeMock ? `To try the exam screen first, attempt the free ${freeMock.title}` : `To try the exam screen first, attempt a free ${e.short} previous year paper`} — no payment needed.` }
+      ? { q: `Is ${p.title} free?`, a: `No. ${p.title} is a premium test${tb ? ` in the ${tb.name} (₹${tb.price}, open till your exam date${ownPrice ? `, or ₹${p.price} for this test alone` : ''})` : pack ? ` in the ${pack.name} (₹${pack.price} a year for every ${e.short} test)` : ownPrice ? ` (₹${ownPrice} for this test, 1 year access)` : ` in SRO Jeet Exam (₹${price} a year for every ${e.short} test)`}, with no auto-renewal. ${freeMock ? `To try the exam screen first, attempt the free ${freeMock.title}` : `To try the exam screen first, attempt a free ${e.short} previous year paper`} — no payment needed.` }
       : { q: `Is ${p.title} free?`, a: `Yes. ${p.title} is completely free: all ${f.total} questions, the timer, instant result, solutions and your All-India rank after you sign in.` },
-    ...(p.premium ? [{ q: 'Is there a refund after buying?', a: 'No. Test purchases are final and non-refundable. Each test unlocks instantly on your account and stays open for one year.' }] : []),
+    ...(p.premium ? [{ q: 'Is there a refund after buying?', a: `No. Test purchases are final and non-refundable. Each test unlocks instantly on your account and stays open ${tb ? 'till your exam date' : 'for one year'}.` }] : []),
     { q: `How many questions are in ${p.title} and how much time is given?`, a: `${f.total} multiple-choice questions for ${f.marks} marks in ${f.minutes} minutes, with ${negLabel(p.negative).toLowerCase()}, following the latest ${e.short} pattern.` },
     { q: `In which languages can I attempt ${p.title}?`, a: `${langNames}. You can switch the language of any question during the test.` },
     { q: `Will I get my rank and solutions?`, a: 'Yes. Your first attempt is scored on our server and ranked among every student who took this test, with percentile, section-wise analysis and the solution of every question.' },
@@ -156,16 +161,16 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
 
           {p.premium ? (
             <div className="buybox" data-own={`mock:${p.examSlug}/${p.slug}`}>
-              {p.price ? (
+              {ownPrice ? (
                 <div className="bb-row">
-                  <div><div className="bb-amt">₹{p.price}</div><div className="tiny muted">this test · 1 year access</div></div>
+                  <div><div className="bb-amt">₹{ownPrice}</div><div className="tiny muted">this test · 1 year access</div></div>
                   <button type="button" className="btn btn-primary btn-lg" {...buyAttrs}><ILock size={15} /> Buy this test</button>
                 </div>
               ) : null}
-              <div className="bb-row bb-best">
-                {tb ? <div><div className="bb-amt">₹{tb.price}<span className="tiny muted"> / year</span></div><div className="tiny"><b>{tb.name}</b> · every {tb.badge} mock test</div></div> : <div><div className="bb-amt">₹{price}<span className="tiny muted"> / year</span></div><div className="tiny"><b>All {examMocks.length} {e.short} mock tests</b>{perTest ? ` · just ₹${perTest} per test` : ''} + every PYQ test</div></div>}
-                <button type="button" className={`btn ${p.price ? 'btn-gold' : 'btn-primary btn-lg'}`} {...allAttrs}>Get all tests</button>
-              </div>
+              {!ownPrice && <div className="bb-row bb-best">
+                {tb ? <div><div className="bb-amt">₹{tb.price}<span className="tiny muted"> · till exam date</span></div><div className="tiny"><b>{tb.name}</b> · every {tb.badge} mock test</div></div> : <div><div className="bb-amt">₹{price}<span className="tiny muted"> / year</span></div><div className="tiny"><b>All {examMocks.length} {e.short} mock tests</b>{perTest ? ` · just ₹${perTest} per test` : ''} + every PYQ test</div></div>}
+                <button type="button" className="btn btn-primary btn-lg" {...allAttrs}>Get all tests</button>
+              </div>}
               {sample.length > 0
                 ? <Link className="bb-free" href={start} prefetch={false} rel="nofollow"><IPlay /> Try {sample.length} questions in exam mode — free</Link>
                 : freeMock ? <Link className="bb-free" href={mockUrl(freeMock)}><IPlay /> Try the free {e.short} mock test first</Link>
@@ -176,7 +181,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
             <div className="buybox">
               <Link className="btn btn-gold btn-lg btn-block" href={start} prefetch={false} rel="nofollow"><IPlay /> Start free test</Link>
               <div className="bb-trust"><span>No sign-up to start</span><span>Instant result</span><span>Rank after sign-in</span></div>
-              {jeetMocks > 0 && <button type="button" className="bb-up" {...allAttrs}><I3D name="crown" size={22} /> <span><b>{jeetMocks} more {e.short} {pack ? "pack" : "Jeet"} mock tests</b> — all for ₹{price}/year</span></button>}
+              {upCount > 0 && <button type="button" className="bb-up" {...allAttrs}><I3D name="crown" size={22} /> <span><b>{upCount} {e.short} {tb ? `${tb.badge} batch` : pack ? "pack" : "Jeet"} mock tests</b> — all for ₹{allPrice}{tb ? ' · till exam date' : '/year'}</span></button>}
             </div>
           )}
         </div>
@@ -196,7 +201,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
             </div>
             <div className="stack">{sample.map((q, i) => (
               <MockQuestion key={q.id} q={q} n={i + 1} locked={p.premium ? (
-                <><ILock size={15} /> <span><b>Step-by-step solution</b> is in the full test</span>{p.price ? <button type="button" className="btn btn-primary btn-sm" {...buyAttrs}>Unlock · ₹{p.price}</button> : <button type="button" className="btn btn-primary btn-sm" {...allAttrs}>Unlock · ₹{price}</button>}</>
+                <><ILock size={15} /> <span><b>Step-by-step solution</b> is in the full test</span>{ownPrice ? <button type="button" className="btn btn-primary btn-sm" {...buyAttrs}>Unlock · ₹{ownPrice}</button> : <button type="button" className="btn btn-primary btn-sm" {...allAttrs}>Unlock · ₹{allPrice}</button>}</>
               ) : undefined} />
             ))}</div></>}
 
@@ -215,11 +220,11 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
                     <li><ICheck size={15} /> Full {f.total}-question test in the real exam screen</li>
                     <li><ICheck size={15} /> All-India rank, percentile and topper comparison</li>
                     <li><ICheck size={15} /> Solution of every question + weak-topic report</li>
-                    <li><ICheck size={15} /> Re-attempt any time for a year</li>
+                    <li><ICheck size={15} /> Re-attempt any time {tb ? 'till your exam date' : 'for a year'}</li>
                   </ul>
                   <div className="row mw-cta">
-                    {p.price ? <button type="button" className="btn btn-primary btn-lg" {...buyAttrs}>Buy this test · ₹{p.price}</button> : null}
-                    <button type="button" className={`btn ${p.price ? 'btn-gold' : 'btn-primary'} btn-lg`} {...allAttrs}>{allLabel}</button>
+                    {ownPrice ? <button type="button" className="btn btn-primary btn-lg" {...buyAttrs}>Buy this test · ₹{ownPrice}</button> : null}
+                    {!ownPrice && <button type="button" className="btn btn-primary btn-lg" {...allAttrs}>{allLabel}</button>}
                   </div>
                   <div className="bb-trust"><span>Pay by UPI in 10 seconds</span><span>Unlocks instantly</span><span>Secure Razorpay</span></div>
                 </div>
@@ -240,7 +245,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
             <section className="section card pad-lg" aria-labelledby="cmp-h">
               <h2 id="cmp-h">{sample.length ? 'Free sample vs full test' : 'What you get'}</h2>
               <div className="tbl-wrap"><table className="tbl cmp">
-                <thead><tr><th scope="col" />{sample.length ? <th scope="col">Free sample</th> : null}{p.price ? <th scope="col">This test · ₹{p.price}</th> : null}<th scope="col" className="cmp-best">All {e.short} tests · ₹{price}/yr</th></tr></thead>
+                <thead><tr><th scope="col" />{sample.length ? <th scope="col">Free sample</th> : null}{ownPrice ? <th scope="col" className="cmp-best">This test · ₹{ownPrice}</th> : <th scope="col" className="cmp-best">{tb ? `${tb.badge} batch · ₹${allPrice}` : `All ${e.short} tests · ₹${allPrice}/yr`}</th>}</tr></thead>
                 <tbody>
                   {([
                     ['Questions', `${sample.length}`, `${f.total}`, `${examMocks.length} full tests`],
@@ -249,11 +254,11 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
                     ['All-India rank & percentile', '—', '✓', '✓'],
                     ['Weak-topic report', '—', '✓', '✓'],
                     ['Every PYQ paper as a timed test', '—', '—', '✓'],
-                    ['Validity', '—', '1 year', '1 year'],
+                    ['Validity', '—', '1 year', tb ? 'Till exam date' : '1 year'],
                   ] as const).map(([k, a1, a2, a3]) => (
-                    <tr key={k}><th scope="row">{k}</th>{sample.length ? <td>{a1}</td> : null}{p.price ? <td>{a2}</td> : null}<td className="cmp-best">{a3}</td></tr>
+                    <tr key={k}><th scope="row">{k}</th>{sample.length ? <td>{a1}</td> : null}{ownPrice ? <td className="cmp-best">{a2}</td> : <td className="cmp-best">{a3}</td>}</tr>
                   ))}
-                  <tr><th scope="row" />{sample.length ? <td /> : null}{p.price ? <td><button type="button" className="btn btn-primary btn-sm" {...buyAttrs}>Buy ₹{p.price}</button></td> : null}<td className="cmp-best"><button type="button" className="btn btn-gold btn-sm" {...allAttrs}>Get all · ₹{price}</button></td></tr>
+                  <tr><th scope="row" />{sample.length ? <td /> : null}<td className="cmp-best">{ownPrice ? <button type="button" className="btn btn-primary btn-sm" {...buyAttrs}>Buy ₹{ownPrice}</button> : <button type="button" className="btn btn-gold btn-sm" {...allAttrs}>{tb ? `Get batch · ₹${tb.price}` : `Get all · ₹${allPrice}`}</button>}</td></tr>
                 </tbody>
               </table></div>
             </section>
@@ -285,7 +290,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
               <tr><th scope="row">Time</th><td>{f.minutes} minutes</td></tr>
               <tr><th scope="row">Negative</th><td>{p.negative ? (Math.abs(p.negative - 1 / 3) < 1e-6 ? '1/3' : p.negative) : 'None'}</td></tr>
               <tr><th scope="row">Languages</th><td>{langNames}</td></tr>
-              <tr><th scope="row">Access</th><td>{p.premium ? (p.price ? `Paid · ₹${p.price}` : 'SRO Jeet') : 'Free'}</td></tr>
+              <tr><th scope="row">Access</th><td>{p.premium ? (ownPrice ? `Paid · ₹${ownPrice}` : one ? `${one.short} · ₹${one.price}` : 'SRO Jeet') : 'Free'}</td></tr>
             </tbody></table>
           </div>
           {sections.length > 0 && (
@@ -318,8 +323,8 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
 
       <div className="buybar" {...(p.premium ? { 'data-own': `mock:${p.examSlug}/${p.slug}`, 'data-own-variant': 'compact' } : {})}>
         {board ? <BoardLogo board={board} size={38} /> : <I3D name={p.premium ? 'crown' : 'stopwatch'} size={34} />}
-        <div className="grow"><b>{p.title}</b><div className="tiny muted">{p.premium ? (p.price ? `₹${p.price} · ` : `₹${price}/yr · `) : 'Free · '}{f.total} Qs · {f.minutes} min</div></div>
-        {p.premium && p.price ? <button type="button" className="btn btn-primary" {...buyAttrs}>Buy ₹{p.price}</button> : <Link className="btn btn-primary" href={start} prefetch={false} rel="nofollow">{p.premium ? 'Start' : 'Start free'}</Link>}
+        <div className="grow"><b>{p.title}</b><div className="tiny muted">{p.premium ? (ownPrice ? `₹${ownPrice} · ` : `₹${allPrice}/yr · `) : 'Free · '}{f.total} Qs · {f.minutes} min</div></div>
+        {p.premium && ownPrice ? <button type="button" className="btn btn-primary" {...buyAttrs}>Buy ₹{ownPrice}</button> : <Link className="btn btn-primary" href={start} prefetch={false} rel="nofollow">{p.premium ? 'Start' : 'Start free'}</Link>}
       </div>
       <JsonLd data={graph(
         breadcrumbLd(crumbs),
@@ -327,9 +332,9 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
         ...(sample.length ? [mockQuizLd(p, sample, path)] : []),
         ...(others.length ? [itemListLd([{ name: p.title, path }, ...others.map((o) => ({ name: o.title, path: mockUrl(o) }))])] : []),
         ...(p.premium ? [{
-          '@type': 'Product', name: p.price ? p.title : `${e.short} Mock Test Series ${YEAR} – SRO Jeet`, description: `${p.title} and every ${e.short} mock test, previous year paper test and chapter test with All-India rank.`, brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series',
+          '@type': 'Product', name: ownPrice ? p.title : `${e.short} Mock Test Series ${YEAR} – SRO Jeet`, description: `${p.title} and every ${e.short} mock test, previous year paper test and chapter test with All-India rank.`, brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series',
           ...(cover ? { image: abs(cover) } : {}),
-          offers: { '@type': 'Offer', price: String(p.price || price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path) },
+          offers: { '@type': 'Offer', price: String(ownPrice || allPrice), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: abs(path) },
         }] : []),
       )} />
     </div>

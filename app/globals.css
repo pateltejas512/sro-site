@@ -438,7 +438,8 @@ button.opt:not(.is-correct):not(.is-wrong):hover { border-color: var(--brand); b
 .faq summary::after { content: '+'; font-weight: 800; color: var(--brand-600); font-size: 1.1rem; line-height: 1; }
 .faq details[open] summary::after { content: '−'; }
 .faq p { margin: 8px 0 0; color: var(--ink-2); }
-.notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: rgba(255, 209, 102, 0.14); color: #ffe8ad; font-size: 0.86rem; border: 1px solid rgba(255, 209, 102, 0.3); }
+.notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #fff8e6; color: #5c3d00; font-size: 0.86rem; line-height: 1.5; border: 1px solid #f3dca4; }
+.notice b { color: #3d2800; }
 .notice.light { background: var(--warn-50); color: var(--ink-2); border-color: color-mix(in srgb, var(--warn) 20%, transparent); }
 
 .feat { display: flex; gap: 12px; align-items: flex-start; padding: 16px; }
@@ -3043,3 +3044,22 @@ body:has(.ti-wrap) .ftr, body:has(.cbt) .ftr, body:has(.rs-wrap) .ftr { display:
 .pc-l-avg { stroke: #f2a91e !important; opacity: 1 !important; }
 .pc-you { color: #2a2fc7 !important; } .pc-avg { color: #9a5b00 !important; }
 .pc-k-you { background: linear-gradient(90deg, #4f46e5, #a78bfa) !important; } .pc-k-avg { background: repeating-linear-gradient(90deg, #f2a91e 0 5px, transparent 5px 8px) !important; }
+
+/* checkout: one test, one price */
+.one-price { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; margin: 14px 0 4px; padding: 14px; border-radius: 16px; border: 1.5px solid #c7cbf5; background: linear-gradient(160deg, #f6f5ff, #fff); }
+.one-price span { font-weight: 800; color: #0e1a44; overflow-wrap: anywhere; }
+.one-price b { font-size: 1.35rem; color: #2a2fc7; }
+.one-price small { grid-column: 1 / -1; color: #5a6684; font-size: .78rem; }
+
+/* ---- Contrast fixes (Dec 10 QA): every text readable on its real background ---- */
+.btn-glass { background: #fff; color: #1c2a74; border: 1px solid #d3dbf5; box-shadow: 0 1px 2px rgba(21, 34, 107, .06); }
+.btn-glass:hover { background: #f3f6ff; color: #15226b; }
+.promo.dark .btn-glass, .phead.dark .btn-glass { background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .3); }
+.promo.tg { background: linear-gradient(135deg, #0f5f99, #1a7fc2) !important; }
+.promo.tg p { color: #eaf4ff; }
+.chx-gap { color: #5f6886; }
+.chx-pg.is-off { opacity: 1; color: #7d859f; background: #f3f4f8; border-color: #e6e8f0; }
+.mk-row.is-soon { opacity: 1; background: #fbfcfe; }
+.mk-row.is-soon .mk-logo img { filter: grayscale(.6); opacity: .75; }
+.mk-row.is-soon .mk-t { color: #4b5a73; }
+.pk-big i { color: #5f6886; opacity: 1; }

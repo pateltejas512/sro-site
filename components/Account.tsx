@@ -7,7 +7,7 @@
 //   [data-pdf]                                  → the page's Download PDF button
 // The sheets themselves (AccountSheets.tsx) are code-split and fetched on the first tap.
 import { SITE } from '@/lib/site';
-import { packFor } from '@/lib/bundles';
+import { packFor, sellAs } from '@/lib/bundles';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 import { planById, type PlanId } from '@/lib/plans';
@@ -95,6 +95,9 @@ export default function AccountHost() {
       if (el.dataset.checkout !== undefined) track('checkout_open', el.dataset.bundle || el.dataset.paper || el.dataset.checkout || ''); else track('login_view');
       if ((el.dataset.checkout === 'bundle' && el.dataset.bundle) || pack) {
         setSheet({ kind: 'checkout', plan: 'bundle', bundle: pack ? pack.id : el.dataset.bundle!, direct: el.dataset.direct !== '0' || !!pack });
+      } else if (el.dataset.checkout === 'mock' && el.dataset.paper && sellAs(el.dataset.exam || '', el.dataset.paper.split('/')[1] || '')) {
+        // one price per test: a mock that a batch or pack opens is sold as that batch/pack, never on its own
+        setSheet({ kind: 'checkout', plan: 'bundle', bundle: sellAs(el.dataset.exam || '', el.dataset.paper.split('/')[1] || '')!.id, direct: el.dataset.direct !== '0' });
       } else if (el.dataset.checkout === 'mock' && el.dataset.paper) {
         const d = el.dataset;
         setSheet({ kind: 'checkout', plan: 'mock', exam: d.exam, direct: d.direct !== '0', item: { key: d.paper!, title: d.title || 'Mock test', price: Number(d.price) || 0, exam: d.exam || '', examShort: d.examShort || '' } });

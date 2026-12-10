@@ -4,7 +4,7 @@
 import { SITE } from '@/lib/site';
 import { track } from '@/lib/track';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { JEET_PLANS, planById, saving, LAUNCH_COUPON, type PlanId } from '@/lib/plans';
+import { JEET_PLANS, planById, saving, type PlanId } from '@/lib/plans';
 import { useUser, active, type Sheet, type MockItem } from './Account';
 import * as api from '@/lib/api';
 import type { User } from '@/lib/api';
@@ -223,20 +223,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
       )}
 
       {item ? (
-        // one test, or every test of the exam for a little more (the better deal is shown as the better deal)
-        <div className="plan-pick mock-pick" role="radiogroup" aria-label="Choose what to unlock">
-          <button type="button" role="radio" aria-checked={planId === 'mock'} className={`pp${planId === 'mock' ? ' on' : ''}`} onClick={() => setPlanId('mock')}>
-            <b>This test</b>
-            <span className="pp-amt">₹{item.price}</span>
-            <span className="pp-per">1 test · 1 year</span>
-          </button>
-          <button type="button" role="radio" aria-checked={planId === 'jeet-exam'} className={`pp${planId === 'jeet-exam' ? ' on' : ''}`} onClick={() => setPlanId('jeet-exam')}>
-            <span className="pp-tag">Best value</span>
-            <b>All {item.examShort || 'exam'} tests</b>
-            <span className="pp-amt">₹{planById('jeet-exam')!.price}</span>
-            <span className="pp-per">every mock of the exam · 1 yr</span>
-          </button>
-        </div>
+        <div className="one-price"><span>{item.title}</span><b>₹{item.price}</b><small>1 test · 1 year access · unlimited re-attempts</small></div>
       ) : planId === 'jeet-exam' ? null : (
         <div className="jo-plans" role="radiogroup" aria-label="Choose how long">
           {[...JEET_PLANS].reverse().map((p) => {
@@ -265,16 +252,14 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
         </span>
       </label>}
 
-      {couponOpen || isMock ? (
+      {couponOpen ? (
         <div className="fld">
           <span>Coupon</span>
-          <span className="fld-in"><input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase().slice(0, 16))} placeholder={LAUNCH_COUPON} autoCapitalize="characters" /><button type="button" className="btn btn-soft btn-sm" onClick={() => applyCoupon(coupon)}>Apply</button></span>
+          <span className="fld-in"><input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16))} autoCapitalize="characters" aria-label="Coupon code" /><button type="button" className="btn btn-soft btn-sm" onClick={() => applyCoupon(coupon)}>Apply</button></span>
           {cMsg && <small className={off ? 'ok' : 'no'}>{cMsg}{off ? ` · ₹${off} off` : ''}</small>}
         </div>
       ) : (
-        <button type="button" className="link-btn" onClick={() => { setCouponOpen(true); setCoupon(LAUNCH_COUPON); applyCoupon(LAUNCH_COUPON); }}>
-          🎁 Launch offer: use <b>{LAUNCH_COUPON}</b> for ₹{planId === 'jeet-mo' ? 10 : 50} off
-        </button>
+        <button type="button" className="link-btn" onClick={() => setCouponOpen(true)}>Have a coupon?</button>
       )}
 
       <div className="sum">
@@ -370,7 +355,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
       <div className="sheet-body center">
         <div className="burst" aria-hidden="true"><img src={asset('/i3d/party.webp')} width={96} height={96} alt="" /></div>
         <h2 id="sheet-h">{b.examWide ? 'Pack unlocked 🎉' : 'Batch unlocked 🎉'}</h2>
-        <p className="muted"><b>{b.short}</b> is yours for one year. {user?.email ? <>A receipt is on its way to <b>{user.email}</b>.</> : null} See it any time in <a href="/my/#purchases">My purchases</a>.</p>
+        <p className="muted"><b>{b.short}</b> is yours {b.examWide ? 'for one year' : 'till your exam date'}. {user?.email ? <>A receipt is on its way to <b>{user.email}</b>.</> : null} See it any time in <a href="/my/#purchases">My purchases</a>.</p>
         <ul className="sheet-list">{b.perks.slice(0, 4).map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
         <button type="button" className="btn btn-gold btn-block btn-lg" onClick={() => { onClose(); try { localStorage.setItem('sro:exam', b.exam); } catch {} location.href = '/my/?setup=1'; }}>Get my day-by-day plan</button>
         <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => { onClose(); location.href = `/test-series/${b.exam}/#mock-h`; }}>Start my first test</button>

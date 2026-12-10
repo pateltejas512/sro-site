@@ -14,7 +14,7 @@ import { BOARDS, boardExams, boardOfExam, boardSlugFor, getBoard as boardBySlug,
 import { IMAGE_BANNERS } from '@/data/banners';
 import { BUNDLES, packFor, bundlesFor } from '@/lib/bundles';
 import { isLockedPaper } from '@/lib/locks';
-import { PLANS, LAUNCH_COUPON } from '@/lib/plans';
+import { PLANS } from '@/lib/plans';
 import { SITE, exams, getExam, playable, papersForExam, paperUrl, questionsForPaper } from '@/lib/data';
 import { allSubjectStats } from '@/lib/practice';
 import { GROUPS } from '@/lib/taxonomy';
@@ -155,7 +155,6 @@ export default function Home() {
           <Slide tone="blue" art={<I3D name="crown2-lg" size={112} eager className="drop-shadow-xl md:size-[210px]" />}
             chip="Launch offer · every exam" title="SRO Jeet" price={jeet.price} was={499} per="/year"
             points={['All PYQ solutions', 'All-India rank', 'Real exam mode']}
-            coupon={`${LAUNCH_COUPON} = ₹50 off`}
             cta={<button type="button" data-checkout={jeet.id} className="ofr-cta pq-btn-gold">Get SRO Jeet</button>} />
           {IMAGE_BANNERS.map((b) => {
             const img = (
