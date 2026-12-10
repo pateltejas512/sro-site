@@ -1,7 +1,7 @@
 'use client';
 import { SITE } from '@/lib/site';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { logAttempt, markActive, touchRecent, revision, recordRevision } from '@/lib/local';
+import { attempts, logAttempt, markActive, touchRecent, revision, recordRevision } from '@/lib/local';
 import { asset } from './I3D';
 import Md, { Inline, Stem } from './Md';
 import * as api from '@/lib/api';
@@ -14,6 +14,7 @@ export interface TPaper { /** questions have their own /question/ pages (PYQ): m
 
 import BoardLogo, { type LogoBoard } from './BoardLogo';
 import ResultInsights from './ResultInsights';
+import AttemptHistory from './AttemptHistory';
 import { SyllabusWeb, SectionSummary, DifficultySpeed, TopicMap } from './ResultAnalysis';
 import { useRankAndBoard, ShareBar, Leaderboard, ChapterBars, SplitBar, PerfChart, ConceptFix, SmartPicks, demoStats, type FixRow } from './ResultParts';
 import { boost, rowsOf } from '@/lib/booster';
@@ -48,9 +49,28 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
   const mainRef = useRef<HTMLElement>(null);
   const loaded = useRef(false);
   const logged = useRef(false);
+  // "View analysis" of an earlier try: ?review=s<attempt id> (server, any device) or ?review=l<time> (this device)
+  const [review, setReview] = useState<{ token: string; label: string } | null>(null);
+  const reviewing = useRef(false);
 
   useEffect(() => { try { const raw = localStorage.getItem(storeKey); if (raw) setS({ ...fresh(), ...JSON.parse(raw) }); } catch {} loaded.current = true; }, [storeKey, fresh]);
-  useEffect(() => { if (loaded.current) { try { localStorage.setItem(storeKey, JSON.stringify(s)); } catch {} } }, [s, storeKey]);
+  useEffect(() => { if (loaded.current && !reviewing.current) { try { localStorage.setItem(storeKey, JSON.stringify(s)); } catch {} } }, [s, storeKey]);
+  useEffect(() => {
+    const tok = new URLSearchParams(location.search).get('review') || '';
+    if (!/^[sl]\d+$/.test(tok)) return;
+    const open = (ans: Record<string, string>, spent: Record<string, number>, seconds: number, label: string) => {
+      reviewing.current = true; logged.current = true;
+      setReview({ token: tok, label });
+      setS({ ...fresh(), stage: 'result', ans: ans as Record<string, K>, spent, left: Math.max(0, paper.seconds - seconds) });
+    };
+    const day = (t: number | string) => new Date(typeof t === 'number' ? t : t + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    if (tok[0] === 'l') {
+      const a = attempts().find((x) => x.key === paper.key && String(x.at) === tok.slice(1));
+      if (a?.ans) open(a.ans, a.spent ?? {}, a.seconds, `your try of ${day(a.at)}`);
+      return;
+    }
+    api.myAttempt(Number(tok.slice(1))).then((a) => { if (a.key === paper.key) open(a.answers, {}, a.seconds, `your ${a.first ? 'first ' : ''}try of ${day(a.date)}`); }).catch(() => {});
+  }, [paper.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const qs = paper.questions;
   const q = qs[s.cur];
@@ -83,7 +103,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
   const clear = () => setS((p) => { const a = { ...p.ans }; delete a[q.id]; return { ...p, ans: a }; });
   const markNext = () => { setS((p) => ({ ...p, mark: { ...p.mark, [q.id]: !p.mark[q.id] } })); go(s.cur + 1); };
   const submit = () => { setConfirm(false); track('test_submit'); setS((p) => ({ ...p, stage: 'result' })); };
-  const restart = () => { try { localStorage.removeItem(storeKey); } catch {} logged.current = false; setS(fresh()); setReady(false); setFilter('all'); setTab('overview'); };
+  const restart = () => { if (reviewing.current) { reviewing.current = false; setReview(null); history.replaceState(null, '', location.pathname); } try { localStorage.removeItem(storeKey); } catch {} logged.current = false; setS(fresh()); setReady(false); setFilter('all'); setTab('overview'); };
 
   useEffect(() => {
     if (s.stage !== 'test') return;
@@ -149,14 +169,15 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     return { k: best[0], n: best[1] };
   };
 
-  const RB = useRankAndBoard(paper.key, s.ans, R.used, s.stage === 'result' && !paper.noRank && R.right + R.wrong > 0);
+  const prevTries = useMemo(() => (s.stage === 'result' ? attempts().filter((x) => x.key === paper.key).length : 0), [s.stage, paper.key]);
+  const RB = useRankAndBoard(paper.key, s.ans, R.used, s.stage === 'result' && !paper.noRank && R.right + R.wrong > 0 && !review);
   const resTop = useRef<HTMLDivElement>(null);
   const openTab = (k: 'overview' | 'chapters' | 'time' | 'solutions') => { setTab(k); requestAnimationFrame(() => resTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
 
   useEffect(() => {
     if (s.stage !== 'result' || logged.current || R.right + R.wrong === 0) return;
     logged.current = true;
-    logAttempt({ key: paper.key, title: paper.title, url: paper.paperUrl, score: R.score, total: qs.length, right: R.right, wrong: R.wrong, seconds: R.used });
+    logAttempt({ key: paper.key, title: paper.title, url: paper.paperUrl, score: R.score, total: qs.length, right: R.right, wrong: R.wrong, seconds: R.used, ans: s.ans, spent: s.spent });
     touchRecent({ url: paper.paperUrl, title: paper.title, exam: paper.examShort, done: R.right + R.wrong, total: qs.length });
     if (paper.qPages) { // wrong answers come back in My Revision; right answers move revised ones up a box
       const box = revision();
@@ -304,6 +325,12 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
 
     return (
       <div className="wrap rs-wrap">
+        {review && (
+          <div className="rv-bar" role="status" data-no-att="">
+            <span>Viewing the analysis of <b>{review.label}</b></span>
+            <a href={location.pathname} className="rv-back">Back to latest result</a>
+          </div>
+        )}
         <section className="rs-hero">
           <div className="rs-top">
             <Cover c={paper.cover} size={56} tag={paper.tag ?? 'PYQ'} board={paper.board} />
@@ -317,7 +344,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
               <span className={`rs-verdict v-${verdict[1]}`}>{verdict[0]}</span>
               <div className="rs-kpis">
                 <div><span>Accuracy</span><b className="nums">{Math.round(R.acc)}%</b></div>
-                <div><span>All-India rank</span>{paper.noRank ? <b className="rs-na">—</b> : rk ? <b className="nums">#{rk.rank}<small>/{rk.total}</small></b> : RB.user === null ? <button type="button" className="rs-link" data-login="Sign in to see your All-India rank for this paper.">Sign in</button> : <b className="rs-na">…</b>}</div>
+                <div><span>All-India rank</span>{paper.noRank || review ? <b className="rs-na">—</b> : rk ? <b className="nums">#{rk.rank}<small>/{rk.total}</small>{prevTries > 0 ? <small className="rs-first">1st try</small> : null}</b> : RB.user === null ? <button type="button" className="rs-link" data-login="Sign in to see your All-India rank for this paper.">Sign in</button> : <b className="rs-na">…</b>}</div>
                 <div><span>Percentile</span><b className="nums">{rk && rk.percentile !== null ? rk.percentile : '—'}</b></div>
               </div>
             </div>
@@ -358,6 +385,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
             <ResultInsights part="end" {...ri} />
             <Leaderboard board={RB.board} rank={RB.rank} user={RB.user} myScore={R.score} max={maxMarks} noRank={paper.noRank} err={RB.err} />
             <section className="rs-card rs-ins"><h3 className="rs-h">{I('bulb', 26)} Personalised insights</h3>{insights.map((x) => (<div key={x} className="rs-in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg><span>{x}</span></div>))}</section>
+            <AttemptHistory paperKey={paper.key} max={maxMarks} signedIn={!!RB.user} ranked={!!RB.rank} viewing={review?.token} />
           </div>
         )}
 

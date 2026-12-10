@@ -8,6 +8,7 @@ import type { Access, Progress, User } from '@/lib/api';
 import { active } from './Account';
 import { bookmarks, dueCount, recent, type Bookmark, type Recent } from '@/lib/local';
 import { bundleById } from '@/lib/bundles';
+import MyPurchases from './MyPurchases';
 import I3D from './I3D';
 import ScoreBooster from './ScoreBooster';
 import TodayPlan from './journey/TodayPlan';
@@ -85,6 +86,28 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
         </div>
       </section>
 
+      {/* my purchases — first thing a buyer sees: each purchase, tests attended, last attempt, next test */}
+      <section id="purchases" aria-label="My purchases">
+        {(acc?.items?.length ?? 0) > 0 ? <MyPurchases acc={acc} prog={prog} /> : (
+          <>
+            <h2 className="m-0 text-[1.2rem] font-bold">My purchases</h2>
+          <div className="mt-3 rounded-[20px] border border-dashed border-line bg-paper p-5">
+            <p className="m-0 text-muted">Nothing bought on this account yet{user.email ? <> (<b className="text-text">{user.email}</b>)</> : null}. If you bought with another Gmail, sign in with that one.</p>
+            <div className="mt-3 flex flex-wrap gap-2"><a className="inline-flex min-h-10 items-center rounded-xl bg-gold px-4 font-bold text-[#2b1c00]" href="/jeet/">See SRO Jeet</a><a className="inline-flex min-h-10 items-center rounded-xl border border-line px-4 font-bold" href="/test-series/">Mock test series</a></div>
+          </div>
+          </>
+        )}
+        {(acc?.items?.length || acc?.old?.length) ? (
+          <details className="mt-3 rounded-[20px] bg-paper px-4 py-3 shadow-[var(--shadow-lift)]">
+            <summary className="cursor-pointer font-semibold">Every purchase ({(acc?.items?.length || 0) + (acc?.old?.length || 0)})</summary>
+            <ul className="m-0 mt-2 list-none divide-y divide-line p-0">
+              {acc?.items?.map((it) => <li key={it.kind + it.url} className="flex items-center gap-3 py-2.5"><span className="grow"><b className="block">{it.title}</b><span className="text-[0.8rem] text-muted">Active till {day(it.until)}</span></span><a className="inline-flex min-h-9 items-center rounded-lg bg-ink px-3 text-[0.85rem] font-bold text-paper" href={it.kind === 'mock' ? it.url + 'test/' : it.url}>{it.kind === 'mock' ? 'Start' : 'Open'}</a></li>)}
+              {acc?.old?.map((it) => <li key={'o' + it.url + it.title} className={`flex items-center gap-3 py-2.5 ${it.active ? '' : 'opacity-60'}`}><span className="grow"><b className="block">{it.title}</b><span className="text-[0.8rem] text-muted">{it.active ? (it.until ? `Active till ${day(it.until)}` : 'No expiry') : `Ended ${day(it.until)}`} · bought {day(it.date)}</span></span><a className="inline-flex min-h-9 items-center rounded-lg border border-line px-3 text-[0.85rem] font-bold" href={it.url}>Open</a></li>)}
+            </ul>
+          </details>
+        ) : null}
+      </section>
+
       <TodayPlan exams={exams.map(({ slug, short, name }) => ({ slug, short, name }))} topics={topics} />
       <Notices />
 
@@ -142,39 +165,6 @@ export default function StudyHub({ index, exams, topics = {} }: { index: Record<
           <span className="grow"><b className="block">My revision</b><span className="text-[0.88rem] text-muted">{local.due ? `${local.due} question${local.due > 1 ? 's' : ''} you got wrong are due today` : 'Questions you get wrong come back here on a schedule'}</span></span>
           <span aria-hidden="true" className="text-muted">›</span>
         </a>
-      </section>
-
-      {/* library */}
-      <section aria-labelledby="lib-h">
-        <h2 id="lib-h" className="m-0 text-[1.2rem] font-bold">My library</h2>
-        {owned.length ? (
-          <ul className="m-0 mt-3 grid list-none gap-2.5 p-0 md:grid-cols-2 lg:grid-cols-3">
-            {owned.map((e) => (
-              <li key={e.slug} className="flex items-center gap-3 rounded-[18px] border border-line bg-paper p-3">
-                <span className="shrink-0 [&_img]:size-10 [&_svg]:size-10">{e.logo}</span>
-                <div className="min-w-0 grow"><b className="block truncate">{e.short}</b><span className="block truncate text-[0.8rem] text-muted">{[e.pyq && `${e.papers} paper${e.papers === 1 ? '' : 's'}`, e.series && `${e.mocks} mock${e.mocks === 1 ? '' : 's'}`].filter(Boolean).join(' · ')} · till {day((e.pyq || e.series) as string)}</span></div>
-                <div className="flex shrink-0 flex-col gap-1.5">
-                  {e.pyq && <a className="inline-flex min-h-9 items-center justify-center rounded-lg bg-ink px-3 text-[0.82rem] font-bold text-paper" href={`/pyq/${e.slug}/`}>Papers</a>}
-                  {e.series && <a className="inline-flex min-h-9 items-center justify-center rounded-lg bg-gold px-3 text-[0.82rem] font-bold text-[#2b1c00]" href={`/test-series/${e.slug}/#mock-h`}>Mocks</a>}
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="mt-3 rounded-[20px] border border-dashed border-line bg-paper p-5">
-            <p className="m-0 text-muted">Nothing bought on this account yet{user.email ? <> (<b className="text-text">{user.email}</b>)</> : null}. If you bought with another Gmail, sign in with that one.</p>
-            <div className="mt-3 flex flex-wrap gap-2"><a className="inline-flex min-h-10 items-center rounded-xl bg-gold px-4 font-bold text-[#2b1c00]" href="/jeet/">See SRO Jeet</a><a className="inline-flex min-h-10 items-center rounded-xl border border-line px-4 font-bold" href="/test-series/">Mock test series</a></div>
-          </div>
-        )}
-        {(acc?.items?.length || acc?.old?.length) ? (
-          <details className="mt-3 rounded-[20px] bg-paper px-4 py-3 shadow-[var(--shadow-lift)]">
-            <summary className="cursor-pointer font-semibold">Every purchase ({(acc?.items?.length || 0) + (acc?.old?.length || 0)})</summary>
-            <ul className="m-0 mt-2 list-none divide-y divide-line p-0">
-              {acc?.items?.map((it) => <li key={it.kind + it.url} className="flex items-center gap-3 py-2.5"><span className="grow"><b className="block">{it.title}</b><span className="text-[0.8rem] text-muted">Active till {day(it.until)}</span></span><a className="inline-flex min-h-9 items-center rounded-lg bg-ink px-3 text-[0.85rem] font-bold text-paper" href={it.kind === 'mock' ? it.url + 'test/' : it.url}>{it.kind === 'mock' ? 'Start' : 'Open'}</a></li>)}
-              {acc?.old?.map((it) => <li key={'o' + it.url + it.title} className={`flex items-center gap-3 py-2.5 ${it.active ? '' : 'opacity-60'}`}><span className="grow"><b className="block">{it.title}</b><span className="text-[0.8rem] text-muted">{it.active ? (it.until ? `Active till ${day(it.until)}` : 'No expiry') : `Ended ${day(it.until)}`} · bought {day(it.date)}</span></span><a className="inline-flex min-h-9 items-center rounded-lg border border-line px-3 text-[0.85rem] font-bold" href={it.url}>Open</a></li>)}
-            </ul>
-          </details>
-        ) : null}
       </section>
 
       {/* tests */}
