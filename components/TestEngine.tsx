@@ -163,7 +163,15 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
       return { x: `Q${b * per + 1}-${Math.min(qs.length, (b + 1) * per)}`, y: att.length ? (ok / att.length) * 100 : null, att: att.length, ok, secs, n: part.length };
     });
     const chapters = [...ch.entries()].map(([name, v]) => ({ name, ...v, acc: v.r + v.w ? (v.r / (v.r + v.w)) * 100 : null })).sort((a, b) => b.n - a.n);
-    return { right, wrong, skipped, eCount, blank, lost, score, used, acc: right + wrong ? (right / (right + wrong)) * 100 : 0, chapters, trend };
+    // GPRB LRD pattern: Part A = Q1-80, Part B = Q81-200, each must reach 40% separately to enter the merit list
+    const parts = paper.optionE && qs.length === 200 ? ([['Part A', 0, 80], ['Part B', 80, 200]] as const).map(([name, a, b]) => {
+      const part = qs.filter((x) => x.qNo > a && x.qNo <= b);
+      let pr = 0, pw = 0, pb = 0;
+      part.forEach((x) => { const v = s.ans[x.id]; if (v) { if (v === x.answer) pr++; else pw++; } else if (!s.e?.[x.id]) pb++; });
+      const sc = pr - (pw + pb) * paper.negative, need = part.length * 0.4;
+      return { name, sc, max: part.length, need, ok: sc >= need };
+    }) : null;
+    return { right, wrong, skipped, eCount, blank, lost, score, used, acc: right + wrong ? (right / (right + wrong)) * 100 : 0, chapters, trend, parts };
   }, [qs, s.ans, s.e, s.left, s.spent, paper]);
 
   // Concept Fix files for topics the page did not map (mock tests load their questions in the browser)
@@ -377,6 +385,16 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
             </> : <div><b className="nums">{R.skipped}</b><span>Skipped</span></div>}
             <div><b className="nums">{Math.round(avg)}s</b><span>per question</span></div>
           </div>
+          {R.parts && (
+            <div className="rs-parts">
+              {R.parts.map((p) => (
+                <div key={p.name} className={p.ok ? 'is-ok' : 'is-bad'}><span>{p.name}</span><b className="nums">{p.sc.toFixed(2)}<small>/{p.max}</small></b><small>{p.ok ? `Qualified · needs ${p.need}` : `Below 40% · needs ${p.need}`}</small></div>
+              ))}
+              {paper.examSlug === 'gujarat-police-lrd' && (
+                <p className="rs-cut tiny">Last written cut-off (2026, General male): <b>125</b>. {R.score >= 125 ? 'You are above it — keep the streak.' : `You are ${(125 - R.score).toFixed(2)} marks away.`} Both parts must also clear 40%.</p>
+              )}
+            </div>
+          )}
         </section>
 
         <ShareBar text={shareText} url={fullUrl} card={{ title: paper.title, score: R.score, total: qs.length, right: R.right, wrong: R.wrong, acc: R.acc, rank: rk }} onRetry={restart} />
