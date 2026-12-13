@@ -1490,6 +1490,9 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--brand); }
 .md-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: .8em 0; }
 .md-table { width: 100%; white-space: normal; font-weight: 400; font-size: .94em; }
 .md-table th, .md-table td { text-align: left; vertical-align: top; position: static; }
+/* a wide table scrolls sideways instead of breaking "10" into "1/0" or a word into pieces on phones */
+.md-table { width: auto; min-width: 100%; }
+.md-table th, .md-table td { overflow-wrap: normal; word-break: keep-all; hyphens: none; }
 .md-table thead th { font-weight: 700; }
 
 /* Premium solution cards (headings starting with 💡 🧩 ⚡ 🔁 ⚠️ 🧠 📚 ❌ ✅ — see components/Md.tsx) */
@@ -3092,13 +3095,21 @@ body:has(.ti-wrap) .ftr, body:has(.cbt) .ftr, body:has(.rs-wrap) .ftr { display:
 .att-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: #e8f8ef; color: #0f7a43; font-size: .72rem; font-weight: 800; white-space: nowrap; vertical-align: middle; }
 .mk-row .att-badge { margin: 6px 0 0; align-self: flex-start; }
 .att-badge.att-under { display: flex; width: max-content; margin: 6px 0 0; }
+/* OMR option E "Not attempted" (GPRB papers): its marking note sits on its own line */
+.opt-e .opt-e-note { display: block; margin-top: 3px; font-size: .8em; font-weight: 600; color: var(--muted, #5b6478); }
 /* small exam covers in a row card: the logo shrinks to fit instead of being cut off; the exam name is in the title beside it */
 .continue .cover-v3 { gap: 3px; padding: 6px 4px; }
 .continue .cover-v3 .cv-name { display: none; }
 .continue .cover-v3 .cv-logo { min-height: 0; }
 .continue .cover-v3 .cv-logo > * { width: 40px !important; height: 40px !important; }
 .continue .cover-v3 .cv-logo img { width: 34px; height: 34px; }
-@media (max-width: 560px) { .continue .cover-v3 .cv-logo > * { width: 32px !important; height: 32px !important; } }
+.continue .cover-v3 .cv-chip { white-space: nowrap; font-size: 9.5px; padding: 1px 5px; line-height: 1.35; }
+@media (max-width: 560px) {
+  .continue { grid-template-columns: 68px minmax(0, 1fr); }
+  .continue .cover { width: 68px; }
+  .continue .cover-v3 .cv-logo > * { width: 34px !important; height: 34px !important; }
+  .continue .cover-v3 .cv-chip { font-size: 9px; padding: 1px 4px; }
+}
 .tw-t.is-att, .tw-pill.is-att { background: #e8f8ef !important; border-color: #9fdcbc !important; color: #0f7a43 !important; }
 /* result: attempt history (end of Overview) + reviewing an older try */
 .rs-first { display: block; font-size: .68rem; font-weight: 700; color: #5f6886; letter-spacing: 0; }
