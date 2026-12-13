@@ -6,6 +6,7 @@
 // Writes data/studio/export.json (read by lib/data.ts and data/boards.ts) and public/studio-build.json
 // (Studio reads it back to show "Website is up to date").
 import fs from 'node:fs';
+import { joinBrokenLines, joinSplitWords, keepsLines } from './textfix.mjs';
 
 const src = process.argv[2] || 'https://sarkariresultout.com/wp-json/sro-studio/v1/export';
 let data;
@@ -50,6 +51,27 @@ const fixStr = (t) => t.replace(TRIG_S, (_m, f, p = '') => { thetaFixed++; retur
 const walk = (v) => (typeof v === 'string' ? fixStr(v) : Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : v);
 data.questions = data.questions.map((q) => ({ ...q, text: walk(q.text) }));
 if (thetaFixed) console.log(`Fixed ${thetaFixed} θ written as S`);
+// PDF line wraps inside a sentence ("… મોટો\n\nછે.") → one line again (lists, statements, tables and poems untouched).
+let joined = 0;
+data.questions = data.questions.map((q) => {
+  if (keepsLines(q.subject)) return q;
+  const text = Object.fromEntries(Object.entries(q.text || {}).map(([l, t]) => {
+    const stem = joinBrokenLines(t.stem || '');
+    if (stem !== t.stem) joined++;
+    return [l, { ...t, stem, options: (t.options || []).map((o) => joinBrokenLines(o)) }];
+  }));
+  return { ...q, text };
+});
+if (joined) console.log(`Joined broken lines in ${joined} question texts`);
+// PDF-split Gujarati words ("ઊં ચાઈ", "ડ્રોઈં ગ") → one word, in questions and solutions alike.
+let split = 0;
+const fxs = (v) => (typeof v === 'string' ? joinSplitWords(v) : v);
+data.questions = data.questions.map((q) => {
+  const text = Object.fromEntries(Object.entries(q.text || {}).map(([l, t]) => [l, { ...t, stem: fxs(t.stem), options: (t.options || []).map(fxs), quick: fxs(t.quick), detailed: fxs(t.detailed) }]));
+  if (JSON.stringify(text) !== JSON.stringify(q.text || {})) split++;
+  return { ...q, text };
+});
+if (split) console.log(`Joined PDF-split Gujarati words in ${split} questions`);
 data.hidden = data.hidden || { exams: [], papers: [] };
 fs.mkdirSync('data/studio', { recursive: true });
 fs.writeFileSync('data/studio/export.json', JSON.stringify(data));

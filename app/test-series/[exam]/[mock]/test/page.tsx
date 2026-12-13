@@ -4,7 +4,7 @@ import MockRunner from '@/components/MockRunner';
 import { bundleForMock, packFor } from '@/lib/bundles';
 import type { TPaper } from '@/components/TestEngine';
 import { mocks, getExam, getMock, questionsForMock, mockUrl, mockSize, orderLangs, topicLinksOfExam } from '@/lib/data';
-import { toTQ } from '@/lib/tpaper';
+import { toTQ, hasOptionE } from '@/lib/tpaper';
 import { planById } from '@/lib/plans';
 import { meta } from '@/lib/seo';
 
@@ -36,6 +36,7 @@ export default function MockTestPage({ params }: { params: { exam: string; mock:
     tag: 'MOCK',
     seconds: Math.round(perQ * qs.length),
     negative: p.negative ?? 0,
+    ...(hasOptionE(e.slug) ? { optionE: true } : {}),
     langs: orderLangs(p.languages),
     cover: { t1: e.cover.t1, t2: e.cover.t2, t3: p.shortTitle.slice(0, 18), cls: `c-${e.category}` },
     questions: qs.map((q) => toTQ(q, false)),

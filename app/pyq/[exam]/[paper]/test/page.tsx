@@ -2,6 +2,7 @@ import { practiceKeysFor } from '@/lib/conceptFix';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { notFound } from 'next/navigation';
 import { type TPaper } from '@/components/TestEngine';
+import { hasOptionE } from '@/lib/tpaper';
 import PaperTest from '@/components/PaperTest';
 import { papers, getExam, getPaper, questionsForPaper, playable, paperUrl, orderLangs, partsOf, partOfQ, topicUrl } from '@/lib/data';
 import { meta } from '@/lib/seo';
@@ -37,6 +38,7 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
     paperUrl: paperUrl(p),
     seconds: Math.round(perQ * qs.length),
     negative: p.negative ?? 0,
+    ...(hasOptionE(e.slug) ? { optionE: true } : {}),
     qPages: true,
     langs: orderLangs(p.languages),
     heldOn: p.heldOn,

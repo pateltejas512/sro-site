@@ -29,7 +29,8 @@ export const loadSol = async (id: string): Promise<Sol | null> => {
   return { ...s, p: full.p || s.p, d: full.d || {}, q: full.q && Object.keys(full.q).length ? full.q : s.q, t: full.t, f: full.f, i: full.i, L: undefined };
 };
 
-export default function FullSolution({ id, lang, withQuick = false, eager = false }: { id: string; lang: string; withQuick?: boolean; eager?: boolean }) {
+/** onView: load when it scrolls near the screen (a long list of solutions, e.g. the review after a test). */
+export default function FullSolution({ id, lang, withQuick = false, eager = false, onView = false }: { id: string; lang: string; withQuick?: boolean; eager?: boolean; onView?: boolean }) {
   const ui = qui(lang);
   const ref = useRef<HTMLDivElement>(null);
   const [sol, setSol] = useState<Sol | null | undefined>(undefined); // undefined = not requested yet
@@ -37,20 +38,24 @@ export default function FullSolution({ id, lang, withQuick = false, eager = fals
 
   useEffect(() => {
     const d = ref.current?.closest('details');
-    if (!d && !eager) return;
+    if (!d && !eager && !onView) return;
     let done = false;
+    let io: IntersectionObserver | undefined;
     const go = () => {
       if (done || (d && !d.open)) return;
       done = true; setBusy(true);
       loadSol(id).then((s) => { setSol(s); setBusy(false); if (!s) { done = false; cache.delete(id); if (PREVIEW) all = null; } });
     };
-    go();
+    if (onView && !d && !eager && ref.current && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io?.disconnect(); go(); } }, { rootMargin: '600px 0px' });
+      io.observe(ref.current);
+    } else go();
     d?.addEventListener('toggle', go);
     const again = () => { myAccess(true).then(() => { done = false; go(); }); }; // just bought or signed in → load the full solution
     window.addEventListener('sro:paid', again);
     window.addEventListener('sro:user', again);
-    return () => { d?.removeEventListener('toggle', go); window.removeEventListener('sro:paid', again); window.removeEventListener('sro:user', again); };
-  }, [id, eager]);
+    return () => { io?.disconnect(); d?.removeEventListener('toggle', go); window.removeEventListener('sro:paid', again); window.removeEventListener('sro:user', again); };
+  }, [id, eager, onView]);
 
   const own = sol?.d[lang];
   const detailed = own ?? (sol ? sol.d[sol.p] ?? Object.values(sol.d)[0] : undefined);
