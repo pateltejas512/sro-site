@@ -45,7 +45,10 @@ export function markAttended(prog: Progress | null) {
     const tag = document.createElement('span');
     tag.className = 'att-badge';
     tag.textContent = '✓ ' + label;
-    if (box === a) a.appendChild(tag);
+    // grid cards (cover · text · button): the mark goes under the title text, not into a new grid cell
+    const textCol = a.classList.contains('continue') ? a.querySelector<HTMLElement>(':scope > span:not(.btn)') : null;
+    if (textCol) { tag.classList.add('att-under'); textCol.appendChild(tag); }
+    else if (box === a) a.appendChild(tag);
     else { const title = [...box.querySelectorAll<HTMLAnchorElement>('a[href]')].find((x) => !/\b(btn|pq-btn|pq-ghost)/.test(x.className)); (title ?? a).after(tag); }
   });
 }

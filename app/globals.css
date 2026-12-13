@@ -3091,6 +3091,14 @@ body:has(.ti-wrap) .ftr, body:has(.cbt) .ftr, body:has(.rs-wrap) .ftr { display:
 /* tests already taken */
 .att-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: #e8f8ef; color: #0f7a43; font-size: .72rem; font-weight: 800; white-space: nowrap; vertical-align: middle; }
 .mk-row .att-badge { margin: 6px 0 0; align-self: flex-start; }
+.att-badge.att-under { display: flex; width: max-content; margin: 6px 0 0; }
+/* small exam covers in a row card: the logo shrinks to fit instead of being cut off; the exam name is in the title beside it */
+.continue .cover-v3 { gap: 3px; padding: 6px 4px; }
+.continue .cover-v3 .cv-name { display: none; }
+.continue .cover-v3 .cv-logo { min-height: 0; }
+.continue .cover-v3 .cv-logo > * { width: 40px !important; height: 40px !important; }
+.continue .cover-v3 .cv-logo img { width: 34px; height: 34px; }
+@media (max-width: 560px) { .continue .cover-v3 .cv-logo > * { width: 32px !important; height: 32px !important; } }
 .tw-t.is-att, .tw-pill.is-att { background: #e8f8ef !important; border-color: #9fdcbc !important; color: #0f7a43 !important; }
 /* result: attempt history (end of Overview) + reviewing an older try */
 .rs-first { display: block; font-size: .68rem; font-weight: 700; color: #5f6886; letter-spacing: 0; }

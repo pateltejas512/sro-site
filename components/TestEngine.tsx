@@ -3,6 +3,7 @@ import { SITE } from '@/lib/site';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { attempts, logAttempt, markActive, touchRecent, revision, recordRevision } from '@/lib/local';
 import { asset } from './I3D';
+import FullSolution from './FullSolution';
 import Md, { Inline, Stem } from './Md';
 import * as api from '@/lib/api';
 import { track } from '@/lib/track';
@@ -10,7 +11,7 @@ import { track } from '@/lib/track';
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
 export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; slug: string; figure?: string; /** difficulty from the editors: 1 easy, 2 moderate, 3 hard */ d?: 1 | 2 | 3; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
-export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string }
+export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; /** OMR option E "Not attempted" (GPRB): E = 0 marks, a question with no option marked = −negative */ optionE?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string }
 
 import BoardLogo, { type LogoBoard } from './BoardLogo';
 import ResultInsights from './ResultInsights';
@@ -25,7 +26,7 @@ const COLORS = ['#c9480f', '#2f7fc1', '#f5b82e', '#12a150', '#e0457b', '#7a4fd6'
 const Ico = ({ d, s = 18 }: { d: string; s?: number }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 const I = (n: string, s = 28) => <img src={asset(`/i3d/${n}.webp`)} width={s} height={s} alt="" className="i3d" />;
 
-interface State { stage: 'intro' | 'test' | 'result'; cur: number; ans: Record<string, K>; mark: Record<string, boolean>; seen: Record<string, boolean>; spent: Record<string, number>; left: number; lang: L }
+interface State { stage: 'intro' | 'test' | 'result'; cur: number; ans: Record<string, K>; /** option E "Not attempted" marked */ e?: Record<string, boolean>; mark: Record<string, boolean>; seen: Record<string, boolean>; spent: Record<string, number>; left: number; lang: L }
 const fmt = (s: number) => { const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:${String(r).padStart(2, '0')}`; };
 const mmss = (s: number) => `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
 const hm = (s: number) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h} h ${m} min` : m ? `${m} min` : `${Math.round(s)} s`; };
@@ -61,7 +62,8 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const open = (ans: Record<string, string>, spent: Record<string, number>, seconds: number, label: string) => {
       reviewing.current = true; logged.current = true;
       setReview({ token: tok, label });
-      setS({ ...fresh(), stage: 'result', ans: ans as Record<string, K>, spent, left: Math.max(0, paper.seconds - seconds) });
+      const e = Object.fromEntries(Object.entries(ans).filter(([, a]) => a === 'E').map(([k]) => [k, true]));
+      setS({ ...fresh(), stage: 'result', ans: Object.fromEntries(Object.entries(ans).filter(([, a]) => a !== 'E')) as Record<string, K>, e, spent, left: Math.max(0, paper.seconds - seconds) });
     };
     const day = (t: number | string) => new Date(typeof t === 'number' ? t : t + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
     if (tok[0] === 'l') {
@@ -96,11 +98,18 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     return () => window.removeEventListener('beforeunload', h);
   }, [s.stage]);
 
-  const sections = useMemo(() => { const out: { name: string; from: number; to: number }[] = []; qs.forEach((x, i) => { const n = x.section || 'Questions'; const last = out[out.length - 1]; if (last && last.name === n) last.to = i + 1; else out.push({ name: n, from: i, to: i + 1 }); }); return out; }, [qs]);
+  // Each section once, in the order it first appears, with every question that belongs to it — even when the paper
+  // mixes them (Reasoning 1–17, Maths 18–30, Reasoning 31–40 …). Never "Civil Engineering" ten times over.
+  const sections = useMemo(() => { const out: { name: string; idx: number[] }[] = []; qs.forEach((x, i) => { const n = x.section || 'Questions'; const hit = out.find((y) => y.name === n); if (hit) hit.idx.push(i); else out.push({ name: n, idx: [i] }); }); return out; }, [qs]);
+  const isE = (id: string) => !!paper.optionE && !!s.e?.[id];
+  /** a bubble is filled: A–D, or E "Not attempted" */
+  const filled = (id: string) => !!s.ans[id] || isE(id);
+  const answeredIn = (x: { idx: number[] }) => x.idx.filter((i) => filled(qs[i].id)).length;
   useEffect(() => { mainRef.current?.scrollTo({ top: 0 }); }, [s.cur]);
   const go = (i: number) => { setS((p) => ({ ...p, cur: Math.max(0, Math.min(qs.length - 1, i)) })); setPaletteOpen(false); };
-  const pick = (k: K) => setS((p) => ({ ...p, ans: { ...p.ans, [q.id]: k } }));
-  const clear = () => setS((p) => { const a = { ...p.ans }; delete a[q.id]; return { ...p, ans: a }; });
+  const pick = (k: K) => setS((p) => { const e = { ...(p.e ?? {}) }; delete e[q.id]; return { ...p, ans: { ...p.ans, [q.id]: k }, e }; });
+  const pickE = () => setS((p) => { const a = { ...p.ans }; delete a[q.id]; return { ...p, ans: a, e: { ...(p.e ?? {}), [q.id]: true } }; });
+  const clear = () => setS((p) => { const a = { ...p.ans }, e = { ...(p.e ?? {}) }; delete a[q.id]; delete e[q.id]; return { ...p, ans: a, e }; });
   const markNext = () => { setS((p) => ({ ...p, mark: { ...p.mark, [q.id]: !p.mark[q.id] } })); go(s.cur + 1); };
   const submit = () => { setConfirm(false); track('test_submit'); setS((p) => ({ ...p, stage: 'result' })); };
   const restart = () => { if (reviewing.current) { reviewing.current = false; setReview(null); history.replaceState(null, '', location.pathname); } try { localStorage.removeItem(storeKey); } catch {} logged.current = false; setS(fresh()); setReady(false); setFilter('all'); setTab('overview'); };
@@ -114,20 +123,21 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
       const tg = e.target as HTMLElement | null; if (tg && /INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return;
       const k = e.key.toUpperCase(), cur = qs[s.cur];
       const idx = ['A', 'B', 'C', 'D'].indexOf(k) >= 0 ? ['A', 'B', 'C', 'D'].indexOf(k) : ['1', '2', '3', '4'].indexOf(k);
-      if (idx >= 0 && idx < (cur.text[s.lang] ?? Object.values(cur.text)[0]).options.length) { e.preventDefault(); setS((p) => ({ ...p, ans: { ...p.ans, [cur.id]: KEYS[idx] } })); }
+      if (idx >= 0 && idx < (cur.text[s.lang] ?? Object.values(cur.text)[0]).options.length) { e.preventDefault(); setS((p) => { const ee = { ...(p.e ?? {}) }; delete ee[cur.id]; return { ...p, ans: { ...p.ans, [cur.id]: KEYS[idx] }, e: ee }; }); }
+      else if (paper.optionE && (k === 'E' || k === '5')) { e.preventDefault(); setS((p) => { const a = { ...p.ans }; delete a[cur.id]; return { ...p, ans: a, e: { ...(p.e ?? {}), [cur.id]: true } }; }); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); if (s.cur < qs.length - 1) setS((p) => ({ ...p, cur: p.cur + 1 })); else setConfirm(true); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); setS((p) => ({ ...p, cur: Math.max(0, p.cur - 1) })); }
       else if (k === 'M') { e.preventDefault(); setS((p) => ({ ...p, mark: { ...p.mark, [cur.id]: !p.mark[cur.id] }, cur: Math.min(qs.length - 1, p.cur + 1) })); }
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
-  }, [s.stage, s.cur, s.lang, qs, confirm, paletteOpen]);
+  }, [s.stage, s.cur, s.lang, qs, confirm, paletteOpen, paper.optionE]);
 
   const counts = useMemo(() => {
     let answered = 0, marked = 0, markedAns = 0, notAnswered = 0, notVisited = 0;
-    qs.forEach((x) => { const a = !!s.ans[x.id], m = !!s.mark[x.id], v = !!s.seen[x.id]; if (m && a) markedAns++; else if (m) marked++; else if (a) answered++; else if (v) notAnswered++; else notVisited++; });
+    qs.forEach((x) => { const a = !!s.ans[x.id] || (!!paper.optionE && !!s.e?.[x.id]), m = !!s.mark[x.id], v = !!s.seen[x.id]; if (m && a) markedAns++; else if (m) marked++; else if (a) answered++; else if (v) notAnswered++; else notVisited++; });
     return { answered, marked, markedAns, notAnswered, notVisited };
-  }, [qs, s.ans, s.mark, s.seen]);
+  }, [qs, s.ans, s.e, s.mark, s.seen, paper.optionE]);
 
   const R = useMemo(() => {
     let right = 0, wrong = 0;
@@ -139,7 +149,11 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
       if (a) { if (a === x.answer) { right++; c.r++; } else { wrong++; c.w++; } }
       ch.set(x.chapter, c);
     });
-    const skipped = qs.length - right - wrong, lost = wrong * paper.negative, score = right - lost, used = paper.seconds - s.left;
+    const skipped = qs.length - right - wrong;
+    // GPRB OMR rule: E "Not attempted" = 0; a question with no bubble filled at all loses the same as a wrong answer
+    const eCount = paper.optionE ? qs.filter((x) => !s.ans[x.id] && s.e?.[x.id]).length : 0;
+    const blank = paper.optionE ? skipped - eCount : 0;
+    const lost = (wrong + blank) * paper.negative, score = right - lost, used = paper.seconds - s.left;
     const blocks = Math.min(qs.length >= 60 ? 6 : 5, Math.max(2, Math.ceil(qs.length / 5)));
     const per = Math.ceil(qs.length / blocks);
     const trend = Array.from({ length: blocks }, (_, b) => {
@@ -149,8 +163,8 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
       return { x: `Q${b * per + 1}-${Math.min(qs.length, (b + 1) * per)}`, y: att.length ? (ok / att.length) * 100 : null, att: att.length, ok, secs, n: part.length };
     });
     const chapters = [...ch.entries()].map(([name, v]) => ({ name, ...v, acc: v.r + v.w ? (v.r / (v.r + v.w)) * 100 : null })).sort((a, b) => b.n - a.n);
-    return { right, wrong, skipped, lost, score, used, acc: right + wrong ? (right / (right + wrong)) * 100 : 0, chapters, trend };
-  }, [qs, s.ans, s.left, s.spent, paper]);
+    return { right, wrong, skipped, eCount, blank, lost, score, used, acc: right + wrong ? (right / (right + wrong)) * 100 : 0, chapters, trend };
+  }, [qs, s.ans, s.e, s.left, s.spent, paper]);
 
   // Concept Fix files for topics the page did not map (mock tests load their questions in the browser)
   const [pIndex, setPIndex] = useState<Record<string, [string, number, string[]][]> | null>(null);
@@ -170,7 +184,8 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
   };
 
   const prevTries = useMemo(() => (s.stage === 'result' ? attempts().filter((x) => x.key === paper.key).length : 0), [s.stage, paper.key]);
-  const RB = useRankAndBoard(paper.key, s.ans, R.used, s.stage === 'result' && !paper.noRank && R.right + R.wrong > 0 && !review);
+  const sent = useMemo(() => (paper.optionE ? { ...Object.fromEntries(Object.keys(s.e ?? {}).filter((k) => !s.ans[k]).map((k) => [k, 'E'])), ...s.ans } : s.ans), [paper.optionE, s.ans, s.e]);
+  const RB = useRankAndBoard(paper.key, sent as Record<string, K>, R.used, s.stage === 'result' && !paper.noRank && R.right + R.wrong > 0 && !review);
   const resTop = useRef<HTMLDivElement>(null);
   const openTab = (k: 'overview' | 'chapters' | 'time' | 'solutions') => { setTab(k); requestAnimationFrame(() => resTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
 
@@ -237,7 +252,9 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           <ol className="ti-steps">
             <li><span>The test has <b>{qs.length} questions</b>{secs.length > 1 ? <> in <b>{secs.length} sections</b></> : null} and lasts <b>{mins} minutes</b>. Every question has four options and only one is correct.</span></li>
             <li><span>The timer at the top counts down. At <b>00:00</b> the test is submitted on its own — answers you have picked till then are evaluated.</span></li>
-            <li><span>Marking: <b>+1</b> for a correct answer, {paper.negative ? <><b>−{neg(paper.negative)}</b> for a wrong answer</> : <>no marks cut for a wrong answer</>}, and <b>0</b> for a question left unanswered.{paper.negative ? ' If you cannot rule out at least two options, leaving it is safer.' : ''}</span></li>
+            {paper.optionE
+              ? <li><span>Marking (as in the official notification): <b>+1</b> for a correct answer, <b>−{neg(paper.negative)}</b> for a wrong answer, <b>0</b> when you mark <b>E – Not attempted</b>, and <b>−{neg(paper.negative)}</b> for a question with <b>no option filled at all</b>. Every question has a fifth option E: mark it on every question you skip.</span></li>
+              : <li><span>Marking: <b>+1</b> for a correct answer, {paper.negative ? <><b>−{neg(paper.negative)}</b> for a wrong answer</> : <>no marks cut for a wrong answer</>}, and <b>0</b> for a question left unanswered.{paper.negative ? ' If you cannot rule out at least two options, leaving it is safer.' : ''}</span></li>}
           </ol>
 
           <h3 className="ti-h3">Question palette</h3>
@@ -293,8 +310,9 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const insights = [
       strong[0] && `Your strongest area is ${strong[0].name} (${Math.round(strong[0].acc!)}% accuracy) — keep it warm with weekly revision.`,
       weak[0] && `Focus next on ${weak[0].name}: ${weak[0].w} wrong out of ${weak[0].r + weak[0].w} attempted.`,
-      R.wrong > 0 && paper.negative > 0 && `Negative marking cost you ${R.lost.toFixed(2)} marks. Skip a question when you can't eliminate two options.`,
-      R.skipped > 0 && `${R.skipped} question${R.skipped > 1 ? 's were' : ' was'} left unattempted — review them in Solutions.`,
+      R.wrong > 0 && paper.negative > 0 && `Wrong answers cost you ${(R.wrong * paper.negative).toFixed(2)} marks. Skip a question when you can't eliminate two options.`,
+      R.blank > 0 && `${R.blank} question${R.blank > 1 ? 's were' : ' was'} left with no option filled — that cost −${(R.blank * paper.negative).toFixed(2)}. Mark E (Not attempted) on every question you skip.`,
+      R.skipped > 0 && !R.blank && `${R.skipped} question${R.skipped > 1 ? 's were' : ' was'} left unattempted — review them in Solutions.`,
       `You spent ${Math.round(avg)} s per attempted question against an ideal of ${Math.round(ideal)} s.`,
     ].filter(Boolean) as string[];
     const list = qs.filter((x) => { const a = s.ans[x.id]; return filter === 'right' ? a === x.answer : filter === 'wrong' ? a && a !== x.answer : filter === 'skip' ? !a : true; });
@@ -351,8 +369,11 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           </div>
           <div className="rs-tiles">
             <div className="t-ok"><b className="nums">{R.right}</b><span>Correct</span></div>
-            <div className="t-bad"><b className="nums">{R.wrong}</b><span>Wrong{R.lost ? ` · −${R.lost.toFixed(2)}` : ''}</span></div>
-            <div><b className="nums">{R.skipped}</b><span>Skipped</span></div>
+            <div className="t-bad"><b className="nums">{R.wrong}</b><span>Wrong{R.wrong && paper.negative ? ` · −${(R.wrong * paper.negative).toFixed(2)}` : ''}</span></div>
+            {paper.optionE ? <>
+              <div><b className="nums">{R.eCount}</b><span>E · not attempted</span></div>
+              {R.blank > 0 && <div className="t-bad"><b className="nums">{R.blank}</b><span>Left blank · −{(R.blank * paper.negative).toFixed(2)}</span></div>}
+            </> : <div><b className="nums">{R.skipped}</b><span>Skipped</span></div>}
             <div><b className="nums">{Math.round(avg)}s</b><span>per question</span></div>
           </div>
         </section>
@@ -423,13 +444,13 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
             <div className="stack">
               {list.map((x) => { const tx = t(x), a = s.ans[x.id]; const qs2 = qStat[x.id]; return (
                 <div key={x.id} className="card q" lang={s.lang}>
-                  <div className="q-head"><span className="q-no">Q{x.qNo}</span>{!a ? <span className="chip">Skipped</span> : a === x.answer ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}{qs2 && <span className={`chip rs-qp ${qs2[0] < 30 ? 'hard' : qs2[0] < 60 ? 'mid' : 'easy'}`} title={`${qs2[1]}% of students attempted it`}>{qs2[0]}% got it right</span>}<span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
+                  <div className="q-head"><span className="q-no">Q{x.qNo}</span>{!a ? <span className={`chip${paper.optionE && !isE(x.id) ? ' bad' : ''}`}>{paper.optionE ? (isE(x.id) ? 'E · Not attempted' : `Blank · −${neg(paper.negative)}`) : 'Skipped'}</span> : a === x.answer ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}{qs2 && <span className={`chip rs-qp ${qs2[0] < 30 ? 'hard' : qs2[0] < 60 ? 'mid' : 'easy'}`} title={`${qs2[1]}% of students attempted it`}>{qs2[0]}% got it right</span>}<span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
                   <div className={`q-stem ${s.lang}`}><Stem text={tx.stem} /></div>
                   {x.figure && <figure className="q-fig"><img src={x.figure} alt={`Figure for question ${x.qNo}`} loading="lazy" /></figure>}
                   <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = k === x.answer ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: k === x.answer ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>
                   <div className="callout concept" style={{ marginTop: 12 }}>{I('brain', 24)}<div><b>Solution</b><div><Inline text={tx.quick} /></div></div></div>
-                  {tx.detailed && <div className="steps" style={{ marginTop: 10 }}><Md text={tx.detailed} /></div>}
-                  {x.slug && <div className="q-foot"><a href={`/question/${x.slug}/`}>Full solution →</a></div>}
+                  {/* the whole step-by-step solution right here — never a "Full solution" link to open */}
+                  {tx.detailed ? <div className="steps" style={{ marginTop: 10 }}><Md text={tx.detailed} /></div> : x.slug ? <div style={{ marginTop: 10 }}><FullSolution id={x.id} lang={s.lang} onView /></div> : null}
                 </div>); })}
               {list.length === 0 && <div className="empty card">Nothing in this filter.</div>}
             </div>
@@ -443,14 +464,14 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
   const tx = t(q);
   const done = counts.answered + counts.markedAns;
   const unanswered = qs.length - done;
-  const pal = (x: TQ, i: number) => { const a = !!s.ans[x.id], m = !!s.mark[x.id], v = !!s.seen[x.id]; const cls = m ? `marked${a ? ' ans' : ''}` : a ? 'answered' : v ? 'visited' : ''; return (<button key={x.id} type="button" className={`pal ${cls}${i === s.cur ? ' current' : ''}`} onClick={() => go(i)} aria-label={`Question ${i + 1}${a ? ', answered' : ''}${m ? ', marked for review' : ''}`} aria-current={i === s.cur ? 'true' : undefined}>{i + 1}</button>); };
-  const secNow = sections.length > 1 ? sections.find((x) => s.cur >= x.from && s.cur < x.to) : undefined;
+  const pal = (x: TQ, i: number) => { const a = filled(x.id), m = !!s.mark[x.id], v = !!s.seen[x.id]; const cls = m ? `marked${a ? ' ans' : ''}` : a ? 'answered' : v ? 'visited' : ''; return (<button key={x.id} type="button" className={`pal ${cls}${i === s.cur ? ' current' : ''}`} onClick={() => go(i)} aria-label={`Question ${i + 1}${a ? ', answered' : ''}${m ? ', marked for review' : ''}`} aria-current={i === s.cur ? 'true' : undefined}>{i + 1}</button>); };
+  const secNow = sections.length > 1 ? sections.find((x) => x.idx.includes(s.cur)) : undefined;
   return (
     <div className="cbt">
       <header className="cbt-head">
         <div className="cbt-top">
           <span className="cbt-logo" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand-mark.webp" alt="" decoding="async" /></span>
-          <div className="cbt-name"><span className="title">{paper.title}</span><span className="cbt-meta">{paper.examShort} · {qs.length} questions · +1 / −{neg(paper.negative)}</span></div>
+          <div className="cbt-name"><span className="title">{paper.title}</span><span className="cbt-meta">{paper.examShort} · {qs.length} questions · +1 / −{neg(paper.negative)}{paper.optionE ? ' · E = 0' : ''}</span></div>
           <span className={`timer${s.left <= 300 ? ' low' : ''}`} role="timer" aria-live="off" aria-label={`Time left ${fmt(s.left)}`}><Ico d="M12 7v5l3 2M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 2h6" /><span><small>Time left</small>{fmt(s.left)}</span></span>
           <button type="button" className="cbt-submit" onClick={() => setConfirm(true)}><Ico d="M5 12l5 5L20 7" /> <span className="lg-only">Submit test</span><span className="sm-only">Submit</span></button>
         </div>
@@ -464,7 +485,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           <button type="button" className="cbt-pal-btn" onClick={() => setPaletteOpen(true)} aria-label="Open question palette"><Ico d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" s={15} /> <span>{done}/{qs.length}</span></button>
         </div>
         {sections.length > 1 && (
-          <nav className="cbt-secs" aria-label="Sections">{sections.map((x) => { const a = qs.slice(x.from, x.to).filter((y) => s.ans[y.id]).length; return (<button key={x.name} type="button" aria-current={secNow?.name === x.name ? 'true' : undefined} onClick={() => go(x.from)}>{x.name}<span>{a}/{x.to - x.from}</span></button>); })}</nav>
+          <nav className="cbt-secs" aria-label="Sections">{sections.map((x) => (<button key={x.name} type="button" aria-current={secNow?.name === x.name ? 'true' : undefined} onClick={() => go(x.idx.find((i) => !filled(qs[i].id)) ?? x.idx[0])}>{x.name}<span>{answeredIn(x)}/{x.idx.length}</span></button>))}</nav>
         )}
       </header>
 
@@ -475,13 +496,15 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
               <span className="q-no">Question {s.cur + 1}</span>
               {s.mark[q.id] && <span className="chip cbt-marked"><Ico d="M5 21V4h11l-2 4 2 4H5" s={12} /> Marked for review</span>}
               {s.ans[q.id] && <span className="chip good">Answered</span>}
+              {isE(q.id) && <span className="chip">E · Not attempted</span>}
             </div>
             <div className={`q-stem ${s.lang}`}><Stem text={tx.stem} /></div>
             {q.figure && <figure className="q-fig"><img src={q.figure} alt={`Figure for question ${s.cur + 1}`} /></figure>}
             <ul className="opts" role="radiogroup" aria-label={`Options for question ${s.cur + 1}`}>
               {tx.options.map((o, i) => { const k = KEYS[i], on = s.ans[q.id] === k; return (<li key={k}><button type="button" role="radio" aria-checked={on} className={`opt${on ? ' is-picked' : ''}`} onClick={() => pick(k)}><span className="k">{k}</span><span><Inline text={o} /></span></button></li>); })}
+              {paper.optionE && (<li><button type="button" role="radio" aria-checked={isE(q.id)} className={`opt opt-e${isE(q.id) ? ' is-picked' : ''}`} onClick={pickE}><span className="k">E</span><span>{s.lang === 'gu' ? 'પ્રશ્નનો પ્રયત્ન કરેલ નથી (Not attempted)' : 'Not attempted'}<small className="opt-e-note">{s.lang === 'gu' ? `0 ગુણ · કોઈ વિકલ્પ ન ભરો તો −${neg(paper.negative)}` : `0 marks · leaving it blank costs −${neg(paper.negative)}`}</small></span></button></li>)}
             </ul>
-            <p className="cbt-keys tiny muted">Shortcuts: <kbd>A</kbd>–<kbd>D</kbd> select · <kbd>→</kbd> save &amp; next · <kbd>←</kbd> previous · <kbd>M</kbd> mark</p>
+            <p className="cbt-keys tiny muted">Shortcuts: <kbd>A</kbd>–<kbd>{paper.optionE ? 'E' : 'D'}</kbd> select · <kbd>→</kbd> save &amp; next · <kbd>←</kbd> previous · <kbd>M</kbd> mark</p>
           </article>
         </main>
 
@@ -496,7 +519,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
             <div className="wide"><i className="pal marked ans" /><b>{counts.markedAns}</b><span>Marked &amp; answered (will be evaluated)</span></div>
           </div>
           <div className="cs-scroll">
-            {sections.length > 1 ? sections.map((x) => (<div key={x.name} className="cs-group"><div className="cs-gh"><b>{x.name}</b><span>{qs.slice(x.from, x.to).filter((y) => s.ans[y.id]).length}/{x.to - x.from}</span></div><div className="palette">{qs.slice(x.from, x.to).map((y, j) => pal(y, x.from + j))}</div></div>)) : <div className="palette">{qs.map(pal)}</div>}
+            {sections.length > 1 ? sections.map((x) => (<div key={x.name} className="cs-group"><div className="cs-gh"><b>{x.name}</b><span>{answeredIn(x)}/{x.idx.length}</span></div><div className="palette">{x.idx.map((i) => pal(qs[i], i))}</div></div>)) : <div className="palette">{qs.map(pal)}</div>}
           </div>
           <div className="cs-foot">
             <div className="cs-done"><span>{done} of {qs.length} answered</span><span className="nums">{fmt(s.left)} left</span></div>
@@ -507,7 +530,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
 
       <footer className="cbt-bottom">
         <button type="button" className="btn btn-ghost cb-mark" onClick={markNext} aria-pressed={!!s.mark[q.id]}><Ico d="M5 21V4h11l-2 4 2 4H5" s={16} /><span className="lg-only">{s.mark[q.id] ? 'Unmark & next' : 'Mark for review & next'}</span><span className="sm-only">{s.mark[q.id] ? 'Unmark' : 'Review'}</span></button>
-        <button type="button" className="btn btn-ghost cb-clear" onClick={clear} disabled={!s.ans[q.id]}><Ico d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" s={16} /><span className="lg-only">Clear response</span><span className="sm-only">Clear</span></button>
+        <button type="button" className="btn btn-ghost cb-clear" onClick={clear} disabled={!filled(q.id)}><Ico d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" s={16} /><span className="lg-only">Clear response</span><span className="sm-only">Clear</span></button>
         <span className="grow" />
         <button type="button" className="btn btn-ghost cb-prev" onClick={() => go(s.cur - 1)} disabled={s.cur === 0} aria-label="Previous question"><Ico d="M15 6l-6 6 6 6" s={16} /><span className="lg-only">Previous</span></button>
         {s.cur < qs.length - 1 ? <button type="button" className="btn btn-primary cb-next" onClick={() => go(s.cur + 1)}>Save &amp; next <Ico d="M9 6l6 6-6 6" s={16} /></button> : <button type="button" className="btn btn-primary cb-next" onClick={() => setConfirm(true)}>Save &amp; submit <Ico d="M5 12l5 5L20 7" s={16} /></button>}
@@ -524,9 +547,10 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
               <div><b className="nums">{fmt(s.left)}</b><span>Time left</span></div>
             </div>
             {sections.length > 1 && (
-              <div className="tbl-wrap" style={{ marginBottom: 12 }}><table className="tbl"><thead><tr><th>Section</th><th className="num">Answered</th><th className="num">Left</th></tr></thead><tbody>{sections.map((x) => { const a = qs.slice(x.from, x.to).filter((y) => s.ans[y.id]).length; return (<tr key={x.name}><td>{x.name}</td><td className="num">{a}</td><td className="num">{x.to - x.from - a}</td></tr>); })}</tbody></table></div>
+              <div className="tbl-wrap" style={{ marginBottom: 12 }}><table className="tbl"><thead><tr><th>Section</th><th className="num">Answered</th><th className="num">Left</th></tr></thead><tbody>{sections.map((x) => { const a = answeredIn(x); return (<tr key={x.name}><td>{x.name}</td><td className="num">{a}</td><td className="num">{x.idx.length - a}</td></tr>); })}</tbody></table></div>
             )}
-            {unanswered > 0 && s.left > 60 && <p className="sub-warn small">{unanswered} question{unanswered > 1 ? 's are' : ' is'} still unanswered and you have {hm(s.left)} left. A careful second look often adds marks.</p>}
+            {paper.optionE && unanswered > 0 && <p className="sub-warn small"><b>{unanswered} question{unanswered > 1 ? 's have' : ' has'} no option filled.</b> In this exam a blank question costs −{neg(paper.negative)} like a wrong answer — mark <b>E (Not attempted)</b> on the ones you skip to lose nothing.</p>}
+            {!paper.optionE && unanswered > 0 && s.left > 60 && <p className="sub-warn small">{unanswered} question{unanswered > 1 ? 's are' : ' is'} still unanswered and you have {hm(s.left)} left. A careful second look often adds marks.</p>}
             <div className="sub-act"><button type="button" className="btn btn-ghost" onClick={() => setConfirm(false)} autoFocus>Keep working</button><button type="button" className="btn btn-primary" onClick={submit}>Yes, submit test</button></div>
           </div>
         </div>

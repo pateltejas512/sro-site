@@ -132,13 +132,14 @@ function Figure({ alt, src }: { alt: string; src: string }) {
 function Block({ text }: { text: string }) {
   const lines = joinDisplayMath(text).split('\n');
   const out: ReactNode[] = [];
-  let list: { ordered: boolean; items: string[] } | null = null;
+  let list: { ordered: boolean; items: string[]; start: number } | null = null;
   let para: string[] = [];
   const flushPara = () => { if (para.length) out.push(<p key={out.length}><Inline text={para.join('\n')} /></p>); para = []; };
   const flushList = () => {
     if (!list) return;
     const items = list.items.map((it, i) => <li key={i}><Inline text={it} /></li>);
-    out.push(list.ordered ? <ol key={out.length}>{items}</ol> : <ul key={out.length}>{items}</ul>);
+    // a numbered list broken by a table or formula keeps counting (1, 2, 3 …), not "1. 1. 1."
+    out.push(list.ordered ? <ol key={out.length} start={list.start} style={list.start > 1 ? { counterReset: `st ${list.start - 1}` } : undefined}>{items}</ol> : <ul key={out.length}>{items}</ul>);
     list = null;
   };
   for (let li = 0; li < lines.length; li++) {
@@ -196,7 +197,7 @@ function Block({ text }: { text: string }) {
     }
     const img = line.trim().match(IMG);
     const ul = line.match(/^\s*[-*•]\s+(.*)$/);
-    const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+    const ol = line.match(/^\s*(?:\d+|[૦-૯]+)[.)]\s+(.*)$/);
     const disp = line.trim().match(/^(?:\$\$([^$]+)\$\$|\\\[([\s\S]+)\\\])$/);
     if (img) {
       flushList();
@@ -209,7 +210,11 @@ function Block({ text }: { text: string }) {
     } else if (ul || ol) {
       flushPara();
       const ordered = !!ol;
-      if (!list || list.ordered !== ordered) { flushList(); list = { ordered, items: [] }; }
+      if (!list || list.ordered !== ordered) {
+        flushList();
+        const n = ol ? line.trim().match(/^(\d+|[૦-૯]+)/)![1].replace(/[૦-૯]/g, (c) => String(c.charCodeAt(0) - 0xae6)) : '1';
+        list = { ordered, items: [], start: Math.max(1, parseInt(n, 10) || 1) };
+      }
       list.items.push((ul ?? ol)![1]);
     } else if (list && line && /^\s{2,}/.test(raw)) {
       list.items[list.items.length - 1] += '\n' + line.trim();

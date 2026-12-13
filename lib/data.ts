@@ -84,7 +84,31 @@ const normTopic = (q: Question): Question => {
   const subject = moveSubject(slugify(q.subject), topic) ?? q.subject;
   return topic === q.topic && subject === q.subject ? q : { ...q, topic, subject, section: q.section === q.subject ? subject : q.section };
 };
-const studioQuestions = (ST.questions ?? []).filter((q) => !baseIds.has(q.id) && !isMockQ(q)).map(normSubject).map(normTopic).map((q) => (takenSlug.has(q.id) ? { ...q, slug: takenSlug.get(q.id)! } : baseSlugs.has(q.slug) ? { ...q, slug: `${q.slug}-${q.id.slice(-4).toLowerCase()}` } : q));
+/** GSSSB / GPSSB CBRT papers keep one fixed Part A order: Q1–30, 31–60, 61–80, 81–85, 86–90 each one subject
+    (Reasoning, Quantitative Aptitude, GK, Gujarati, English — the first two swap in some papers). A question filed under
+    another subject inside such a block was mis-tagged on import, so it takes the block's subject (when ≥60% of the
+    block agrees); its chapter and topic are then read again from the question text. */
+const PART_A: [number, number][] = [[1, 30], [31, 60], [61, 80], [81, 85], [86, 90]];
+function partABlocks(list: Question[]): Question[] {
+  const byPaper = new Map<string, Question[]>();
+  for (const q of list) if (/^(gsssb|gpssb)-/.test(q.examSlug)) { const k = `${q.examSlug}/${q.paperSlug}`; byPaper.set(k, [...(byPaper.get(k) ?? []), q]); }
+  const fix = new Map<string, { subject: string; section?: string }>();
+  for (const qs of byPaper.values()) {
+    if (qs.length < 200) continue;
+    for (const [a, b] of PART_A) {
+      const blk = qs.filter((q) => q.qNo >= a && q.qNo <= b);
+      if (blk.length < b - a) continue;
+      const n = new Map<string, number>();
+      blk.forEach((q) => n.set(q.subject, (n.get(q.subject) ?? 0) + 1));
+      const [maj, c] = [...n.entries()].sort((x, y) => y[1] - x[1])[0];
+      if (c / blk.length < 0.6 || !getSubject(slugify(maj))) continue;
+      const sec = blk.find((q) => q.subject === maj)?.section;
+      blk.filter((q) => q.subject !== maj).forEach((q) => fix.set(q.id, { subject: maj, section: sec }));
+    }
+  }
+  return fix.size ? list.map((q) => { const f = fix.get(q.id); if (!f) return q; const sub = getSubject(slugify(f.subject))!; const keep = sub.chapters.some((c) => c.name === q.topic || c.topics?.includes(q.topic)); return { ...q, subject: f.subject, section: f.section ?? f.subject, chapter: '', topic: keep ? q.topic : '' }; }) : list;
+}
+const studioQuestions = partABlocks((ST.questions ?? []).filter((q) => !baseIds.has(q.id) && !isMockQ(q)).map(normSubject)).map(normTopic).map((q) => (takenSlug.has(q.id) ? { ...q, slug: takenSlug.get(q.id)! } : baseSlugs.has(q.slug) ? { ...q, slug: `${q.slug}-${q.id.slice(-4).toLowerCase()}` } : q));
 /* Locked PYQs (lib/locks.ts: every paper but each exam's free sample): the public site keeps question, options,
    answer and the one-line reason only. */
 const solvedLocked: Record<string, number> = {};

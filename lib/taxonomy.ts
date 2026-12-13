@@ -56,6 +56,7 @@ export const SUBJECTS: Subject[] = [
       { name: 'Environmental Engineering', i3d: 'recycle' },
       { name: 'Transportation Engineering', i3d: 'motorway' },
       { name: 'Estimation & Construction Management', i3d: 'receipt' },
+      { name: 'Building Drawing & CAD', i3d: 'setsquare', aliases: ['CAD Software', 'Building Drawing', 'Civil Engineering Drawing', 'AutoCAD'] },
     ],
   },
   {
