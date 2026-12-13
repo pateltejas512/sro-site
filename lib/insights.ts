@@ -19,7 +19,7 @@
 
 export type MistakeType = 'silly' | 'guess' | 'trap' | 'gap' | 'tough';
 export interface IQ { id: string; qNo: number; topic: string; section?: string; answer: string; d?: 1 | 2 | 3 }
-export interface Inputs { qs: IQ[]; ans: Record<string, string | undefined>; spent: Record<string, number>; stat: Record<string, [number, number]>; negative: number; ideal: number }
+export interface Inputs { qs: IQ[]; ans: Record<string, string | undefined>; spent: Record<string, number>; stat: Record<string, [number, number]>; negative: number; ideal: number; /** option-E papers (GPRB): questions left with no option, which cost −negative */ blank?: Record<string, boolean> }
 
 export const easeOf = (q: IQ, stat: Inputs['stat']) => (stat[q.id] && stat[q.id][1] > 0 ? stat[q.id][0] : q.d === 1 ? 70 : q.d === 3 ? 25 : q.d === 2 ? 50 : 50);
 
@@ -65,7 +65,7 @@ export function timeSplit(i: Inputs) {
   for (const q of i.qs) {
     const k = q.section || 'Questions'; const v = secs.get(k) ?? { t: 0, m: 0, n: 0 };
     const t = i.spent[q.id] ?? 0; const a = i.ans[q.id];
-    const m = !a ? 0 : a === q.answer ? 1 : -i.negative;
+    const m = !a ? (i.blank?.[q.id] ? -i.negative : 0) : a === q.answer ? 1 : -i.negative;
     v.t += t; v.m += m; v.n++; T += t; M += Math.max(0, m); secs.set(k, v);
   }
   return [...secs].map(([name, v]) => ({ name, n: v.n, time: T ? v.t / T : 0, marks: M ? Math.max(0, v.m) / M : 0, raw: v }));
@@ -93,18 +93,18 @@ export interface Area { name: string; n: number; att: number; right: number; wro
 
 /** One row per syllabus area (sections when the paper has 3+, else chapters), with the All-India expected score. */
 export function areas(i: Inputs & { qs: IQx[] }, by: 'section' | 'chapter' = 'section'): Area[] {
-  const m = new Map<string, { n: number; att: number; right: number; wrong: number; secs: number; exp: number; has: number }>();
+  const m = new Map<string, { n: number; att: number; right: number; wrong: number; blank: number; secs: number; exp: number; has: number }>();
   for (const q of i.qs) {
     const k = (by === 'section' ? q.section : q.chapter) || q.topic || 'Questions';
-    const v = m.get(k) ?? { n: 0, att: 0, right: 0, wrong: 0, secs: 0, exp: 0, has: 0 };
+    const v = m.get(k) ?? { n: 0, att: 0, right: 0, wrong: 0, blank: 0, secs: 0, exp: 0, has: 0 };
     const a = i.ans[q.id]; v.n++; v.secs += i.spent[q.id] ?? 0;
-    if (a) { v.att++; if (a === q.answer) v.right++; else v.wrong++; }
+    if (a) { v.att++; if (a === q.answer) v.right++; else v.wrong++; } else if (i.blank?.[q.id]) v.blank++;
     const st = i.stat[q.id];
     if (st && st[1] > 0) { v.has++; v.exp += st[0] / 100 - i.negative * Math.max(0, st[1] - st[0]) / 100; }
     m.set(k, v);
   }
   return [...m].map(([name, v]) => {
-    const score = v.right - v.wrong * i.negative;
+    const score = v.right - (v.wrong + v.blank) * i.negative;
     return { name, n: v.n, att: v.att, right: v.right, wrong: v.wrong, score: Math.round(score * 100) / 100, pct: Math.max(0, score) / v.n, acc: v.att ? v.right / v.att : null, secs: v.secs, avg: v.has >= Math.ceil(v.n / 2) ? Math.max(0, v.exp) / v.n : null };
   });
 }

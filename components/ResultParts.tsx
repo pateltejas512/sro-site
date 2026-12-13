@@ -225,7 +225,7 @@ type Mode = 'acc' | 'score' | 'time';
  *  - Time: seconds you spent on each question vs the ideal pace (paper time ÷ questions)
  * All-India numbers come from the leaderboard's per-question stats ([% right, % attempted]).
  */
-export function PerfChart({ qs, ans, spent, stat, negative, ideal }: { qs: ChartQ[]; ans: Record<string, string | undefined>; spent: Record<string, number>; stat: Record<string, [number, number]>; negative: number; ideal: number }) {
+export function PerfChart({ qs, ans, spent, stat, negative, ideal, blank }: { qs: ChartQ[]; ans: Record<string, string | undefined>; spent: Record<string, number>; stat: Record<string, [number, number]>; negative: number; ideal: number; blank?: Record<string, boolean> }) {
   const [mode, setMode] = useState<Mode>('acc');
   const [sel, setSel] = useState<number | null>(null);
   const box = useRef<SVGSVGElement>(null);
@@ -257,10 +257,10 @@ export function PerfChart({ qs, ans, spent, stat, negative, ideal }: { qs: Chart
       let you = 0, avg = 0;
       const pts = qs.map((q) => {
         const a = ans[q.id];
-        if (a) you += a === q.answer ? 1 : -negative;
+        if (a) you += a === q.answer ? 1 : -negative; else if (blank?.[q.id]) you -= negative;
         const st = stat[q.id];
         if (st) avg += st[0] / 100 - negative * Math.max(0, st[1] - st[0]) / 100;
-        return { label: `Q${q.qNo}`, you: Math.round(you * 100) / 100, avg: hasAvg ? Math.round(avg * 100) / 100 : null, note: !a ? 'Skipped' : a === q.answer ? 'Correct +1' : `Wrong −${negative}` };
+        return { label: `Q${q.qNo}`, you: Math.round(you * 100) / 100, avg: hasAvg ? Math.round(avg * 100) / 100 : null, note: !a ? (blank?.[q.id] ? `Blank −${negative}` : 'Skipped') : a === q.answer ? 'Correct +1' : `Wrong −${negative}` };
       });
       const max = Math.max(1, ...pts.map((p) => Math.max(p.you, p.avg ?? 0)));
       const min = Math.min(0, ...pts.map((p) => Math.min(p.you, p.avg ?? 0)));
@@ -268,7 +268,7 @@ export function PerfChart({ qs, ans, spent, stat, negative, ideal }: { qs: Chart
     }
     const pts = qs.map((q) => { const a = ans[q.id]; return { label: `Q${q.qNo}`, you: spent[q.id] ?? 0, avg: Math.round(ideal), note: `${q.topic || 'Question'} · ${!a ? 'skipped' : a === q.answer ? 'correct' : 'wrong'}`, ok: !a ? 0 : a === q.answer ? 1 : -1 } as { label: string; you: number; avg: number; note: string; ok: number }; });
     return { pts, max: Math.max(ideal * 1.6, ...pts.map((p) => p.you)), unit: 's' };
-  }, [mode, qs, ans, spent, stat, negative, ideal, hasAvg]);
+  }, [mode, qs, ans, spent, stat, negative, ideal, hasAvg, blank]);
 
 
   const pts = data.pts as { label: string; you: number | null; avg: number | null; note: string; ok?: number }[];

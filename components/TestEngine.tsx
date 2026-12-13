@@ -338,7 +338,8 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const ringC = pctScore >= 60 ? '#16a34a' : pctScore >= 35 ? '#f2a91e' : '#1c2a74';
     const fullUrl = `${SITE.url}${paper.paperUrl}`;
     const qStat = RB.board?.q && Object.keys(RB.board.q).length ? RB.board.q : api.DEMO ? demoStats(qs.map((x) => x.id)) : {};
-    const ri = { inp: { qs, ans: s.ans, spent: s.spent, stat: qStat, negative: paper.negative, ideal }, score: R.score, right: R.right, wrong: R.wrong, used: R.used, paperKey: paper.key, onOpen: (f: 'wrong' | 'skip' | 'right') => { setFilter(f); openTab('solutions'); } };
+    const blank = paper.optionE ? Object.fromEntries(qs.filter((x) => !s.ans[x.id] && !s.e?.[x.id]).map((x) => [x.id, true])) : undefined;
+    const ri = { inp: { qs, ans: s.ans, spent: s.spent, stat: qStat, negative: paper.negative, ideal, blank }, score: R.score, right: R.right, wrong: R.wrong, used: R.used, paperKey: paper.key, onOpen: (f: 'wrong' | 'skip' | 'right') => { setFilter(f); openTab('solutions'); } };
     const rk = RB.board?.me ? { rank: RB.board.me.rank, total: Math.max(RB.board.total, RB.board.me.rank), percentile: RB.board.me.percentile } : RB.rank;
 
     return (
@@ -399,7 +400,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
             <ConceptFix rows={fixRows} exam={paper.examSlug ?? ''} back={typeof window !== 'undefined' ? location.pathname : paper.paperUrl} backLabel={`Back to ${paper.examShort} result`} />
             <SyllabusWeb inp={ri.inp} />
             <SectionSummary inp={ri.inp} />
-            <section className="rs-card"><h3 className="rs-h">Your paper, question by question</h3><p className="rs-sub">Slide your finger along the chart — compare every part of the paper with All-India.</p><PerfChart qs={qs} ans={s.ans} spent={s.spent} stat={qStat} negative={paper.negative} ideal={ideal} /></section>
+            <section className="rs-card"><h3 className="rs-h">Your paper, question by question</h3><p className="rs-sub">Slide your finger along the chart — compare every part of the paper with All-India.</p><PerfChart qs={qs} ans={s.ans} spent={s.spent} stat={qStat} negative={paper.negative} ideal={ideal} blank={ri.inp.blank} /></section>
             <ResultInsights part="mid" {...ri} />
             <DifficultySpeed inp={ri.inp} />
             <SmartPicks qs={qs} ans={s.ans} stat={qStat} onOpen={(f) => { setFilter(f); openTab('solutions'); }} />
