@@ -115,6 +115,15 @@ export const titles = {
 
 export { paperUrl, examUrl };
 
+/** Fallback picture for every Product/Course — Google merchant listings make `image` mandatory. */
+export const DEFAULT_PRODUCT_IMAGE = abs('/brand-logo.webp');
+
+/** sku + mpn from the page path (Google asks for a product identifier). */
+export function productIds(path: string) {
+  const id = path.replace(/\W+/g, '-').replace(/^-|-$/g, '') || 'mockexam';
+  return { sku: id, mpn: id };
+}
+
 /** One schema.org Offer with every field Google's merchant listing / Course info report asks for
  *  (validFrom, priceValidUntil, seller, return policy). Use this for EVERY Offer on the site. */
 export function offerLd(x: { name?: string; price: number | string; url: string; validTill?: string | null }) {
@@ -124,6 +133,17 @@ export function offerLd(x: { name?: string; price: number | string; url: string;
     availability: 'https://schema.org/InStock', url: x.url,
     validFrom: `${year}-01-01T00:00:00+05:30`, priceValidUntil: x.validTill || `${year + 1}-03-31`,
     seller: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    // Digital product: instant online access, no shipping cost
+    shippingDetails: {
+      '@type': 'OfferShippingDetails',
+      shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'INR' },
+      shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' },
+      deliveryTime: {
+        '@type': 'ShippingDeliveryTime',
+        handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+        transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+      },
+    },
     hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'IN', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' },
   };
 }
@@ -135,20 +155,20 @@ export function seriesLd(o: {
   tests: number; offers: { name?: string; price: number; was?: number | null; url?: string; validTill?: string | null }[]; updated: string;
 }) {
   const url = abs(o.path);
-  const img = o.image ? (o.image.startsWith('http') ? o.image : abs(o.image)) : undefined;
+  const img = o.image ? (o.image.startsWith('http') ? o.image : abs(o.image)) : DEFAULT_PRODUCT_IMAGE;
   const offers = o.offers.map((x) => offerLd({ name: x.name, price: x.price, url: x.url ? abs(x.url) : url, validTill: x.validTill }));
   return [
     {
       '@type': 'Course', '@id': `${url}#course`, name: o.name, description: o.description, url,
       provider: { '@type': 'Organization', name: SITE.name, sameAs: SITE.url },
       inLanguage: o.languages, educationalLevel: 'Competitive exam', teaches: `${o.exam} exam preparation with full-length mock tests and previous year papers`,
-      about: { '@type': 'Thing', name: `${o.exam} exam` }, isAccessibleForFree: false, ...(img ? { image: img } : {}),
+      about: { '@type': 'Thing', name: `${o.exam} exam` }, isAccessibleForFree: false, image: img,
       offers, hasCourseInstance: [{ '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: `P${Math.max(1, Math.round(o.tests * 2))}H`, inLanguage: o.languages }],
       dateModified: o.updated,
     },
     {
-      '@type': 'Product', '@id': `${url}#product`, name: o.name, description: o.description, url, sku: o.path.replace(/\W+/g, '-').replace(/^-|-$/g, ''),
-      brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series', ...(img ? { image: img } : {}), offers,
+      '@type': 'Product', '@id': `${url}#product`, name: o.name, description: o.description, url, ...productIds(o.path),
+      brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series', image: img, offers,
     },
   ];
 }
