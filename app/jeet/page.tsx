@@ -8,7 +8,7 @@ import { JEET_PLANS, FREE, saving } from '@/lib/plans';
 import BoardLogo from '@/components/BoardLogo';
 import { BOARDS, boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { papers, playable, questionsForPaper, getExam } from '@/lib/data';
-import { meta, graph, breadcrumbLd, faqLd } from '@/lib/seo';
+import { meta, graph, breadcrumbLd, faqLd, offerLd } from '@/lib/seo';
 
 export const metadata = meta({
   title: 'SRO Jeet – Every Previous Year Paper with Solutions, ₹349/year',
@@ -134,7 +134,7 @@ export default function JeetPage() {
       <div className="buybar" data-own="jeet" data-own-variant="compact"><I3D name="crown" size={34} /><div className="grow"><b>SRO Jeet ₹349</b> <s className="muted small">₹499</s><div className="tiny muted">1 year · ₹29/month · every exam</div></div><button type="button" className="btn btn-primary" data-checkout="jeet-yr">Get SRO Jeet</button></div>
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(FAQS), {
         '@type': 'Product', name: 'SRO Jeet', description: 'Every previous year paper of every exam with answers, full solutions, real exam mode and paper analysis.', brand: { '@type': 'Brand', name: SITE.name },
-        offers: { '@type': 'Offer', price: '349', priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE.url}/jeet/` },
+        offers: offerLd({ price: 349, url: `${SITE.url}/jeet/` }),
       })} />
     </div>
   );
