@@ -10,7 +10,7 @@ import Practice from '@/components/Practice';
 import { IPlay, ICheck, IClock, IList, IGlobe, IAward, ILock } from '@/components/Icons';
 import { mocks, getExam, getMock, mocksForExam, questionsForMock, mockUrl, mockSize, papersForExam, playable, paperUrl, examUrl, LANG_LABEL, LANG_SHORT, orderLangs, SITE, formatDate, plain, truncate } from '@/lib/data';
 import { planById } from '@/lib/plans';
-import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs, offerLd } from '@/lib/seo';
+import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs, offerLd, DEFAULT_PRODUCT_IMAGE, productIds } from '@/lib/seo';
 import type { Paper, Question } from '@/lib/types';
 import { coverOf } from '@/lib/covers';
 import { bundleForMock, packFor } from '@/lib/bundles';
@@ -333,7 +333,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
         ...(others.length ? [itemListLd([{ name: p.title, path }, ...others.map((o) => ({ name: o.title, path: mockUrl(o) }))])] : []),
         ...(p.premium ? [{
           '@type': 'Product', name: ownPrice ? p.title : `${e.short} Mock Test Series ${YEAR} – SRO Jeet`, description: `${p.title} and every ${e.short} mock test, previous year paper test and chapter test with All-India rank.`, brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series',
-          ...(cover ? { image: abs(cover) } : {}),
+          image: cover ? abs(cover) : DEFAULT_PRODUCT_IMAGE, url: abs(path), ...productIds(path),
           offers: offerLd({ price: ownPrice || allPrice, url: abs(path) }),
         }] : []),
       )} />
