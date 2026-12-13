@@ -115,6 +115,19 @@ export const titles = {
 
 export { paperUrl, examUrl };
 
+/** One schema.org Offer with every field Google's merchant listing / Course info report asks for
+ *  (validFrom, priceValidUntil, seller, return policy). Use this for EVERY Offer on the site. */
+export function offerLd(x: { name?: string; price: number | string; url: string; validTill?: string | null }) {
+  const year = new Date().getFullYear();
+  return {
+    '@type': 'Offer', ...(x.name ? { name: x.name } : {}), price: String(x.price), priceCurrency: 'INR', category: 'Paid',
+    availability: 'https://schema.org/InStock', url: x.url,
+    validFrom: `${year}-01-01T00:00:00+05:30`, priceValidUntil: x.validTill || `${year + 1}-03-31`,
+    seller: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'IN', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' },
+  };
+}
+
 /** A test series as schema.org Course (Course info rich result) + Product with offers (price snippet / merchant listing).
  *  Only real facts: price, tests, languages, provider. No ratings until real reviews exist. */
 export function seriesLd(o: {
@@ -123,13 +136,7 @@ export function seriesLd(o: {
 }) {
   const url = abs(o.path);
   const img = o.image ? (o.image.startsWith('http') ? o.image : abs(o.image)) : undefined;
-  const year = new Date().getFullYear();
-  const offers = o.offers.map((x) => ({
-    '@type': 'Offer', ...(x.name ? { name: x.name } : {}), price: String(x.price), priceCurrency: 'INR', category: 'Paid',
-    availability: 'https://schema.org/InStock', url: x.url ? abs(x.url) : url, priceValidUntil: x.validTill || `${year + 1}-03-31`,
-    seller: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-    hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'IN', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' },
-  }));
+  const offers = o.offers.map((x) => offerLd({ name: x.name, price: x.price, url: x.url ? abs(x.url) : url, validTill: x.validTill }));
   return [
     {
       '@type': 'Course', '@id': `${url}#course`, name: o.name, description: o.description, url,
