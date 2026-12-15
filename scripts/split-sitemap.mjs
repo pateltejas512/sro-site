@@ -24,5 +24,11 @@ for (let i = 0; i * PER < urls.length; i++) {
   fs.writeFileSync(path.join(dir, name), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${part.join('\n')}\n</urlset>\n`);
   files.push({ name, last });
 }
+// The deploy does not delete server files, and the WordPress plugin lists every site-N.xml it finds. When the
+// sitemap shrinks (thin question pages left out), overwrite the old higher-numbered files with an empty urlset so
+// none of the removed URLs stays submitted.
+for (let i = files.length + 1; i <= 20; i++) {
+  fs.writeFileSync(path.join(dir, `site-${i}.xml`), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n');
+}
 fs.writeFileSync(path.join(dir, 'index.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files.map((f) => `<sitemap><loc>${site}/sitemaps/${f.name}</loc><lastmod>${f.last}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`);
 console.log(`${urls.length} URLs → ${files.length} sitemap file(s) in sitemaps/`);

@@ -8,7 +8,7 @@ import ExamCover from '@/components/ExamCover';
 import I3D from '@/components/I3D';
 import { IPlay, ITelegram, IArrowRight } from '@/components/Icons';
 import type { Question, Lang } from '@/lib/types';
-import { paperOf, examOf, relatedQuestions, neighbours, stemText, truncate, paperUrl, examUrl, topicUrl, subjectUrl, chapterInfo, chapterUrlOf, subtopicAnchor, questionUrl, questionUrlIn, textOf, plain, defaultLang, pageLangs, hreflangs, SITE, formatDate } from '@/lib/data';
+import { paperOf, examOf, relatedQuestions, neighbours, stemText, truncate, paperUrl, examUrl, topicUrl, subjectUrl, chapterInfo, chapterUrlOf, subtopicAnchor, questionUrl, questionUrlIn, textOf, plain, defaultLang, pageLangs, hreflangs, indexableQ, SITE, formatDate } from '@/lib/data';
 import { LANG_INFO } from '@/lib/langs';
 import { meta, graph, breadcrumbLd, quizLd, paywallLd } from '@/lib/seo';
 import { coverOf } from '@/lib/covers';
@@ -33,6 +33,7 @@ export function questionMeta(q: Question, lang: Lang) {
       ? truncate(plain(`${t.options.map((o, i) => `(${'ABCD'[i]}) ${o}`).join(' ')} — ${asked}: ${paperOf(q).title}. Answer + step-by-step solution in Gujarati & English.`), 158)
       : truncate(plain(`${ans}: ${q.answer}. ${t.options['ABCD'.indexOf(q.answer)]}. ${t.quick} ${asked}: ${paperOf(q).title}.`), 158),
     path, type: 'article', languages: hreflangs(q), locale: LANG_INFO[lang].locale.replace('-', '_'),
+    noindex: !indexableQ(q, lang),
   });
 }
 
