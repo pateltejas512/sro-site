@@ -25,6 +25,12 @@ const anekHi = localFont({ src: './fonts/anek-devanagari.woff2', weight: '100 80
 // app are counted by GA4's enhanced measurement (browser history events), so no extra router code is needed.
 const GA_ID = 'G-GFV56B1XH0';
 
+// Google AdSense (Auto ads) — shown ONLY to visitors outside India. India is detected from the browser time zone
+// (Asia/Kolkata), so no paid geo-IP API is needed and Indian visitors load no ad code at all (faster pages, no ads
+// next to the paid offers). Ad formats and ad load are controlled in AdSense → Ads → Auto ads.
+const ADSENSE_ID = 'ca-pub-6081954955404242';
+const ADS_OUTSIDE_INDIA = `(function(){try{var z=(Intl.DateTimeFormat().resolvedOptions().timeZone||'');if(z==='Asia/Kolkata'||z==='Asia/Calcutta')return;}catch(e){return}var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ID}';document.head.appendChild(s)})();`;
+
 const jakarta = localFont({ src: './fonts/jakarta-latin.woff2', weight: '200 800', display: 'swap', variable: '--font-jakarta', preload: true, fallback: ['system-ui', 'Segoe UI', 'Roboto', 'sans-serif'], adjustFontFallback: 'Arial' });
 
 const RECOVER = "(function(){var K='sro:recover',bad=/ChunkLoadError|Loading (CSS )?chunk|dynamically imported module|Importing a module script failed|reading 'call'/i;function go(m){try{var t=+sessionStorage.getItem(K)||0;if(Date.now()-t<30000)return;sessionStorage.setItem(K,String(Date.now()))}catch(e){return}location.reload()}addEventListener('error',function(e){var m=(e&&(e.message||(e.error&&e.error.message)))||'';if(bad.test(m)||(e&&e.target&&e.target.tagName==='SCRIPT'&&/_next\\/static/.test(e.target.src||'')))go(m)},true);addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(bad.test(String(r&&(r.message||r.name)||r)))go()})})();";
@@ -38,6 +44,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   appleWebApp: { capable: true, title: SITE.short, statusBarStyle: 'black-translucent' },
   verification: { google: '4iduGzGWjSWU_cB8YaAxH1W7fUqe3MbA6Lt8iz052rs' },
+  other: { 'google-adsense-account': ADSENSE_ID },
 };
 
 export const viewport: Viewport = {
@@ -75,6 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script id="ga4" strategy="afterInteractive">
           {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
         </Script>
+        <Script id="adsense-outside-india" strategy="afterInteractive">{ADS_OUTSIDE_INDIA}</Script>
         <JsonLd data={graph(orgLd(), { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: SITE.url, name: SITE.name, potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/pyq/?q={search_term_string}`, 'query-input': 'required name=search_term_string' } })} />
       </body>
     </html>
