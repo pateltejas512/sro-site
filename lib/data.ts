@@ -377,6 +377,13 @@ export const questionUrlIn = (q: Question, lang?: Lang) => (!lang || lang === 'e
 export const pageLangs = (q: Question): Lang[] => (Object.keys(q.text) as Lang[]).filter((l) => LIVE_LANGS.includes(l));
 /** The language of the default /question/ page: English when available, else the paper's own language. */
 export const defaultLang = (q: Question): Lang => (q.text.en ? 'en' : q.primaryLang);
+/** Single-question pages stay out of Google for now (noindex, follow + not in the sitemap). Tens of thousands of
+ *  per-question pages in several languages look like scaled, thin content; after the November 2026 core update and
+ *  the December 2026 spam update the whole site lost visibility. The paper pages already show every question, so
+ *  they carry the PYQ searches. Set to true later to index only questions with a full public solution again. */
+export const QUESTION_PAGES_INDEXED = false;
+export const indexableQ = (q: Question, lang: Lang = defaultLang(q)): boolean =>
+  QUESTION_PAGES_INDEXED && !q.locked && !!q.text[lang]?.detailed?.trim();
 export const hreflangs = (q: Question) => {
   const out: Record<string, string> = {};
   for (const l of pageLangs(q)) out[LANG_INFO[l].locale] = l === defaultLang(q) ? questionUrl(q) : questionUrlIn(q, l);
