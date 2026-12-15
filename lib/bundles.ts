@@ -16,6 +16,10 @@ export const SERIES: Record<string, Series[]> = {
     { id: 'subject', name: 'Subject-wise PYQ', match: /-pyq-test-\d+$/ },
     { id: 'sectional', name: 'Sectional', match: /^cce-[a-z]+-mock-test-\d+$/ },
   ],
+  // Gujarat Police LRD: one pack (વર્દીનો વટ 2027) opens every premium test; groups only organise the page.
+  'gujarat-police-lrd': [
+    { id: 'full', name: 'Full-length', match: /^lrd-full-mock-test-\d+$/ },
+  ],
   'guvnl-vidyut-sahayak-je': [
     { id: 'tier-1', name: 'Tier 1', match: /tier-1-mock-test-\d+$/ },
     { id: 'tier-2', name: 'Tier 2', match: /tier-2-(?:electrical-)?mock-test-\d+$/ },
@@ -28,6 +32,12 @@ export const BUNDLES: Bundle[] = [
     name: 'CCE 2.0 Selection Pack', short: 'CCE 2.0 Selection Pack', price: 249,
     sub: 'GSSSB CCE 2.0 Prelims · Gujarati + English · 1 year · no auto-renewal',
     perks: ['15 full-length CCE 2.0 mock tests · 150 Q · 2026 pattern', '111 CCE PYQ papers: all 40 of 2026 + all 71 of 2024, in real exam mode', 'Step-by-step solutions in Gujarati + English (2026 fully solved, 2024 added every week)', '34 topic-wise PYQ tests: Reasoning 10 · Maths 8 · GK 6 · English 5 · Gujarati 5', 'All-India rank, weak-topic report · new tests free till your exam'],
+  },
+  {
+    id: 'lrd-pack', exam: 'gujarat-police-lrd', series: ['full'], badge: 'LRD 2027', best: true, examWide: true,
+    name: 'વર્દીનો વટ 2027 · LRD Pack', short: 'વર્દીનો વટ 2027 · LRD Pack', price: 799,
+    sub: 'Gujarat Police LRD 2027 · ગુજરાતી · 1 year · no auto-renewal',
+    perks: ['30 ફુલ મોક ટેસ્ટ · 200 પ્રશ્ન · GPRB 2027 નવી પદ્ધતિ (−0.25 અને વિકલ્પ E)', 'દરેક પ્રશ્નનો ગુજરાતીમાં વિગતવાર ઉકેલ + “આ પણ પૂછાઈ શકે”', 'LRD ના બધા જૂના પેપર 2012–2026 સંપૂર્ણ ઉકેલ સાથે', 'દરેક પરિણામમાં ભાગ A / ભાગ B 40% ચેક, રેન્ક અને કટ-ઓફ લાઇન', 'પરીક્ષા સુધી નવા ટેસ્ટ મફતમાં ઉમેરાતા રહેશે'],
   },
   {
     id: 'vsje-tier-1', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-1'], badge: 'Tier 1',
