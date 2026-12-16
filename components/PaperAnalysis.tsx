@@ -1,7 +1,7 @@
 // Topic-wise and marks-wise breakdown of one paper. Open on the free sample paper; on every other paper it is
 // shown blurred with an Unlock until the student owns the exam (article[data-lock] gets .is-own from components/owned.ts).
 import type { Paper, Question } from '@/lib/types';
-import { unlockAttrs } from '@/lib/locks';
+import { unlockAttrs, offerOf } from '@/lib/locks';
 
 type Row = { name: string; n: number; marks: number; topics: { name: string; n: number }[] };
 
@@ -51,7 +51,7 @@ export default function PaperAnalysis({ p, qs, exam, locked, testUrl }: { p: Pap
             <div className="pa-lock absolute inset-0 grid place-items-center rounded-2xl bg-paper/40 p-4 text-center">
               <div className="max-w-[300px] rounded-2xl bg-night px-5 py-4 text-paper shadow-[0_18px_40px_-18px_rgba(14,21,64,.6)]">
                 <b className="block text-[1rem]">See where the marks came from</b>
-                <span className="mt-1 block text-[0.85rem] text-white/75">Topic-wise and marks-wise analysis of every paper comes with SRO Jeet.</span>
+                <span className="mt-1 block text-[0.85rem] text-white/75">Topic-wise and marks-wise analysis of every paper comes with {offerOf(exam).name}.</span>
                 <button type="button" {...unlockAttrs(exam, testUrl)} className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-gold px-4 font-bold text-[#231300]">Unlock analysis</button>
               </div>
             </div>

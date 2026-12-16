@@ -91,7 +91,8 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
   const perTest = jeetMocks > 1 ? Math.ceil(price / jeetMocks) : 0;
   // VS-JE: Tier 1 / Tier 2 mocks are sold as their tier's batch instead of "all tests of the exam"
   const tb = bundleForMock(e.slug, p.slug);
-  const allAttrs = (tb ? { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': tb.id } : { 'data-checkout': 'jeet-exam', 'data-direct': '1', 'data-exam': e.slug }) as Record<string, string>;
+  const allAttrs = (tb ? { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': tb.id } : pack ? { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': pack.id } : { 'data-checkout': 'jeet-exam', 'data-direct': '1', 'data-exam': e.slug }) as Record<string, string>;
+  const patternYear = Math.max(YEAR, p.year || 0); // LRD mocks are for the 2027 exam
   const allLabel = pack ? `All ${examMocks.length}+ ${e.short} tests + PYQ solutions · ₹${pack.price}` : tb ? `${tb.badge} batch · ₹${tb.price}` : `All ${examMocks.length} ${e.short} tests · ₹${price}/yr`;
   // one price per test: what a batch/pack opens is sold only as that batch/pack; else the test's own price; else the exam plan
   const one = tb ?? pack;
@@ -131,7 +132,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
               <div className="mh-cover" aria-hidden="true">
                 <span className="mhc-logo">{board ? <BoardLogo board={board} size={60} /> : <I3D name="stopwatch" size={52} />}</span>
                 <span className="mhc-txt">
-                  <span className="mhc-k">{e.short} · {YEAR} pattern</span>
+                  <span className="mhc-k">{e.short} · {patternYear} pattern</span>
                   <b className="mhc-n">{testName}</b>
                   <span className="mhc-meta"><span>{f.total} Qs</span><span>{f.minutes} min</span><span>{p.premium ? 'Rank + solutions' : 'Free'}</span></span>
                 </span>
@@ -145,7 +146,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
         </div>
         <div className="mh-info">
           <div className="row" style={{ gap: 6, marginBottom: 8 }}>
-            <span className={`chip ${p.premium ? 'gold' : 'good'}`}>{p.premium ? 'SRO Jeet test' : '100% free'}</span>
+            <span className={`chip ${p.premium ? 'gold' : 'good'}`}>{p.premium ? (pack ? pack.short : 'SRO Jeet test') : '100% free'}</span>
             <span className="chip">{e.short}</span>
             <span className="chip">Updated {formatDate(SITE.updated)}</span>
           </div>
@@ -168,7 +169,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
                 </div>
               ) : null}
               {!ownPrice && <div className="bb-row bb-best">
-                {tb ? <div><div className="bb-amt">₹{tb.price}<span className="tiny muted"> · till exam date</span></div><div className="tiny"><b>{tb.name}</b> · every {tb.badge} mock test</div></div> : <div><div className="bb-amt">₹{price}<span className="tiny muted"> / year</span></div><div className="tiny"><b>All {examMocks.length} {e.short} mock tests</b>{perTest ? ` · just ₹${perTest} per test` : ''} + every PYQ test</div></div>}
+                {tb ? <div><div className="bb-amt">₹{tb.price}<span className="tiny muted"> · till exam date</span></div><div className="tiny"><b>{tb.name}</b> · every {tb.badge} mock test</div></div> : <div><div className="bb-amt">₹{price}<span className="tiny muted"> / year</span></div><div className="tiny">{pack ? <><b>{pack.short}</b> · every {e.short} mock test + full PYQ solutions</> : <><b>All {examMocks.length} {e.short} mock tests</b>{perTest ? ` · just ₹${perTest} per test` : ''} + every PYQ test</>}</div></div>}
                 <button type="button" className="btn btn-primary btn-lg" {...allAttrs}>Get all tests</button>
               </div>}
               {sample.length > 0
@@ -267,7 +268,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
           <section className="section card pad-lg" aria-labelledby="how-h">
             <h2 id="how-h">How to attempt {p.title}</h2>
             <ol className="how">
-              <li><ICheck size={15} /><span>Tap <b>{p.premium ? 'Start test' : 'Start free test'}</b>{p.premium ? ' and sign in (SRO Jeet members get the full test at once).' : ' — no sign-up needed to begin.'}</span></li>
+              <li><ICheck size={15} /><span>Tap <b>{p.premium ? 'Start test' : 'Start free test'}</b>{p.premium ? ` and sign in (${pack ? `${pack.short} owners` : 'SRO Jeet members'} get the full test at once).` : ' — no sign-up needed to begin.'}</span></li>
               <li><ICheck size={15} /><span>Choose your language and answer in the real exam screen: palette, mark for review, timer.</span></li>
               <li><ICheck size={15} /><span>Submit to see your score, accuracy, time per question and section-wise analysis.</span></li>
               <li><ICheck size={15} /><span>Sign in to see your All-India rank, then read the solution of every question.</span></li>
@@ -308,7 +309,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
           {others.length > 0 && (
             <div className="card pad">
               <h3>More {e.short} mock tests</h3>
-              <ul className="list-plain">{others.map((o) => (<li key={o.slug}><Link href={mockUrl(o)}><span className="grow">{o.title}</span><span className={`chip ${o.premium ? 'gold' : 'good'}`}>{o.premium ? 'Jeet' : 'Free'}</span></Link></li>))}</ul>
+              <ul className="list-plain">{others.map((o) => (<li key={o.slug}><Link href={mockUrl(o)}><span className="grow">{o.title}</span><span className={`chip ${o.premium ? 'gold' : 'good'}`}>{o.premium ? (pack ? 'In pack' : 'Jeet') : 'Free'}</span></Link></li>))}</ul>
             </div>
           )}
           {pyqs.length > 0 && (
@@ -332,7 +333,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
         ...(sample.length ? [mockQuizLd(p, sample, path)] : []),
         ...(others.length ? [itemListLd([{ name: p.title, path }, ...others.map((o) => ({ name: o.title, path: mockUrl(o) }))])] : []),
         ...(p.premium ? [{
-          '@type': 'Product', name: ownPrice ? p.title : `${e.short} Mock Test Series ${YEAR} – SRO Jeet`, description: `${p.title} and every ${e.short} mock test, previous year paper test and chapter test with All-India rank.`, brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series',
+          '@type': 'Product', name: ownPrice ? p.title : `${e.short} Mock Test Series ${patternYear} – ${pack ? pack.short : 'SRO Jeet'}`, description: `${p.title} and every ${e.short} mock test, previous year paper test and chapter test with All-India rank.`, brand: { '@type': 'Brand', name: SITE.name }, category: 'Online test series',
           ...(cover ? { image: abs(cover) } : {}),
           offers: offerLd({ price: ownPrice || allPrice, url: abs(path) }),
         }] : []),
