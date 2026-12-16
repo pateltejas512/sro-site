@@ -13,7 +13,7 @@ import { ICheck, ILock, IPlay, IClock, IGlobe, IAward, IZap, IShield } from './I
 import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mockSize, SITE } from '@/lib/data';
 import { bundleById, seriesOf } from '@/lib/bundles';
 import { meta, graph, breadcrumbLd, faqLd, itemListLd, seriesLd } from '@/lib/seo';
-import { WA_EXAM, WA_TARGETS, WA_PATTERN, WA_FAQ, WA_PARTA, WA_CIVIL } from '@/lib/waCourse';
+import { WA_EXAM, WA_TARGETS, WA_QUESTIONS, WA_PATTERN, WA_FAQ, WA_PARTA, WA_CIVIL } from '@/lib/waCourse';
 import type { Paper, Exam } from '@/lib/types';
 
 export const WA_SLUG = 'gsssb-work-assistant-class-3';
@@ -43,6 +43,15 @@ export default function WaLanding({ e }: { e: Exam }) {
   const subj = group('subject');
   const parta = group('parta');
   const civil = group('civil');
+  const civGroups: [string, { d: string; m?: Paper }[]][] = [];
+  for (const c of WA_CIVIL) {
+    const [g, when] = c.name.split(' · ');
+    const m = civil.find((x) => x.shortTitle.includes(when) && x.slug.includes(c.exam.replace(/^(gsssb|gpssb)-/, '')));
+    const d = when.replace(/ 20(\d\d)/, " '$1").replace(/\(Shift (\d)\)/, 'S$1');
+    let row = civGroups.find(([k]) => k === g);
+    if (!row) civGroups.push((row = [g, []]));
+    row[1].push({ d, m });
+  }
   const subjBy: Record<string, Paper[]> = {};
   for (const m of subj) (subjBy[subjOf(m)] ||= []).push(m);
   const pyqs = papersForExam(e.slug).slice().sort((a, c) => (c.heldOn || c.slug).localeCompare(a.heldOn || a.slug));
@@ -63,37 +72,21 @@ export default function WaLanding({ e }: { e: Exam }) {
     ...Array.from({ length: soonPrem }, (_, i) => ({ slug: `prem-soon-${i}`, title: `Premium Full Mock ${11 + prem.length + i}`, href: '#', kind: 'premium' as const, live: false })),
   ];
 
+  const nf = (n: number) => n.toLocaleString('en-IN');
+  const pyqQ = pyqs.reduce((t, p) => t + questionsForPaper(p).length, 0) || WA_QUESTIONS.pyq;
   const inside = [
-    { icon: 'crown', title: `${T.premium} Premium full mocks`, text: 'Exam-level papers built from the Work Assistant previous papers and the Advt 461 micro syllabus: high-probability questions, deep bilingual solutions with figures, IS-code values, shortcuts and common mistakes.', live: prem.length, of: T.premium },
-    { icon: 'stopwatch', title: `${T.full} Full-length mocks`, text: '210 questions · 3 hours · −0.25 — exact Advt 461 pattern (Part A 90 + Part B 120). Mock Test 1 is free for everyone.', live: full.length, of: T.full },
-    { icon: 'target', title: `${T.subject} Civil subject tests`, text: '9 technical subjects × 5 tests of 15 questions: Irrigation, WRM & Hydrology, Surveying, Soil, Concrete, Estimation, Hydraulics, Mechanics & SOM, RCC & Materials.', live: subj.length, of: T.subject },
-    { icon: 'books', title: 'Work Assistant PYQs with solutions', text: `${pyqs.length} GSSSB Work Assistant papers in real exam mode with the full step-by-step solution of every question.`, live: pyqs.length, of: pyqs.length },
-    { icon: 'brain', title: 'Part A tests', text: '10 real Part A PYQ papers of 2026 GSSSB exams (exact 30+30+10+10+10 pattern), Reasoning 10 · Maths 8 · GK & Constitution 6 · English 5 · Gujarati 5 topic tests and 15 practice mocks (150 Q).', live: parta.length, of: T.parta },
-    { icon: 'construction', title: `${T.civil} Civil PYQ papers of other exams`, text: 'GSSSB AAE Civil, Municipal Engineer, Surveyor, Senior Surveyor, Tracer, Planning Assistant and GPSSB papers — the same Civil syllabus, with premium solutions and figures.', live: civil.length, of: T.civil },
-    { icon: 'calendar', title: 'Day-by-day plan till the exam', text: 'Starts the day you join and ends the day before the exam: more hours as the exam comes closer, every test placed on a date.', live: 1, of: 1 },
-    { icon: 'scales', title: 'Part A / Part B 40% check', text: 'Every 210-mark result shows whether you cleared 40% in Part A and in Part B separately, plus All-India rank.', live: 1, of: 1 },
+    { icon: 'crown', title: 'Premium full mocks (Mock 11–15)', text: 'High-probability questions from Work Assistant PYQs + Advt 461 micro syllabus · deep solutions with figures, IS codes, shortcuts', tests: T.premium, q: nf(T.premium * 210), live: prem.length, of: T.premium },
+    { icon: 'stopwatch', title: 'Full-length mocks (Mock 1–10 + Mock Test 1)', text: '210 Q · 3 hours · −0.25 · Part A 90 + Part B 120 · Mock Test 1 free', tests: T.full, q: nf(T.full * 210), live: full.length, of: T.full },
+    { icon: 'target', title: 'Civil subject tests', text: '9 subjects × 5 tests: Irrigation, WRM & Hydrology, Surveying, Soil, Concrete, Estimation, Hydraulics, Mechanics & SOM, RCC & Materials', tests: T.subject, q: nf(WA_QUESTIONS.subject), live: subj.length, of: T.subject },
+    { icon: 'brain', title: 'Part A tests', text: '10 real Part A PYQ papers (2026 GSSSB) · Reasoning 10 · Maths 8 · GK 6 · English 5 · Gujarati 5 · 15 practice mocks', tests: T.parta, q: nf(WA_QUESTIONS.parta), live: parta.length, of: T.parta },
+    { icon: 'construction', title: 'Civil PYQ papers of other exams', text: 'AAE Civil, Municipal Engineer, Surveyor, Senior Surveyor, Planning Assistant, Tracer, GPSSB papers · premium solutions + figures', tests: T.civil, q: nf(WA_QUESTIONS.civil), live: civil.length, of: T.civil },
+    { icon: 'books', title: 'Work Assistant PYQs', text: 'Every Work Assistant paper in real exam mode with the full solution of each question', tests: pyqs.length, q: nf(pyqQ), live: pyqs.length, of: pyqs.length },
   ];
+
 
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Test series', path: '/test-series/' }, { name: `${e.short} Mock Test`, path }];
   const Cta = ({ big = false, label = `Unlock everything · ₹${b.price}` }: { big?: boolean; label?: string }) => (
     <button type="button" className={`btn btn-gold ${big ? 'btn-lg btn-block' : ''}`} {...buy}><ILock size={16} /> {label}</button>
-  );
-  const Row = ({ m, n, k }: { m?: Paper; n: number; k: string }) => (
-    <li>
-      {m ? (
-        <Link href={mockUrl(m)} className="mk-row">
-          <span className="mk-logo">{board ? <BoardLogo board={board} size={44} /> : <I3D name="stopwatch" size={40} />}<span className="mk-no">{n}</span></span>
-          <span className="mk-main"><span className="mk-k">{k} {n}{!m.premium && <span className="chip gold" style={{ marginLeft: 6 }}>Free</span>}</span><b className="mk-t">{m.shortTitle.replace(/^Work Assistant\s+/, '')}</b>
-            <span className="mk-meta"><span><IClock size={12} /> {m.minutes || 180} min</span><span>{mockSize(m) || 210} Qs</span><span>−0.25</span></span></span>
-          <span className="mk-go">Start<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span>
-        </Link>
-      ) : (
-        <div className="mk-row is-soon">
-          <span className="mk-logo">{board ? <BoardLogo board={board} size={44} /> : <I3D name="stopwatch" size={40} />}<span className="mk-no">{n}</span></span>
-          <span className="mk-main"><span className="mk-k">{k} {n}</span><b className="mk-t">Releasing soon</b><span className="mk-meta"><span>Opens free for pack owners</span></span></span>
-        </div>
-      )}
-    </li>
   );
 
   return (
@@ -130,41 +123,51 @@ export default function WaLanding({ e }: { e: Exam }) {
       </section>
 
       <div className="wrap">
-        <section className="section pk-sell" aria-labelledby="in-h">
-          <div className="pk-sh"><h2 id="in-h">What&apos;s inside the Work Assistant 461 Selection Pack</h2><p>Live now and releasing soon — everything opens in the same pack, no extra payment.</p></div>
-          <div className="wa-inside">
-            {inside.map((x) => {
-              const soon = x.live < x.of;
-              return (
-                <div key={x.title} className={`pk-card wa-in${x.live === 0 ? ' is-soon' : ''}`}>
-                  <I3D name={x.icon} size={46} />
-                  <h3>{x.title}</h3>
-                  <p>{x.text}</p>
-                  <p className="pk-meta">{x.live === 0 ? <span className="chip">Coming soon</span> : soon ? <><span className="chip good">{x.live} live</span> <span className="chip">{x.of - x.live} coming soon</span></> : <span className="chip good">Live</span>}</p>
+        <section className="section card pad-lg wa-box" aria-labelledby="in-h">
+          <h2 id="in-h" style={{ marginTop: 0 }}>Pack me kya kya milega · What&apos;s inside</h2>
+          <p className="muted small">{totalTests} tests · {nf(WA_QUESTIONS.total)} questions · Gujarati + English · premium step-by-step solutions · 1 year access. New tests open in the same pack, no extra payment.</p>
+          <ul className="wa-rows">
+            {inside.map((x) => (
+              <li key={x.title} className="wa-row">
+                <I3D name={x.icon} size={34} />
+                <div className="wa-rb">
+                  <b>{x.title}</b>
+                  <small>{x.text}</small>
+                  <span className="wa-nums"><span><b>{x.tests}</b> tests</span><span><b>{x.q}</b> questions</span>{x.live >= x.of ? <span className="chip good">Live</span> : x.live === 0 ? <span className="chip">Coming soon</span> : <><span className="chip good">{x.live} live</span><span className="chip">{x.of - x.live} soon</span></>}</span>
                 </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="section card pad-lg" aria-labelledby="plan-h">
-          <h2 id="plan-h" style={{ marginTop: 0 }}>Your day-by-day plan to {WA_EXAM.label.split(' · ')[0]}</h2>
-          <p className="muted small">Made for the days you have left. Join later and the plan packs the same tests into fewer days with more hours. Finish everything one day before the exam.</p>
-          <WaPlan tests={planTests} />
+              </li>
+            ))}
+            <li className="wa-row wa-tot"><I3D name="trophy" size={34} /><div className="wa-rb"><b>Total in one pack</b><span className="wa-nums"><span><b>{totalTests}</b> tests</span><span><b>{nf(WA_QUESTIONS.total)}</b> questions</span><span className="chip gold">₹{b.price} · 1 year</span></span></div></li>
+          </ul>
+          <ul className="wa-extra">
+            <li><ICheck size={15} /> Day-by-day study plan till {WA_EXAM.label.split(' · ')[0]} — more hours as the exam comes closer</li>
+            <li><ICheck size={15} /> Part A / Part B 40% passing check on every 210-mark result</li>
+            <li><ICheck size={15} /> All-India rank, percentile and weak-topic report after each test</li>
+            <li><ICheck size={15} /> Figures, formulas and IS-code values inside Civil solutions</li>
+          </ul>
+          <div className="row" style={{ gap: 10, marginTop: 12, flexWrap: 'wrap' }} {...own}><Cta /></div>
         </section>
 
         <section className="section card pad-lg" aria-labelledby="mock-h">
-          <h2 id="mock-h" style={{ marginTop: 0 }} className="mk-h">Premium full mocks (exam level)</h2>
-          <ul className="mk-list">
-            {prem.map((m, i) => <Row key={m.slug} m={m} n={noOf(m) || 11 + i} k="Premium mock" />)}
-            {Array.from({ length: soonPrem }, (_, i) => <Row key={`ps${i}`} n={11 + prem.length + i} k="Premium mock" />)}
-          </ul>
-          <h2 className="mk-h">Full-length mocks · Advt 461 pattern</h2>
-          <ul className="mk-list">
-            {freeMock && <Row m={freeMock} n={1} k="Mock test" />}
-            {paidFull.map((m) => <Row key={m.slug} m={m} n={noOf(m)} k="Full mock" />)}
-            {Array.from({ length: soonFull }, (_, i) => <Row key={`fs${i}`} n={full.length + i} k="Full mock" />)}
-          </ul>
+          <h2 id="mock-h" style={{ marginTop: 0 }} className="mk-h">Full mock tests · 210 Q · 3 hours · Advt 461 pattern</h2>
+          {freeMock && (
+            <Link href={mockUrl(freeMock)} className="wa-free"><I3D name="gift" size={34} /><span className="grow"><b>Mock Test 1 — free for everyone</b><small>210 questions · full solutions · All-India rank</small></span><span className="btn btn-primary btn-sm"><IPlay size={13} /> Start</span></Link>
+          )}
+          <div className="tw-grid">
+            {([['Premium full mocks', 'Mock 11–15 · exam level, from Work Assistant PYQs', 'crown', prem, T.premium, 11], ['Full-length mocks', 'Mock 1–10 · exact new pattern', 'stopwatch', paidFull, T.full - 1, 1]] as const).map(([name, sub, ic, list, of, start]) => (
+              <section key={name} className="tw-card" aria-label={name}>
+                <div className="tw-top">
+                  <span className="tw-ic"><I3D name={ic} size={30} /></span>
+                  <span className="tw-name"><b>{name}</b><small>{sub} · {list.length}{list.length < of ? ` live, ${of - list.length} soon` : ' tests'}</small></span>
+                  <span className="tw-state" data-own-swap={`exam:${e.slug}`}><span className="own-off tw-lock"><ILock size={12} /> In pack</span><span className="own-on tw-open"><ICheck size={12} /> Open</span></span>
+                </div>
+                <ol className="tw-tests">
+                  {list.map((m, i) => <li key={m.slug}><Link className="tw-t" href={mockUrl(m)} aria-label={`${name} ${noOf(m) || start + i}`}><span>{noOf(m) || start + i}</span></Link></li>)}
+                  {Array.from({ length: Math.max(0, of - list.length) }, (_, i) => <li key={`s${i}`}><span className="tw-t is-soon" title="Coming soon"><span>{start + list.length + i}</span></span></li>)}
+                </ol>
+              </section>
+            ))}
+          </div>
           <div className="tw-head"><h3>Civil subject tests · 15 questions each</h3><p>One subject at a time, with figures, formulas and IS-code values in every solution.</p></div>
           <div className="tw-grid">
             {Object.entries(subjBy).map(([k, v]) => (
@@ -195,14 +198,55 @@ export default function WaLanding({ e }: { e: Exam }) {
             })}
           </div>
           <div className="tw-head"><h3>Civil PYQ papers of other GSSSB / GPSSB exams</h3><p>Same Civil syllabus, real exam timer, premium solutions with figures — {civil.length} live, {Math.max(0, T.civil - civil.length)} coming soon.</p></div>
-          <ul className="mk-list">
-            {WA_CIVIL.map((c, i) => {
-              const m = civil.find((x) => x.shortTitle.includes(c.name.split(' · ')[1]) && x.slug.includes(c.exam.replace(/^(gsssb|gpssb)-/, '')));
-              return m ? <Row key={c.name} m={m} n={i + 1} k="Civil PYQ" /> : (
-                <li key={c.name}><div className="mk-row is-soon"><span className="mk-logo">{board ? <BoardLogo board={board} size={44} /> : <I3D name="construction" size={40} />}<span className="mk-no">{i + 1}</span></span><span className="mk-main"><span className="mk-k">Civil PYQ {i + 1}</span><b className="mk-t">{c.name}</b><span className="mk-meta"><span>Releasing soon · free for pack owners</span></span></span></div></li>
-              );
-            })}
-          </ul>
+          <div className="tw-grid">
+            {civGroups.map(([g, list]) => (
+              <section key={g} className="tw-card" aria-label={`${g} Civil PYQ`}>
+                <div className="tw-top">
+                  <span className="tw-ic"><I3D name={/survey/i.test(g) ? 'compass' : /tracer|planning/i.test(g) ? 'setsquare' : 'construction'} size={30} /></span>
+                  <span className="tw-name"><b>{g}</b><small>{list.length} paper{list.length > 1 ? 's' : ''} · {list.filter((x) => x.m).length ? `${list.filter((x) => x.m).length} live` : 'coming soon'}</small></span>
+                  {list.some((x) => x.m) && <span className="tw-state" data-own-swap={`exam:${e.slug}`}><span className="own-off tw-lock"><ILock size={12} /> In pack</span><span className="own-on tw-open"><ICheck size={12} /> Open</span></span>}
+                </div>
+                <ol className="tw-tests wa-dates">{list.map((x) => <li key={x.d}>{x.m ? <Link className="tw-t" href={mockUrl(x.m)} aria-label={`${g} ${x.d}`}><span>{x.d}</span></Link> : <span className="tw-t is-soon" title="Coming soon"><span>{x.d}</span></span>}</li>)}</ol>
+              </section>
+            ))}
+          </div>
+        </section>
+
+        <section className="section card pad-lg pk-sell" aria-labelledby="cmp-h">
+          <h2 id="cmp-h" style={{ marginTop: 0 }}>Free vs {b.short}</h2>
+          <div className="tbl-wrap">
+            <table className="tbl cmp">
+              <thead><tr><th scope="col" /><th scope="col">Free</th><th scope="col" className="us">Pack · ₹{b.price}</th></tr></thead>
+              <tbody>
+                {([
+                  ['Full mock tests (210 Q, Advt 461 pattern)', 'Mock Test 1', `All ${T.premium + T.full}`],
+                  ['Civil subject tests', '—', `All ${T.subject}`],
+                  ['Part A tests (PYQ papers, topic tests, practice mocks)', '—', `All ${T.parta}`],
+                  ['Civil PYQ papers of other exams', '—', `All ${T.civil}`],
+                  ['Work Assistant PYQ — full solutions + exam mode', '1 paper', `All ${pyqs.length}`],
+                  ['Premium solutions with figures', 'Mock Test 1', 'Every test'],
+                  ['Part A / Part B 40% check + All-India rank', 'Mock Test 1', 'Every test'],
+                  ['Day-by-day plan till the exam', 'Yes', 'Yes'],
+                ] as const).map(([k, f, pk]) => <tr key={k}><th scope="row">{k}</th><td>{f}</td><td className="us">{pk}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          <div className="row" style={{ gap: 10, marginTop: 14, flexWrap: 'wrap' }} {...own}><Cta />{freeMock && <Link className="btn btn-ghost" href={mockUrl(freeMock)}><IPlay size={15} /> Try Mock Test 1 free</Link>}</div>
+        </section>
+
+        <section className="section card pad-lg" aria-labelledby="plan-h">
+          <h2 id="plan-h" style={{ marginTop: 0 }}>Your day-by-day plan to {WA_EXAM.label.split(' · ')[0]}</h2>
+          <p className="muted small">Made for the days you have left. Join later and the plan packs the same tests into fewer days with more hours. Finish everything one day before the exam.</p>
+          <WaPlan tests={planTests} />
+        </section>
+
+        <section className="section pk-sell" aria-labelledby="how-h">
+          <div className="pk-sh"><h2 id="how-h">Unlock in under a minute</h2></div>
+          <ol className="pk-steps">
+            <li><b>1</b><div><h3>Sign in with Google</h3><p>One tap. Your pack stays on this account on every phone and computer.</p></div></li>
+            <li><b>2</b><div><h3>Pay ₹{b.price} by UPI</h3><p>Google Pay, PhonePe, Paytm, any UPI app — or card / net banking. Secured by Razorpay.</p></div></li>
+            <li><b>3</b><div><h3>Start practising</h3><p>Everything unlocks instantly. A receipt reaches your email. Valid for 1 year, no auto-renewal.</p></div></li>
+          </ol>
         </section>
 
         <section className="section card pad-lg" aria-labelledby="pat-h">

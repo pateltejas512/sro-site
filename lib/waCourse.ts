@@ -6,6 +6,8 @@
 export const WA_EXAM = { date: '2027-01-31', label: 'Sun 31 Jan 2027 · 3–6 PM · CBRT' };
 
 export const WA_TARGETS = { premium: 5, full: 11, subject: 45, parta: 59, civil: 19 };
+/** Questions per part of the pack (with PYQs): full 16×210, subject 45×15, Part A 1,220+2,249+900, Civil PYQ 19 papers. */
+export const WA_QUESTIONS = { full: 3360, subject: 675, parta: 4369, civil: 3783, pyq: 840, total: 13027 };
 
 /** Part A inside the pack (live ones come from Studio): real Part A PYQ papers of 2026 GSSSB exams with the same pattern, topic tests and practice mocks. */
 export const WA_PARTA = [
