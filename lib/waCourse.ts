@@ -5,17 +5,17 @@
 
 export const WA_EXAM = { date: '2027-01-31', label: 'Sun 31 Jan 2027 · 3–6 PM · CBRT' };
 
-export const WA_TARGETS = { premium: 5, full: 11, subject: 45, parta: 54, civil: 19 };
+export const WA_TARGETS = { premium: 5, full: 11, subject: 45, parta: 59, civil: 19 };
 
-/** Part A inside the pack: topic tests and practice mocks (live ones come from Studio), plus 5 Work Assistant-pattern Part A mocks still to come. */
+/** Part A inside the pack (live ones come from Studio): real Part A PYQ papers of 2026 GSSSB exams with the same pattern, topic tests and practice mocks. */
 export const WA_PARTA = [
+  { key: 'PYQ', n: 10, text: 'real Part A (Q1–90) of 2026 GSSSB papers — exact Work Assistant pattern 30+30+10+10+10' },
   { key: 'Reasoning', n: 10, text: '50 real GSSSB reasoning PYQs per test' },
   { key: 'Maths', n: 8, text: '30 quant PYQs per test' },
   { key: 'GK', n: 6, text: 'GK, Constitution & Current Affairs PYQs' },
   { key: 'English', n: 5, text: 'grammar, vocabulary, comprehension' },
   { key: 'Gujarati', n: 5, text: 'વ્યાકરણ, શબ્દભંડોળ, ગદ્યાર્થગ્રહણ' },
   { key: 'Practice Mock', n: 15, text: '150-question Part A practice mocks' },
-  { key: 'WA Part A Mock', n: 5, text: '90 Q exactly like Work Assistant Part A (30+30+10+10+10)' },
 ];
 
 /** The Civil PYQ papers of other exams that join the pack (same Civil syllabus). */
@@ -58,7 +58,7 @@ export const WA_PATTERN: { part: 'A' | 'B'; subject: string; marks: number }[] =
 ];
 
 export const WA_FAQ: { q: string; a: string }[] = [
-  { q: 'What is in the Work Assistant 461 Selection Pack?', a: '5 premium full mocks built from the Work Assistant previous papers, 10 more full-length mocks, 45 technical subject tests (Irrigation, WRM & Hydrology, Surveying, Soil, Concrete, Estimation, Hydraulics, Mechanics & SOM, RCC & Materials), the Work Assistant previous year papers with full solutions, and a day-by-day plan till the exam. Part A: 34 topic tests (Reasoning 10, Maths 8, GK & Constitution 6, English 5, Gujarati 5), 15 practice mocks of 150 questions and 5 Work Assistant-pattern Part A mocks. Plus 19 Civil PYQ papers of other GSSSB / GPSSB exams (AAE Civil, Municipal Engineer, Surveyor, Senior Surveyor, Tracer, Planning Assistant, GPSSB Work Assistant) with premium solutions. Anything still marked “coming soon” opens in the same pack at no extra cost.' },
+  { q: 'What is in the Work Assistant 461 Selection Pack?', a: '5 premium full mocks built from the Work Assistant previous papers, 10 more full-length mocks, 45 technical subject tests (Irrigation, WRM & Hydrology, Surveying, Soil, Concrete, Estimation, Hydraulics, Mechanics & SOM, RCC & Materials), the Work Assistant previous year papers with full solutions, and a day-by-day plan till the exam. Part A: 10 real Part A PYQ papers (Q1–90 of 2026 GSSSB Sanitary Inspector, Laboratory Assistant, Junior Industries Inspector, Supervisor Instructor and Wireman papers — the same 30+30+10+10+10 pattern), 34 topic tests (Reasoning 10, Maths 8, GK & Constitution 6, English 5, Gujarati 5) and 15 practice mocks of 150 questions. Plus 19 Civil PYQ papers of other GSSSB / GPSSB exams (AAE Civil, Municipal Engineer, Surveyor, Senior Surveyor, Tracer, Planning Assistant, GPSSB Work Assistant) with premium solutions. Anything still marked “coming soon” opens in the same pack at no extra cost.' },
   { q: 'When is the GSSSB Work Assistant 461 exam?', a: 'As per the GSSSB technical-cadre exam schedule of 10 December 2026, the Work Assistant (Advt 461/2026-27) exam is on Sunday 31 January 2027, 3 PM to 6 PM (CBRT). Always confirm on gsssb.gujarat.gov.in and your call letter.' },
   { q: 'What is the exam pattern?', a: '210 questions, 210 marks, 3 hours, −0.25 per wrong answer. Part A (90): Reasoning & DI 30, Quant 30, Constitution 10, Current Affairs 10, Gujarati + English comprehension 10. Part B (120): technical Civil subjects. You need 40% in Part A and 40% in Part B separately — every mock result shows both.' },
   { q: 'Are the tests and solutions in Gujarati?', a: 'Yes. Every question and solution is in Gujarati and English; switch language on any question during the test. Technical solutions have formulas, figures, IS-code values, shortcut and common mistakes.' },
