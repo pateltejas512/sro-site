@@ -883,7 +883,7 @@ a.pal:hover { border-color: var(--brand); color: var(--brand-600); }
 .btn-wa:hover { background: #0f7a40; color: #fff; }
 .btn-tg { background: #1a6fa3; color: #fff; }
 .btn-tg:hover { background: #155d89; color: #fff; }
-html.is-jeet .fp-jeet, html.is-jeet .hide-jeet { display: none !important; }
+html.is-jeet .fp-jeet:not(.fp-plan), html.is-jeet .hide-jeet { display: none !important; }
 @media (max-width: 560px) { .fp { grid-template-columns: auto minmax(0, 1fr); padding: 14px; } .fp img { width: 44px; height: 44px; } .fp-cta { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; } .fp-cta .btn { flex: 1; max-width: 220px; margin-left: auto; } }
 
 /* ---------- daily quiz + refer ---------- */
@@ -1660,6 +1660,9 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--brand); }
 .q.is-locked.is-own .opt.own-correct .k { background: var(--good-2); color: #fff; border-color: transparent; }
 .q.is-locked:not(.is-own) button.opt { cursor: pointer; }
 .q.is-locked:not(.is-own) .opts::after { content: '🔒 Answer & full solution with SRO Jeet'; display: block; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
+.q.is-locked[data-lock='gujarat-police-lrd']:not(.is-own) .opts::after { content: '🔒 જવાબ અને સંપૂર્ણ ઉકેલ: વર્દીનો વટ 2027 પેકમાં'; }
+/* civil exams sell their own full plan (lib/locks.ts EXAM_PLAN_PYQ) */
+.q.is-locked[data-lock='gsssb-work-assistant-class-3']:not(.is-own) .opts::after, .q.is-locked[data-lock='gsssb-work-assistant']:not(.is-own) .opts::after, .q.is-locked[data-lock='gsssb-municipal-engineer']:not(.is-own) .opts::after, .q.is-locked[data-lock='gsssb-advt-303-civil']:not(.is-own) .opts::after, .q.is-locked[data-lock='gpssb-aae-civil']:not(.is-own) .opts::after, .q.is-locked[data-lock='gsssb-surveyor']:not(.is-own) .opts::after, .q.is-locked[data-lock='gsssb-senior-surveyor']:not(.is-own) .opts::after, .q.is-locked[data-lock='gsssb-tracer']:not(.is-own) .opts::after, .q.is-locked[data-lock='gpssb-tracer']:not(.is-own) .opts::after, .q.is-locked[data-lock='gsssb-planning-assistant']:not(.is-own) .opts::after { content: '🔒 Answer & full solution in the full exam plan'; }
 a.is-owned-link { background: var(--good-2) !important; border-color: var(--good-2) !important; color: #fff !important; }
 
 /* ---------- SRO Jeet offer (checkout sheet) ---------- */
@@ -3588,3 +3591,53 @@ body:has(.db-root) { background: #F4F5FA; }
 .rs-parts .is-ok{background:#ecfdf3;border-color:#a6e7c2}.rs-parts .is-ok>small{color:#067647}
 .rs-parts .is-bad{background:#fef3f2;border-color:#fecdca}.rs-parts .is-bad>small{color:#b42318}
 .rs-parts .rs-cut{grid-column:1/-1;margin:0}
+
+/* ---- વર્દીનો વટ 2027: Gujarat Police LRD course page (components/LrdLanding.tsx). Light hero, blue + gold ---- */
+.lrd-hero { color: var(--ink); background: radial-gradient(900px 380px at 92% -20%, rgba(245, 184, 46, .32), transparent 62%), radial-gradient(760px 360px at -8% 115%, rgba(28, 42, 116, .14), transparent 60%), linear-gradient(160deg, #ffffff 0%, #f3f5ff 60%, #fff8e8 100%); border-bottom: 1px solid var(--line); }
+.lrd-hero h1 { color: var(--ink); margin: 12px 0 8px; display: grid; gap: 4px; }
+.lrd-name { font-size: clamp(1.9rem, 1.2rem + 3.4vw, 3.4rem); line-height: 1.02; letter-spacing: -.01em; background: linear-gradient(90deg, #15226b, #1c2a74 45%, #c9480f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lrd-sub { font-size: clamp(.95rem, .85rem + .5vw, 1.2rem); font-weight: 750; color: var(--ink-2); }
+.lrd-hero .pk-big { color: #b9560a; }
+.lrd-hero .pk-big i { color: var(--ink); opacity: .45; }
+.lrd-hero .pk-lead { color: var(--ink-2); }
+.lrd-hero .pk-stats li { background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 18px -12px rgba(28, 42, 116, .35); }
+.lrd-hero .pk-stats b { color: #15226b; }
+.lrd-hero .pk-stats b small { font-size: .62em; color: var(--muted); font-weight: 700; margin-left: 1px; }
+.lrd-hero .pk-stats span { color: var(--muted); }
+.lrd-hero .pk-trust { color: var(--ink-2); }
+.lrd-hero .pk-price { box-shadow: 0 22px 50px -24px rgba(28, 42, 116, .55); }
+.lrd-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lrd-logo { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 16px -10px rgba(28, 42, 116, .5); }
+.lrd-pname { font-size: 1.05rem; color: #15226b; }
+.lrd-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lrd-item .lrd-in { display: flex; gap: 12px; align-items: flex-start; height: 100%; padding: 14px; border-radius: var(--r); background: var(--surface, #fff); border: 1px solid var(--line); color: inherit; text-decoration: none; box-shadow: 0 6px 18px -14px rgba(20, 18, 15, .35); }
+a.lrd-in:hover { border-color: #9aa1f0; }
+.lrd-item.is-soon .lrd-in { border-style: dashed; background: linear-gradient(180deg, #fffdf6, var(--surface, #fff)); }
+.lrd-item.is-day .lrd-in { border-style: dashed; }
+.lrd-ic { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--brand-50, #eef0ff); }
+.lrd-t { display: grid; gap: 3px; min-width: 0; }
+.lrd-t b { font-size: 1rem; line-height: 1.3; }
+.lrd-x { font-size: .88rem; color: var(--ink-2); line-height: 1.5; }
+.lrd-m { font-size: .8rem; font-weight: 700; color: #15226b; }
+.lrd-st { justify-self: start; font-size: .72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
+.lrd-st.is-live { background: #e8ecff; color: #15226b; }
+.lrd-st.is-soon { background: #fff1d6; color: #8a4b00; }
+.lrd-st.is-day { background: #f2f3f8; color: var(--ink-2); }
+.lrd-rules { margin: 12px 0 6px; padding-left: 1.1em; display: grid; gap: 4px; font-size: .93rem; }
+.lrd-own { display: inline-flex; }
+.lrd .mk-row.is-soon { opacity: .7; border-style: dashed; }
+:root[data-theme='dark'] .lrd-hero { background: linear-gradient(160deg, #141833, #17181f 70%); }
+:root[data-theme='dark'] .lrd-hero .pk-stats li, :root[data-theme='dark'] .lrd-logo { background: var(--surface-2); }
+:root[data-theme='dark'] .lrd-name { background: linear-gradient(90deg, #b3c0ff, #ffd27a); -webkit-background-clip: text; background-clip: text; }
+:root[data-theme='dark'] .lrd-item.is-soon .lrd-in { background: var(--surface); }
+:root[data-theme='dark'] .lrd-st.is-live, :root[data-theme='dark'] .lrd-m, :root[data-theme='dark'] .lrd-hero .pk-stats b, :root[data-theme='dark'] .lrd-pname { color: #c6d0ff; }
+:root[data-theme='dark'] .lrd-st.is-live { background: #1f2754; }
+:root[data-theme='dark'] .lrd-st.is-soon { background: #2e2410; color: #f0b350; }
+@media (max-width: 760px) { .lrd-grid { grid-template-columns: 1fr; } }
+.lrd-soon { margin-top: 12px; padding: 12px 14px; border: 1.5px dashed var(--line-2, #cfd4e2); border-radius: var(--r); background: linear-gradient(180deg, #fffdf6, var(--surface, #fff)); }
+.lrd-soon p { margin: 0 0 8px; font-size: .9rem; color: var(--ink-2); }
+.lrd-soon ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; }
+.lrd-soon li { display: grid; place-items: center; height: 34px; border-radius: 10px; border: 1px dashed var(--line-2, #cfd4e2); font-size: .85rem; font-weight: 750; color: var(--muted); background: var(--surface, #fff); }
+.chip.lrd-open { background: #e8ecff; color: #15226b; }
+:root[data-theme='dark'] .lrd-soon { background: var(--surface); }
+:root[data-theme='dark'] .chip.lrd-open { background: #1f2754; color: #c6d0ff; }

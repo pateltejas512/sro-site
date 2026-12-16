@@ -17,6 +17,9 @@ export const metadata = meta({
 
 const Arrow = () => <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>;
 
+/** The exam year a series is for: its newest mock's year when that is ahead of the site year (LRD mocks are for 2027). */
+const yearOf = (exam: string) => Math.max(YEAR, ...mocksForExam(exam).map((m) => m.year || 0));
+
 export default function TestSeriesHub() {
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Test Series', path: '/test-series/' }];
   const rows = exams.map((e) => {
@@ -59,7 +62,7 @@ export default function TestSeriesHub() {
                     <Link href={`/test-series/${e.slug}/`} className="tsh-row">
                       {board ? <BoardLogo board={board} size={48} /> : <I3D name={e.i3d} size={44} />}
                       <span className="tsh-main">
-                        <b>{e.short} Mock Test {YEAR}</b>
+                        <b>{e.short} Mock Test {yearOf(e.slug)}</b>
                         <span className="tsh-chips">
                           {best && <span className="hot">Bestseller</span>}
                           {mocks > 0 && <span className="live">{mocks} full mocks</span>}
@@ -84,7 +87,7 @@ export default function TestSeriesHub() {
           </section>
         );
       })}
-      <JsonLd data={graph(breadcrumbLd(crumbs), itemListLd(rows.filter((r) => r.mocks || r.pyq).map(({ e }) => ({ name: `${e.short} Mock Test ${YEAR}`, path: `/test-series/${e.slug}/` }))))} />
+      <JsonLd data={graph(breadcrumbLd(crumbs), itemListLd(rows.filter((r) => r.mocks || r.pyq).map(({ e }) => ({ name: `${e.short} Mock Test ${yearOf(e.slug)}`, path: `/test-series/${e.slug}/` }))))} />
     </div>
   );
 }
