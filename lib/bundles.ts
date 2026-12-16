@@ -48,6 +48,12 @@ export const BUNDLES: Bundle[] = [
     perks: ['30 ફુલ મોક ટેસ્ટ · 200 પ્રશ્ન · GPRB 2027 નવી પદ્ધતિ (−0.25 અને વિકલ્પ E)', 'દરેક પ્રશ્નનો ગુજરાતીમાં વિગતવાર ઉકેલ + “આ પણ પૂછાઈ શકે”', 'LRD ના બધા જૂના પેપર 2012–2026 સંપૂર્ણ ઉકેલ સાથે', 'દરેક પરિણામમાં ભાગ A / ભાગ B 40% ચેક, રેન્ક અને કટ-ઓફ લાઇન', 'પરીક્ષા સુધી નવા ટેસ્ટ મફતમાં ઉમેરાતા રહેશે'],
   },
   {
+    id: 'wa-pack', exam: 'gsssb-work-assistant-class-3', series: ['premium', 'full', 'subject', 'parta', 'civil'], badge: 'Work Assistant 2027', best: true, examWide: true,
+    name: 'Work Assistant 461 Selection Pack', short: 'Work Assistant 461 Selection Pack', price: 499,
+    sub: 'GSSSB Work Assistant (Advt 461) · Gujarati + English · 1 year · no auto-renewal',
+    perks: ['5 premium + 10 full mocks · 210 Q · Advt 461 pattern', '45 Civil subject tests with figures, formulas & IS values', 'Work Assistant PYQs with full solutions · Part A tests + 19 Civil PYQ papers coming soon', 'Part A / Part B 40% check, All-India rank, day-by-day plan till 30 Jan 2027'],
+  },
+  {
     id: 'vsje-tier-1', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-1'], badge: 'Tier 1',
     name: 'Tier 1 Power Preparation Batch', short: 'VS-JE Tier 1 Batch', price: 199,
     perks: ['10 full-length Tier 1 mock tests on the latest MGVCL JE pattern', 'Old GETCO · MGVCL · UGVCL · DGVCL papers as PYQ tests', 'Real exam experience: same CBT screen, timer & negative marking', 'Detailed solutions of every mock + non-technical PYQ question', 'All-India rank, score & subject-wise analysis'],
