@@ -187,17 +187,6 @@ export default function WaLanding({ e }: { e: Exam }) {
           </div>
         </section>
 
-        {freeMock && (
-          <section className="section pk-sample pk-sell">
-            <I3D name="gift" size={64} />
-            <div className="grow">
-              <h2 style={{ margin: 0 }}>Check the quality first — Mock Test 1 is free</h2>
-              <p className="muted" style={{ margin: '6px 0 0' }}>210 questions in the Advt 461 pattern with result, Part A / Part B 40% check, rank and full solutions.</p>
-            </div>
-            <Link className="btn btn-primary" href={mockUrl(freeMock)}><IPlay size={15} /> Start free mock</Link>
-          </section>
-        )}
-
         <section className="section card pad-lg" aria-labelledby="pat-h">
           <h2 id="pat-h" style={{ marginTop: 0 }}>GSSSB Work Assistant exam pattern (Advt 461)</h2>
           <div className="tbl-wrap">
