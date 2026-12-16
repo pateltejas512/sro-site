@@ -13,7 +13,7 @@ import { ICheck, ILock, IPlay, IClock, IGlobe, IAward, IZap, IShield } from './I
 import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mockSize, SITE } from '@/lib/data';
 import { bundleById, seriesOf } from '@/lib/bundles';
 import { meta, graph, breadcrumbLd, faqLd, itemListLd, seriesLd } from '@/lib/seo';
-import { WA_EXAM, WA_TARGETS, WA_PATTERN, WA_FAQ } from '@/lib/waCourse';
+import { WA_EXAM, WA_TARGETS, WA_PATTERN, WA_FAQ, WA_PARTA, WA_CIVIL } from '@/lib/waCourse';
 import type { Paper, Exam } from '@/lib/types';
 
 export const WA_SLUG = 'gsssb-work-assistant-class-3';
@@ -68,7 +68,7 @@ export default function WaLanding({ e }: { e: Exam }) {
     { icon: 'stopwatch', title: `${T.full} Full-length mocks`, text: '210 questions · 3 hours · −0.25 — exact Advt 461 pattern (Part A 90 + Part B 120). Mock Test 1 is free for everyone.', live: full.length, of: T.full },
     { icon: 'target', title: `${T.subject} Civil subject tests`, text: '9 technical subjects × 5 tests of 15 questions: Irrigation, WRM & Hydrology, Surveying, Soil, Concrete, Estimation, Hydraulics, Mechanics & SOM, RCC & Materials.', live: subj.length, of: T.subject },
     { icon: 'books', title: 'Work Assistant PYQs with solutions', text: `${pyqs.length} GSSSB Work Assistant papers in real exam mode with the full step-by-step solution of every question.`, live: pyqs.length, of: pyqs.length },
-    { icon: 'brain', title: 'Part A tests', text: 'Reasoning, Maths, Constitution, GK & Current Affairs, Gujarati and English — topic-wise tests plus Work Assistant-pattern Part A mocks (90 Q).', live: parta.length, of: T.parta },
+    { icon: 'brain', title: 'Part A tests', text: 'Reasoning 10 · Maths 8 · GK & Constitution 6 · English 5 · Gujarati 5 topic tests, 15 Part A practice mocks (150 Q) and 5 Work Assistant-pattern Part A mocks (90 Q).', live: parta.length, of: T.parta },
     { icon: 'construction', title: `${T.civil} Civil PYQ papers of other exams`, text: 'GSSSB AAE Civil, Municipal Engineer, Surveyor, Senior Surveyor, Tracer, Planning Assistant and GPSSB papers — the same Civil syllabus, with premium solutions and figures.', live: civil.length, of: T.civil },
     { icon: 'calendar', title: 'Day-by-day plan till the exam', text: 'Starts the day you join and ends the day before the exam: more hours as the exam comes closer, every test placed on a date.', live: 1, of: 1 },
     { icon: 'scales', title: 'Part A / Part B 40% check', text: 'Every 210-mark result shows whether you cleared 40% in Part A and in Part B separately, plus All-India rank.', live: 1, of: 1 },
@@ -176,15 +176,32 @@ export default function WaLanding({ e }: { e: Exam }) {
                 <ol className="tw-tests">{v.map((m, i) => <li key={m.slug}><Link className="tw-t" href={mockUrl(m)} aria-label={`${k} test ${i + 1}`}><span>{noOf(m) || i + 1}</span></Link></li>)}</ol>
               </section>
             ))}
-            <section className="tw-card is-soon" aria-label="Part A tests">
-              <div className="tw-top"><span className="tw-ic"><I3D name="brain" size={30} /></span><span className="tw-name"><b>Part A tests</b><small>{parta.length ? `${parta.length} live` : 'Coming soon'} · Reasoning, Maths, GK, Gujarati, English</small></span></div>
-              {parta.length > 0 && <div className="tw-list">{parta.map((m) => <Link key={m.slug} className="tw-pill" href={mockUrl(m)}>{m.shortTitle}</Link>)}</div>}
-            </section>
-            <section className="tw-card is-soon" aria-label="Civil PYQ papers of other exams">
-              <div className="tw-top"><span className="tw-ic"><I3D name="construction" size={30} /></span><span className="tw-name"><b>Civil PYQ papers</b><small>{civil.length ? `${civil.length} live` : 'Coming soon'} · AAE, Municipal Engineer, Surveyor, Tracer…</small></span></div>
-              {civil.length > 0 && <div className="tw-list">{civil.map((m) => <Link key={m.slug} className="tw-pill" href={mockUrl(m)}>{m.shortTitle}</Link>)}</div>}
-            </section>
           </div>
+          <div className="tw-head"><h3>Part A tests · Reasoning, Maths, GK & Constitution, English, Gujarati</h3><p>Real GSSSB questions topic-wise, 150-question practice mocks and Work Assistant-pattern Part A mocks — 40% check on every Part A test.</p></div>
+          <div className="tw-grid">
+            {WA_PARTA.map((g) => {
+              const v = parta.filter((m) => new RegExp(`^Part A ${g.key}`, 'i').test(m.shortTitle)).sort((a, c) => noOf(a) - noOf(c));
+              return (
+                <section key={g.key} className={`tw-card${v.length ? '' : ' is-soon'}`} aria-label={`Part A ${g.key}`}>
+                  <div className="tw-top">
+                    <span className="tw-ic"><I3D name={/reason/i.test(g.key) ? 'brain' : /math/i.test(g.key) ? 'abacus' : /gk/i.test(g.key) ? 'globe' : /english/i.test(g.key) ? 'bookopen' : /gujarati/i.test(g.key) ? 'write' : 'stopwatch'} size={30} /></span>
+                    <span className="tw-name"><b>{g.key === 'Practice Mock' ? 'Part A practice mocks' : g.key === 'WA Part A Mock' ? 'Work Assistant Part A mocks' : `${g.key} tests`}</b><small>{v.length ? `${v.length} live` : `${g.n} coming soon`} · {g.text}</small></span>
+                    {v.length > 0 && <span className="tw-state" data-own-swap={`exam:${e.slug}`}><span className="own-off tw-lock"><ILock size={12} /> In pack</span><span className="own-on tw-open"><ICheck size={12} /> Open</span></span>}
+                  </div>
+                  {v.length > 0 && <ol className="tw-tests">{v.map((m, i) => <li key={m.slug}><Link className="tw-t" href={mockUrl(m)} aria-label={`${g.key} test ${i + 1}`}><span>{noOf(m) || i + 1}</span></Link></li>)}</ol>}
+                </section>
+              );
+            })}
+          </div>
+          <div className="tw-head"><h3>Civil PYQ papers of other GSSSB / GPSSB exams</h3><p>Same Civil syllabus, real exam timer, premium solutions with figures — {civil.length} live, {Math.max(0, T.civil - civil.length)} coming soon.</p></div>
+          <ul className="mk-list">
+            {WA_CIVIL.map((c, i) => {
+              const m = civil.find((x) => x.shortTitle.includes(c.name.split(' · ')[1]) && x.slug.includes(c.exam.replace(/^(gsssb|gpssb)-/, '')));
+              return m ? <Row key={c.name} m={m} n={i + 1} k="Civil PYQ" /> : (
+                <li key={c.name}><div className="mk-row is-soon"><span className="mk-logo">{board ? <BoardLogo board={board} size={44} /> : <I3D name="construction" size={40} />}<span className="mk-no">{i + 1}</span></span><span className="mk-main"><span className="mk-k">Civil PYQ {i + 1}</span><b className="mk-t">{c.name}</b><span className="mk-meta"><span>Releasing soon · free for pack owners</span></span></span></div></li>
+              );
+            })}
+          </ul>
         </section>
 
         <section className="section card pad-lg" aria-labelledby="pat-h">
@@ -203,7 +220,8 @@ export default function WaLanding({ e }: { e: Exam }) {
           <h2 id="gu-h" style={{ marginTop: 0 }}>વર્ક આસિસ્ટન્ટ 461 મોક ટેસ્ટ ગુજરાતીમાં — સિલેક્શન પેક ₹{b.price}</h2>
           <p>✅ 5 પ્રીમિયમ + 10 ફુલ મોક ટેસ્ટ — 210 પ્રશ્ન, 3 કલાક, −0.25, જાહેરાત 461 ની નવી પદ્ધતિ મુજબ. મોક ટેસ્ટ 1 બધા માટે ફ્રી.</p>
           <p>✅ સિંચાઈ, જળ સંસાધન, સર્વેક્ષણ, માટી, કોંક્રીટ, અંદાજ, હાઇડ્રોલિક્સ, મિકેનિક્સ અને RCC ના 45 વિષયવાર ટેસ્ટ — દરેક ઉકેલમાં આકૃતિ, સૂત્ર અને IS કોડ.</p>
-          <p>✅ ભાગ A ટેસ્ટ અને બીજી પરીક્ષાઓના સિવિલ PYQ પેપર ટૂંક સમયમાં — આ જ પેકમાં, વધારાના પૈસા વગર.</p>
+          <p>✅ ભાગ A: રીઝનિંગ 10, ગણિત 8, GK 6, અંગ્રેજી 5, ગુજરાતી 5 ટેસ્ટ + 15 પ્રેક્ટિસ મોક + 5 વર્ક આસિસ્ટન્ટ પેટર્ન ભાગ A મોક.</p>
+          <p>✅ બીજી GSSSB / GPSSB પરીક્ષાઓના 19 સિવિલ PYQ પેપર પ્રીમિયમ ઉકેલ અને આકૃતિ સાથે — આ જ પેકમાં, વધારાના પૈસા વગર.</p>
           <p>✅ પરીક્ષાના આગલા દિવસ સુધીનો રોજનો સ્ટડી પ્લાન અને દરેક પરિણામમાં ભાગ A / ભાગ B 40% ચેક.</p>
           <div {...own}><Cta label={`હમણાં અનલૉક કરો · ₹${b.price}`} /></div>
         </section>
