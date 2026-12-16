@@ -4,14 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { attempts, logAttempt, markActive, touchRecent, revision, recordRevision } from '@/lib/local';
 import { asset } from './I3D';
 import FullSolution from './FullSolution';
-import Md, { Inline, Stem } from './Md';
+import Md, { Inline, Stem, tidyQuick } from './Md';
 import * as api from '@/lib/api';
 import { track } from '@/lib/track';
 
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
 export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; slug: string; figure?: string; /** difficulty from the editors: 1 easy, 2 moderate, 3 hard */ d?: 1 | 2 | 3; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
-export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; /** OMR option E "Not attempted" (GPRB): E = 0 marks, a question with no option marked = −negative */ optionE?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string }
+export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; /** OMR option E "Not attempted" (GPRB): E = 0 marks, a question with no option marked = −negative */ optionE?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string; /** qualifying check: each part needs 40% of its marks (lib/pass.ts) */ passParts?: { name: string; from: number; to: number }[] }
 
 import BoardLogo, { type LogoBoard } from './BoardLogo';
 import ResultInsights from './ResultInsights';
@@ -164,13 +164,16 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     });
     const chapters = [...ch.entries()].map(([name, v]) => ({ name, ...v, acc: v.r + v.w ? (v.r / (v.r + v.w)) * 100 : null })).sort((a, b) => b.n - a.n);
     // GPRB LRD pattern: Part A = Q1-80, Part B = Q81-200, each must reach 40% separately to enter the merit list
-    const parts = paper.optionE && qs.length === 200 ? ([['Part A', 0, 80], ['Part B', 80, 200]] as const).map(([name, a, b]) => {
+    const ranges: (readonly [string, number, number])[] | null = paper.passParts?.length
+      ? paper.passParts.map((r) => [r.name, r.from - 1, r.to] as const)
+      : paper.optionE && qs.length === 200 ? [['Part A', 0, 80], ['Part B', 80, 200]] : null;
+    const parts = ranges ? ranges.map(([name, a, b]) => {
       const part = qs.filter((x) => x.qNo > a && x.qNo <= b);
       let pr = 0, pw = 0, pb = 0;
       part.forEach((x) => { const v = s.ans[x.id]; if (v) { if (v === x.answer) pr++; else pw++; } else if (!s.e?.[x.id]) pb++; });
-      const sc = pr - (pw + pb) * paper.negative, need = part.length * 0.4;
+      const sc = pr - (pw + (paper.optionE ? pb : 0)) * paper.negative, need = part.length * 0.4;
       return { name, sc, max: part.length, need, ok: sc >= need };
-    }) : null;
+    }).filter((p) => p.max > 0) : null;
     return { right, wrong, skipped, eCount, blank, lost, score, used, acc: right + wrong ? (right / (right + wrong)) * 100 : 0, chapters, trend, parts };
   }, [qs, s.ans, s.e, s.left, s.spent, paper]);
 
@@ -390,6 +393,9 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
               {R.parts.map((p) => (
                 <div key={p.name} className={p.ok ? 'is-ok' : 'is-bad'}><span>{p.name}</span><b className="nums">{p.sc.toFixed(2)}<small>/{p.max}</small></b><small>{p.ok ? `Qualified · needs ${p.need}` : `Below 40% · needs ${p.need}`}</small></div>
               ))}
+              {paper.passParts?.length ? (
+                <p className="rs-cut tiny">{R.parts.length > 1 ? <>Qualifying rule: <b>40% marks in each part separately</b>. {R.parts.every((p) => p.ok) ? 'You clear both parts.' : 'Clear every part to qualify.'}</> : <>Qualifying rule: <b>40% marks</b>. {R.parts[0]?.ok ? 'You have cleared it.' : 'Aim for 40% or more.'}</>}</p>
+              ) : null}
               {paper.examSlug === 'gujarat-police-lrd' && (
                 <p className="rs-cut tiny">Last written cut-off (2026, General male): <b>125</b>. {R.score >= 125 ? 'You are above it — keep the streak.' : `You are ${(125 - R.score).toFixed(2)} marks away.`} Both parts must also clear 40%.</p>
               )}
@@ -467,7 +473,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
                   <div className={`q-stem ${s.lang}`}><Stem text={tx.stem} /></div>
                   {x.figure && <figure className="q-fig"><img src={x.figure} alt={`Figure for question ${x.qNo}`} loading="lazy" /></figure>}
                   <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = k === x.answer ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: k === x.answer ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>
-                  <div className="callout concept" style={{ marginTop: 12 }}>{I('brain', 24)}<div><b>Solution</b><div><Inline text={tx.quick} /></div></div></div>
+                  <div className="callout concept" style={{ marginTop: 12 }}>{I('brain', 24)}<div><b>Solution</b><div><Inline text={tidyQuick(tx.quick)} /></div></div></div>
                   {/* the whole step-by-step solution right here — never a "Full solution" link to open */}
                   {tx.detailed ? <div className="steps" style={{ marginTop: 10 }}><Md text={tx.detailed} /></div> : x.slug ? <div style={{ marginTop: 10 }}><FullSolution id={x.id} lang={s.lang} onView /></div> : null}
                 </div>); })}

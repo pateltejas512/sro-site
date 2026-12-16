@@ -77,7 +77,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
     ? tiers.map((t) => ({ id: t.id, name: t.name, list: ms.filter((m) => (seriesOf(e.slug, m.slug)?.id ?? (t.id === tiers[0].id && !m.premium ? t.id : null)) === t.id).sort((a, b) => Number(!!a.premium) - Number(!!b.premium) || num(a.slug) - num(b.slug) || a.title.localeCompare(b.title, 'en', { numeric: true })) }))
       .filter((g) => g.list.length)
     : [{ id: 'all', name: '', list: ms }];
-  const fullN = tiers.length ? groups.filter((g) => g.id !== 'subject' && g.id !== 'sectional').reduce((s, g) => s + g.list.length, 0) : ms.length;
+  const fullN = tiers.length ? groups.filter((g) => !['subject', 'sectional', 'parta', 'civil'].includes(g.id)).reduce((s, g) => s + g.list.length, 0) : ms.length;
   const feature = e.seriesImage || (ms[0] ? coverOf(ms[0]) : undefined);
   const buy = (combo
     ? { 'data-checkout': 'bundle', 'data-direct': '1', 'data-bundle': combo.id }

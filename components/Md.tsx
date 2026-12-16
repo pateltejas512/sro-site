@@ -66,11 +66,14 @@ export function Inline({ text }: { text: string }) {
 }
 
 /** A pipe-table row from the paper, e.g. "Number/Symbol | 2 | ? | * | @" (needs 3+ cells). */
-const isRow = (l: string) => !/\$[^\s$][^$]*\|[^$]*[^\s$]\$/.test(l) && (l.match(/\|/g) || []).length >= 2 && l.split('|').filter((c) => c.trim() !== '').length >= 3;
 const cells = (l: string) => {
   const c = l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((x) => x.trim());
   return c;
 };
+/** A table row: "a | b | c" (3+ cells), or a markdown row "| a | b |" / "|---|---|" with 2+ cells. */
+const isRow = (l: string) => !/\$[^\s$][^$]*\|[^$]*[^\s$]\$/.test(l) && (
+  ((l.match(/\|/g) || []).length >= 2 && l.split('|').filter((c) => c.trim() !== '').length >= 3) ||
+  (/^\s*\|.*\|\s*$/.test(l) && cells(l).length >= 2));
 /** A table cell: formulas still typeset, but a lone symbol like "$" or "@" stays plain text. */
 function Cell({ text }: { text: string }) {
   return /\$[^$]+\$|\\[(\[]/.test(text) ? <Inline text={text} /> : <>{text}</>;
@@ -264,7 +267,15 @@ function group(list: SecT[]): SecT[][] {
   return out;
 }
 
-export default function Md({ text, className = 'detail' }: { text: string; className?: string }) {
+/** A short "quick" explanation is one paragraph: a line break around a **bold** part or before ";" "," "." is a
+ *  copy-paste/translation wrap, not a real new line, so it is joined back (lists, tables and formulas keep theirs). */
+export function tidyQuick(t: string): string {
+  if (!t || /\$\$|\n\s*(?:[-*•]\s|\d+[.)]\s|#|\|)/.test(t)) return t;
+  return t.replace(/[ \t]*\n+[ \t]*(?=[;:,.!?)\]])/g, '').replace(/[ \t]*\n+[ \t]*/g, ' ').trim();
+}
+
+export default function Md({ text: raw, className = 'detail' }: { text: string; className?: string }) {
+  const text = className.includes('md-quick') ? tidyQuick(raw) : raw;
   const clean = dropBareImgs(text);
   const parts = clean.split(/^### /m).filter((p, i) => i === 0 || p.indexOf('\n') >= 0 && p.slice(p.indexOf('\n') + 1).trim() !== '');
   const pre = parts.shift()!.trim();
