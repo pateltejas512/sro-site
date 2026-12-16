@@ -1,5 +1,6 @@
 import { practiceKeysFor } from '@/lib/conceptFix';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
+import { passPartsFor } from '@/lib/pass';
 import { notFound } from 'next/navigation';
 import { type TPaper } from '@/components/TestEngine';
 import { hasOptionE } from '@/lib/tpaper';
@@ -46,6 +47,7 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
     topicLinks: Object.fromEntries(qs.filter((q) => q.topic).map((q) => [q.topic.toLowerCase(), topicUrl(q)])),
     practice: practiceKeysFor(e.slug, qs.map((q) => q.topic)),
     examSlug: e.slug,
+    ...(() => { const pp = passPartsFor(e.slug, p.slug, qs.length); return pp ? { passParts: pp } : {}; })(),
     questions: qs.map((q) => ({
       id: q.id, qNo: q.qNo, section: (parts.length > 1 && partOfQ(parts, q.qNo)?.name) || q.section, chapter: q.chapter, topic: q.topic, answer: q.answer, slug: q.slug,
       ...(q.figure ? { figure: q.figure } : {}),

@@ -1,6 +1,6 @@
 // Batches: a mock test series sold as one product. Mirror of SRO_Studio_Bundles (sro-studio plugin) —
 // the server's prices are the only ones charged; keep these numbers in sync with class-studio-bundles.php.
-export type SeriesId = 'tier-1' | 'tier-2' | 'full' | 'subject' | 'sectional';
+export type SeriesId = 'tier-1' | 'tier-2' | 'full' | 'subject' | 'sectional' | 'premium' | 'parta' | 'civil';
 export interface Series { id: SeriesId; name: string; match: RegExp }
 export interface Bundle {
   id: string; exam: string; series: SeriesId[]; name: string; short: string; badge: string;
@@ -19,6 +19,14 @@ export const SERIES: Record<string, Series[]> = {
   // Gujarat Police LRD: one pack (વર્દીનો વટ 2027) opens every premium test; groups only organise the page.
   'gujarat-police-lrd': [
     { id: 'full', name: 'Full-length', match: /^lrd-full-mock-test-\d+$/ },
+  ],
+  // GSSSB Work Assistant (Advt 461): premium full mocks first, then the other groups; groups only organise the page.
+  'gsssb-work-assistant-class-3': [
+    { id: 'premium', name: 'Premium Full-length', match: /^wa-461-full-mock-1[1-9]$/ },
+    { id: 'full', name: 'Full-length', match: /^wa-461-(?:full-mock-(?:[1-9]|10)|mock-test-\d+)$/ },
+    { id: 'parta', name: 'Part A (General)', match: /^wa-461-parta-/ },
+    { id: 'subject', name: 'Technical subject-wise', match: /^wa-461-st-/ },
+    { id: 'civil', name: 'Civil PYQ (other GSSSB / GPSSB exams)', match: /^wa-461-civil-/ },
   ],
   'guvnl-vidyut-sahayak-je': [
     { id: 'tier-1', name: 'Tier 1', match: /tier-1-mock-test-\d+$/ },
