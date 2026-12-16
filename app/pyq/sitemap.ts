@@ -15,7 +15,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     u('/updates/', 0.95),
     u('/request-paper/', 0.5),
     u('/partner/', 0.4),
-    u('/revise/', 0.4),
     u('/daily-quiz/', 0.8),
     u('/jeet/', 0.7),
     ...exams.map((e) => u(`/pyq/${e.slug}/`, 0.9)),

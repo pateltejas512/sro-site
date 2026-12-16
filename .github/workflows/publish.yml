@@ -89,6 +89,13 @@ jobs:
         if: steps.check.outputs.go == '1'
         run: node scripts/split-sitemap.mjs out
 
+      - name: SEO guard (stops mass thin-page launches, noindex pages in the sitemap)
+        if: steps.check.outputs.go == '1'
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          SEO_ALLOW_GROWTH: ${{ vars.SEO_ALLOW_GROWTH }}
+        run: node scripts/seo-guard.mjs out
+
       - name: IndexNow list (new pages vs the live sitemap)
         if: steps.check.outputs.go == '1'
         continue-on-error: true
