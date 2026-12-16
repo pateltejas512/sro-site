@@ -15,12 +15,12 @@ import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mock
 import { lockOf, freePaperOf } from '@/lib/locks';
 import { bundleById, seriesOf } from '@/lib/bundles';
 import { meta, graph, breadcrumbLd, faqLd, itemListLd, seriesLd } from '@/lib/seo';
-import { LRD, COURSE, LRD_PATTERN, LRD_FAQ, type CourseItem } from '@/lib/lrdCourse';
+import { LRD, COURSE, LRD_PATTERN, LRD_FAQ, LRD_EN, type CourseItem } from '@/lib/lrdCourse';
 import type { Paper, Exam } from '@/lib/types';
 
 const PATH = `/test-series/${LRD.exam}/`;
-const TITLE = 'Gujarat Police LRD Mock Test 2027 in Gujarati – 30 Full Mocks + PYQ | વર્દીનો વટ';
-const DESC = 'Gujarat Police LRD (Lokrakshak) constable mock test series 2027 in Gujarati: 30 full mocks in the new GPRB pattern (200 Q, 180 min, −0.25 with option E, Part A/B), all LRD previous papers 2012–2026 with full solutions, Part A/B 40% check and rank. Mock Test 1 free. ₹799 for 1 year.';
+const TITLE = 'Gujarat Police LRD Mock Test 2027 in Gujarati – 30 Mocks + PYQ';
+const DESC = 'Gujarat Police LRD constable mock test 2027 in Gujarati: 30 full mocks in the new GPRB pattern, LRD papers 2012–2026 with solutions, Part A/B check. Mock 1 free.';
 
 export function lrdMeta(e: Exam) {
   return meta({ title: TITLE, description: DESC, path: PATH, image: e.seriesImage });
@@ -71,11 +71,11 @@ export default function LrdLanding({ e }: { e: Exam }) {
   );
 
   return (
-    <div className="pk lrd" data-own-page={`exam:${e.slug}`} lang="gu">
+    <div className="pk lrd" data-own-page={`exam:${e.slug}`}>
       <div className="wrap"><TrackExam exam={e.slug} /><Breadcrumbs items={crumbs} /></div>
 
       {/* hero */}
-      <section className="pk-hero lrd-hero">
+      <section className="pk-hero lrd-hero" lang="gu">
         <div className="wrap pk-hero-in">
           <div className="pk-hero-copy">
             <div className="lrd-brand">
@@ -107,7 +107,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
         </div>
       </section>
 
-      <div className="wrap">
+      <div className="wrap" lang="gu">
         <ShareBar path={PATH} text={`${LRD.name} – Gujarat Police LRD 2027 મોક ટેસ્ટ સીરિઝ ગુજરાતીમાં. મોક ટેસ્ટ 1 ફ્રી:`} />
 
         {/* what is inside */}
@@ -231,6 +231,14 @@ export default function LrdLanding({ e }: { e: Exam }) {
           </ol>
         </section>
 
+        {/* English: the course in English for English searches (all LRD searches in Search Console are English) */}
+        <section className="section card pad-lg faq lrd-en" aria-labelledby="en-h" lang="en">
+          <h2 id="en-h" style={{ marginTop: 0 }}>{LRD_EN.h}</h2>
+          {LRD_EN.p.map((t) => <p key={t.slice(0, 30)}>{t}</p>)}
+          <h3>Gujarat Police LRD mock test – FAQs</h3>
+          {LRD_EN.faqs.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+        </section>
+
         {/* FAQ */}
         <section className="section card pad-lg faq" aria-labelledby="faq-h">
           <h2 id="faq-h" style={{ marginTop: 0 }}>વિદ્યાર્થીઓના પ્રશ્ન</h2>
@@ -252,9 +260,9 @@ export default function LrdLanding({ e }: { e: Exam }) {
         <button type="button" className="btn btn-gold" {...buy}>જોડાઓ</button>
       </div>
 
-      <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(LRD_FAQ), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))),
+      <JsonLd data={graph(breadcrumbLd(crumbs), faqLd([...LRD_EN.faqs, ...LRD_FAQ]), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))),
         ...seriesLd({
-          name: `${LRD.name} – Gujarat Police LRD Mock Test Series 2027`, description: DESC, path: PATH, image: e.seriesImage, exam: e.short, languages: ['gu'],
+          name: `${LRD.name} – Gujarat Police LRD Mock Test Series 2027`, description: DESC, path: PATH, image: e.seriesImage, exam: e.short, languages: ['gu', 'en'],
           tests: full.length + pyqs.length + topic.length, updated: SITE.updated, offers: [{ price: b.price }],
         }))} />
     </div>
