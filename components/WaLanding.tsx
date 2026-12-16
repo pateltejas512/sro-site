@@ -110,8 +110,9 @@ export default function WaLanding({ e }: { e: Exam }) {
             <ul className="pk-stats" aria-label="What you get">
               <li><b>{T.premium + T.full}</b><span>full mocks · 210 Q</span></li>
               <li><b>{T.subject}</b><span>Civil subject tests</span></li>
-              <li><b>{T.parta}+</b><span>Part A tests (coming)</span></li>
-              <li><b>{T.civil}</b><span>Civil PYQ papers (coming)</span></li>
+              <li><b>{T.parta}</b><span>Part A tests</span></li>
+              <li><b>{T.civil}</b><span>Civil PYQ papers</span></li>
+              <li><b>13,000+</b><span>questions with PYQs</span></li>
             </ul>
             <div className="pk-trust"><span><IShield size={14} /> Secure UPI payment</span><span><IZap size={14} /> Instant unlock</span><span><IGlobe size={14} /> ગુજરાતી + English</span><span><IAward size={14} /> All-India rank</span></div>
           </div>
@@ -119,7 +120,7 @@ export default function WaLanding({ e }: { e: Exam }) {
             <span className="pk-ribbon">Work Assistant 2027</span>
             <I3D name="crown" size={64} />
             <div className="pk-amt"><b>₹{b.price}</b><span>/ 1 year</span></div>
-            <p className="pk-per">About <b>₹{perTest} per test</b> for {totalTests}+ tests.</p>
+            <p className="pk-per">About <b>₹{perTest} per test</b> for {totalTests}+ tests · 13,000+ questions.</p>
             <ul className="pk-list">{b.perks.map((p) => <li key={p}><ICheck size={16} /> {p}</li>)}</ul>
             <Cta big />
             {freeMock && <Link className="btn btn-ghost btn-block" href={mockUrl(freeMock)}><IPlay size={15} /> Try Mock Test 1 free</Link>}
