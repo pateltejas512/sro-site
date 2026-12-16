@@ -19,6 +19,7 @@ import BatchPlans from '@/components/BatchPlans';
 import { lockOf } from '@/lib/locks';
 import PackLanding, { packMeta } from '@/components/PackLanding';
 import WaLanding, { WA_SLUG, waMeta } from '@/components/WaLanding';
+import LrdLanding, { lrdMeta } from '@/components/LrdLanding';
 
 const YEAR = Number(SITE.updated.slice(0, 4));
 export const dynamicParams = false;
@@ -33,6 +34,7 @@ export function generateMetadata({ params }: { params: { exam: string } }) {
   const pyq = papersForExam(e.slug).filter(playable).length;
   const n = ms.length + pyq;
   if (e.slug === WA_SLUG) return waMeta(e);
+  if (e.slug === 'gujarat-police-lrd') return lrdMeta(e);
   const pm = packMeta(e);
   if (pm) return pm;
   const sn = SERIES_NAME[e.slug] ?? e.short;
@@ -49,6 +51,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
   if (!e) notFound();
   const sn = SERIES_NAME[e.slug] ?? e.short; // e.g. VS-JE is sold as "MGVCL JE"
   if (e.slug === WA_SLUG) return <WaLanding e={e} />; // Work Assistant 461 Selection Pack page
+  if (e.slug === 'gujarat-police-lrd') return <LrdLanding e={e} />; // વર્દીનો વટ 2027: Gujarati course page
   if (lockOf(e.slug) && !lockOf(e.slug)!.batches) return <PackLanding e={e} />; // exam sold as a pack: dedicated sales page
   const path = `/test-series/${e.slug}/`;
   const ps = papersForExam(e.slug);

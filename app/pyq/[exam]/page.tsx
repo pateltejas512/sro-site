@@ -1,5 +1,5 @@
-// One exam's previous year papers: the free sample paper first, every other paper with an Unlock that opens the
-// SRO Jeet offer (owners get "Attempt" instead, components/owned.ts). Bright v2 design, mobile first.
+// One exam's previous year papers: the free sample paper is a normal row in its year (FREE tag), every other paper
+// has an Unlock that opens the exam's offer (lib/locks.ts offerOf: its own pack / full exam plan, else SRO Jeet) (owners get "Attempt" instead, components/owned.ts). Bright v2 design, mobile first.
 import type { ReactNode } from 'react';
 import Link from '@/components/SmartLink';
 import { notFound } from 'next/navigation';
@@ -106,7 +106,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
       <div aria-hidden="true" className="absolute -right-10 -top-12 size-44 rounded-full bg-[#f28a1a]/25 blur-2xl" />
       <div className="relative flex items-center gap-4">
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-[0.8rem] font-semibold text-[#ffd59a]">SRO Jeet · every exam</p>
+          <p className="m-0 text-[0.8rem] font-semibold text-[#ffd59a]">{o.kind === 'jeet' ? 'SRO Jeet · every exam' : `${o.name} · ₹${o.price}`}</p>
           <h2 className="m-0 mt-0.5 text-[1.2rem] font-bold leading-tight md:text-[1.45rem]">Unlock all {live.length} {e.short} papers</h2>
           {!compact && <ul className="m-0 mt-2 grid list-none gap-1 p-0 text-[0.88rem] text-[#dfe3ff]">{o.perks.slice(0, 3).map((x) => <li key={x} className="flex gap-2"><span aria-hidden="true" className="text-[#ffd59a]">✓</span>{x}</li>)}</ul>}
           <button type="button" {...checkoutAttrs(e.slug)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#f28a1a] to-[#ffc21a] px-5 font-bold text-[#2b1600] hover:brightness-105"><Lock s={16} /> Unlock all papers</button>
@@ -161,16 +161,8 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
           <div className="min-w-0">
-            {/* free sample */}
-            {free && live.length > 1 && (
-              <section aria-labelledby="free-h">
-                <h2 id="free-h" className="m-0 flex items-center gap-2 text-[1.25rem] font-bold">Start here — free paper</h2>
-                <p className="m-0 mt-0.5 text-[0.9rem] text-muted">Every question with answer and full solution, plus real exam mode.</p>
-                <div className="mt-3"><PaperTile p={free} /></div>
-              </section>
-            )}
-
-            {locked.length > 0 && <div className="mt-6"><UnlockBanner /></div>}
+            {/* the free paper is not shown big: it sits in its year below as a normal row with its FREE tag (owner, 16 Dec 2026) */}
+            {locked.length > 0 && <UnlockBanner />}
 
             {/* every paper, year by year */}
             <section id="papers" aria-labelledby="papers-h" className="mt-7 scroll-mt-24">
