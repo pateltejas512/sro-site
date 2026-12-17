@@ -110,14 +110,13 @@ function Slide({ tone, art, chip, title, price, was, per, points, coupon, cta }:
 export default function Home() {
   const { cards, boards } = examCards();
   const pe = paperExams();
-  const quick = ['gsssb-cce', 'guvnl-vidyut-sahayak-je', 'rrb-je', 'gpsc-ae-electrical-class-2'].filter((k) => cards.some((c) => c.key === k));
+  const quick = ['gsssb-work-assistant-class-3', 'gsssb-cce', 'guvnl-vidyut-sahayak-je', 'rrb-je', 'gpsc-ae-electrical-class-2'].filter((k) => cards.some((c) => c.key === k));
   const jeet = PLANS.find((p) => p.id === 'jeet-yr')!;
   const combo = BUNDLES.find((b) => b.id === 'vsje-combo')!;
-  const cce = BUNDLES.find((b) => b.id === 'cce-pack')!;
-  const cceStat = pe.find((x) => x.e.slug === 'gsssb-cce');
+  const wa = BUNDLES.find((b) => b.id === 'wa-pack')!;
   const totalQs = pe.reduce((n, x) => n + x.qs, 0);
   const totalPapers = pe.reduce((n, x) => n + x.papers, 0);
-  const series = BUNDLES.filter((b) => !b.loyal);
+  const series = BUNDLES.filter((b) => !b.loyal).sort((x, y) => Number(y.id === 'wa-pack') - Number(x.id === 'wa-pack')); // trending first
   const subjects = allSubjectStats();
   const pyqBoards = BOARDS.map((b) => ({ b, list: pe.filter((x) => x.board.slug === b.slug) })).filter((x) => x.list.length)
     .sort((a, b) => b.list.reduce((n, x) => n + x.qs, 0) - a.list.reduce((n, x) => n + x.qs, 0));
@@ -156,6 +155,10 @@ export default function Home() {
             chip="Launch offer · every exam" title="SRO Jeet" price={jeet.price} was={499} per="/year"
             points={['All PYQ solutions', 'All-India rank', 'Real exam mode']}
             cta={<button type="button" data-checkout={jeet.id} className="ofr-cta pq-btn-gold">Get SRO Jeet</button>} />
+          <Slide tone="gold" art={<BoardLogo board={logoOf(boardBySlug('gsssb')!)} size={104} className="shadow-xl ring-4 ring-white/50 md:size-[180px]" />}
+            chip="🔥 Trending · GSSSB Work Assistant · Exam 31 Jan 2027" title="Work Assistant 461 Selection Pack" price={wa.price} was={wa.was} per="/year"
+            points={['16 full mocks · Mock 1 free', '45 Civil tests + 59 Part A', '13,000+ Qs · PYQs']}
+            cta={<a href="/test-series/gsssb-work-assistant-class-3/" className="ofr-cta pq-btn-blue">View pack</a>} />
           {IMAGE_BANNERS.map((b) => {
             const img = (
               <picture>
@@ -170,10 +173,6 @@ export default function Home() {
             chip="MGVCL JE · GUVNL Vidyut Sahayak" title="Tier 1 + Tier 2 Combo" price={combo.price} was={combo.was} per=" till exam"
             points={['20 full mocks', 'Old GETCO · MGVCL papers', 'ગુજરાતી + English']}
             cta={<button type="button" data-checkout="bundle" data-bundle={combo.id} className="ofr-cta pq-btn-blue">Buy Combo</button>} />
-          <Slide tone="gold" art={<BoardLogo board={logoOf(boardBySlug('gsssb')!)} size={104} className="shadow-xl ring-4 ring-white/50 md:size-[180px]" />}
-            chip="GSSSB CCE 2.0 · 2026 pattern" title="CCE Selection Pack" price={cce.price} was={cce.was} per="/year"
-            points={['15 full mocks', `${cceStat?.papers ?? 111} PYQ papers`, '34 topic tests']}
-            cta={<button type="button" data-checkout="bundle" data-bundle={cce.id} className="ofr-cta pq-btn-blue">Buy pack</button>} />
         </Banners>
 
         {/* 2 · Quick actions */}
@@ -233,7 +232,7 @@ export default function Home() {
                         <p className="m-0 text-[0.8rem] font-semibold text-muted">{getExam(b.exam)?.short}</p>
                         <h3 className="m-0 text-[1.02rem] font-bold leading-tight text-[#0e1a44]">{b.badge}</h3>
                       </div>
-                      {b.best && <span className="self-start rounded-full bg-gradient-to-b from-[#ffe08a] to-[#f2a91e] px-2 py-0.5 text-[0.7rem] font-bold text-[#5a3800]">Bestseller</span>}
+                      {b.id === 'wa-pack' ? <span className="self-start rounded-full bg-gradient-to-b from-[#ff9a6b] to-[#f2511e] px-2 py-0.5 text-[0.7rem] font-bold text-white">🔥 Trending</span> : b.best && <span className="self-start rounded-full bg-gradient-to-b from-[#ffe08a] to-[#f2a91e] px-2 py-0.5 text-[0.7rem] font-bold text-[#5a3800]">Bestseller</span>}
                     </div>
                     <ul className="srs-perks">
                       {b.perks.slice(0, 3).map((p) => <li key={p}><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>{p}</span></li>)}
