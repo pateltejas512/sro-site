@@ -75,12 +75,12 @@ export default function WaLanding({ e }: { e: Exam }) {
   const nf = (n: number) => n.toLocaleString('en-IN');
   const pyqQ = pyqs.reduce((t, p) => t + questionsForPaper(p).length, 0) || WA_QUESTIONS.pyq;
   const inside = [
-    { icon: 'crown', title: 'Premium full mocks (Mock 11–15)', text: 'High-probability questions from Work Assistant PYQs + Advt 461 micro syllabus · deep solutions with figures, IS codes, shortcuts', tests: T.premium, q: nf(T.premium * 210), live: prem.length, of: T.premium },
+    { icon: 'books', title: 'Work Assistant PYQs (same exam pattern)', text: 'Every Work Assistant paper in real exam mode with the full solution of each question', tests: pyqs.length, q: nf(pyqQ), live: pyqs.length, of: pyqs.length },
     { icon: 'stopwatch', title: 'Full-length mocks (Mock 1–10 + Mock Test 1)', text: '210 Q · 3 hours · −0.25 · Part A 90 + Part B 120 · Mock Test 1 free', tests: T.full, q: nf(T.full * 210), live: full.length, of: T.full },
+    { icon: 'crown', title: 'Premium full mocks (Mock 11–15)', text: 'High-probability questions from Work Assistant PYQs + Advt 461 micro syllabus · deep solutions with figures, IS codes, shortcuts', tests: T.premium, q: nf(T.premium * 210), live: prem.length, of: T.premium },
     { icon: 'target', title: 'Civil subject tests', text: '9 subjects × 5 tests: Irrigation, WRM & Hydrology, Surveying, Soil, Concrete, Estimation, Hydraulics, Mechanics & SOM, RCC & Materials', tests: T.subject, q: nf(WA_QUESTIONS.subject), live: subj.length, of: T.subject },
     { icon: 'brain', title: 'Part A tests', text: '10 real Part A PYQ papers (2026 GSSSB) · Reasoning 10 · Maths 8 · GK 6 · English 5 · Gujarati 5 · 15 practice mocks', tests: T.parta, q: nf(WA_QUESTIONS.parta), live: parta.length, of: T.parta },
     { icon: 'construction', title: 'Civil PYQ papers of other exams', text: 'AAE Civil, Municipal Engineer, Surveyor, Senior Surveyor, Planning Assistant, Tracer, GPSSB papers · premium solutions + figures', tests: T.civil, q: nf(WA_QUESTIONS.civil), live: civil.length, of: T.civil },
-    { icon: 'books', title: 'Work Assistant PYQs', text: 'Every Work Assistant paper in real exam mode with the full solution of each question', tests: pyqs.length, q: nf(pyqQ), live: pyqs.length, of: pyqs.length },
   ];
 
 
@@ -149,12 +149,21 @@ export default function WaLanding({ e }: { e: Exam }) {
         </section>
 
         <section className="section card pad-lg" aria-labelledby="mock-h">
-          <h2 id="mock-h" style={{ marginTop: 0 }} className="mk-h">Full mock tests · 210 Q · 3 hours · Advt 461 pattern</h2>
+          <h2 id="pyq-h" style={{ marginTop: 0 }} className="mk-h">Work Assistant PYQ papers · same exam pattern</h2>
+          <p className="muted small">Start here: the real GSSSB Work Assistant papers in exam mode, with the full solution of every question.</p>
+          <ul className="pyr-list">{pyqs.map((p) => (
+              <li key={p.slug} className="pyr">
+                <span className="pyr-logo">{board ? <BoardLogo board={board} size={40} /> : <I3D name="books" size={36} />}<em>{p.year || p.slug.slice(0, 4)}</em></span>
+                <Link href={paperUrl(p)} className="pyr-main"><b className="pyr-t">{p.shortTitle || p.title}</b><span className="pyr-meta"><span>{questionsForPaper(p).length} Qs</span></span></Link>
+                <Link href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow" className="pyr-go" aria-label={`Attempt ${p.shortTitle || p.title} as a test`}><IPlay size={13} /> Test</Link>
+              </li>
+            ))}</ul>
+          <h2 id="mock-h" className="mk-h" style={{ marginTop: 18 }}>Full mock tests · Mock 1 to 15 · 210 Q · 3 hours</h2>
           {freeMock && (
             <Link href={mockUrl(freeMock)} className="wa-free"><I3D name="gift" size={34} /><span className="grow"><b>Mock Test 1 — free for everyone</b><small>210 questions · full solutions · All-India rank</small></span><span className="btn btn-primary btn-sm"><IPlay size={13} /> Start</span></Link>
           )}
           <div className="tw-grid">
-            {([['Premium full mocks', 'Mock 11–15 · exam level, from Work Assistant PYQs', 'crown', prem, T.premium, 11], ['Full-length mocks', 'Mock 1–10 · exact new pattern', 'stopwatch', paidFull, T.full - 1, 1]] as const).map(([name, sub, ic, list, of, start]) => (
+            {([['Full-length mocks', 'Mock 1–10 · exact new pattern', 'stopwatch', paidFull, T.full - 1, 1], ['Premium full mocks', 'Mock 11–15 · exam level, from Work Assistant PYQs', 'crown', prem, T.premium, 11]] as const).map(([name, sub, ic, list, of, start]) => (
               <section key={name} className="tw-card" aria-label={name}>
                 <div className="tw-top">
                   <span className="tw-ic"><I3D name={ic} size={30} /></span>
@@ -270,19 +279,6 @@ export default function WaLanding({ e }: { e: Exam }) {
           <p>✅ પરીક્ષાના આગલા દિવસ સુધીનો રોજનો સ્ટડી પ્લાન અને દરેક પરિણામમાં ભાગ A / ભાગ B 40% ચેક.</p>
           <div {...own}><Cta label={`હમણાં અનલૉક કરો · ₹${b.price}`} /></div>
         </section>
-
-        {pyqs.length > 0 && (
-          <section className="section card pad-lg pq-sec" aria-labelledby="pyq-h">
-            <h2 id="pyq-h" style={{ marginTop: 0 }}>GSSSB Work Assistant previous year papers</h2>
-            <ul className="pyr-list">{pyqs.map((p) => (
-              <li key={p.slug} className="pyr">
-                <span className="pyr-logo">{board ? <BoardLogo board={board} size={40} /> : <I3D name="books" size={36} />}<em>{p.year || p.slug.slice(0, 4)}</em></span>
-                <Link href={paperUrl(p)} className="pyr-main"><b className="pyr-t">{p.shortTitle || p.title}</b><span className="pyr-meta"><span>{questionsForPaper(p).length} Qs</span></span></Link>
-                <Link href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow" className="pyr-go" aria-label={`Attempt ${p.shortTitle || p.title} as a test`}><IPlay size={13} /> Test</Link>
-              </li>
-            ))}</ul>
-          </section>
-        )}
 
         <section className="section card pad-lg faq" aria-labelledby="faq-h">
           <h2 id="faq-h" style={{ marginTop: 0 }}>Questions students ask</h2>
