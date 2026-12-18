@@ -19,6 +19,7 @@ import AttemptHistory from './AttemptHistory';
 import { SyllabusWeb, SectionSummary, DifficultySpeed, TopicMap } from './ResultAnalysis';
 import { useRankAndBoard, ShareBar, Leaderboard, ChapterBars, SplitBar, PerfChart, ConceptFix, SmartPicks, demoStats, type FixRow } from './ResultParts';
 import { boost, rowsOf } from '@/lib/booster';
+import FeedbackBox from './FeedbackBox';
 
 const KEYS: K[] = ['A', 'B', 'C', 'D'];
 const LBL: Record<string, string> = { en: 'English', gu: 'ગુજરાતી', hi: 'हिन्दी', mr: 'मराठी', bn: 'বাংলা', ta: 'தமிழ்', te: 'తెలుగు', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ', or: 'ଓଡ଼ିଆ', ur: 'اردو' };
@@ -411,6 +412,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           <span className="rs-solgo" aria-hidden="true">View →</span>
         </button>
 
+        {!review && <FeedbackBox about={paper.title} context={`score ${R.score.toFixed(2)}/${qs.length}`} compact />}
         <div ref={resTop} className="rs-anchor" />
         <nav className="rs-tabs" aria-label="Result sections">
           {(['overview', 'chapters', 'time', 'solutions'] as const).map((k) => (

@@ -126,7 +126,7 @@ export function Footer() {
           </div>
           <div>
             <h2 className="ftr-h">Practice</h2>
-            <ul><li><Link href="/pyq/">Previous year papers</Link></li><li><Link href="/test-series/">Mock test series</Link></li><li><Link href="/mcq/">Practice MCQs</Link></li><li><Link href="/current-affairs/">Current affairs</Link></li><li><a href="/rank-predictor/">Rank predictor</a></li><li><Link href="/jeet/">SRO Jeet</Link></li><li><a href="/request-paper/">Request a paper</a></li><li><a href="/partner/">Earn as a Partner (up to 45%)</a></li></ul>
+            <ul><li><Link href="/pyq/">Previous year papers</Link></li><li><Link href="/test-series/">Mock test series</Link></li><li><Link href="/mcq/">Practice MCQs</Link></li><li><Link href="/current-affairs/">Current affairs</Link></li><li><a href="/rank-predictor/">Rank predictor</a></li><li><Link href="/jeet/">SRO Jeet</Link></li><li><a href="/request-paper/">Request a paper</a></li><li><a href="/feedback/">Feedback</a></li><li><a href="/partner/">Earn as a Partner (up to 45%)</a></li></ul>
           </div>
           <div>
             <h2 className="ftr-h">Exams</h2>
