@@ -2,7 +2,7 @@
 // One-tap Jeet checkout + sign-in UI. Loaded only when someone taps a [data-checkout] / [data-login]
 // element (see components/Account.tsx), so it adds 0 KB to the first page load.
 import { SITE } from '@/lib/site';
-import { track } from '@/lib/track';
+import { track, gaPurchase, gaBeginCheckout } from '@/lib/track';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { JEET_PLANS, planById, saving, LAUNCH_COUPON, type PlanId } from '@/lib/plans';
 import { useUser, active, type Sheet, type MockItem } from './Account';
@@ -168,6 +168,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
         handler: async (r: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           try {
             const v = await api.verifyPayment(r);
+            gaPurchase(order.orderId, order.amount, { id: isMock ? item!.key : planId, name: plan.name, price: order.amount / 100 });
             window.dispatchEvent(new Event('sro:paid'));
             if (v.user) { api.emitUser(v.user); setResult(v.user); setStep('done'); }
             else setStep('otp'); // paid as guest → confirm the number to attach Jeet
@@ -176,6 +177,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
       });
       rzp.on('payment.failed', (r) => { track('pay_fail', order.orderId); setErr(r.error?.description || 'Payment failed. No money was taken.'); setStep('form'); });
       track('pay_open', order.orderId);
+      gaBeginCheckout({ id: isMock ? item!.key : planId, name: plan.name, price: order.amount / 100 });
       rzp.open();
     } catch (e) { setErr((e as Error).message); setStep('form'); }
   }
@@ -350,12 +352,13 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
         config: { display: { blocks: { upi: { name: 'Pay with any UPI app', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: true } } },
         modal: { ondismiss: () => setStep('form'), confirm_close: true },
         handler: async (r: RzpResp) => {
-          try { await api.verifyPayment(r); window.dispatchEvent(new Event('sro:paid')); setStep('done'); }
+          try { await api.verifyPayment(r); gaPurchase(order.orderId, order.amount, { id: b.id, name: b.short, price: order.amount / 100 }); window.dispatchEvent(new Event('sro:paid')); setStep('done'); }
           catch (e) { setErr((e as Error).message + ' Your money is safe — the batch unlocks on your account within 2 minutes.'); setStep('form'); }
         },
       });
       rzp.on('payment.failed', (r) => { track('pay_fail', order.orderId); setErr(r.error?.description || 'Payment failed. No money was taken.'); setStep('form'); });
       track('pay_open', order.orderId);
+      gaBeginCheckout({ id: b.id, name: b.short, price: order.amount / 100 });
       rzp.open();
     } catch (e) {
       const m = (e as Error).message;

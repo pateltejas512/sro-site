@@ -20,3 +20,19 @@ export function track(e: 'test_start' | 'test_submit' | 'paywall' | 'login_view'
   once.add(k);
   import('./api').then(({ trackEvent }) => trackEvent(e, anon(), orderSource(), item || location.pathname)).catch(() => {});
 }
+
+/** Google Analytics 4 e-commerce events. GA4 forwards `purchase` to Google Ads as the sale conversion, so ad
+ *  spend can be judged by real sales. Amount is in rupees. No personal data is sent. */
+type GaItem = { id: string; name: string; price: number };
+function gtagEvent(name: string, params: Record<string, unknown>) {
+  if (typeof window === 'undefined') return;
+  const g = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+  try { g?.('event', name, params); } catch { /* analytics must never break checkout */ }
+}
+export function gaBeginCheckout(it: GaItem) {
+  gtagEvent('begin_checkout', { currency: 'INR', value: it.price, items: [{ item_id: it.id, item_name: it.name, price: it.price, quantity: 1 }] });
+}
+export function gaPurchase(orderId: string, amountPaise: number, it: GaItem) {
+  const value = Math.round(amountPaise) / 100;
+  gtagEvent('purchase', { transaction_id: orderId, currency: 'INR', value, items: [{ item_id: it.id, item_name: it.name, price: value, quantity: 1 }] });
+}
