@@ -61,6 +61,15 @@ export interface Funnel { days: number; steps: FunnelStep[]; revenue: number; wo
 export interface Timing { days: number; visits: number[][]; sales: number[][]; bestHour: number; bestDay: number }
 export interface Recover { days: number; total: number; value: number; pages: number; rows: { id: number; user: number | null; name: string; email: string; phone: string; item: string; amount: number; coupon: string; at: string; src: string; group: string; tries: number }[] }
 
+export type FbStatus = 'new' | 'working' | 'published' | 'spam';
+export interface FeedbackRow { id: number; about: string; board: string; detail: string; stars: number; score: string; text: string; user: number | null; name: string; email: string; phone: string; files: number; status: FbStatus; at: string }
+export interface Feedback {
+  kind: 'feedback' | 'requests'; total: number; pages: number;
+  counts: Record<'feedback' | 'requests', Record<FbStatus, number>>;
+  rating: { avg: number | null; n: number; stars: number[] };
+  rows: FeedbackRow[];
+}
+
 export class DashError extends Error { constructor(msg: string, public status: number) { super(msg); } }
 
 async function get<T>(path: string, q: Record<string, string | number | undefined> = {}): Promise<T> {
@@ -105,6 +114,8 @@ export const dash = {
   test: (paper: string, q: { q?: string; p?: number }) => get<TestDetail>('/test', { paper, ...q }),
   students: (q: { q?: string; src?: string; buyers?: number; p?: number }) => get<Students>('/students', q),
   student: (id: number) => get<Student>('/student', { id }),
+  feedback: (days: Days, q: { kind: 'feedback' | 'requests'; status?: string; p?: number }) => get<Feedback>('/feedback', { days, ...q }),
+  feedbackStatus: (id: number, status: FbStatus) => post<{ ok: boolean }>('/feedback/status', { id, status }),
 };
 
 /* ---------- labels ---------- */
@@ -221,6 +232,18 @@ function demo(path: string, q: Record<string, string | number | undefined>): unk
   if (path === '/recover') {
     const rows = NAMES.slice(2, 11).map((n, i) => ({ id: 500 + i, user: i % 3 === 2 ? null : 200 + i, name: i % 3 === 2 ? 'Guest' : n, email: i % 3 === 2 ? '' : mail(n), phone: '98' + String(25000000 + i * 1234567).slice(0, 8), item: ITEMS[i % 5][0], amount: ITEMS[i % 5][1], coupon: i === 1 ? 'CCE50' : '', at: iso(i * 210 + 25), src: SRCS[(i + 2) % 6], group: GROUPS[(i + 2) % 6], tries: i === 0 ? 3 : 1 }));
     return { days, total: 23, value: 6180, pages: 1, rows } satisfies Recover;
+  }
+  if (path === '/feedback') {
+    const fb = q.kind !== 'requests';
+    const notes = ['Solutions bahu saras che, concept clear thai gayo.', 'Solution thoda vadhu detail ma joie.', 'Timer mobile par nano dekhay che.', '', 'Analysis ma chapter-wise bahu kaam nu che.', 'Very good mock, real exam jevu level.'];
+    const rows: FeedbackRow[] = NAMES.slice(0, 6).map((n, i) => ({
+      id: 900 + i, about: fb ? ['Work Assistant Mock 3', 'LRD Mock 1', 'General feedback', 'CCE 2024 · 8 May S4', 'Work Assistant Mock 1', 'VS-JE Tier 1 Mock 6'][i] : ['SSC CGL', 'Gujarat PSI', 'Auditor', 'Talati cum Mantri', 'NTPC Graduate', 'SSC CHSL'][i],
+      board: fb ? '' : ['ssc', 'gujarat-police', '', 'gpssb', 'rrb', 'ssc'][i], detail: fb ? '' : ['2025 shift 1', '', '', '', '2021 all shift', '2026'][i],
+      stars: fb ? [5, 2, 4, 5, 3, 4][i] : 0, score: fb && i !== 2 ? `${(60 + i * 7.25).toFixed(2)}/100` : '', text: fb ? notes[i] : (i === 1 ? 'Please add 2026 paper' : ''),
+      user: i === 3 ? null : 200 + i, name: i === 3 ? '' : n, email: i === 3 ? '' : mail(n), phone: i % 2 ? '98' + String(25000000 + i * 1234567).slice(0, 8) : '', files: fb ? 0 : i % 3 === 0 ? 2 : 0,
+      status: (i === 4 ? 'working' : i === 5 ? 'published' : 'new') as FbStatus, at: iso(i * 300 + 40),
+    }));
+    return { kind: fb ? 'feedback' : 'requests', total: 6, pages: 1, counts: { feedback: { new: 4, working: 1, published: 1, spam: 0 }, requests: { new: 21, working: 0, published: 0, spam: 0 } }, rating: { avg: 3.83, n: 6, stars: [0, 1, 1, 2, 2] }, rows } satisfies Feedback;
   }
   return {};
 }

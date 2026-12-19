@@ -3714,3 +3714,11 @@ a.lrd-in:hover { border-color: #9aa1f0; }
 .fb-note textarea { width: 100%; border: 1px solid #d6dcec; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: .92rem; resize: vertical; margin-bottom: 10px; background: #fff; }
 .fb-err { color: #b42318; margin: 0 0 8px; }
 .fb-thanks { margin: 0; color: #14532d; }
+
+/* dashboard: feedback & paper requests */
+.db-fb-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.db-stars { display: inline-flex; gap: 1px; color: #D5D9E6; font-size: .95rem; line-height: 1; letter-spacing: 0; }
+.db-stars .on { color: #F2A900; }
+.db-fb-meta { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.db-fb-text { display: block; margin: 2px 0; padding: 8px 10px; border-left: 3px solid #F2A900; border-radius: 0 10px 10px 0; background: #FFF9EA; color: var(--ink); font-size: .86rem; line-height: 1.5; quotes: none; white-space: pre-line; overflow-wrap: anywhere; }
+.db-fb li.is-moved { opacity: .45; transition: opacity .3s; }

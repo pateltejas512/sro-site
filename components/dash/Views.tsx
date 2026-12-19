@@ -1,7 +1,7 @@
 'use client';
 // The dashboard's sections. Each loads its own data for the chosen period.
 import { useEffect, useState, type ReactNode } from 'react';
-import { dash, PLATFORM, platformLabel, type AdRow, type Ads, type Days, type Funnel, type LinkRow, type Overview, type Recover, type Sales, type Sources, type Student, type Students, type TestDetail, type Tests, type Timing } from '@/lib/dash';
+import { dash, PLATFORM, platformLabel, type AdRow, type Ads, type Days, type Funnel, type LinkRow, type Overview, type FbStatus, type Feedback, type FeedbackRow, type Recover, type Sales, type Sources, type Student, type Students, type TestDetail, type Tests, type Timing } from '@/lib/dash';
 import { AreaChart, Bars, Card, Delta, Dot, Empty, FunnelChart, Heat, Kpi, Pager, Search, Skel, Src, Tbl, dayOfWeek, dur, hourName, inr, num, pct, stamp, when } from './ui';
 
 function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
@@ -829,3 +829,102 @@ export function RecoverView({ days, openStudent }: { days: Days; openStudent: (i
   );
 }
 
+
+/* ---------- feedback & paper requests ---------- */
+
+const FB_ST: [FbStatus | '', string][] = [['new', 'New'], ['working', 'Fixing'], ['published', 'Done'], ['', 'All'], ['spam', 'Spam']];
+const STAR_LABEL = ['', 'Poor', 'Okay', 'Good', 'Very good', 'Excellent'];
+const Stars = ({ n }: { n: number }) => (
+  <span className="db-stars" aria-label={`${n} out of 5 stars`}>{[1, 2, 3, 4, 5].map((i) => <span key={i} aria-hidden="true" className={i <= n ? 'on' : ''}>★</span>)}</span>
+);
+
+export function FeedbackView({ days, openStudent }: { days: Days; openStudent: (id: number) => void }) {
+  const [kind, setKind] = useState<'feedback' | 'requests'>('feedback');
+  const [st, setSt] = useState<FbStatus | ''>('new');
+  const [p, setP] = useState(1);
+  const [tick, setTick] = useState(0);
+  const [moved, setMoved] = useState<Record<number, FbStatus>>({});
+  const [busy, setBusy] = useState(0);
+  const [msg, setMsg] = useState('');
+  const { data, err } = useLoad(() => dash.feedback(days, { kind, status: st, p }), [days, kind, st, p, tick]);
+  const f: Feedback | null = data;
+  useEffect(() => { setMoved({}); }, [data]);
+  const move = async (x: FeedbackRow, s: FbStatus) => {
+    setBusy(x.id); setMsg('');
+    try { await dash.feedbackStatus(x.id, s); setMoved((m) => ({ ...m, [x.id]: s })); setTimeout(() => setTick((t) => t + 1), 900); }
+    catch (e) { setMsg((e as Error).message); }
+    finally { setBusy(0); }
+  };
+  const c = f?.counts[kind];
+  const fb = kind === 'feedback';
+  const reply = (x: FeedbackRow) => {
+    const first = x.name ? x.name.split(' ')[0] : '';
+    return `Namaste${first ? ' ' + first : ''}! "${x.about}" mate tamaro feedback malyo, aabhar. `;
+  };
+  return (
+    <div className="db-stack">
+      <div className="db-fb-bar">
+        <div className="db-seg sm" role="tablist" aria-label="What to show">
+          <button type="button" role="tab" aria-selected={fb} onClick={() => { setKind('feedback'); setP(1); }}>Feedback{f && f.counts.feedback.new ? ` · ${f.counts.feedback.new} new` : ''}</button>
+          <button type="button" role="tab" aria-selected={!fb} onClick={() => { setKind('requests'); setP(1); }}>Paper requests{f && f.counts.requests.new ? ` · ${f.counts.requests.new} new` : ''}</button>
+        </div>
+        <div className="db-chips" role="radiogroup" aria-label="Status">
+          {FB_ST.map(([k, l]) => (
+            <button key={l} type="button" role="radio" aria-checked={st === k} onClick={() => { setSt(k); setP(1); }}>
+              {l}{c && k ? ` (${c[k]})` : ''}
+            </button>
+          ))}
+        </div>
+      </div>
+      {fb && (
+        <div className="db-kpis k3">
+          <Kpi label="Feedback received" value={f ? num(f.rating.n) : '…'} sub="in this period (spam left out)" />
+          <Kpi label="Average rating" value={f ? (f.rating.avg !== null ? `${f.rating.avg.toFixed(1)} ★` : '—') : '…'} sub={f?.rating.avg ? STAR_LABEL[Math.round(f.rating.avg)] : 'no ratings yet'} tone="gold" />
+          <Kpi label="Waiting for you" value={c ? num(c.new) : '…'} sub="new — not checked yet" />
+        </div>
+      )}
+      {fb && f && f.rating.n > 0 && (
+        <Card title="How students rate the tests">
+          <Bars rows={[5, 4, 3, 2, 1].map((n) => ({ key: String(n), label: <><Stars n={n} /> {STAR_LABEL[n]}</>, value: f.rating.stars[n - 1] }))} />
+        </Card>
+      )}
+      <Card sub={fb ? 'Star rating and comments from the analysis after every test and the /feedback/ page. Mark one "Fixing" while you act on it, then "Done".' : 'Students asking for papers we do not have yet. Files they uploaded open in wp-admin → Tools → SRO Paper Requests.'}>
+        {msg && <Err msg={msg} />}
+        {err ? <Err msg={err} /> : !f ? <Skel h={360} /> : f.rows.length ? (
+          <ul className="db-rec db-fb">
+            {f.rows.map((x) => {
+              const now = moved[x.id] || x.status;
+              return (
+                <li key={x.id} className={moved[x.id] ? 'is-moved' : ''}>
+                  <button type="button" className="db-sales-who" onClick={() => x.user && openStudent(x.user)} disabled={!x.user}>
+                    <span className="db-av" aria-hidden="true">{(x.name || 'G').charAt(0)}</span>
+                    <span><b>{x.name || 'Guest'}</b><small>{x.email || 'not signed in'}{x.phone ? ` · ${x.phone}` : ''}</small></span>
+                  </button>
+                  <span className="db-rec-what">
+                    <b>{x.about}</b>
+                    {fb ? (
+                      <span className="db-fb-meta"><Stars n={x.stars} />{x.stars ? <small>{STAR_LABEL[x.stars]}</small> : null}{x.score && <small>· score {x.score}</small>}</span>
+                    ) : (x.board || x.detail) && <small>{[x.board, x.detail].filter(Boolean).join(' · ')}{x.files ? ` · ${x.files} file${x.files > 1 ? 's' : ''}` : ''}</small>}
+                    {x.text ? <q className="db-fb-text">{x.text}</q> : fb ? <small>No comment — rating only.</small> : null}
+                    <small>{when(x.at)}</small>
+                  </span>
+                  <span className="db-rec-a">
+                    {(['working', 'published', 'spam'] as FbStatus[]).filter((s) => s !== now).map((s) => (
+                      <button key={s} type="button" className={`db-btn sm${s === 'published' ? '' : ' ghost'}`} disabled={busy === x.id} onClick={() => move(x, s)}>
+                        {s === 'working' ? 'Fixing' : s === 'published' ? 'Done' : 'Spam'}
+                      </button>
+                    ))}
+                    {now !== 'new' && <button type="button" className="db-link" disabled={busy === x.id} onClick={() => move(x, 'new')}>Back to new</button>}
+                    {x.phone && <a className="db-btn sm wa" href={`https://wa.me/91${x.phone}?text=${encodeURIComponent(reply(x))}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+                    {x.email && <a className="db-link" href={`mailto:${x.email}?subject=${encodeURIComponent((fb ? 'Your feedback — ' : 'Your paper request — ') + x.about)}`}>Email</a>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : <Empty>{fb ? (st === 'new' ? 'No new feedback yet. It shows here as soon as a student rates a test.' : 'Nothing here.') : 'No paper requests here.'}</Empty>}
+        {f && <Pager page={p} pages={f.pages} go={setP} />}
+      </Card>
+    </div>
+  );
+}
