@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { dash, DashError, type Days } from '@/lib/dash';
 import { DEMO } from '@/lib/api';
-import { AdsView, LinksView, OverviewView, RecoverView, SalesView, SourcesView, StudentSheet, StudentsView, TestsView } from './Views';
+import { AdsView, LinksView, OverviewView, FeedbackView, RecoverView, SalesView, SourcesView, StudentSheet, StudentsView, TestsView } from './Views';
 
 const TABS = [
   { k: 'overview', label: 'Overview', ic: 'M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z' },
@@ -13,6 +13,7 @@ const TABS = [
   { k: 'sales', label: 'Purchases', ic: 'M4 5h2l2.4 10.2a1 1 0 0 0 1 .8h8.3a1 1 0 0 0 1-.8L20 8H7M10 20h.01M17 20h.01' },
   { k: 'recover', label: 'Recover', ic: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 8v4l3 2' },
   { k: 'tests', label: 'Tests & ranks', ic: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3' },
+  { k: 'feedback', label: 'Feedback', ic: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h5' },
   { k: 'students', label: 'Students', ic: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 19v-1a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8' },
 ] as const;
 type Tab = (typeof TABS)[number]['k'];
@@ -118,6 +119,7 @@ export default function Dashboard() {
           {tab === 'sales' && <SalesView days={days} filter={salesFilter} setFilter={setSalesFilter} openStudent={setStudent} />}
           {tab === 'tests' && <TestsView days={days} openStudent={setStudent} />}
           {tab === 'students' && <StudentsView openStudent={setStudent} />}
+          {tab === 'feedback' && <FeedbackView days={days} openStudent={setStudent} />}
         </div>
       </div>
       {student !== null && <StudentSheet id={student} close={() => setStudent(null)} />}

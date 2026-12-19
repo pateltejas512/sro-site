@@ -50,8 +50,8 @@ export default function FeedbackBox({ about, context = '', compact = false }: { 
   const shown = hover || stars;
   return (
     <section className={`fb-box card${compact ? ' fb-compact' : ''}`} aria-labelledby="fb-h">
-      <h2 id="fb-h" className="fb-h">How was this test?</h2>
-      <p className="fb-sub muted small">Rate the questions and solutions. Found a mistake? Write the question number below — we fix it within 24 hours.</p>
+      <h2 id="fb-h" className="fb-h">{about === 'General feedback' ? 'How are our tests?' : 'How was this test?'}</h2>
+      <p className="fb-sub muted small">Tell us how you found the questions, the solutions and this analysis.</p>
       <div className="fb-stars" role="radiogroup" aria-label="Your rating" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" role="radio" aria-checked={stars === n} aria-label={`${n} star${n > 1 ? 's' : ''} – ${LABELS[n]}`}
@@ -63,7 +63,7 @@ export default function FeedbackBox({ about, context = '', compact = false }: { 
       </div>
       <label className="fb-note">
         <span className="sr-only">Your comment (optional)</span>
-        <textarea rows={3} maxLength={1500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What did you like? What should we improve? (optional) — e.g. Q57 answer looks wrong" />
+        <textarea rows={3} maxLength={1500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="How were the questions, solutions and analysis? What should we make better? (optional)" />
       </label>
       {err && <p className="fb-err small" role="alert">{err}</p>}
       <button type="button" className="btn btn-primary" onClick={send} disabled={busy}>{busy ? 'Sending…' : 'Send feedback'}</button>

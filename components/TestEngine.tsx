@@ -412,7 +412,6 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           <span className="rs-solgo" aria-hidden="true">View →</span>
         </button>
 
-        {!review && <FeedbackBox about={paper.title} context={`score ${R.score.toFixed(2)}/${qs.length}`} compact />}
         <div ref={resTop} className="rs-anchor" />
         <nav className="rs-tabs" aria-label="Result sections">
           {(['overview', 'chapters', 'time', 'solutions'] as const).map((k) => (
@@ -434,6 +433,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
             <Leaderboard board={RB.board} rank={RB.rank} user={RB.user} myScore={R.score} max={maxMarks} noRank={paper.noRank} err={RB.err} />
             <section className="rs-card rs-ins"><h3 className="rs-h">{I('bulb', 26)} Personalised insights</h3>{insights.map((x) => (<div key={x} className="rs-in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg><span>{x}</span></div>))}</section>
             <AttemptHistory paperKey={paper.key} max={maxMarks} signedIn={!!RB.user} ranked={!!RB.rank} viewing={review?.token} />
+            {!review && <FeedbackBox about={paper.title} context={`score ${R.score.toFixed(2)}/${qs.length}`} compact />}
           </div>
         )}
 

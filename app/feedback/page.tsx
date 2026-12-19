@@ -6,7 +6,7 @@ import { meta } from '@/lib/seo';
 export const metadata = {
   ...meta({
     title: 'Feedback – Tell Us How Our Tests and Solutions Can Be Better',
-    description: `Rate ${SITE.name} mock tests, PYQ papers and solutions, or report a mistake. Our editors read every message and fix reported questions within 24 hours.`,
+    description: `Tell ${SITE.name} how you found our mock tests, PYQ papers and solutions. Our team reads every message.`,
     path: '/feedback/',
   }),
   robots: { index: false, follow: true },
@@ -19,7 +19,7 @@ export default function FeedbackPage() {
       <Breadcrumbs items={crumbs} />
       <header className="page-head">
         <h1>Feedback</h1>
-        <p className="lead">Tell us what you liked and what we should improve in our mock tests, PYQ papers and solutions. Found a wrong answer? Write the test name and question number — we check and fix it within 24 hours.</p>
+        <p className="lead">Tell us how you found our mock tests, PYQ papers, solutions and result analysis — what you liked and what we should make better.</p>
       </header>
       <div style={{ maxWidth: 640 }}>
         <FeedbackBox about="General feedback" />
