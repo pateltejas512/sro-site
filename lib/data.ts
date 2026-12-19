@@ -382,6 +382,11 @@ export const defaultLang = (q: Question): Lang => (q.text.en ? 'en' : q.primaryL
  *  the December 2026 spam update the whole site lost visibility. The paper pages already show every question, so
  *  they carry the PYQ searches. Set to true later to index only questions with a full public solution again. */
 export const QUESTION_PAGES_INDEXED = false;
+/** MCQ chapter, chapter-page (p/N) and topic pages stay noindex and out of the sitemap for now: ~1,800 templated
+ *  practice pages with a few free questions then a paywall are the same pattern Google demoted in Nov–Dec 2026.
+ *  /mcq/ and the subject hubs stay indexed. Re-index a pilot of 20–50 upgraded topic pages only after hub pages are
+ *  being indexed again (see CLAUDE.md). */
+export const MCQ_PRACTICE_INDEXED = false;
 export const indexableQ = (q: Question, lang: Lang = defaultLang(q)): boolean =>
   QUESTION_PAGES_INDEXED && !q.locked && !!q.text[lang]?.detailed?.trim();
 export const hreflangs = (q: Question) => {

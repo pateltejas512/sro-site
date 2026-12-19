@@ -9,7 +9,7 @@ import Practice from '@/components/Practice';
 import I3D from '@/components/I3D';
 import PrintBrand, { PrintEnd } from '@/components/PrintBrand';
 import { topicHref } from '@/lib/practice';
-import { topicPageGroups, topicGroups, topicGroupUrl, subtopicGroups, subjectUrl, chapterUrl, examOf, SITE, formatDate } from '@/lib/data';
+import { topicPageGroups, topicGroups, topicGroupUrl, subtopicGroups, subjectUrl, chapterUrl, examOf, SITE, formatDate, MCQ_PRACTICE_INDEXED } from '@/lib/data';
 import { getSubject } from '@/lib/taxonomy';
 import { meta, graph, breadcrumbLd, quizLd, titles } from '@/lib/seo';
 
@@ -23,7 +23,7 @@ export function generateMetadata(props: P) {
   if (!g) return {};
   const ex = [...new Set(g.questions.map((q) => examOf(q).short))].join(', ');
   const subs = subtopicGroups(g.questions).filter((x) => x.name !== 'General').slice(0, 3).map((x) => x.name);
-  return meta({ title: titles.topic(g.topic, g.questions.length), description: `${g.questions.length} ${g.topic} questions (${g.chapter}) asked in ${ex}${subs.length ? ` – ${subs.join(', ')}` : ''}. Answers with step-by-step solutions.`, path: topicGroupUrl(g) });
+  return meta({ title: titles.topic(g.topic, g.questions.length), description: `${g.questions.length} ${g.topic} questions (${g.chapter}) asked in ${ex}${subs.length ? ` – ${subs.join(', ')}` : ''}. Answers with step-by-step solutions.`, path: topicGroupUrl(g), noindex: !MCQ_PRACTICE_INDEXED });
 }
 
 export default function TopicPage(props: P) {

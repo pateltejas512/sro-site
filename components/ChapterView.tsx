@@ -9,7 +9,7 @@ import Practice from '@/components/Practice';
 import I3D from '@/components/I3D';
 import { chapterStat, CH_PAGE, chapterPageUrl, orderedChapter as ordered } from '@/lib/practice';
 export { CH_PAGE, chapterPageUrl, chapterPages, topicHref } from '@/lib/practice';
-import { subjectUrl, chapterUrl, topicGroupUrl, subtopicGroups, paperOf, examOf, paperUrl, SITE, formatDate, MIN_TOPIC_PAGE } from '@/lib/data';
+import { subjectUrl, chapterUrl, topicGroupUrl, subtopicGroups, paperOf, examOf, paperUrl, SITE, formatDate, MIN_TOPIC_PAGE, MCQ_PRACTICE_INDEXED } from '@/lib/data';
 import type { Question } from '@/lib/types';
 import { meta, graph, breadcrumbLd, quizLd, faqLd, itemListLd, titles } from '@/lib/seo';
 
@@ -34,6 +34,7 @@ export function chapterMeta(params: { subject: string; chapter: string }, page =
     title: page > 1 ? `${c.chapter.name} MCQ – Page ${page} of ${pages}` : titles.topic(c.chapter.name, c.count),
     description: `${page > 1 ? `Page ${page}: ` : ''}${c.count} ${c.chapter.name} MCQs with answers from ${ex.slice(0, 3).join(', ')} papers – ${c.topics.slice(0, 4).map((t) => t.topic).join(', ')} and more. Topic-wise, with exam name and step-by-step solution.`,
     path: chapterPageUrl(params.subject, params.chapter, page),
+    noindex: !MCQ_PRACTICE_INDEXED,
   });
 }
 
