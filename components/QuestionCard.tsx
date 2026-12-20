@@ -1,6 +1,6 @@
 import Link from '@/components/SmartLink';
 import type { Question, Lang } from '@/lib/types';
-import { LANG_SHORT, langsOf, questionUrl, topicUrl, chapterInfo, chapterUrlOf, subtopicAnchor, paperUrl, paperOf, examOf, truncate, stemText } from '@/lib/data';
+import { LANG_SHORT, langsOf, questionUrl, topicUrl, chapterInfo, chapterUrlOf, subtopicAnchor, paperUrl, paperOf, examOf, truncate, stemText, SITE } from '@/lib/data';
 import { ICheckCircle, IShield, IBookmark, IShare, IFlag } from './Icons';
 import Md, { Inline, Stem } from './Md';
 import I3D from './I3D';
@@ -122,7 +122,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
       })}
 
       <div className="q-foot">
-        <span className="verified"><IShield /> Verified · {q.verifiedBy}</span>
+        <span className="verified"><IShield /> Verified · {q.verifiedBy.replace(/^SRO\b/, SITE.name)}</span>
         {mode === 'paper' && <Link href={questionUrl(q)}>Open as a page →</Link>}
         {mode === 'list' && <Link href={questionUrl(q)}>Solution page →</Link>}
         <a href={`/request-paper/?report=${encodeURIComponent(q.id)}#rq`} className="muted" rel="nofollow"><IFlag /> Report</a>

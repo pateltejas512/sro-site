@@ -11,15 +11,12 @@ import ExamIcon from '@/components/ExamIcon';
 import TopicPicks from '@/components/TopicPicks';
 import { topicPickData } from '@/lib/topicPicks';
 import { ICheck, IArrowRight, ITelegram } from '@/components/Icons';
-import {
-  exams, papers, categories, papersForExam, questionsForExam, topicGroups, playable, totalStats,
-  examUrl, paperUrl, topicUrl, questionUrl, seoText, truncate, SITE, formatDate, allQuestions, getExam, LANGS, LIVE_LANGS, LANG_LABEL, orderLangs,
-} from '@/lib/data';
+import { exams, papers, categories, papersForExam, questionsForExam, topicGroups, playable, totalStats, examUrl, paperUrl, topicUrl, questionUrl, seoText, truncate, SITE, formatDate, allQuestions, getExam, LANGS, LIVE_LANGS, LANG_LABEL, orderLangs, LAST_UPDATED } from '@/lib/data';
 import { meta, graph, breadcrumbLd, itemListLd } from '@/lib/seo';
 
 export const metadata = meta({
   title: 'Previous Year Question Papers with Solutions – All Govt Exams',
-  description: 'Solved previous year question papers for RRB JE, SSC, State and Engineering exams — shift-wise, in English, Hindi and Gujarati, with verified answers and real CBT practice.',
+  description: 'Shift-wise previous year question papers of RRB, SSC, GSSSB, GPSC and other exams with verified answers, solutions and real CBT practice.',
   path: '/pyq/',
 });
 
@@ -40,7 +37,7 @@ export default function PyqHub() {
       <section className="hero" aria-labelledby="hub-h1">
         <div className="hero-in">
           <div>
-            <span className="eyebrow"><span className="live" /> Updated {formatDate(SITE.updated)}<span className="long"> · new shifts weekly</span></span>
+            <span className="eyebrow"><span className="live" /> Updated {formatDate(LAST_UPDATED)}<span className="long"> · new shifts weekly</span></span>
             <h1 id="hub-h1">Previous Year Papers <em>with Solutions</em></h1>
             <p className="lead">Real GSSSB, GPSC, RRB and GUVNL papers — one paper of every exam is free with full solutions; SRO Jeet opens every paper with answers, solutions, real exam mode and rank.</p>
             <ul className="checks">
@@ -174,7 +171,7 @@ export default function PyqHub() {
 
       <JsonLd data={graph(
         breadcrumbLd(crumbs),
-        { '@type': 'CollectionPage', name: 'Previous Year Question Papers with Solutions', url: `${SITE.url}/pyq/`, dateModified: SITE.updated },
+        { '@type': 'CollectionPage', name: 'Previous Year Question Papers with Solutions', url: `${SITE.url}/pyq/`, dateModified: LAST_UPDATED },
         itemListLd(exams.map((e) => ({ name: `${e.short} previous year papers`, path: examUrl(e) }))),
       )} />
     </div>

@@ -12,7 +12,7 @@ import { meta, graph, breadcrumbLd, faqLd, offerLd } from '@/lib/seo';
 
 export const metadata = meta({
   title: 'SRO Jeet – Every Previous Year Paper with Solutions, ₹349/year',
-  description: 'SRO Jeet unlocks every previous year paper of every exam — answers, step-by-step solutions in Gujarati, Hindi & English, real exam mode with All-India rank and topic-wise paper analysis. ₹349 for a year (₹29/month), no auto-renewal. Mock test series are sold separately.',
+  description: 'SRO Jeet unlocks every previous year paper of every exam: answers, step-by-step solutions, real exam mode and All-India rank. ₹349 a year, no auto-renewal.',
   path: '/jeet/',
 });
 
@@ -69,7 +69,7 @@ export default function JeetPage() {
       </section>
 
       <section id="plans" className="section" aria-labelledby="plans-h" style={{ marginTop: 40, scrollMarginTop: 90 }}>
-        <div className="sec-head"><div><h2 id="plans-h"><I3D name="ticket" size={30} /> Choose your plan</h2><p>Same SRO Jeet in every plan — only the length changes. Pay once with UPI, no auto-renewal.</p></div></div>
+        <div className="sec-head"><div><h2 id="plans-h"><I3D name="ticket" size={30} /> Choose your plan</h2><p>Same SRO Jeet in every plan — only the length changes. One-time payment by UPI, card or net banking, no auto-renewal.</p></div></div>
         <div className="jp-grid">
           {[...JEET_PLANS].reverse().map((p) => (
             <div key={p.id} className={`card jp${p.best ? ' best' : ''}`}>
@@ -77,7 +77,7 @@ export default function JeetPage() {
               <b className="jp-len">{p.short}</b>
               <div className="jp-price">₹{p.price}{p.was ? <s>₹{p.was}</s> : null}</div>
               <div className="jp-per">{p.per}</div>
-              {saving(p) > 0 ? <span className="jp-save">Save {saving(p)}%</span> : <span className="jp-save muted">—</span>}
+              {saving(p) > 0 ? <span className="jp-save">Save {saving(p)}% vs monthly</span> : <span className="jp-save muted">—</span>}
               <button type="button" className={`btn ${p.best ? 'btn-gold' : 'btn-soft'} btn-block`} data-checkout={p.id}>{p.best ? 'Get 1 year' : `Get ${p.short}`}</button>
             </div>
           ))}

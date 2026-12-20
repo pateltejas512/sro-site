@@ -52,7 +52,7 @@ export const BUNDLES: Bundle[] = [
     id: 'wa-pack', exam: 'gsssb-work-assistant-class-3', series: ['premium', 'full', 'subject', 'parta', 'civil'], badge: 'Work Assistant 2027', best: true, examWide: true,
     name: 'Work Assistant 461 Selection Pack', short: 'Work Assistant 461 Selection Pack', price: 499,
     sub: 'GSSSB Work Assistant (Advt 461) · Gujarati + English · 1 year · no auto-renewal',
-    perks: ['5 premium + 10 full mocks · 210 Q · Advt 461 pattern', '45 Civil subject tests with figures, formulas & IS values', 'Work Assistant PYQs with full solutions · Part A tests + 19 Civil PYQ papers coming soon', 'Part A / Part B 40% check, All-India rank, day-by-day plan till 30 Jan 2027'],
+    perks: ['Free Mock Test 1 + 15 more full mocks (10 full + 5 premium) · 210 Q · Advt 461 pattern', '45 Civil subject tests with figures, formulas & IS values', 'Work Assistant PYQs with full solutions · 59 Part A tests · 19 Civil PYQ papers', 'Part A / Part B 40% check, All-India rank, day-by-day plan till the exam'],
   },
   {
     id: 'vsje-tier-1', exam: 'guvnl-vidyut-sahayak-je', series: ['tier-1'], badge: 'Tier 1',

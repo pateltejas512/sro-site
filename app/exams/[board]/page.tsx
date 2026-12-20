@@ -6,7 +6,7 @@ import BoardLogo from '@/components/BoardLogo';
 import ActionIcon from '@/components/ActionIcon';
 import { IArrowRight } from '@/components/Icons';
 import { BOARDS, getBoard, boardExams, requestUrl } from '@/data/boards';
-import { getExam, papersForExam, questionsForExam, examUrl } from '@/lib/data';
+import { getExam, papersForExam, questionsForExam, examUrl, truncate } from '@/lib/data';
 import { meta, graph, breadcrumbLd, itemListLd, faqLd } from '@/lib/seo';
 
 export function generateStaticParams() { return BOARDS.map((b) => ({ board: b.slug })); }
@@ -14,10 +14,10 @@ export function generateStaticParams() { return BOARDS.map((b) => ({ board: b.sl
 export function generateMetadata({ params }: { params: { board: string } }) {
   const b = getBoard(params.board);
   if (!b) return {};
-  const names = boardExams(b).slice(0, 5).map((e) => e.short).join(', ');
+  const names = boardExams(b).slice(0, 3).map((e) => e.short).join(', ');
   return meta({
-    title: `${b.short} Exams 2026 – ${names} Previous Year Papers & Mock Tests`,
-    description: `${b.name}: ${names} and more — solved previous year question papers, free practice, mock tests with All-India rank, in English, Hindi and Gujarati.`,
+    title: `${b.short} Exams ${new Date().getFullYear()} – Previous Year Papers & Mock Tests`,
+    description: truncate(`${b.name} exams (${names} and more): solved previous year question papers with answer keys and mock tests with All-India rank.`, 158),
     path: `/exams/${b.slug}/`,
   });
 }
@@ -29,7 +29,7 @@ export default function BoardPage({ params }: { params: { board: string } }) {
   const all = boardExams(b);
   const faqs = [
     { q: `Which ${b.short} exams have solved papers on SRO?`, a: all.filter((e) => e.exam).length ? `${all.filter((e) => e.exam).map((e) => e.short).join(', ')} have solved previous year papers live now. The other ${b.short} exams are being added — request yours and you will be notified.` : `${b.short} papers are being added now. Request the exam you are preparing for and you will be notified when it is live.` },
-    { q: `Are ${b.short} previous year papers free?`, a: 'Yes. Reading every question with its answer and solution, and practising in Practice mode, is free. SRO Jeet adds full step-by-step solutions and All-India rank; mock test series are sold per exam.' },
+    { q: `Are ${b.short} previous year papers free?`, a: 'One full previous year paper of every exam is free, with answers, full solutions and real exam mode. On every other paper you can read the questions free; the answers, full solutions and real exam mode open with SRO Jeet (₹349 a year). Mock test series are sold separately for each exam.' },
   ];
   return (
     <div className="wrap">

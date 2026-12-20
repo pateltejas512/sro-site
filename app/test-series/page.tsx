@@ -3,15 +3,15 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import I3D from '@/components/I3D';
 import BoardLogo from '@/components/BoardLogo';
-import { exams, categories, papersForExam, playable, SITE, formatDate, mocksForExam } from '@/lib/data';
+import { exams, categories, papersForExam, playable, SITE, formatDate, mocksForExam, LAST_UPDATED } from '@/lib/data';
 import { BUNDLES } from '@/lib/bundles';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { meta, graph, breadcrumbLd, itemListLd } from '@/lib/seo';
 
-const YEAR = Number(SITE.updated.slice(0, 4));
+const YEAR = Number(LAST_UPDATED.slice(0, 4));
 export const metadata = meta({
   title: `Online Test Series ${YEAR} – Mock Tests for Govt Exams with All-India Rank`,
-  description: `Full-length mock tests and previous year papers in real exam mode for GSSSB, GPSC, GUVNL, RRB, SSC and more — Gujarati, English & Hindi, All-India rank, step-by-step solutions, 1 free test per exam. Updated ${formatDate(SITE.updated)}.`,
+  description: `Full-length mock tests and previous year papers in real exam mode for GSSSB, GPSC, GUVNL, Gujarat Police, RRB and more, with All-India rank and solutions.`,
   path: '/test-series/',
 });
 
@@ -37,7 +37,7 @@ export default function TestSeriesHub() {
     <div className="wrap">
       <Breadcrumbs items={crumbs} />
       <header className="pq-hero mt-2 p-5 md:p-8">
-        <p className="pq-kicker m-0"><i aria-hidden="true" />Updated {formatDate(SITE.updated)}</p>
+        <p className="pq-kicker m-0"><i aria-hidden="true" />Updated {formatDate(LAST_UPDATED)}</p>
         <h1 className="pq-h1 m-0 mt-2 text-[1.3rem] font-[800] leading-[1.15] md:text-[2.2rem]">Online test series {YEAR} with All-India rank</h1>
         <p className="m-0 mt-2 max-w-[640px] text-[0.92rem] leading-relaxed text-[#3d4566]">Full-length mocks on the latest pattern and every previous year paper in the real exam screen — timer, negative marking, Gujarati + English, rank and step-by-step solutions. One test of every exam is free.</p>
         <dl className="pq-stats md:max-w-[620px]">

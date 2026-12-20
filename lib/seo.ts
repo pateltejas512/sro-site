@@ -6,6 +6,8 @@ import type { Lang } from './langs';
 export const abs = (path: string) => `${SITE.url}${path}`;
 
 export function meta(opts: { title: string; description: string; path: string; noindex?: boolean; type?: 'website' | 'article'; languages?: Record<string, string>; locale?: string; image?: string }): Metadata {
+  // Google shows about 155–160 characters: cut longer descriptions at a word so the snippet never ends mid-word
+  opts = { ...opts, description: truncate(opts.description, 160) };
   return {
     title: opts.title,
     description: opts.description,
