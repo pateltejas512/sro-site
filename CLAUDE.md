@@ -32,7 +32,9 @@ November core update and December spam update. The cause was ~40,000 thin, auto-
 - **Take the whole job.** Tejas gives the goal; choose the method yourself and finish it. Before starting, say in one
   or two sentences what you will do. While working, post a short update only when you start a major new part, change
   the plan, or launch something slow.
-- **Do what was asked.** If you notice other work worth doing, list it at the end and leave it alone.
+- **Do what was asked, and suggest the rest.** Tejas does not code and may not know what to ask for. End with what you
+  noticed or think should be done: at most three points, most important first, each with why it matters. Do them only
+  after he says yes. Tell him at once, not at the end, if the live site, payments or student data are at risk.
 - **On a redesign or correction, whatever Tejas did not mention stays as it was.** When he sends a screenshot or a
   marked-up picture, work from it, and tell him about anything in it that does not match the code or the live site.
 - **Slow page, script or build:** measure first, fix the biggest cause, and keep the change only if it is clearly
