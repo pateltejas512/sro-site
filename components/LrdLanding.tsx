@@ -133,7 +133,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
                   </span>
                 </>
               );
-              return <li key={it.id} className={`lrd-item ${st.cls}`}>{it.href && it.status === 'live' ? <Link href={it.href} className="lrd-in">{body}</Link> : <div className="lrd-in">{body}</div>}</li>;
+              return <li key={it.id} className={`lrd-item ${st.cls}`}>{it.href?.startsWith('/books/') ? <a href={it.href} rel="nofollow" className="lrd-in">{body}</a> : it.href && it.status === 'live' ? <Link href={it.href} className="lrd-in">{body}</Link> : <div className="lrd-in">{body}</div>}</li>;
             })}
           </ul>
         </section>
