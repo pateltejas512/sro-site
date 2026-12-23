@@ -20,6 +20,8 @@ export interface CourseItem {
 
 export const LRD = {
   exam: 'gujarat-police-lrd',
+  /** PSI papers open with the pack too (server: the pack's access also covers this exam) */
+  psiExam: 'gujarat-police-psi',
   name: 'વર્દીનો વટ 2027',
   fullTarget: 30,
   freePaper: '2026-06-14-written-exam',
@@ -33,6 +35,7 @@ export const COURSE: CourseItem[] = [
   { id: 'solutions', icon: 'bulb', status: 'live', title: 'દરેક પ્રશ્નનો પ્રીમિયમ ઉકેલ', text: 'ગણિત-રીઝનિંગમાં પગલાવાર રીત, GK માં આખો કન્સેપ્ટ, અને દરેક પ્રશ્ન નીચે “આ પણ પૂછાઈ શકે” — એ જ ટોપિકના 4-5 સંભવિત પ્રશ્ન જવાબ સાથે.' },
   { id: 'parts', icon: 'scales', status: 'live', title: 'ભાગ A / ભાગ B 40% ચેક અને કટ-ઓફ', text: 'દરેક મોકના પરિણામમાં બંને ભાગમાં અલગ 40% આવ્યા કે નહીં, છેલ્લા કટ-ઓફ સામે તમારો સ્કોર અને રેન્ક — તરત ખબર પડે કે ક્યાં સુધારવું.' },
   { id: 'report', icon: 'chart-up', status: 'live', title: 'નબળા ટોપિકનો રિપોર્ટ', text: 'દરેક ટેસ્ટ પછી વિષય અને પ્રકરણ મુજબ ક્યાં ગુણ ગયા તે દેખાય.' },
+  { id: 'psi', icon: 'police', status: 'live', title: 'Gujarat Police PSI ના જૂના પેપર, ઉકેલ સાથે', text: 'PSI પેપર 1 ના પ્રશ્ન પણ આ જ પેકમાં. રીઝનિંગ, ગણિત, બંધારણ અને સામાન્ય જ્ઞાનની વધારાની પ્રેક્ટિસ, સંપૂર્ણ ઉકેલ અને રીયલ એક્ઝામ મોડ સાથે.' },
   { id: 'topic', icon: 'target', status: 'soon', title: 'વિષયવાર ટેસ્ટ', text: 'રીઝનિંગ-DI, ગણિત, ગુજરાતી ગદ્યાર્થગ્રહણ, બંધારણ, ઇતિહાસ-સાંસ્કૃતિક વારસો, ભૂગોળ, વિજ્ઞાન-ટેકનોલોજી અને વર્તમાન પ્રવાહ — દરેક વિષયના અલગ ટેસ્ટ.' },
   { id: 'chapter', icon: 'bullseye', status: 'soon', title: 'ટોપિકવાર ટેસ્ટ', text: 'દરેક પ્રકરણના નાના ટેસ્ટ (જેમ કે ટકાવારી, સંબંધ, મૂળભૂત ફરજો, ગુજરાતની નદીઓ) — એક-એક ટોપિક પાકો કરવા.' },
   { id: 'pyqtopic', icon: 'books2', status: 'soon', title: 'જૂના પેપરના ટોપિકવાર PYQ ટેસ્ટ', text: '2012 થી 2026 ના LRD પેપરના પ્રશ્ન ટોપિક મુજબ ગોઠવેલા — કયો ટોપિક વારંવાર પૂછાય છે તે પ્રેક્ટિસથી જ સમજાય.' },
@@ -40,7 +43,8 @@ export const COURSE: CourseItem[] = [
   { id: 'weak', icon: 'repeat', status: 'soon', title: 'નબળા ટોપિકનો ઓટો ટેસ્ટ', text: 'દરેક મોક પછી જે ટોપિકમાં ભૂલ થઈ, તેના જ પ્રશ્નોનો તમારા માટે ખાસ ટેસ્ટ આપોઆપ બને.' },
   { id: 'plan', icon: 'calendar', status: 'soon', title: '150 દિવસનો સ્ટડી પ્લાન (PDF પણ)', text: 'પરીક્ષાની તારીખ મુજબ રોજનું ટાઇમટેબલ: આજે કયો ટોપિક વાંચવો, કયો ટેસ્ટ આપવો અને ક્યારે રિવિઝન કરવું — પ્રિન્ટ કરી શકાય તેવી PDF સાથે.' },
   { id: 'notes', icon: 'memo', status: 'soon', title: 'ટોપિકવાર રિવિઝન નોટ્સ (PDF)', text: 'દરેક ટોપિકની ટૂંકી ગુજરાતી નોટ્સ સાઇટ પર અને PDF માં — છેલ્લા દિવસોમાં ઝડપી રિવિઝન માટે.' },
-  { id: 'ca', icon: 'newspaper', status: 'soon', title: 'માસિક કરંટ અફેર્સ મેગેઝિન PDF + ટેસ્ટ', text: 'દર મહિને ગુજરાત અને ભારતના મહત્ત્વના બનાવ, સાથે 50 પ્રશ્નનો ટેસ્ટ. પરીક્ષામાં વર્તમાન પ્રવાહના લગભગ 40% પ્રશ્ન ગુજરાતના હોય છે.' },
+  { id: 'ca', icon: 'newspaper', status: 'soon', title: 'દર અઠવાડિયે કરંટ અફેર્સ PDF + ટેસ્ટ', text: 'દર અઠવાડિયે ગુજરાત અને ભારતના મહત્ત્વના બનાવ, સાથે ટેસ્ટ. પરીક્ષામાં વર્તમાન પ્રવાહના લગભગ 40% પ્રશ્ન ગુજરાતના હોય છે.' },
+  { id: 'otherpyq', icon: 'books2', status: 'soon', title: 'CCE અને બીજી પરીક્ષાના PYQ', text: 'GSSSB CCE અને બીજી પરીક્ષાના એવા જૂના પ્રશ્ન જે LRD ના અભ્યાસક્રમમાં આવે છે, ઉકેલ સાથે.' },
   { id: 'mahamock', icon: 'trophy', status: 'soon', free: true, title: 'દર રવિવારે ફ્રી મહામોક', text: 'આખા ગુજરાતના વિદ્યાર્થીઓ સાથે એક જ સમયે પરીક્ષા અને રેન્ક — બધા માટે ફ્રી.' },
   { id: 'physical', icon: 'muscle', status: 'soon', free: true, title: 'ફ્રી શારીરિક કસોટી ગાઇડ (PDF)', text: 'દોડની તૈયારી, સમય અને નિયમ — લેખિત પહેલાં શારીરિક કસોટી આવે છે, એટલે તેની પૂરી ગાઇડ બધા માટે ફ્રી.' },
   { id: 'refer', icon: 'handshake', status: 'soon', title: 'મિત્રને જોડો, ઇનામ મેળવો', text: 'તમારી લિંકથી મિત્રો જોડાય તો તમને ઇનામ.' },
@@ -58,7 +62,7 @@ export const LRD_PATTERN: { part: 'A' | 'B'; subject: string; marks: number }[] 
 ];
 
 export const LRD_FAQ: { q: string; a: string }[] = [
-  { q: 'વર્દીનો વટ 2027 પેકમાં શું મળે છે?', a: '30 ફુલ મોક ટેસ્ટ (2027 ની નવી GPRB પદ્ધતિ: 200 પ્રશ્ન, 180 મિનિટ, −0.25 અને વિકલ્પ E), LRD ના 2012 થી 2026 સુધીના બધા જૂના પેપર સંપૂર્ણ ગુજરાતી ઉકેલ સાથે, દરેક પરિણામમાં ભાગ A / ભાગ B 40% ચેક અને રેન્ક. વિષયવાર ટેસ્ટ, ટોપિકવાર ટેસ્ટ, જૂના પેપરના ટોપિકવાર PYQ ટેસ્ટ, ભાગ A / ભાગ B સેક્શનલ ટેસ્ટ, 150 દિવસનો પ્લાન, રિવિઝન નોટ્સ PDF અને માસિક કરંટ અફેર્સ PDF + ટેસ્ટ જેમ તૈયાર થાય તેમ આ જ પેકમાં વધારાના પૈસા વગર ઉમેરાશે.' },
+  { q: 'વર્દીનો વટ 2027 પેકમાં શું મળે છે?', a: '30 ફુલ મોક ટેસ્ટ (2027 ની નવી GPRB પદ્ધતિ: 200 પ્રશ્ન, 180 મિનિટ, −0.25 અને વિકલ્પ E), LRD ના 2012 થી 2026 સુધીના બધા જૂના પેપર અને Gujarat Police PSI ના 2025 અને 2026 ના પેપર સંપૂર્ણ ગુજરાતી ઉકેલ સાથે, દરેક પરિણામમાં ભાગ A / ભાગ B 40% ચેક અને રેન્ક. વિષયવાર ટેસ્ટ, ટોપિકવાર ટેસ્ટ, જૂના પેપરના ટોપિકવાર PYQ ટેસ્ટ, ભાગ A / ભાગ B સેક્શનલ ટેસ્ટ, 150 દિવસનો પ્લાન, રિવિઝન નોટ્સ PDF, દર અઠવાડિયે કરંટ અફેર્સ અને CCE જેવી બીજી પરીક્ષાના PYQ જેમ તૈયાર થાય તેમ આ જ પેકમાં વધારાના પૈસા વગર ઉમેરાશે.' },
   { q: 'અત્યારે કેટલા મોક ટેસ્ટ ખુલ્લા છે?', a: 'પેજ પર દરેક મોક સામે “ખુલ્લો” કે “ટૂંક સમયમાં” લખ્યું છે. નવા મોક દર અઠવાડિયે ઉમેરાય છે અને ખરીદનારને આપોઆપ ખુલી જાય છે — ફરી ચુકવણી નથી.' },
   { q: 'LRD 2027 ની પરીક્ષા પદ્ધતિ શું છે?', a: 'લેખિત પરીક્ષા OMR આધારિત, 200 પ્રશ્ન, 200 ગુણ, 3 કલાક. ભાગ A (80 ગુણ): રીઝનિંગ-ડેટા ઇન્ટરપ્રિટેશન 30, ગણિત 30, ગુજરાતી ગદ્યાર્થગ્રહણ 20. ભાગ B (120 ગુણ): બંધારણ 30, વર્તમાન પ્રવાહ-વિજ્ઞાન-સામાન્ય જ્ઞાન 40, ઇતિહાસ-સાંસ્કૃતિક વારસો-ભૂગોળ 50. ખોટો જવાબ, કોરો પ્રશ્ન કે એકથી વધુ વિકલ્પ પર 0.25 ગુણ કપાય; જવાબ ન આવડે તો વિકલ્પ E પસંદ કરવાથી 0. દરેક ભાગમાં ઓછામાં ઓછા 40% ગુણ ફરજિયાત. સત્તાવાર જાહેરાત જરૂર તપાસો.' },
   { q: 'ટેસ્ટ અને ઉકેલ ગુજરાતીમાં છે?', a: 'હા. LRD નું પેપર ગુજરાતીમાં આવે છે, એટલે દરેક પ્રશ્ન અને દરેક ઉકેલ પૂરેપૂરા ગુજરાતીમાં છે.' },
@@ -73,7 +77,7 @@ export const LRD_EN = {
   p: [
     'Vardino Vat 2027 is a Gujarat Police LRD (Lokrakshak) constable mock test series for the GPRB 2026-27 recruitment. Every full mock follows the official written exam pattern: 200 objective questions, 200 marks and 3 hours, with Part A (Reasoning & Data Interpretation 30, Quantitative Aptitude 30, Comprehension in Gujarati 20) and Part B (Constitution 30, Current Affairs, Science & Technology and General Knowledge 40, History, Cultural Heritage and Geography of Gujarat and India 50).',
     'Marking works like the real paper: −0.25 for a wrong answer, a blank or more than one option, and 0 when you choose option E (Not attempted). You need at least 40% in Part A and in Part B separately, and the result of every mock shows both parts, your rank and the last cut-off.',
-    'The pack has 30 full-length LRD mock tests and all Gujarat Police LRD previous year papers from 2012 to 2026 with detailed Gujarati solutions. Subject-wise, topic-wise, PYQ topic-wise and Part A / Part B sectional tests, revision notes PDF, a monthly current affairs PDF with a test and a 150-day study plan are added free as they are ready. Mock Test 1 and the LRD 14 June 2026 paper are free.',
+    'The pack has 30 full-length LRD mock tests and all Gujarat Police LRD previous year papers from 2012 to 2026, plus the Gujarat Police PSI Paper 1 of 2025 and 2026, with detailed Gujarati solutions. Subject-wise, topic-wise, PYQ topic-wise and Part A / Part B sectional tests, revision notes PDF, weekly current affairs with a test, PYQs of other exams such as GSSSB CCE and a 150-day study plan are added free as they are ready. Mock Test 1 and the LRD 14 June 2026 paper are free.',
   ],
   faqs: [
     { q: 'Is there a free Gujarat Police LRD mock test?', a: 'Yes. LRD Full Mock Test 1 (2027 pattern, 200 questions, 180 minutes) is free with result, rank and Gujarati solutions, and the LRD 14 June 2026 paper is free with full solutions.' },
