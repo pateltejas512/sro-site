@@ -14,6 +14,7 @@ export const metadata = meta({
   title: 'SRO Jeet – Every Previous Year Paper with Solutions, ₹349/year',
   description: 'SRO Jeet unlocks every previous year paper of every exam: answers, step-by-step solutions, real exam mode and All-India rank. ₹349 a year, no auto-renewal.',
   path: '/jeet/',
+  image: '/share/sro-jeet.jpg', // shown when the link is shared on WhatsApp or Telegram; it carries ₹349, 25 exams, 175 papers
 });
 
 const FAQS = [
