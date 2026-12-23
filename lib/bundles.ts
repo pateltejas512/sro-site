@@ -46,7 +46,7 @@ export const BUNDLES: Bundle[] = [
     id: 'lrd-pack', exam: 'gujarat-police-lrd', series: ['full', 'subject'], badge: 'LRD 2027', best: true, examWide: true,
     name: 'વર્દીનો વટ 2027 · LRD Pack', short: 'વર્દીનો વટ 2027 · LRD Pack', price: 799,
     sub: 'Gujarat Police LRD 2027 · ગુજરાતી · 1 year · no auto-renewal',
-    perks: ['30 ફુલ મોક ટેસ્ટ · 200 પ્રશ્ન · GPRB 2027 નવી પદ્ધતિ (−0.25 અને વિકલ્પ E)', 'LRD ના બધા જૂના પેપર 2012–2026 સંપૂર્ણ ઉકેલ સાથે', 'દરેક પ્રશ્નનો ગુજરાતીમાં વિગતવાર ઉકેલ + “આ પણ પૂછાઈ શકે”', 'દરેક પરિણામમાં ભાગ A / ભાગ B 40% ચેક, રેન્ક અને કટ-ઓફ', 'વિષયવાર ટેસ્ટ, નોટ્સ, 150 દિવસનો પ્લાન, માસિક CA — તૈયાર થતાં વધારાના પૈસા વગર'],
+    perks: ['30 ફુલ મોક ટેસ્ટ · 200 પ્રશ્ન · GPRB 2027 નવી પદ્ધતિ (−0.25 અને વિકલ્પ E)', '9 જૂના પેપર ઉકેલ સાથે: LRD ના 7 (2012–2026) + PSI ના 2 (2025, 2026)', 'દરેક પ્રશ્નનો ગુજરાતીમાં વિગતવાર ઉકેલ + “આ પણ પૂછાઈ શકે”', 'દરેક પરિણામમાં ભાગ A / ભાગ B 40% ચેક, રેન્ક અને કટ-ઓફ', 'વિષયવાર ટેસ્ટ, નોટ્સ, 150 દિવસનો પ્લાન, દર અઠવાડિયે કરંટ અફેર્સ — તૈયાર થતાં વધારાના પૈસા વગર'],
   },
   {
     id: 'wa-pack', exam: 'gsssb-work-assistant-class-3', series: ['premium', 'full', 'subject', 'parta', 'civil'], badge: 'Work Assistant 2027', best: true, examWide: true,

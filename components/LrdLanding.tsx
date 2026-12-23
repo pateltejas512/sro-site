@@ -53,12 +53,18 @@ export default function LrdLanding({ e }: { e: Exam }) {
   const pyqs = papersForExam(e.slug).filter((p) => p.kind !== 'mock').slice().sort((a, c) => (c.heldOn || c.slug).localeCompare(a.heldOn || a.slug));
   const pyqQ = pyqs.reduce((s, p) => s + questionsForPaper(p).length, 0);
   const free = pyqs.find((p) => p.slug === freePaperOf(e.slug));
+  // PSI papers in the same pack
+  const psi = papersForExam(LRD.psiExam).filter((p) => p.kind !== 'mock').slice().sort((a, c) => (c.heldOn || c.slug).localeCompare(a.heldOn || a.slug));
+  const psiQ = psi.reduce((s, p) => s + questionsForPaper(p).length, 0);
+  const psiFree = freePaperOf(LRD.psiExam);
+  const papersN = pyqs.length + psi.length;
   const yrs = pyqs.map((p) => p.year).filter(Boolean);
   const span = yrs.length ? `${Math.min(...yrs)}–${Math.max(...yrs)}` : '';
   const perMock = Math.round(b.price / target);
 
   // live counts into the course list
-  const items = COURSE.map((it) => {
+  const items = COURSE.filter((it) => it.id !== 'psi' || psi.length).map((it) => {
+    if (it.id === 'psi') return { ...it, title: `Gujarat Police PSI ના ${psi.length} જૂના પેપર, ઉકેલ સાથે`, meta: `${psi.map((p) => p.year).join(', ')} · ${nf(psiQ)} પ્રશ્ન`, href: '#psi' };
     if (it.id === 'mocks') return { ...it, meta: `${full.length} ખુલ્લા · ${target - full.length > 0 ? `${target - full.length} ટૂંક સમયમાં` : 'બધા ખુલ્લા'}`, href: '#mocks' };
     if (it.id === 'pyq') return { ...it, title: `LRD ના ${pyqs.length} જૂના પેપર, સંપૂર્ણ ઉકેલ સાથે`, meta: `${span} · ${nf(pyqQ)} પ્રશ્ન`, href: '#pyq' };
     if (it.id === 'topic' && topic.length) return { ...it, status: 'live' as const, meta: `${topic.length} ટેસ્ટ ખુલ્લા` };
@@ -83,12 +89,12 @@ export default function LrdLanding({ e }: { e: Exam }) {
               <span className="pk-kicker"><IZap size={14} /> GPRB · LRD 2027 · નવી પદ્ધતિ</span>
             </div>
             <h1><span className="lrd-name">{LRD.name}</span><span className="lrd-sub" lang="en">Gujarat Police LRD Constable Mock Test Series 2027</span></h1>
-            <p className="pk-big">{target} ફુલ મોક <i>+</i> {pyqs.length} જૂના પેપર <i>+</i> સંપૂર્ણ ગુજરાતી ઉકેલ</p>
+            <p className="pk-big">{target} ફુલ મોક <i>+</i> {papersN} જૂના પેપર <i>+</i> સંપૂર્ણ ગુજરાતી ઉકેલ</p>
             <p className="pk-lead">લોકરક્ષક લેખિત પરીક્ષાની સત્તાવાર પદ્ધતિ (ભાગ A + ભાગ B, 200 પ્રશ્ન, 3 કલાક, −0.25 અને વિકલ્પ E) મુજબ બનેલો આખો કોર્સ — મોક, જૂના પેપર, ઉકેલ અને રેન્ક એક જ જગ્યાએ.</p>
             <ul className="pk-stats" aria-label="કોર્સમાં">
               <li><b>{full.length}<small>/{target}</small></b><span>ફુલ મોક ખુલ્લા</span></li>
-              <li><b>{pyqs.length}</b><span>જૂના પેપર ({span})</span></li>
-              <li><b>{nf(pyqQ + full.reduce((s, m) => s + mockSize(m), 0))}+</b><span>પ્રશ્ન ઉકેલ સાથે</span></li>
+              <li><b>{papersN}</b><span>{psi.length ? `જૂના પેપર (LRD ${pyqs.length} + PSI ${psi.length})` : `જૂના પેપર (${span})`}</span></li>
+              <li><b>{nf(pyqQ + psiQ + full.reduce((s, m) => s + mockSize(m), 0))}+</b><span>પ્રશ્ન ઉકેલ સાથે</span></li>
               <li><b>200<small> પ્રશ્ન</small></b><span>દરેક મોક · 180 મિનિટ</span></li>
             </ul>
             <div className="pk-trust"><span><IShield size={14} /> સુરક્ષિત UPI પેમેન્ટ</span><span><IZap size={14} /> તરત અનલૉક</span><span><IAward size={14} /> રેન્ક + ભાગ A/B ચેક</span></div>
@@ -194,9 +200,9 @@ export default function LrdLanding({ e }: { e: Exam }) {
                 {([
                   ['ફુલ મોક ટેસ્ટ', freeMock ? 'મોક 1' : '—', `બધા ${target}`],
                   ['જૂના પેપરના પ્રશ્ન અને વિકલ્પ', 'બધા', 'બધા'],
-                  ['જૂના પેપરના જવાબ અને સંપૂર્ણ ઉકેલ', free ? `${free.year} નું પેપર` : '—', `બધા ${pyqs.length} પેપર`],
+                  ['જૂના પેપરના જવાબ અને સંપૂર્ણ ઉકેલ', free ? `${free.year} નું પેપર` : '—', `બધા ${papersN} પેપર`],
                   ['રીયલ એક્ઝામ મોડ, રેન્ક, ભાગ A/B 40% ચેક', '1 મોક + 1 પેપર', 'દરેક ટેસ્ટ'],
-                  ['વિષયવાર ટેસ્ટ, નોટ્સ, 150 દિવસનો પ્લાન, માસિક CA', '—', 'તૈયાર થતાં ઉમેરાશે'],
+                  ['વિષયવાર ટેસ્ટ, નોટ્સ, 150 દિવસનો પ્લાન, દર અઠવાડિયે કરંટ અફેર્સ', '—', 'તૈયાર થતાં ઉમેરાશે'],
                   ['દર રવિવારે મહામોક અને શારીરિક કસોટી ગાઇડ', 'ટૂંક સમયમાં · ફ્રી', 'ટૂંક સમયમાં · ફ્રી'],
                 ] as const).map(([k, a, p]) => <tr key={k}><th scope="row">{k}</th><td>{a}</td><td className="us">{p}</td></tr>)}
               </tbody>
@@ -219,6 +225,18 @@ export default function LrdLanding({ e }: { e: Exam }) {
               </li>
             ))}
           </ul>
+          {psi.length > 0 && <>
+            <h3 id="psi" style={{ margin: '22px 0 8px' }}>PSI ના જૂના પેપર, આ જ પેકમાં</h3>
+            <ul className="pyr-list">
+              {psi.map((p: Paper) => (
+                <li key={p.slug} className="pyr">
+                  <span className="pyr-logo"><Logo size={40} /><em>{p.year}</em></span>
+                  <Link href={paperUrl(p)} className="pyr-main"><b className="pyr-t">PSI {p.shortTitle || p.title}</b><span className="pyr-meta"><span>{questionsForPaper(p).length} પ્રશ્ન</span>{p.slug === psiFree ? <span className="chip gold">ફ્રી · ઉકેલ સાથે</span> : <span className="chip" data-own-swap={`exam:${e.slug}`}><span className="own-off">ઉકેલ પેકમાં</span><span className="own-on">ઉકેલ ખુલ્લો</span></span>}</span></Link>
+                  <Link href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow" className="pyr-go" aria-label={`${p.title} ટેસ્ટ તરીકે આપો`}><IPlay size={13} /> ટેસ્ટ</Link>
+                </li>
+              ))}
+            </ul>
+          </>}
         </section>
 
         {/* how to buy */}
@@ -249,21 +267,21 @@ export default function LrdLanding({ e }: { e: Exam }) {
         <section className="section pk-final pk-sell" {...own}>
           <I3D name="trophy" size={72} />
           <h2>વર્દી પહેરવાની તૈયારી આજથી</h2>
-          <p>{target} ફુલ મોક · {pyqs.length} જૂના પેપર ઉકેલ સાથે · ભાગ A/B 40% ચેક · ₹{b.price} માં 1 વર્ષ</p>
+          <p>{target} ફુલ મોક · {papersN} જૂના પેપર ઉકેલ સાથે · ભાગ A/B 40% ચેક · ₹{b.price} માં 1 વર્ષ</p>
           <Cta big label={`${b.short} · ₹${b.price}`} />
         </section>
       </div>
 
       <div className="buybar" {...own} data-own-variant="compact">
         <I3D name="police" size={34} />
-        <div className="grow"><b>{LRD.name} · ₹{b.price}</b><div className="tiny muted">{target} મોક + {pyqs.length} પેપર · 1 વર્ષ · તરત અનલૉક</div></div>
+        <div className="grow"><b>{LRD.name} · ₹{b.price}</b><div className="tiny muted">{target} મોક + {papersN} પેપર · 1 વર્ષ · તરત અનલૉક</div></div>
         <button type="button" className="btn btn-gold" {...buy}>જોડાઓ</button>
       </div>
 
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd([...LRD_EN.faqs, ...LRD_FAQ]), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))),
         ...seriesLd({
           name: `${LRD.name} – Gujarat Police LRD Mock Test Series 2027`, description: DESC, path: PATH, image: e.seriesImage, exam: e.short, languages: ['gu', 'en'],
-          tests: full.length + pyqs.length + topic.length, updated: examUpdated(e.slug), offers: [{ price: b.price }],
+          tests: full.length + papersN + topic.length, updated: examUpdated(e.slug), offers: [{ price: b.price }],
         }))} />
     </div>
   );
