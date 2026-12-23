@@ -18,7 +18,7 @@ import type { Paper, Exam } from '@/lib/types';
 
 export const WA_SLUG = 'gsssb-work-assistant-class-3';
 const TITLE = 'GSSSB Work Assistant Mock Test 2027 (Advt 461) – 16 Full Mocks, Gujarati';
-const DESC = 'GSSSB Work Assistant 461 mock test series in Gujarati + English for the 31 Jan 2027 exam: free Mock Test 1, then the ₹499 Selection Pack — 15 more full mocks (210 Q, new pattern), 45 Civil subject tests, PYQ solutions, Part A / Part B 40% check and a day-by-day plan.';
+const DESC = 'GSSSB Work Assistant 461 mock test series in Gujarati + English for the 21 Feb 2027 exam: free Mock Test 1, then the ₹499 Selection Pack — 15 more full mocks (210 Q, new pattern), 45 Civil subject tests, PYQ solutions, Part A / Part B 40% check and a day-by-day plan.';
 const image = (e: Exam) => e.seriesImage || '/covers/gsssb-work-assistant-class-3/wa-pack.webp';
 
 export function waMeta(e: Exam) { return meta({ title: TITLE, description: DESC, path: `/test-series/${e.slug}/`, image: image(e) }); }

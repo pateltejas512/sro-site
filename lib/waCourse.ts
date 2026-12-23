@@ -1,9 +1,9 @@
 // GSSSB Work Assistant (Advt 461/2026-27) pack: exam date, what is inside (live / releasing soon), pattern, FAQ and
 // the day-by-day plan (components/WaPlan.tsx). Tests are counted from SRO Studio at build time (lib/bundles.ts SERIES
 // 'gsssb-work-assistant-class-3'), so a test published in Studio shows as live on the next build.
-// Exam date: GSSSB technical-cadre schedule of 10 Dec 2026. If GSSSB moves it, change WA_EXAM.date only.
+// Exam date: GSSSB notice of 23 Dec 2026 (it moved the exam from 31 Jan 2027, 3–6 PM). If GSSSB moves it again, change WA_EXAM only.
 
-export const WA_EXAM = { date: '2027-01-31', label: 'Sun 31 Jan 2027 · 3–6 PM · CBRT' };
+export const WA_EXAM = { date: '2027-02-21', label: 'Sun 21 Feb 2027 · 9 AM–12 noon · CBRT', short: '21 Feb 2027', time: '9 AM–12 noon' };
 
 export const WA_TARGETS = { premium: 5, full: 11, subject: 45, parta: 59, civil: 19 };
 /** Planned question counts, used only until a part is live in Studio (the page counts live tests itself). */
@@ -61,7 +61,7 @@ export const WA_PATTERN: { part: 'A' | 'B'; subject: string; marks: number }[] =
 
 export const WA_FAQ: { q: string; a: string }[] = [
   { q: 'What is in the Work Assistant 461 Selection Pack?', a: '5 premium full mocks built from the Work Assistant previous papers, 10 more full-length mocks, 45 technical subject tests (Irrigation, WRM & Hydrology, Surveying, Soil, Concrete, Estimation, Hydraulics, Mechanics & SOM, RCC & Materials), the Work Assistant previous year papers with full solutions, and a day-by-day plan till the exam. Part A: 10 real Part A PYQ papers (Q1–90 of 2026 GSSSB Sanitary Inspector, Laboratory Assistant, Junior Industries Inspector, Supervisor Instructor and Wireman papers — the same 30+30+10+10+10 pattern), 34 topic tests (Reasoning 10, Maths 8, GK & Constitution 6, English 5, Gujarati 5) and 15 practice mocks of 150 questions. Plus 19 Civil PYQ papers of other GSSSB / GPSSB exams (AAE Civil, Municipal Engineer, Surveyor, Senior Surveyor, Tracer, Planning Assistant, GPSSB Work Assistant) with premium solutions. Anything still marked “coming soon” opens in the same pack at no extra cost.' },
-  { q: 'When is the GSSSB Work Assistant 461 exam?', a: 'As per the GSSSB technical-cadre exam schedule of 10 December 2026, the Work Assistant (Advt 461/2026-27) exam is on Sunday 31 January 2027, 3 PM to 6 PM (CBRT). Always confirm on gsssb.gujarat.gov.in and your call letter.' },
+  { q: 'When is the GSSSB Work Assistant 461 exam?', a: 'The Work Assistant (Advt 461/2026-27) exam is on Sunday 21 February 2027, 9 AM to 12 noon (CBRT). GSSSB moved it from 31 January 2027 by its notice of 23 December 2026. Always confirm on gsssb.gujarat.gov.in and your call letter.' },
   { q: 'What is the exam pattern?', a: '210 questions, 210 marks, 3 hours, −0.25 per wrong answer. Part A (90): Reasoning & DI 30, Quant 30, Constitution 10, Current Affairs 10, Gujarati + English comprehension 10. Part B (120): technical Civil subjects. You need 40% in Part A and 40% in Part B separately — every mock result shows both.' },
   { q: 'Are the tests and solutions in Gujarati?', a: 'Yes. Every question and solution is in Gujarati and English; switch language on any question during the test. Technical solutions have formulas, figures, IS-code values, shortcut and common mistakes.' },
   { q: 'Can I check the quality first?', a: 'Yes. Work Assistant Mock Test 1 (210 questions) is completely free with result, rank and solutions. All other tests open with the pack.' },
@@ -153,7 +153,7 @@ export function planDays(start: Date, tests: PlanTest[]): Plan {
   const mDays = spread(full, mock);
   for (let i = 0; i < mock; i++) {
     const it: PlanItem[] = [];
-    (mDays[i] || []).forEach((t) => it.push(T(t, 'Full mock (3 h, sit at 3–6 PM like the real exam): ')));
+    (mDays[i] || []).forEach((t) => it.push(T(t, `Full mock (3 h, sit at ${WA_EXAM.time} like the real exam): `)));
     if ((mDays[i] || []).length) it.push({ text: 'Same day: check Part A and Part B 40% in the result; list wrong + skipped topics' });
     else it.push({ text: 'Revise the weak topics of the last mock; redo the matching subject test' });
     (bParta[build + i] || []).forEach((t) => it.push(T(t, 'Part A: ')));
@@ -163,8 +163,8 @@ export function planDays(start: Date, tests: PlanTest[]): Plan {
   const fDays = spread(prem, fin);
   for (let i = 0; i < fin; i++) {
     const it: PlanItem[] = [];
-    (fDays[i] || []).forEach((t) => it.push(T(t, t.kind === 'premium' ? 'Premium mock (exam level, 3–6 PM): ' : 'Full mock (3 h, 3–6 PM): ')));
-    it.push({ text: (fDays[i] || []).length ? 'Analyse it the same evening; note formulas you forgot' : 'Revision: formula sheet, IS-code values, wrong questions of all mocks' });
+    (fDays[i] || []).forEach((t) => it.push(T(t, t.kind === 'premium' ? `Premium mock (exam level, ${WA_EXAM.time}): ` : `Full mock (3 h, ${WA_EXAM.time}): `)));
+    it.push({ text: (fDays[i] || []).length ? 'Analyse it the same day; note formulas you forgot' : 'Revision: formula sheet, IS-code values, wrong questions of all mocks' });
     push(it);
   }
   if (extra.length && days.length) days[days.length - 1].items.push({ text: `Only ${n} day${n > 1 ? 's' : ''} left, so ${extra.length} more tests are extra: attempt them if time allows (premium mocks first).` });
