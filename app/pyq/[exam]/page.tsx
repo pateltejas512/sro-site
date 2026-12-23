@@ -10,10 +10,7 @@ import { pyqSeo } from '@/lib/examSeo';
 import { hasBundles, SERIES_NAME } from '@/lib/bundles';
 import I3D from '@/components/I3D';
 import BoardLogo from '@/components/BoardLogo';
-import {
-  exams, getExam, papersForExam, questionsForExam, questionsForPaper, chapterWeightage, difficultySplit, topicGroups,
-  playable, paperUrl, topicUrl, examUrl, LANG_LABEL, SITE, formatDate, orderLangs, mocksForExam,
-} from '@/lib/data';
+import { exams, getExam, papersForExam, questionsForExam, questionsForPaper, chapterWeightage, difficultySplit, topicGroups, playable, paperUrl, topicUrl, examUrl, LANG_LABEL, SITE, formatDate, orderLangs, mocksForExam, examUpdated, truncate } from '@/lib/data';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { meta, graph, breadcrumbLd, itemListLd, faqLd, titles } from '@/lib/seo';
 import { freePaperOf, isLockedPaper, unlockAttrs, checkoutAttrs, offerOf } from '@/lib/locks';
@@ -25,8 +22,14 @@ export function generateStaticParams() { return exams.map((e) => ({ exam: e.slug
 export function generateMetadata({ params }: { params: { exam: string } }) {
   const e = getExam(params.exam);
   if (!e) return {};
-  const years = papersForExam(e.slug).map((p) => p.year);
-  return meta({ title: titles.exam(e, Math.min(...years), Math.max(...years)), description: e.seoDescription || `${e.description} Updated ${formatDate(SITE.updated)}.`, path: examUrl(e) });
+  const ps = papersForExam(e.slug);
+  const years = ps.map((p) => p.year);
+  const from = years.length ? Math.min(...years) : 0, to = years.length ? Math.max(...years) : 0;
+  const auto = ps.length
+    ? `${e.name} previous year question papers${from ? ` ${from === to ? to : `${from}–${to}`}` : ''} with official answer keys and solutions — ${ps.length} paper${ps.length > 1 ? 's' : ''}, attempt online in real exam mode.`
+    : `${e.name} previous year question papers with answer keys and solutions.`;
+  const desc = e.seoDescription || (e.description?.trim() ? `${e.description.trim()} Updated ${formatDate(examUpdated(e.slug))}.` : `${auto} Updated ${formatDate(examUpdated(e.slug))}.`);
+  return meta({ title: titles.exam(e, from, to), description: truncate(desc, 158), path: examUrl(e) });
 }
 
 const Lock = ({ s = 14 }: { s?: number }) => <svg aria-hidden="true" viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>;
@@ -256,7 +259,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
             {locked.length > 0 && <div className="hidden lg:block"><UnlockBanner compact /></div>}
             {(mocksForExam(e.slug).length > 0 || hasBundles(e.slug)) && (
               <Link href={`/test-series/${e.slug}/`} className="pq-card pq-series">
-                <span className="pq-card-h"><Logo size={40} /><span className="min-w-0"><b className="block text-[1.02rem] text-[#0e1a44]">{SERIES_NAME[e.slug] ?? e.short} Mock Test Series {new Date(SITE.updated).getFullYear()}</b><span className="block text-[0.8rem] text-[#5a6684]">{mocksForExam(e.slug).length ? `${mocksForExam(e.slug).length} full mocks · ` : ''}real exam mode · All-India rank</span></span></span>
+                <span className="pq-card-h"><Logo size={40} /><span className="min-w-0"><b className="block text-[1.02rem] text-[#0e1a44]">{SERIES_NAME[e.slug] ?? e.short} Mock Test Series {new Date(examUpdated(e.slug)).getFullYear()}</b><span className="block text-[0.8rem] text-[#5a6684]">{mocksForExam(e.slug).length ? `${mocksForExam(e.slug).length} full mocks · ` : ''}real exam mode · All-India rank</span></span></span>
                 <span className="pq-more">Open the test series</span>
               </Link>
             )}
@@ -301,7 +304,7 @@ export default function ExamPage({ params }: { params: { exam: string } }) {
 
       <JsonLd data={graph(
         breadcrumbLd(crumbs),
-        { '@type': 'CollectionPage', name: h1, url: `${SITE.url}${examUrl(e)}`, dateModified: SITE.updated, about: { '@type': 'Thing', name: e.name } },
+        { '@type': 'CollectionPage', name: h1, url: `${SITE.url}${examUrl(e)}`, dateModified: examUpdated(e.slug), about: { '@type': 'Thing', name: e.name } },
         itemListLd(live.map((p) => ({ name: p.title, path: paperUrl(p) }))),
         ...(faqs.length ? [faqLd(faqs)] : []),
       )} />

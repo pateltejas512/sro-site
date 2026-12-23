@@ -11,7 +11,7 @@ import BoardLogo from './BoardLogo';
 import ShareBar from './ShareBar';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { ICheck, ILock, IPlay, IClock, IZap, IShield, IAward } from './Icons';
-import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mockSize, SITE } from '@/lib/data';
+import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mockSize, SITE, examUpdated } from '@/lib/data';
 import { lockOf, freePaperOf } from '@/lib/locks';
 import { bundleById, seriesOf } from '@/lib/bundles';
 import { meta, graph, breadcrumbLd, faqLd, itemListLd, seriesLd } from '@/lib/seo';
@@ -263,7 +263,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd([...LRD_EN.faqs, ...LRD_FAQ]), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))),
         ...seriesLd({
           name: `${LRD.name} – Gujarat Police LRD Mock Test Series 2027`, description: DESC, path: PATH, image: e.seriesImage, exam: e.short, languages: ['gu', 'en'],
-          tests: full.length + pyqs.length + topic.length, updated: SITE.updated, offers: [{ price: b.price }],
+          tests: full.length + pyqs.length + topic.length, updated: examUpdated(e.slug), offers: [{ price: b.price }],
         }))} />
     </div>
   );

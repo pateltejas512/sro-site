@@ -47,7 +47,8 @@ if (problems.length) {
 // Scanner (OCR) reads θ as a capital "S": "\tan^2 S", "\sec S" → "\tan^2\theta", "\sec\theta" (only right after a trig function).
 let thetaFixed = 0;
 const TRIG_S = /\\(sin|cos|tan|sec|cosec|csc|cot)(\^\{?\d\}?)?\s*S(?![A-Za-z])/g;
-const fixStr = (t) => t.replace(TRIG_S, (_m, f, p = '') => { thetaFixed++; return `\\${f}${p}\\theta`; });
+// An apostrophe saved with its escape ("sun\'s") shows the backslash on the site: drop it between letters.
+const fixStr = (t) => t.replace(TRIG_S, (_m, f, p = '') => { thetaFixed++; return `\\${f}${p}\\theta`; }).replace(/(\p{L})\\'(\p{L})/gu, "$1'$2");
 const walk = (v) => (typeof v === 'string' ? fixStr(v) : Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : v);
 data.questions = data.questions.map((q) => ({ ...q, text: walk(q.text) }));
 if (thetaFixed) console.log(`Fixed ${thetaFixed} θ written as S`);

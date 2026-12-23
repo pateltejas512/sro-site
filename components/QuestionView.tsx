@@ -8,7 +8,7 @@ import ExamCover from '@/components/ExamCover';
 import I3D from '@/components/I3D';
 import { IPlay, ITelegram, IArrowRight } from '@/components/Icons';
 import type { Question, Lang } from '@/lib/types';
-import { paperOf, examOf, relatedQuestions, neighbours, stemText, truncate, paperUrl, examUrl, topicUrl, subjectUrl, chapterInfo, chapterUrlOf, subtopicAnchor, questionUrl, questionUrlIn, textOf, plain, defaultLang, pageLangs, hreflangs, indexableQ, SITE, formatDate } from '@/lib/data';
+import { paperOf, examOf, relatedQuestions, neighbours, stemText, truncate, paperUrl, examUrl, topicUrl, subjectUrl, chapterInfo, chapterUrlOf, subtopicAnchor, questionUrl, questionUrlIn, textOf, plain, defaultLang, pageLangs, hreflangs, indexableQ, SITE, formatDate, LAST_UPDATED } from '@/lib/data';
 import { LANG_INFO } from '@/lib/langs';
 import { meta, graph, breadcrumbLd, quizLd, paywallLd } from '@/lib/seo';
 import { coverOf } from '@/lib/covers';
@@ -100,7 +100,7 @@ export default function QuestionView({ q, lang }: { q: Question; lang: Lang }) {
               {q.subtopic && <tr><td className="muted">Subtopic</td><td><Link href={`${chapterUrlOf(q)}#${subtopicAnchor(q)}`}>{q.subtopic}</Link></td></tr>}
               {q.concept && <tr><td className="muted">Concept</td><td>{q.concept}</td></tr>}
               <tr><td className="muted">Difficulty</td><td>{q.difficulty}</td></tr>
-              <tr><td className="muted">Updated</td><td>{formatDate(q.updated ?? SITE.updated)}</td></tr>
+              <tr><td className="muted">Updated</td><td>{formatDate(q.updated ?? LAST_UPDATED)}</td></tr>
             </tbody></table>
           </div>
           <div className="card pad"><h3 className="row" style={{ gap: 8 }}><I3D name="stopwatch" size={24} /> {e.short} mock test</h3><p className="small muted" style={{ margin: '4px 0 10px' }}>{lockOf(e.slug) ? lockOf(e.slug)!.side : 'Free full tests from real papers with All-India rank.'}</p><Link className="btn btn-primary btn-sm btn-block" href={`/test-series/${e.slug}/`}>Start free mock test</Link></div>

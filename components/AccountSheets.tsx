@@ -236,7 +236,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
                 {p.best && <span className="jo-tag">Most students choose this</span>}
                 <span className="jo-dot" aria-hidden="true" />
                 <span className="jo-name"><b>{p.short}</b><small>{p.per}</small></span>
-                {save > 0 && <span className="jo-save">Save {save}%</span>}
+                {save > 0 && <span className="jo-save">Save {save}% vs monthly</span>}
                 <span className="jo-amt"><b>₹{p.price}</b>{p.was ? <s>₹{p.was}</s> : null}</span>
               </button>
             );

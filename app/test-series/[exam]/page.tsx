@@ -9,7 +9,7 @@ import ExamCover from '@/components/ExamCover';
 import BoardLogo from '@/components/BoardLogo';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { IPlay, ICheck, ILock, IClock, IList, IGlobe, IAward } from '@/components/Icons';
-import { exams, getExam, papersForExam, questionsForPaper, playable, paperUrl, examUrl, LANG_SHORT, LANG_LABEL, orderLangs, SITE, formatDate, mocksForExam, mockUrl, mockSize } from '@/lib/data';
+import { exams, getExam, papersForExam, questionsForPaper, playable, paperUrl, examUrl, LANG_SHORT, LANG_LABEL, orderLangs, SITE, formatDate, mocksForExam, mockUrl, mockSize, LAST_UPDATED, examUpdated } from '@/lib/data';
 import { planById } from '@/lib/plans';
 import { seriesLd, meta, graph, breadcrumbLd, faqLd, itemListLd, abs } from '@/lib/seo';
 import { coverOf } from '@/lib/covers';
@@ -21,7 +21,7 @@ import PackLanding, { packMeta } from '@/components/PackLanding';
 import WaLanding, { WA_SLUG, waMeta } from '@/components/WaLanding';
 import LrdLanding, { lrdMeta } from '@/components/LrdLanding';
 
-const YEAR = Number(SITE.updated.slice(0, 4));
+const YEAR = Number(LAST_UPDATED.slice(0, 4));
 export const dynamicParams = false;
 export function generateStaticParams() { return exams.map((e) => ({ exam: e.slug })); }
 
@@ -38,9 +38,13 @@ export function generateMetadata({ params }: { params: { exam: string } }) {
   const pm = packMeta(e);
   if (pm) return pm;
   const sn = SERIES_NAME[e.slug] ?? e.short;
+  const freeN = ms.filter((m) => !m.premium).length;
+  const EN: Record<string, string> = { en: 'English', hi: 'Hindi', gu: 'Gujarati' };
+  const langs = orderLangs([...new Set((ms.length ? ms : papersForExam(e.slug)).flatMap((p) => p.languages))]).map((l) => EN[l] ?? l);
+  const tests = (k: number, w: string) => `${k} ${w}${k === 1 ? '' : 's'}`;
   return meta({
-    title: `${sn} Mock Test Series ${YEAR} – ${n ? `${n} Tests${ms.some((m) => !m.premium) ? ' (1 Free)' : ''}, ` : ''}All-India Rank & Solutions`,
-    description: `${sn} mock test series ${YEAR}: ${ms.length ? `${ms.length} full-length mock tests` : 'full mock tests'}${pyq ? ` + ${pyq} previous year papers as timed tests` : ''}, latest pattern, Gujarati & English, All-India rank and step-by-step solutions. Try 3 questions free. Updated ${formatDate(SITE.updated)}.`,
+    title: `${sn} Mock Test Series ${YEAR} – ${n ? `${tests(n, 'Test')}${freeN ? ` (${freeN} Free)` : ''}, ` : ''}All-India Rank & Solutions`,
+    description: `${sn} mock test series ${YEAR}: ${ms.length ? tests(ms.length, 'full-length mock test') : 'full mock tests'}${pyq ? ` + ${tests(pyq, 'previous year paper')} as timed tests` : ''}${langs.length ? ` in ${langs.join(' & ')}` : ''}, All-India rank and step-by-step solutions.${freeN ? ` ${freeN === 1 ? 'One mock' : `${freeN} mocks`} free.` : ''} Updated ${formatDate(examUpdated(e.slug))}.`,
     path: `/test-series/${e.slug}/`,
     image: e.seriesImage || (ms[0] ? coverOf(ms[0]) : undefined),
   });
@@ -113,7 +117,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
         <div className="sh-main">
           <div className="row" style={{ gap: 6, marginBottom: 10 }}>
             <span className="chip gold">Premium test series</span>
-            <span className="chip">Updated {formatDate(SITE.updated)}</span>
+            <span className="chip">Updated {formatDate(examUpdated(e.slug))}</span>
           </div>
           <div className="sh-title">
             <ExamCover exam={e} tag="TEST" />
@@ -300,7 +304,7 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
         ...seriesLd({
           name: `${sn} Mock Test Series ${YEAR}`, path,
           description: `${ms.length} full-length ${sn} mock tests${pyqs.length ? ` and ${pyqs.length} previous year papers` : ''} in real exam mode, with All-India rank, topic-wise report and step-by-step solutions in ${langs.map((l) => LANG_LABEL[l]).join(' + ')}.`,
-          image: e.seriesImage || (ms[0] ? coverOf(ms[0]) : undefined), exam: sn, languages: langs, tests: ms.length + pyqs.length, updated: SITE.updated,
+          image: e.seriesImage || (ms[0] ? coverOf(ms[0]) : undefined), exam: sn, languages: langs, tests: ms.length + pyqs.length, updated: examUpdated(e.slug),
           offers: combo ? batches.map((b) => ({ name: b.name, price: b.price, url: `${path}#batches` })) : [{ price }],
         }))} />
     </div>

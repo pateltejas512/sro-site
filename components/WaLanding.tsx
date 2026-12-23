@@ -10,15 +10,15 @@ import BoardLogo from './BoardLogo';
 import WaPlan, { type PlanTest } from './WaPlan';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { ICheck, ILock, IPlay, IClock, IGlobe, IAward, IZap, IShield } from './Icons';
-import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mockSize, SITE } from '@/lib/data';
+import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mockSize, SITE, examUpdated } from '@/lib/data';
 import { bundleById, seriesOf } from '@/lib/bundles';
 import { meta, graph, breadcrumbLd, faqLd, itemListLd, seriesLd } from '@/lib/seo';
 import { WA_EXAM, WA_TARGETS, WA_QUESTIONS, WA_PATTERN, WA_FAQ, WA_PARTA, WA_CIVIL } from '@/lib/waCourse';
 import type { Paper, Exam } from '@/lib/types';
 
 export const WA_SLUG = 'gsssb-work-assistant-class-3';
-const TITLE = 'GSSSB Work Assistant Mock Test 2027 (Advt 461) – 15 Full Mocks + 45 Subject Tests, Gujarati';
-const DESC = 'GSSSB Work Assistant 461 mock test series in Gujarati + English for the 31 Jan 2027 exam: free Mock Test 1, then the ₹499 Selection Pack — 5 premium + 10 full mocks (210 Q, new pattern), 45 Civil subject tests, PYQ solutions, Part A / Part B 40% check and a day-by-day plan.';
+const TITLE = 'GSSSB Work Assistant Mock Test 2027 (Advt 461) – 16 Full Mocks, Gujarati';
+const DESC = 'GSSSB Work Assistant 461 mock test series in Gujarati + English for the 31 Jan 2027 exam: free Mock Test 1, then the ₹499 Selection Pack — 15 more full mocks (210 Q, new pattern), 45 Civil subject tests, PYQ solutions, Part A / Part B 40% check and a day-by-day plan.';
 const image = (e: Exam) => e.seriesImage || '/covers/gsssb-work-assistant-class-3/wa-pack.webp';
 
 export function waMeta(e: Exam) { return meta({ title: TITLE, description: DESC, path: `/test-series/${e.slug}/`, image: image(e) }); }
@@ -51,6 +51,14 @@ export default function WaLanding({ e }: { e: Exam }) {
   const soonPrem = Math.max(0, T.premium - prem.length);
   const soonFull = Math.max(0, T.full - full.length);
   const totalTests = T.premium + T.full + T.subject + T.parta + T.civil + pyqs.length;
+  // question counts from the tests that are live in Studio (a test not out yet counts at its planned size)
+  const qOf = (xs: Paper[], target: number, each: number) => xs.reduce((s, m) => s + (mockSize(m) || each), 0) + Math.max(0, target - xs.length) * each;
+  const qFull = qOf(full, T.full, 210);
+  const qPrem = qOf(prem, T.premium, 210);
+  const qSubj = qOf(subj, T.subject, 15);
+  const qParta = parta.length ? qOf(parta, T.parta, Math.round(WA_QUESTIONS.parta / T.parta)) : WA_QUESTIONS.parta;
+  const qCivil = civil.length ? qOf(civil, T.civil, Math.round(WA_QUESTIONS.civil / T.civil)) : WA_QUESTIONS.civil;
+  const freePyqs = pyqs.filter((p) => p.free).length;
   const perTest = Math.round((b.price / totalTests) * 10) / 10;
 
   /** CCE-style test row: exam logo + number badge, title, time · questions · negative, Start */
@@ -84,13 +92,15 @@ export default function WaLanding({ e }: { e: Exam }) {
 
   const nf = (n: number) => n.toLocaleString('en-IN');
   const pyqQ = pyqs.reduce((t, p) => t + questionsForPaper(p).length, 0) || WA_QUESTIONS.pyq;
+  const totalQ = qFull + qPrem + qSubj + qParta + qCivil + pyqQ;
+  const roundQ = `${nf(Math.floor(totalQ / 100) * 100)}+`;
   const inside = [
     { icon: 'books', title: 'Work Assistant PYQs (same exam pattern)', text: 'Every Work Assistant paper in real exam mode with the full solution of each question', tests: pyqs.length, q: nf(pyqQ), live: pyqs.length, of: pyqs.length },
-    { icon: 'stopwatch', title: 'Full-length mocks (Mock 1–10 + Mock Test 1)', text: '210 Q · 3 hours · −0.25 · Part A 90 + Part B 120 · Mock Test 1 free', tests: T.full, q: nf(T.full * 210), live: full.length, of: T.full },
-    { icon: 'crown', title: 'Premium full mocks (Mock 11–15)', text: 'High-probability questions from Work Assistant PYQs + Advt 461 micro syllabus · deep solutions with figures, IS codes, shortcuts', tests: T.premium, q: nf(T.premium * 210), live: prem.length, of: T.premium },
-    { icon: 'target', title: 'Civil subject tests', text: '9 subjects × 5 tests: Irrigation, WRM & Hydrology, Surveying, Soil, Concrete, Estimation, Hydraulics, Mechanics & SOM, RCC & Materials', tests: T.subject, q: nf(WA_QUESTIONS.subject), live: subj.length, of: T.subject },
-    { icon: 'brain', title: 'Part A tests', text: '10 real Part A PYQ papers (2026 GSSSB) · Reasoning 10 · Maths 8 · GK 6 · English 5 · Gujarati 5 · 15 practice mocks', tests: T.parta, q: nf(WA_QUESTIONS.parta), live: parta.length, of: T.parta },
-    { icon: 'construction', title: 'Civil PYQ papers of other exams', text: 'AAE Civil, Municipal Engineer, Surveyor, Senior Surveyor, Planning Assistant, Tracer, GPSSB papers · premium solutions + figures', tests: T.civil, q: nf(WA_QUESTIONS.civil), live: civil.length, of: T.civil },
+    { icon: 'stopwatch', title: 'Full-length mocks (Mock 1–10 + Mock Test 1)', text: '210 Q · 3 hours · −0.25 · Part A 90 + Part B 120 · Mock Test 1 free', tests: T.full, q: nf(qFull), live: full.length, of: T.full },
+    { icon: 'crown', title: 'Premium full mocks (Mock 11–15)', text: 'High-probability questions from Work Assistant PYQs + Advt 461 micro syllabus · deep solutions with figures, IS codes, shortcuts', tests: T.premium, q: nf(qPrem), live: prem.length, of: T.premium },
+    { icon: 'target', title: 'Civil subject tests', text: '9 subjects × 5 tests: Irrigation, WRM & Hydrology, Surveying, Soil, Concrete, Estimation, Hydraulics, Mechanics & SOM, RCC & Materials', tests: T.subject, q: nf(qSubj), live: subj.length, of: T.subject },
+    { icon: 'brain', title: 'Part A tests', text: '10 real Part A PYQ papers (2026 GSSSB) · Reasoning 10 · Maths 8 · GK 6 · English 5 · Gujarati 5 · 15 practice mocks', tests: T.parta, q: nf(qParta), live: parta.length, of: T.parta },
+    { icon: 'construction', title: 'Civil PYQ papers of other exams', text: 'AAE Civil, Municipal Engineer, Surveyor, Senior Surveyor, Planning Assistant, Tracer, GPSSB papers · premium solutions + figures', tests: T.civil, q: nf(qCivil), live: civil.length, of: T.civil },
   ];
 
 
@@ -115,7 +125,7 @@ export default function WaLanding({ e }: { e: Exam }) {
               <li><b>{T.subject}</b><span>Civil subject tests</span></li>
               <li><b>{T.parta}</b><span>Part A tests</span></li>
               <li><b>{T.civil}</b><span>Civil PYQ papers</span></li>
-              <li><b>13,000+</b><span>questions with PYQs</span></li>
+              <li><b>{roundQ}</b><span>questions with PYQs</span></li>
             </ul>
             <div className="pk-trust"><span><IShield size={14} /> Secure UPI payment</span><span><IZap size={14} /> Instant unlock</span><span><IGlobe size={14} /> ગુજરાતી + English</span><span><IAward size={14} /> All-India rank</span></div>
           </div>
@@ -123,8 +133,13 @@ export default function WaLanding({ e }: { e: Exam }) {
             <span className="pk-ribbon">Work Assistant 2027</span>
             <I3D name="crown" size={64} />
             <div className="pk-amt"><b>₹{b.price}</b><span>/ 1 year</span></div>
-            <p className="pk-per">About <b>₹{perTest} per test</b> for {totalTests}+ tests · 13,000+ questions.</p>
-            <ul className="pk-list">{b.perks.map((p) => <li key={p}><ICheck size={16} /> {p}</li>)}</ul>
+            <p className="pk-per">About <b>₹{perTest} per test</b> for {totalTests} tests · {roundQ} questions.</p>
+            <ul className="pk-list">{[
+              `Free Mock Test 1 + ${T.premium + T.full - 1} more full mocks · 210 Q · Advt 461 pattern`,
+              `${T.subject} Civil subject tests with figures, formulas & IS values`,
+              `Work Assistant PYQs with full solutions · ${T.parta} Part A tests · ${T.civil} Civil PYQ papers${civil.length + parta.length < T.civil + T.parta ? ' (rest opening soon)' : ''}`,
+              `Part A / Part B 40% check, All-India rank, day-by-day plan till ${WA_EXAM.label.split(' · ')[0]}`,
+            ].map((p) => <li key={p}><ICheck size={16} /> {p}</li>)}</ul>
             <Cta big />
             {freeMock && <Link className="btn btn-ghost btn-block" href={mockUrl(freeMock)}><IPlay size={15} /> Try Mock Test 1 free</Link>}
             <p className="tiny muted pk-fine">Sign in with Google → pay by UPI → unlocked on your account at once, receipt by email. One-time payment, no auto-renewal.</p>
@@ -134,8 +149,8 @@ export default function WaLanding({ e }: { e: Exam }) {
 
       <div className="wrap">
         <section className="section card pad-lg wa-box" aria-labelledby="in-h">
-          <h2 id="in-h" style={{ marginTop: 0 }}>Pack me kya kya milega · What&apos;s inside</h2>
-          <p className="muted small">{totalTests} tests · {nf(WA_QUESTIONS.total)} questions · Gujarati + English · premium step-by-step solutions · 1 year access. New tests open in the same pack, no extra payment.</p>
+          <h2 id="in-h" style={{ marginTop: 0 }}>What&apos;s inside the pack</h2>
+          <p className="muted small">{totalTests} tests · {nf(totalQ)} questions · Gujarati + English · premium step-by-step solutions · 1 year access. New tests open in the same pack, no extra payment.</p>
           <ul className="wa-rows">
             {inside.map((x) => (
               <li key={x.title} className="wa-row">
@@ -147,7 +162,7 @@ export default function WaLanding({ e }: { e: Exam }) {
                 </div>
               </li>
             ))}
-            <li className="wa-row wa-tot"><I3D name="trophy" size={34} /><div className="wa-rb"><b>Total in one pack</b><span className="wa-nums"><span><b>{totalTests}</b> tests</span><span><b>{nf(WA_QUESTIONS.total)}</b> questions</span><span className="chip gold">₹{b.price} · 1 year</span></span></div></li>
+            <li className="wa-row wa-tot"><I3D name="trophy" size={34} /><div className="wa-rb"><b>Total in one pack</b><span className="wa-nums"><span><b>{totalTests}</b> tests</span><span><b>{nf(totalQ)}</b> questions</span><span className="chip gold">₹{b.price} · 1 year</span></span></div></li>
           </ul>
           <ul className="wa-extra">
             <li><ICheck size={15} /> Day-by-day study plan till {WA_EXAM.label.split(' · ')[0]} — more hours as the exam comes closer</li>
@@ -168,9 +183,9 @@ export default function WaLanding({ e }: { e: Exam }) {
                 <Link href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow" className="pyr-go" aria-label={`Attempt ${p.shortTitle || p.title} as a test`}><IPlay size={13} /> Test</Link>
               </li>
             ))}</ul>
-          <h2 id="mock-h" className="mk-h" style={{ marginTop: 18 }}>Full mock tests · Mock 1 to 15 · 210 Q · 3 hours</h2>
+          <h2 id="mock-h" className="mk-h" style={{ marginTop: 18 }}>Full mock tests · free Mock Test 1 + Mock 1 to 15 · 210 Q · 3 hours</h2>
           <ul className="mk-list">
-            {freeMock && <Row m={freeMock} n={1} k="Mock Test 1" t="Mock Test 1 · Advt 461 pattern" free />}
+            {freeMock && <Row m={freeMock} n="F" k="Mock Test 1" t="Mock Test 1 · Advt 461 pattern" free />}
             {Array.from({ length: 10 }, (_, i) => { const m = paidFull.find((x) => noOf(x) === i + 1); return <Row key={`f${i}`} m={m} n={i + 1} k={`Full mock ${i + 1}`} t={`Full Mock Test ${i + 1}`} />; })}
             {Array.from({ length: 5 }, (_, i) => { const m = prem.find((x) => noOf(x) === 11 + i); return <Row key={`p${i}`} m={m} n={11 + i} k={`Premium mock ${11 + i}`} t={`Premium Full Mock ${11 + i} · exam level`} />; })}
           </ul>
@@ -224,7 +239,7 @@ export default function WaLanding({ e }: { e: Exam }) {
                   ['Civil subject tests', '—', `All ${T.subject}`],
                   ['Part A tests (PYQ papers, topic tests, practice mocks)', '—', `All ${T.parta}`],
                   ['Civil PYQ papers of other exams', '—', `All ${T.civil}`],
-                  ['Work Assistant PYQ — full solutions + exam mode', '1 paper', `All ${pyqs.length}`],
+                  ['Work Assistant PYQ — full solutions + exam mode', freePyqs ? `${freePyqs} paper${freePyqs > 1 ? 's' : ''}` : '—', `All ${pyqs.length}`],
                   ['Premium solutions with figures', 'Mock Test 1', 'Every test'],
                   ['Part A / Part B 40% check + All-India rank', 'Mock Test 1', 'Every test'],
                   ['Day-by-day plan till the exam', 'Yes', 'Yes'],
@@ -264,7 +279,7 @@ export default function WaLanding({ e }: { e: Exam }) {
 
         <section className="section card pad-lg pk-sell" aria-labelledby="gu-h" lang="gu">
           <h2 id="gu-h" style={{ marginTop: 0 }}>વર્ક આસિસ્ટન્ટ 461 મોક ટેસ્ટ ગુજરાતીમાં — સિલેક્શન પેક ₹{b.price}</h2>
-          <p>✅ 5 પ્રીમિયમ + 10 ફુલ મોક ટેસ્ટ — 210 પ્રશ્ન, 3 કલાક, −0.25, જાહેરાત 461 ની નવી પદ્ધતિ મુજબ. મોક ટેસ્ટ 1 બધા માટે ફ્રી.</p>
+          <p>✅ ફ્રી મોક ટેસ્ટ 1 + 15 ફુલ મોક ટેસ્ટ (10 ફુલ + 5 પ્રીમિયમ) — 210 પ્રશ્ન, 3 કલાક, −0.25, જાહેરાત 461 ની નવી પદ્ધતિ મુજબ. મોક ટેસ્ટ 1 બધા માટે ફ્રી.</p>
           <p>✅ સિંચાઈ, જળ સંસાધન, સર્વેક્ષણ, માટી, કોંક્રીટ, અંદાજ, હાઇડ્રોલિક્સ, મિકેનિક્સ અને RCC ના 45 વિષયવાર ટેસ્ટ — દરેક ઉકેલમાં આકૃતિ, સૂત્ર અને IS કોડ.</p>
           <p>✅ ભાગ A: રીઝનિંગ 10, ગણિત 8, GK 6, અંગ્રેજી 5, ગુજરાતી 5 ટેસ્ટ + 15 પ્રેક્ટિસ મોક + 2026 ની GSSSB પરીક્ષાઓના 10 ભાગ A PYQ પેપર (એ જ 30+30+10+10+10 પદ્ધતિ).</p>
           <p>✅ બીજી GSSSB / GPSSB પરીક્ષાઓના 19 સિવિલ PYQ પેપર પ્રીમિયમ ઉકેલ અને આકૃતિ સાથે — આ જ પેકમાં, વધારાના પૈસા વગર.</p>
@@ -292,7 +307,7 @@ export default function WaLanding({ e }: { e: Exam }) {
       </div>
 
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(WA_FAQ), itemListLd([...prem, ...full].map((m) => ({ name: m.title, path: mockUrl(m) }))),
-        ...seriesLd({ name: `${b.short} – ${e.name}`, description: DESC, path, image: image(e), exam: e.short, languages: ['gu', 'en'], tests: totalTests, updated: SITE.updated, offers: [{ price: b.price }] }))} />
+        ...seriesLd({ name: `${b.short} – ${e.name}`, description: DESC, path, image: image(e), exam: e.short, languages: ['gu', 'en'], tests: totalTests, updated: examUpdated(e.slug), offers: [{ price: b.price }] }))} />
     </div>
   );
 }

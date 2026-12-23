@@ -8,7 +8,7 @@ import { meta, graph, breadcrumbLd, faqLd } from '@/lib/seo';
 
 export const metadata = meta({
   title: 'Daily Quiz for Govt Exams – 10 PYQs Every Day (Free)',
-  description: 'Free daily quiz of 10 real previous year questions from RRB, SSC, State and Engineering exams in English, Hindi and Gujarati. 5 minutes a day, keep your streak, challenge friends on WhatsApp.',
+  description: 'Free daily quiz of 10 real previous year questions from RRB, SSC, Gujarat and engineering exams. 5 minutes a day — keep your streak and challenge friends.',
   path: '/daily-quiz/',
 });
 
@@ -36,7 +36,7 @@ export default function DailyQuizPage() {
       <div className="layout" style={{ marginTop: 18 }}>
         <div><DailyQuiz /></div>
         <aside className="aside">
-          <div className="promo tg"><div className="content"><h3>7 AM quiz reminder</h3><p>Get the quiz link on Telegram every morning.</p><a className="btn btn-white btn-sm" href={SITE.telegram} rel="noopener"><ITelegram /> Join</a></div><I3D name="bell" size={90} className="art" /></div>
+          <div className="promo tg"><div className="content"><h2 className="promo-h">7 AM quiz reminder</h2><p>Get the quiz link on Telegram every morning.</p><a className="btn btn-white btn-sm" href={SITE.telegram} rel="noopener"><ITelegram /> Join</a></div><I3D name="bell" size={90} className="art" /></div>
           <div className="card pad faq">
             <h2 style={{ fontSize: '1.05rem' }}>Daily Quiz FAQs</h2>
             {FAQS.map((f) => (<details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}

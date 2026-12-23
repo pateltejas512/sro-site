@@ -9,7 +9,7 @@ import I3D from './I3D';
 import BoardLogo from './BoardLogo';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { ICheck, ILock, IPlay, IClock, IGlobe, IAward, IZap, IShield } from './Icons';
-import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mockSize, lockedSolvedCount, SITE } from '@/lib/data';
+import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mockSize, lockedSolvedCount, SITE, examUpdated } from '@/lib/data';
 import { lockOf, freePaperOf } from '@/lib/locks';
 import { bundleById, seriesOf } from '@/lib/bundles';
 import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs, seriesLd } from '@/lib/seo';
@@ -344,7 +344,7 @@ export default function PackLanding({ e }: { e: Exam }) {
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(c.faqs), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))),
         ...seriesLd({
           name: `${l.pack} – ${e.name}`, description: c.desc, path, image: packImage(e), exam: e.short, languages: ['gu', 'en'],
-          tests, updated: SITE.updated, offers: [{ price: b.price }],
+          tests, updated: examUpdated(e.slug), offers: [{ price: b.price }],
         }))} />
     </div>
   );

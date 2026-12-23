@@ -8,14 +8,14 @@ import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import MockQuestion from '@/components/MockQuestion';
 import Practice from '@/components/Practice';
 import { IPlay, ICheck, IClock, IList, IGlobe, IAward, ILock } from '@/components/Icons';
-import { mocks, getExam, getMock, mocksForExam, questionsForMock, mockUrl, mockSize, papersForExam, playable, paperUrl, examUrl, LANG_LABEL, LANG_SHORT, orderLangs, SITE, formatDate, plain, truncate } from '@/lib/data';
+import { mocks, getExam, getMock, mocksForExam, questionsForMock, mockUrl, mockSize, papersForExam, playable, paperUrl, examUrl, LANG_LABEL, LANG_SHORT, orderLangs, SITE, formatDate, plain, truncate, LAST_UPDATED, paperUpdated } from '@/lib/data';
 import { planById } from '@/lib/plans';
 import { meta, graph, breadcrumbLd, faqLd, itemListLd, abs, offerLd } from '@/lib/seo';
 import type { Paper, Question } from '@/lib/types';
 import { coverOf } from '@/lib/covers';
 import { bundleForMock, packFor } from '@/lib/bundles';
 
-const YEAR = Number(SITE.updated.slice(0, 4));
+const YEAR = Number(LAST_UPDATED.slice(0, 4));
 const KEYS = ['A', 'B', 'C', 'D'] as const;
 export const dynamicParams = false;
 // A static export needs at least one path: before the first mock is published this renders a 404 at /test-series/_/_/.
@@ -148,7 +148,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
           <div className="row" style={{ gap: 6, marginBottom: 8 }}>
             <span className={`chip ${p.premium ? 'gold' : 'good'}`}>{p.premium ? (pack ? pack.short : 'SRO Jeet test') : '100% free'}</span>
             <span className="chip">{e.short}</span>
-            <span className="chip">Updated {formatDate(SITE.updated)}</span>
+            <span className="chip">Updated {formatDate(paperUpdated(p))}</span>
           </div>
           <h1>{withYear(p.title)} — {p.premium ? 'online test' : 'free online test'} with solutions</h1>
           <div className="facts mh-facts">

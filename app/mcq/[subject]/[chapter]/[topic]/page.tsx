@@ -9,7 +9,7 @@ import Practice from '@/components/Practice';
 import I3D from '@/components/I3D';
 import PrintBrand, { PrintEnd } from '@/components/PrintBrand';
 import { topicHref } from '@/lib/practice';
-import { topicPageGroups, topicGroups, topicGroupUrl, subtopicGroups, subjectUrl, chapterUrl, examOf, SITE, formatDate, MCQ_PRACTICE_INDEXED } from '@/lib/data';
+import { topicPageGroups, topicGroups, topicGroupUrl, subtopicGroups, subjectUrl, chapterUrl, examOf, SITE, formatDate, MCQ_PRACTICE_INDEXED, LAST_UPDATED } from '@/lib/data';
 import { getSubject } from '@/lib/taxonomy';
 import { meta, graph, breadcrumbLd, quizLd, titles } from '@/lib/seo';
 
@@ -47,7 +47,7 @@ export default function TopicPage(props: P) {
             <span className="chip gold" style={{ marginBottom: 10 }}>{g.subject} › {g.chapter}</span>
             <h1>{titles.topic(g.topic, g.questions.length)}</h1>
             <p>Every {g.topic} question asked in {ex.join(', ')} — solve, check instantly, then read the formula and exam tip.</p>
-            <div className="facts"><span>{g.questions.length} PYQs</span><span>{subs.length} subtopic{subs.length > 1 ? 's' : ''}</span><span>{ex.length} exam{ex.length > 1 ? 's' : ''}</span><span>Updated {formatDate(SITE.updated)}</span></div>
+            <div className="facts"><span>{g.questions.length} PYQs</span><span>{subs.length} subtopic{subs.length > 1 ? 's' : ''}</span><span>{ex.length} exam{ex.length > 1 ? 's' : ''}</span><span>Updated {formatDate(LAST_UPDATED)}</span></div>
           </div>
           <I3D name={s?.chapters.find((c) => c.name === g.chapter)?.i3d ?? 'muscle'} size={120} className="side-art" />
         </div>

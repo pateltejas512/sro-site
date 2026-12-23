@@ -7,7 +7,7 @@ import { meta, graph, breadcrumbLd } from '@/lib/seo';
 
 export const metadata = meta({
   title: 'Request a Previous Year Paper – Upload & Get Full Solutions Free',
-  description: `Exam or paper missing on ${SITE.name}? Request it or upload the question paper PDF/photos — ${SITE.short} editors solve every question and publish it free with answers in English, Hindi and Gujarati.`,
+  description: `Exam or paper missing on ${SITE.name}? Request it or upload the question paper PDF or photos — our editors solve every question and add it to the site.`,
   path: '/request-paper/',
 });
 

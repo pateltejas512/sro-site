@@ -6,7 +6,7 @@
 export const WA_EXAM = { date: '2027-01-31', label: 'Sun 31 Jan 2027 · 3–6 PM · CBRT' };
 
 export const WA_TARGETS = { premium: 5, full: 11, subject: 45, parta: 59, civil: 19 };
-/** Questions per part of the pack (with PYQs): full 16×210, subject 45×15, Part A 1,220+2,249+900, Civil PYQ 19 papers. */
+/** Planned question counts, used only until a part is live in Studio (the page counts live tests itself). */
 export const WA_QUESTIONS = { full: 3360, subject: 675, parta: 4369, civil: 3783, pyq: 840, total: 13027 };
 
 /** Part A inside the pack (live ones come from Studio): real Part A PYQ papers of 2026 GSSSB exams with the same pattern, topic tests and practice mocks. */
@@ -66,7 +66,7 @@ export const WA_FAQ: { q: string; a: string }[] = [
   { q: 'Are the tests and solutions in Gujarati?', a: 'Yes. Every question and solution is in Gujarati and English; switch language on any question during the test. Technical solutions have formulas, figures, IS-code values, shortcut and common mistakes.' },
   { q: 'Can I check the quality first?', a: 'Yes. Work Assistant Mock Test 1 (210 questions) is completely free with result, rank and solutions. All other tests open with the pack.' },
   { q: 'How do I pay and how fast does it open?', a: 'Sign in with Google, pay ₹499 by any UPI app (or card / net banking) and the pack opens on your account at once; the receipt comes by email. One-time payment for 1 year, no auto-renewal, no refund.' },
-  { q: 'Work Assistant 461 mate kai test series saari che?', a: 'Work Assistant 461 Selection Pack: 5 premium full mock + 10 full mock + 45 subject test, PYQ solution sathe, Part A ane Civil PYQ papers aavta j rahese — Gujarati + English, Part A / Part B 40% check, fakt ₹499.' },
+  { q: 'Which Work Assistant 461 test series is best in Gujarati?', a: 'The Work Assistant 461 Selection Pack: free Mock Test 1, 15 more full mocks (10 full + 5 premium), 45 Civil subject tests, 59 Part A tests, 19 Civil PYQ papers and the Work Assistant PYQs with full solutions — Gujarati + English, Part A / Part B 40% check, ₹499 for 1 year.' },
 ];
 
 /* ---------------- day-by-day plan ---------------- */

@@ -9,7 +9,7 @@ import Practice from '@/components/Practice';
 import I3D from '@/components/I3D';
 import { chapterStat, CH_PAGE, chapterPageUrl, orderedChapter as ordered } from '@/lib/practice';
 export { CH_PAGE, chapterPageUrl, chapterPages, topicHref } from '@/lib/practice';
-import { subjectUrl, chapterUrl, topicGroupUrl, subtopicGroups, paperOf, examOf, paperUrl, SITE, formatDate, MIN_TOPIC_PAGE, MCQ_PRACTICE_INDEXED } from '@/lib/data';
+import { subjectUrl, chapterUrl, topicGroupUrl, subtopicGroups, paperOf, examOf, paperUrl, SITE, formatDate, MIN_TOPIC_PAGE, MCQ_PRACTICE_INDEXED, LAST_UPDATED } from '@/lib/data';
 import type { Question } from '@/lib/types';
 import { meta, graph, breadcrumbLd, quizLd, faqLd, itemListLd, titles } from '@/lib/seo';
 
@@ -65,7 +65,7 @@ export default function ChapterView({ params, page = 1 }: { params: { subject: s
       <header className="phead">
         <div className="phead-in" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
           <div>
-            <span className="chip gold" style={{ marginBottom: 10 }}>{s.name} · updated {formatDate(SITE.updated)}</span>
+            <span className="chip gold" style={{ marginBottom: 10 }}>{s.name} · updated {formatDate(LAST_UPDATED)}</span>
             <h1>{name} MCQ – {c.count} previous year questions with solutions{page > 1 ? ` (page ${page})` : ''}</h1>
             <p>Every {name} question asked in {exams.slice(0, 4).join(', ')}{exams.length > 4 ? ' and more' : ''} — arranged topic by topic, with the exam and paper shown on each question.</p>
             <div className="facts"><span>{c.count} PYQs</span><span>{c.topics.length} topics</span><span>{papers.length} paper{papers.length > 1 ? 's' : ''}</span>{pages > 1 && <span>Page {page} of {pages}</span>}</div>
