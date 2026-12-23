@@ -16,6 +16,7 @@ import { BUNDLES, packFor, bundlesFor } from '@/lib/bundles';
 import { isLockedPaper } from '@/lib/locks';
 import { PLANS } from '@/lib/plans';
 import { SITE, exams, getExam, playable, papersForExam, paperUrl, questionsForPaper } from '@/lib/data';
+import { WA_EXAM } from '@/lib/waCourse';
 import { allSubjectStats } from '@/lib/practice';
 import { GROUPS } from '@/lib/taxonomy';
 import { slugify } from '@/lib/slug';
@@ -156,7 +157,7 @@ export default function Home() {
             points={['All PYQ solutions', 'All-India rank', 'Real exam mode']}
             cta={<button type="button" data-checkout={jeet.id} className="ofr-cta pq-btn-gold">Get SRO Jeet</button>} />
           <Slide tone="gold" art={<BoardLogo board={logoOf(boardBySlug('gsssb')!)} size={104} className="shadow-xl ring-4 ring-white/50 md:size-[180px]" />}
-            chip="🔥 Trending · GSSSB Work Assistant · Exam 31 Jan 2027" title="Work Assistant 461 Selection Pack" price={wa.price} was={wa.was} per="/year"
+            chip={`🔥 Trending · GSSSB Work Assistant · Exam ${WA_EXAM.short}`} title="Work Assistant 461 Selection Pack" price={wa.price} was={wa.was} per="/year"
             points={['16 full mocks · Mock 1 free', '45 Civil tests + 59 Part A', '13,000+ Qs · PYQs']}
             cta={<a href="/test-series/gsssb-work-assistant-class-3/" className="ofr-cta pq-btn-blue">View pack</a>} />
           {IMAGE_BANNERS.map((b) => {
