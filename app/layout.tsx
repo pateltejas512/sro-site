@@ -35,7 +35,7 @@ const RECOVER = "(function(){var K='sro:recover',bad=/ChunkLoadError|Loading (CS
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `Previous Year Question Papers with Solutions – ${SITE.name}`, template: `%s | ${SITE.short}` },
+  title: { default: `Previous Year Question Papers with Solutions – ${SITE.name}`, template: '%s' }, // no brand appended to every title (sro-site CLAUDE.md rule 7)
   description: 'Solved previous year question papers, mock tests with All-India rank, chapter-wise MCQs and daily current affairs for every government exam, in English, Hindi and Gujarati.',
   applicationName: SITE.name,
   manifest: '/manifest.webmanifest',

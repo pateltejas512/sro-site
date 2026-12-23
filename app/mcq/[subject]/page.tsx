@@ -5,7 +5,7 @@ import JsonLd from '@/components/JsonLd';
 import I3D from '@/components/I3D';
 import { SUBJECTS } from '@/lib/taxonomy';
 import { subjectStats, topicHref } from '@/lib/practice';
-import { SITE, formatDate, chapterUrl } from '@/lib/data';
+import { SITE, formatDate, chapterUrl, LAST_UPDATED } from '@/lib/data';
 
 import { meta, graph, breadcrumbLd, itemListLd, faqLd } from '@/lib/seo';
 
@@ -39,7 +39,7 @@ export default function SubjectPage({ params }: { params: { subject: string } })
       <header className="phead">
         <div className="phead-in" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
           <div>
-            <span className="chip gold" style={{ marginBottom: 10 }}>{s.chapters.length} chapters · updated {formatDate(SITE.updated)}</span>
+            <span className="chip gold" style={{ marginBottom: 10 }}>{s.chapters.length} chapters · updated {formatDate(LAST_UPDATED)}</span>
             <h1>{s.name} MCQ — chapter-wise objective questions</h1>
             <p>{s.blurb}. Every chapter with previous year questions, answers and solutions.</p>
             <div className="facts"><span>{st.count} solved PYQs</span><span>{live.length} chapters live</span></div>

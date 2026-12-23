@@ -9,7 +9,7 @@ import { meta, graph, breadcrumbLd, itemListLd } from '@/lib/seo';
 
 export const metadata = meta({
   title: 'MCQ Questions with Answers – Engineering, Reasoning, Maths, GK',
-  description: 'Chapter-wise objective questions with answers for every government exam: Electrical, Civil and Mechanical Engineering, Reasoning, Quantitative Aptitude, GK, Science, English and daily Current Affairs.',
+  description: 'Chapter-wise objective questions with answers: Electrical, Civil and Mechanical Engineering, Reasoning, Quantitative Aptitude, GK, Science and English.',
   path: '/mcq/',
 });
 

@@ -8,8 +8,8 @@ import { BOARDS, boardExams, liveCount } from '@/data/boards';
 import { meta, graph, breadcrumbLd, itemListLd } from '@/lib/seo';
 
 export const metadata = meta({
-  title: 'All Government Exams – RRB, SSC, Banking, GSSSB, GPSC Previous Year Papers',
-  description: 'Every government exam in one place — RRB JE, NTPC, Group D, SSC CGL, CHSL, IBPS, SBI, GSSSB CCE, GPSC, GPSSB Talati and more. Solved previous year papers, mock tests and practice MCQs.',
+  title: 'All Government Exams – Previous Year Papers & Mock Tests',
+  description: 'RRB, SSC, Banking, GSSSB, GPSC, GPSSB, GUVNL and Gujarat Police exams in one place: solved previous year papers, mock tests and practice MCQs.',
   path: '/exams/',
 });
 

@@ -178,6 +178,25 @@ export const getMock = (exam: string, slug: string) => mocks.find((p) => p.examS
 export const mockUrl = (p: Paper) => `/test-series/${p.examSlug}/${p.slug}/`;
 /** Questions in the full test (premium: includes the ones only members get). */
 export const mockSize = (p: Paper) => p.liveQuestions ?? questionsForMock(p).length;
+
+/* ---------- real "last updated" dates (from the Studio publish date of each question) ----------
+   Used for visible "Updated" lines, dateModified and sitemap lastmod, so a date only moves when content changed. */
+const newer = (a: string | undefined, b: string | undefined) => (!a ? b : !b ? a : a > b ? a : b);
+const byPaper = new Map<string, string>();
+const byExam = new Map<string, string>();
+let lastAny: string | undefined;
+for (const q of [...allQuestions, ...mockQs]) {
+  const d = q.updated?.slice(0, 10);
+  if (!d) continue;
+  const k = `${q.examSlug}/${q.paperSlug}`;
+  byPaper.set(k, newer(byPaper.get(k), d)!);
+  byExam.set(q.examSlug, newer(byExam.get(q.examSlug), d)!);
+  lastAny = newer(lastAny, d);
+}
+/** Newest content date on the whole site (falls back to SITE.updated when no question carries a date). */
+export const LAST_UPDATED: string = newer(lastAny, SITE.updated)!;
+export const examUpdated = (exam: string): string => byExam.get(exam) ?? LAST_UPDATED;
+export const paperUpdated = (p: Paper): string => byPaper.get(`${p.examSlug}/${p.slug}`) ?? examUpdated(p.examSlug);
 type Category = { slug: string; name: string; blurb: string; i3d: string; tint: string };
 const studioCats = (studio as unknown as { library?: { categories?: Category[] } }).library?.categories;
 const builtInCats = baseCategories as unknown as Category[];

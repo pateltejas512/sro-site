@@ -10,7 +10,7 @@ import { meta, graph, breadcrumbLd, itemListLd, faqLd } from '@/lib/seo';
 
 export const metadata = meta({
   title: 'Sarkari Updates Today – All Govt Jobs, Results, Admit Cards, Answer Keys & Syllabus 2026',
-  description: 'All sarkari updates in one place: latest government jobs, results, admit cards, answer keys, syllabus and admissions for Gujarat (GSSSB, GPSC, GPSSB, Police, OJAS) and All-India (SSC, RRB, Banking), updated every day.',
+  description: 'Latest government jobs, results, admit cards, answer keys and syllabus for Gujarat (GSSSB, GPSC, GPSSB, Police) and All-India exams, updated daily.',
   path: '/updates/',
 });
 
