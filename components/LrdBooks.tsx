@@ -51,7 +51,7 @@ export default function LrdBooks() {
       <section className="section card pad-lg" aria-labelledby="ty-h">
         <h2 id="ty-h" style={{ marginTop: 0 }}>પેપર જેમ પણ પૂછે, 8 પ્રકારના પ્રશ્નની ટેવ</h2>
         <ul className="lb-ty">{TYPES.map(([t, x]) => <li key={t}><b>{t}</b><span>{x}</span></li>)}</ul>
-        <p className="small muted" style={{ marginBottom: 0 }}>1,900 થી વધુ પ્રશ્ન LRD, PSI, CCE અને બીજી ભરતીના સાચા પેપરના છે. દરેકની સામે પેપરનું નામ અને વર્ષ લખેલાં છે.</p>
+        <p className="small muted" style={{ marginBottom: 0 }}>2,000 થી વધુ પ્રશ્ન LRD, PSI, CCE અને બીજી ભરતીના સાચા પેપરના છે. દરેકની સામે પેપરનું નામ અને વર્ષ લખેલાં છે.</p>
       </section>
     </>
   );
