@@ -7,6 +7,7 @@ import { toTQ } from '@/lib/tpaper';
 import type { Question } from '@/lib/types';
 import * as api from '@/lib/api';
 import { asset } from './I3D';
+import PackPrice from './PackPrice';
 
 const STUDIO = api.API ? api.API.replace(/\/sro\/v1\/?$/, '/sro-studio/v1') : '';
 type Gate = 'checking' | 'full' | 'login' | 'locked' | 'preview' | 'error';
@@ -59,7 +60,7 @@ export default function MockRunner({ paper, premium, exam, slug, total, perQ, pr
               {gate === 'login' && <button type="button" className="btn btn-primary btn-lg" data-login="Sign in to start this mock test. If you bought it on the old site, use the same Google account.">Sign in to start</button>}
               {(gate === 'locked' || gate === 'login') && testPrice > 0 && !bundle && <button type="button" className="btn btn-primary btn-lg" data-checkout="mock" data-direct="1" data-paper={`${exam}/${slug}`} data-price={testPrice} data-title={paper.title} data-exam={exam} data-exam-short={paper.examShort}>Buy this test · ₹{testPrice}</button>}
               {(gate === 'locked' || gate === 'login') && (bundle
-                ? <button type="button" className="btn btn-gold btn-lg" data-checkout="bundle" data-direct="1" data-bundle={bundle.id}>{bundle.pack ? `Unlock ${bundle.label} · ₹${bundle.price}` : `${bundle.label} batch · ₹${bundle.price}`}</button>
+                ? <button type="button" className="btn btn-gold btn-lg" data-checkout="bundle" data-direct="1" data-bundle={bundle.id}>{bundle.pack ? <>Unlock {bundle.label} · <PackPrice id={bundle.id} /></> : `${bundle.label} batch · ₹${bundle.price}`}</button>
                 : testPrice > 0 ? null : <button type="button" className="btn btn-gold btn-lg" data-checkout="jeet-exam" data-direct="1" data-exam={exam}>All {paper.examShort} tests · ₹{price}/yr</button>)}
               {gate === 'error' && <button type="button" className="btn btn-primary" onClick={load}>Try again</button>}
             </div>

@@ -7,6 +7,8 @@ export interface Bundle {
   price: number; was?: number; best?: boolean; loyal?: boolean; perks: string[];
   /** a pack that opens every premium test of its exam (server grants exam access; owned = exams[exam]) */
   examWide?: boolean; sub?: string;
+  /** launch price: a coupon made in WordPress → Coupons & offers (the server checks it); applied by itself at checkout */
+  offer?: { code: string; price: number; seats: number };
 }
 
 export const SERIES: Record<string, Series[]> = {
@@ -45,8 +47,9 @@ export const BUNDLES: Bundle[] = [
   {
     id: 'lrd-pack', exam: 'gujarat-police-lrd', series: ['full', 'subject'], badge: 'LRD 2027', best: true, examWide: true,
     name: 'વર્દીનો વટ 2027 · LRD Pack', short: 'વર્દીનો વટ 2027 · LRD Pack', price: 799,
+    offer: { code: 'VARDI100', price: 349, seats: 100 },
     sub: 'Gujarat Police LRD 2027 · ગુજરાતી · 1 year · no auto-renewal',
-    perks: ['30 ફુલ મોક ટેસ્ટ · 200 પ્રશ્ન · GPRB 2027 નવી પદ્ધતિ (−0.25 અને વિકલ્પ E)', '9 જૂના પેપર ઉકેલ સાથે: LRD ના 7 (2012–2026) + PSI ના 2 (2025, 2026)', 'દરેક પ્રશ્નનો ગુજરાતીમાં વિગતવાર ઉકેલ + “આ પણ પૂછાઈ શકે”', 'દરેક પરિણામમાં ભાગ A / ભાગ B 40% ચેક, રેન્ક અને કટ-ઓફ', 'વિષયવાર ટેસ્ટ, નોટ્સ, 150 દિવસનો પ્લાન, દર અઠવાડિયે કરંટ અફેર્સ — તૈયાર થતાં વધારાના પૈસા વગર'],
+    perks: ['9 વિષય પુસ્તક: 142 પ્રકરણ, 5,100 થી વધુ પ્રશ્ન, ચિત્ર અને પૂરી સમજ સાથે', '30 ફુલ મોક ટેસ્ટ · 200 પ્રશ્ન · GPRB 2027 નવી પદ્ધતિ (−0.25 અને વિકલ્પ E)', '9 જૂના પેપર ઉકેલ સાથે: LRD ના 7 (2012–2026) + PSI ના 2 (2025, 2026)', '150 દિવસનો રોજનો પ્લાન, જેમાં છેલ્લા 30 દિવસ ક્રૅશ કોર્સ', 'દરેક પરિણામમાં ભાગ A / ભાગ B 40% ચેક, રેન્ક અને કટ-ઓફ', 'વિષયવાર ટેસ્ટ, નોટ્સ અને દર અઠવાડિયે કરંટ અફેર્સ તૈયાર થતાં, વધારાના પૈસા વગર'],
   },
   {
     id: 'wa-pack', exam: 'gsssb-work-assistant-class-3', series: ['premium', 'full', 'subject', 'parta', 'civil'], badge: 'Work Assistant 2027', best: true, examWide: true,
