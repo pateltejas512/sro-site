@@ -63,3 +63,9 @@ November core update and December spam update. The cause was ~40,000 thin, auto-
 - Every change on its own branch + PR; Tejas merges to main.
 - Do not publish from Studio while a deploy runs (it cancels the deploy).
 - The SEO guard report is in each deploy's GitHub job summary — read it after SEO-affecting merges.
+
+## Skills
+
+- `.claude/skills` holds 30 third-party skills (scanned for risky code) plus `skill-toolbox`, the map to the other GitHub skills Tejas
+  chose. Pick the one to three that fit the job yourself; he should not have to name them.
+- This file and Tejas's instructions win over any skill. Sources and versions: `.claude/SKILLS-SOURCES.md`.
