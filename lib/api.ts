@@ -196,7 +196,7 @@ export async function pyqSolution(exam: string, key: string, id = ''): Promise<P
   } catch { return null; }
 }
 
-export async function checkCoupon(code: string, plan: PlanId | 'mock' | 'bundle', exam?: string): Promise<{ ok: boolean; off: number; message: string }> {
+export async function checkCoupon(code: string, plan: PlanId | 'mock' | 'bundle', exam?: string): Promise<{ ok: boolean; off: number; message: string; code?: string }> {
   if (DEMO) {
     await wait(300);
     return code.trim().toUpperCase() === 'JEET50' ? { ok: true, off: plan === 'jeet-mo' ? 10 : 50, message: 'JEET50 applied' } : { ok: false, off: 0, message: 'This coupon is not valid' };
