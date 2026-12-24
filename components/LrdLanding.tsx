@@ -94,6 +94,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
             </div>
             <h1><span className="lrd-name">{LRD.name}</span><span className="lrd-sub" lang="en">Gujarat Police LRD Constable Mock Test Series 2027</span></h1>
             <p className="pk-big">9 પુસ્તક <i>+</i> {target} ફુલ મોક <i>+</i> {papersN} જૂના પેપર <i>+</i> 150 દિવસનો પ્લાન</p>
+            <img className="lrd-art" src="/share/lrd/hero.webp" width={1314} height={787} fetchPriority="high" alt="વર્દીનો વટ 2027 નાં નવ વિષય પુસ્તક અને ફોન પર આકૃતિવાળો ઉકેલ" />
             <p className="pk-lead">મેરિટ લેખિતના 200 ગુણ પર બને છે. આ કોર્સ રોજ કહે છે કે આજે કયું પ્રકરણ વાંચવું અને કયું પેપર આપવું. 120 દિવસમાં આખો અભ્યાસક્રમ પૂરો થાય, છેલ્લા 30 દિવસ ક્રૅશ કોર્સ ચાલે.</p>
             <ul className="pk-stats" aria-label="કોર્સમાં">
               <li><b>{BOOK_CH}</b><span>પ્રકરણ, 9 પુસ્તકમાં</span></li>
