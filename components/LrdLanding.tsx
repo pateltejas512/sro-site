@@ -13,7 +13,7 @@ import I3D from './I3D';
 import BoardLogo from './BoardLogo';
 import ShareBar from './ShareBar';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
-import { ICheck, ILock, IPlay, IClock, IZap, IShield, IAward } from './Icons';
+import { ICheck, ILock, IPlay, IClock } from './Icons';
 import { papersForExam, questionsForPaper, paperUrl, mocksForExam, mockUrl, mockSize, SITE, examUpdated } from '@/lib/data';
 import { lockOf, freePaperOf } from '@/lib/locks';
 import { bundleById, seriesOf } from '@/lib/bundles';
@@ -26,7 +26,9 @@ const TITLE = 'Gujarat Police LRD Mock Test 2027 in Gujarati – 30 Mocks + PYQ'
 const DESC = 'Gujarat Police LRD constable mock test 2027 in Gujarati: 30 full mocks in the new GPRB pattern, LRD papers 2012–2026 with solutions, Part A/B check. Mock 1 free.';
 
 export function lrdMeta(e: Exam) {
-  return meta({ title: TITLE, description: DESC, path: PATH, image: e.seriesImage });
+  const image = '/share/lrd/course-gu.jpg';
+  const m = meta({ title: TITLE, description: DESC, path: PATH, image });
+  return { ...m, openGraph: { ...m.openGraph, images: [{ url: SITE.url + image, width: 1200, height: 630, alt: TITLE }] } };
 }
 
 const nf = (n: number) => n.toLocaleString('en-IN');
@@ -85,38 +87,79 @@ export default function LrdLanding({ e }: { e: Exam }) {
       <div className="wrap"><TrackExam exam={e.slug} /><Breadcrumbs items={crumbs} /></div>
 
       {/* hero */}
-      <section className="pk-hero lrd-hero" lang="gu">
-        <div className="wrap pk-hero-in">
-          <div className="pk-hero-copy">
-            <div className="lrd-brand">
-              <span className="lrd-logo"><Logo size={56} /></span>
-              <span className="pk-kicker"><IZap size={14} /> GPRB · LRD 2027 · નવી પદ્ધતિ</span>
-            </div>
-            <h1><span className="lrd-name">{LRD.name}</span><span className="lrd-sub" lang="en">Gujarat Police LRD Constable Mock Test Series 2027</span></h1>
-            <p className="pk-big">9 પુસ્તક <i>+</i> {target} ફુલ મોક <i>+</i> {papersN} જૂના પેપર <i>+</i> 150 દિવસનો પ્લાન</p>
-            <img className="lrd-art" src="/share/lrd/hero.webp" width={1314} height={787} fetchPriority="high" alt="વર્દીનો વટ 2027 નાં નવ વિષય પુસ્તક અને ફોન પર આકૃતિવાળો ઉકેલ" />
-            <p className="pk-lead">મેરિટ લેખિતના 200 ગુણ પર બને છે. આ કોર્સ રોજ કહે છે કે આજે કયું પ્રકરણ વાંચવું અને કયું પેપર આપવું. 120 દિવસમાં આખો અભ્યાસક્રમ પૂરો થાય, છેલ્લા 30 દિવસ ક્રૅશ કોર્સ ચાલે.</p>
-            <ul className="pk-stats" aria-label="કોર્સમાં">
-              <li><b>{BOOK_CH}</b><span>પ્રકરણ, 9 પુસ્તકમાં</span></li>
-              <li><b>{full.length < target ? <>{full.length}<small>/{target}</small></> : full.length}</b><span>ફુલ મોક, 200 પ્રશ્નના</span></li>
-              <li><b>{papersN}</b><span>{psi.length ? `જૂના પેપર (LRD ${pyqs.length} + PSI ${psi.length})` : `જૂના પેપર (${span})`}</span></li>
-              <li><b>150<small> દિવસ</small></b><span>રોજનો પ્લાન, ક્રૅશ કોર્સ સાથે</span></li>
+      <section className="vg" lang="gu">
+        <style>{`
+          .vg{background:white;color:#0b2047;border-bottom:1px solid #e1e7f1;padding:clamp(14px,3vw,36px) 0}
+          .vg .vg-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:center}
+          .vg .vg-brand{display:flex;align-items:center;gap:7px;font:bold clamp(13px,2vw,18px) Arial,sans-serif}
+          .vg-brand img{width:1.8em;height:1.8em;border-radius:6px}
+          .vg-brand i{height:1.15em;width:1px;background:#bbc6db;margin:0 5px}
+          .vg h1{margin:22px 0 12px;letter-spacing:0;color:#10265a;font-size:clamp(31px,4.1vw,56px);font-weight:800;line-height:1.25}
+          .vg h1 span{display:block;color:#164fc4;font-size:.62em;line-height:1.4}
+          .vg .vg-intro{font-size:clamp(17px,1.7vw,21px);line-height:1.52;font-weight:600;color:#324568;margin:0 0 16px}
+          .vg ul{padding:0;margin:0;list-style:none;display:grid;gap:10px}
+          .vg li{display:flex;align-items:flex-start;gap:10px;line-height:1.48;font-size:clamp(16px,1.42vw,19px)}
+          .vg li svg{flex:none;color:#087559;margin-top:3px}
+          .vg .vg-soon{background:#edf9f6;color:#064c42;padding:15px 17px;border-radius:14px;margin-top:18px;font-size:16px;line-height:1.55}
+          .vg-soon b{display:block;font-size:17px;margin-bottom:4px}
+          .vg .vg-photo{display:block;width:100%;height:auto;aspect-ratio:1.38;object-fit:cover;object-position:center 49%;border-radius:20px 20px 0 0}
+          .vg .vg-deal{background:#0b2050;color:white;text-align:center;padding:20px;border-radius:0 0 20px 20px}
+          .vg .vg-offer{color:#ffdb79;font-size:18px;font-weight:750;line-height:1.45}
+          .vg .vg-price{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0;font-size:18px;flex-wrap:wrap}
+          .vg-price strong{font-size:44px;line-height:1.25;color:white}
+          .vg-price s{font-size:23px;color:#d4ddf7;text-decoration-color:#ff8080;text-decoration-thickness:3px}
+          .vg .vg-buy{background:#ffcd34;color:#081b44;display:block;width:100%;border:0;border-radius:12px;font-size:22px;font-weight:800;line-height:1.4;padding:12px;cursor:pointer;margin:12px 0}
+          .vg-buy:hover{filter:brightness(1.08)}
+          .vg .vg-free{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+          .vg .vg-fine{font-size:14px;color:#d8e3ff;line-height:1.5}
+          .vg :focus-visible{outline:3px solid #59cafa;outline-offset:3px}
+          @media(max-width:800px){
+            .vg .vg-grid{grid-template-columns:minmax(0,1fr);gap:0;max-width:570px}
+            .vg .vg-side,.vg .vg-copy{display:contents}
+            .vg .vg-brand{order:-4}
+            .vg h1{order:-3}
+            .vg .vg-photo{order:-2}
+            .vg .vg-deal{order:-1}
+            .vg .vg-intro{margin-top:18px}
+            .vg .vg-offer{font-size:16px;text-wrap:balance}
+            .vg .vg-price{gap:8px}
+            .vg .vg-price strong{font-size:36px}
+            .vg .vg-photo{aspect-ratio:2.1;object-position:50% 33%;border-radius:15px 15px 0 0}
+            .vg h1{margin:14px 0 6px}
+            .vg .vg-deal{margin-top:0;border-radius:0 0 16px 16px;padding:14px 10px}
+            .vg ul{gap:7px}
+            .vg .vg-soon{margin-top:12px;padding:12px}
+          }
+        `}</style>
+        <div className="wrap vg-grid">
+          <div className="vg-copy">
+            <div className="vg-brand" lang="en"><img src="/brand-mark.webp" alt="" width={34} height={34} />SarkariResultOut<i /><img src="/share/lrd/mockexam.webp" width={34} height={34} alt="" />MockExam</div>
+            <h1><span>ગુજરાત પોલીસ LRD 2027</span>વર્દીનો વટ</h1>
+            <p className="vg-intro">150 દિવસનો અભ્યાસ પ્લાન · રોજ શું વાંચવું, કઈ ટેસ્ટ આપવી અને ક્યારે રિવિઝન કરવું તે જાણો.</p>
+            <ul>
+              <li><ICheck size={19} /><span><b>9 વિષયનાં ડિજિટલ પુસ્તકો</b> · {BOOK_CH} પ્રકરણો અને 5,600થી વધુ પ્રશ્નો</span></li>
+              <li><ICheck size={19} /><span><b>{full.length} ફુલ મોક ટેસ્ટ</b> · દરેકમાં 200 પ્રશ્નો, સમય 3 કલાક</span></li>
+              <li><ICheck size={19} /><span><b>{papersN} જૂનાં પેપર</b> · LRDનાં {pyqs.length} અને PSIનાં {psi.length}, ગુજરાતીમાં વિગતવાર ઉકેલ સાથે</span></li>
+              <li><ICheck size={19} /><span><b>દરેક ટેસ્ટ પછી</b> તમારી રૅન્ક, ભાગ A અને Bના ગુણ અને કયા વિષયમાં વધુ મહેનત કરવી તેનો રિપોર્ટ</span></li>
+              <li><ICheck size={19} /><span><b>છેલ્લા 30 દિવસનો ક્રૅશ કોર્સ</b> · રિવિઝન અને મોક ટેસ્ટ</span></li>
             </ul>
-            <div className="pk-trust"><span><IShield size={14} /> સુરક્ષિત UPI પેમેન્ટ</span><span><IZap size={14} /> તરત અનલૉક</span><span><IAward size={14} /> રેન્ક + ભાગ A/B ચેક</span></div>
+            <div className="vg-soon"><b>ટૂંક સમયમાં · વધારાની ફી વગર</b>
+              <strong>દર અઠવાડિયે કરંટ અફેર્સની PDF અને ટેસ્ટ</strong> · ગુજરાત અને ભારતની મહત્ત્વની ઘટનાઓ પર આધારિત પ્રશ્નો.<br />સાથે વિષયવાર અને પ્રકરણવાર ટેસ્ટ, ભાગ A અને Bની અલગ ટેસ્ટ અને રિવિઝન નોટ્સની PDF.
+            </div>
           </div>
-          <aside className="pk-price" id="price" {...own}>
-            <span className="pk-ribbon"><OfferText id={b.id} on={`પહેલા ${b.offer?.seats ?? 100} વિદ્યાર્થી માટે`} off="LRD 2027 માટે" /></span>
-            <I3D name="police" size={64} />
-            <b className="lrd-pname">{b.short}</b>
-            <div className="pk-amt"><b><PackPrice id={b.id} was={false} /></b><span><OfferText id={b.id} on={<><s>₹{b.price}</s> </>} />/ 1 વર્ષ</span></div>
-            <p className="pk-per"><OfferText id={b.id} on={<>લોન્ચ ઑફરમાં <b>₹{b.price - (b.offer?.price ?? b.price)} ઓછા</b>. {b.offer?.seats} વિદ્યાર્થી જોડાય પછી કિંમત આપોઆપ ₹{b.price} થઈ જશે.</>} off={<>પુસ્તકો, મોક, જૂના પેપર અને પ્લાન, બધું એક જ વારની ચુકવણીમાં.</>} /></p>
-            <ul className="pk-list">{b.perks.map((p) => <li key={p}><ICheck size={16} /> {p}</li>)}</ul>
-            <Cta big label="હમણાં જોડાઓ" />
-            {freeMock && <Link className="btn btn-ghost btn-block" href={mockUrl(freeMock)}><IPlay size={15} /> મોક ટેસ્ટ 1 ફ્રીમાં આપો</Link>}
-            <p className="tiny muted pk-fine">Google થી સાઇન ઇન → UPI થી ચુકવણી → તરત તમારા એકાઉન્ટ પર ખુલે, ઈમેલ પર રસીદ. એક વખતની ચુકવણી, ઓટો-રીન્યુઅલ નહીં.</p>
-          </aside>
+          <div className="vg-side">
+            <img className="vg-photo" src="/share/lrd/constables.webp" width={800} height={1000} fetchPriority="high" alt="ગુજરાત પોલીસના ગણવેશમાં બે યુવાનો" />
+            <aside id="price" className="vg-deal" {...own}>
+              <OfferText id={b.id} on={<div className="vg-offer">પ્રથમ {b.offer?.seats} વિદ્યાર્થીઓ માટે ₹{b.price - (b.offer?.price ?? b.price)}ની બચત</div>} />
+              <div className="vg-price"><OfferText id={b.id} on={<s>₹{b.price}</s>} /><strong><PackPrice id={b.id} was={false} /></strong><span>એક વર્ષ માટે</span></div>
+              <button type="button" className="vg-buy" {...buy}>હમણાં ખરીદો →</button>
+              <div className="vg-fine">એક જ વાર ચુકવણી · ઑટો-રિન્યૂઅલ નહીં</div>
+              {freeMock && <Link className="vg-free" href={mockUrl(freeMock)}><IPlay size={16} /> પહેલાં એક મોક ટેસ્ટ મફત આપો</Link>}
+            </aside>
+          </div>
         </div>
       </section>
+
 
       <div className="wrap" lang="gu">
         <ShareBar path={PATH} text={`${LRD.name} – Gujarat Police LRD 2027 મોક ટેસ્ટ સીરિઝ ગુજરાતીમાં. મોક ટેસ્ટ 1 ફ્રી:`} />
@@ -132,7 +175,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
             <li><I3D name="newspaper" size={52} /><div><em>દર અઠવાડિયે <i>આવી રહ્યું છે</i></em><b>કરંટ અફેર્સ PDF અને ટેસ્ટ</b><p>ગુજરાત અને ભારતના કામના બનાવ જ, પરીક્ષાના પ્રશ્ન સાથે.</p></div></li>
             <li><I3D name="alarm" size={52} /><div><em>છેલ્લા 30 દિવસ</em><b>ક્રૅશ પ્લાન</b><p>22 ફુલ મોક અને {BOOK_CH} પ્રકરણનું “એક નજરમાં” રિવિઝન. <a href="#plan">આખો પ્લાન જુઓ</a></p></div></li>
           </ol>
-          <div className="lw-cta" {...own}><Cta big label="હમણાં જોડાઓ" /></div>
+          <div className="lw-cta" {...own}><Cta big label="હમણાં ખરીદો" /></div>
         </section>
 
         {/* what is inside */}
@@ -314,7 +357,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
 
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd([...LRD_EN.faqs, ...LRD_FAQ]), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))),
         ...seriesLd({
-          name: `${LRD.name} – Gujarat Police LRD Mock Test Series 2027`, description: DESC, path: PATH, image: e.seriesImage, exam: e.short, languages: ['gu', 'en'],
+          name: `${LRD.name} – Gujarat Police LRD Mock Test Series 2027`, description: DESC, path: PATH, image: '/share/lrd/course-gu.jpg', exam: e.short, languages: ['gu', 'en'],
           tests: full.length + papersN + topic.length, updated: examUpdated(e.slug), offers: [{ price: b.price }],
         }))} />
     </div>
