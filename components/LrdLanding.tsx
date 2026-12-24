@@ -137,7 +137,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
             <h1><span>ગુજરાત પોલીસ LRD 2027</span>વર્દીનો વટ</h1>
             <p className="vg-intro">150 દિવસનો અભ્યાસ પ્લાન · રોજ શું વાંચવું, કઈ ટેસ્ટ આપવી અને ક્યારે રિવિઝન કરવું તે જાણો.</p>
             <ul>
-              <li><ICheck size={19} /><span><b>9 વિષયનાં ડિજિટલ પુસ્તકો</b> · {BOOK_CH} પ્રકરણો અને 5,600થી વધુ પ્રશ્નો</span></li>
+              <li><ICheck size={19} /><span><b>9 વિષયનાં ડિજિટલ પુસ્તકો</b> · {BOOK_CH} પ્રકરણો અને 5,700થી વધુ પ્રશ્નો</span></li>
               <li><ICheck size={19} /><span><b>{full.length} ફુલ મોક ટેસ્ટ</b> · દરેકમાં 200 પ્રશ્નો, સમય 3 કલાક</span></li>
               <li><ICheck size={19} /><span><b>{papersN} જૂનાં પેપર</b> · LRDનાં {pyqs.length} અને PSIનાં {psi.length}, ગુજરાતીમાં વિગતવાર ઉકેલ સાથે</span></li>
               <li><ICheck size={19} /><span><b>દરેક ટેસ્ટ પછી</b> તમારી રૅન્ક, ભાગ A અને Bના ગુણ અને કયા વિષયમાં વધુ મહેનત કરવી તેનો રિપોર્ટ</span></li>
