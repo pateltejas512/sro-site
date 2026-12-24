@@ -7,7 +7,7 @@
 //   [data-pdf]                                  → the page's Download PDF button
 // The sheets themselves (AccountSheets.tsx) are code-split and fetched on the first tap.
 import { SITE } from '@/lib/site';
-import { packFor, sellAs } from '@/lib/bundles';
+import { bundleById, packFor, sellAs } from '@/lib/bundles';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 import { planById, type PlanId } from '@/lib/plans';
@@ -124,7 +124,17 @@ export default function AccountHost() {
     document.addEventListener('pointerdown', warm, { passive: true, once: true });
     try {
       captureSource(); // utm / referrer / partner link (lib/attrib.ts)
-      if (location.hash === '#get-jeet') setSheet({ kind: 'checkout', plan: 'jeet-yr' });
+      // ?buy=lrd-pack | jeet-yr | jeet-exam | mock (links in our emails): open that checkout, with the price shown before paying
+      const q = new URLSearchParams(location.search);
+      const buy = q.get('buy') || '';
+      const exam = location.pathname.split('/')[2] || '';
+      const one = buy === 'mock' ? document.querySelector<HTMLElement>(`[data-checkout="mock"][data-paper="${CSS.escape(exam)}/${CSS.escape(location.pathname.split('/')[3] || '')}"]`) : null;
+      const pack = bundleById(buy) || (buy === 'mock' && !one ? sellAs(exam, location.pathname.split('/')[3] || '') : null) || (buy === 'jeet-exam' ? packFor(exam) : null);
+      if (buy) { q.delete('buy'); history.replaceState(history.state, '', location.pathname + (`${q}` ? `?${q}` : '') + (location.hash === '#get-jeet' ? '' : location.hash)); } // a reload does not open it again
+      if (pack) setSheet({ kind: 'checkout', plan: 'bundle', bundle: pack.id });
+      else if (one) { const d = one.dataset; setSheet({ kind: 'checkout', plan: 'mock', exam: d.exam, item: { key: d.paper!, title: d.title || 'Mock test', price: Number(d.price) || 0, exam: d.exam || '', examShort: d.examShort || '' } }); }
+      else if (planById(buy)) setSheet({ kind: 'checkout', plan: buy as PlanId, exam: buy === 'jeet-exam' ? exam : undefined });
+      else if (location.hash === '#get-jeet') setSheet({ kind: 'checkout', plan: 'jeet-yr' });
     } catch {}
     return () => { document.removeEventListener('click', onClick); document.removeEventListener('pointerdown', warm); };
   }, []);

@@ -123,7 +123,10 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
     if (!direct || autoPaid.current || step !== 'form') return;
     if (user || api.DEMO || (cfg && cfg.otp && api.validPhone(phone))) { autoPaid.current = true; pay(); }
   }, [direct, user, cfg]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setOff(0); setCMsg(''); if (coupon) applyCoupon(coupon); /* re-price on plan switch */ }, [planId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setOff(0); setCMsg(''); if (coupon || user) applyCoupon(coupon); /* re-price on plan switch, and after sign-in (a personal code needs the account) */ }, [planId, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Signed in inside this sheet: record the checkout step with the account (the tap itself was still anonymous).
+  const guestAtOpen = useRef(!user);
+  useEffect(() => { if (user && guestAtOpen.current) { guestAtOpen.current = false; track('checkout_open', planId === 'mock' ? item?.key || 'mock' : planId, 'account'); } }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (active(user) && step === 'form' && initial !== 'mock') {
     return (
@@ -137,11 +140,12 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
   }
 
   async function applyCoupon(code: string) {
-    if (!code.trim()) return;
+    if (!code.trim() && !user) return; // signed in without a code: the server still knows a personal offer
     try {
       const r = await api.checkCoupon(code, isMock ? 'mock' : planId, isMock ? item!.key : undefined);
-      setOff(r.ok ? r.off : 0); setCMsg(r.message);
-    } catch (e) { setCMsg((e as Error).message); }
+      if (r.ok && r.code && r.code !== code) setCoupon(r.code); // the student's own emailed offer was better
+      setOff(r.ok ? r.off : 0); setCMsg(r.ok || code.trim() ? r.message : '');
+    } catch (e) { if (code.trim()) setCMsg((e as Error).message); }
   }
 
   async function pay() {
@@ -308,15 +312,16 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
   const [off, setOff] = useState(0);
   const [cMsg, setCMsg] = useState('');
   const applyCoupon = async (code: string) => {
-    if (!code.trim()) return;
+    if (!code.trim() && !user) return; // signed in without a code: the server still knows a personal offer
     try {
       const r = await api.checkCoupon(code, 'bundle', b.id);
       const link = api.linkCoupon();
       if (!r.ok && code === b.offer?.code) { setCoupon(link !== code ? link : ''); if (link && link !== code) applyCoupon(link); return; } // launch seats are over
-      setOff(r.ok ? r.off : 0); setCMsg(r.message);
-    } catch (e) { setCMsg((e as Error).message); }
+      if (r.ok && r.code && r.code !== code) setCoupon(r.code); // the student's own emailed offer beats the launch price
+      setOff(r.ok ? r.off : 0); setCMsg(r.ok || code.trim() ? r.message : '');
+    } catch (e) { if (code.trim()) setCMsg((e as Error).message); }
   };
-  useEffect(() => { setOff(0); setCMsg(''); if (coupon) applyCoupon(coupon); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setOff(0); setCMsg(''); if (coupon || user) applyCoupon(coupon); }, [id, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const toPay = Math.max(1, b.price - off);
   const onSignedIn = useCallback(() => setErr(''), []);
   const onGErr = useCallback((m: string) => setErr(m), []);

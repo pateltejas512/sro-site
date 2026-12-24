@@ -47,6 +47,7 @@ export function captureSource() {
     const grp = (q.get('g') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 16);
     const cpn = (q.get('coupon') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
     if (cpn) write('sro:coupon', { c: cpn, t: Date.now() }); // offer links: ?coupon=DIWALI30
+    if (q.has('buy') && read('sro:src')) { countVisit(); return; } // our own reminder email: the ad or post that first brought the student keeps the credit
     const rawRef = document.referrer || '';
     const app = /^android-app:\/\//.test(rawRef) ? rawRef.replace(/\/+$/, '').slice(0, 80) : '';
     const host = app || (() => { try { return rawRef ? new URL(rawRef).hostname.replace(/^www\./, '') : ''; } catch { return ''; } })();

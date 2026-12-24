@@ -13,9 +13,9 @@ const anon = () => {
   } catch { return ''; }
 };
 
-export function track(e: 'visit' | 'test_start' | 'test_submit' | 'paywall' | 'login_view' | 'checkout_open' | 'pay_open' | 'pay_fail', item = '') {
+export function track(e: 'visit' | 'test_start' | 'test_submit' | 'paywall' | 'login_view' | 'checkout_open' | 'pay_open' | 'pay_fail', item = '', again = '') {
   if (typeof window === 'undefined') return;
-  const k = `${e}|${item}|${location.pathname}`;
+  const k = `${e}|${item}|${location.pathname}|${again}`;
   if (once.has(k)) return;
   once.add(k);
   import('./api').then(({ trackEvent }) => trackEvent(e, anon(), orderSource(), item || location.pathname)).catch(() => {});
