@@ -26,7 +26,7 @@ const TITLE = 'Gujarat Police LRD Mock Test 2027 in Gujarati – 30 Mocks + PYQ'
 const DESC = 'Gujarat Police LRD constable mock test 2027 in Gujarati: 30 full mocks in the new GPRB pattern, LRD papers 2012–2026 with solutions, Part A/B check. Mock 1 free.';
 
 export function lrdMeta(e: Exam) {
-  const image = '/share/lrd/course-gu.jpg';
+  const image = '/share/lrd/vat-gu.jpg';
   const m = meta({ title: TITLE, description: DESC, path: PATH, image });
   return { ...m, openGraph: { ...m.openGraph, images: [{ url: SITE.url + image, width: 1200, height: 630, alt: TITLE }] } };
 }
@@ -102,7 +102,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
           .vg li svg{flex:none;color:#087559;margin-top:3px}
           .vg .vg-soon{background:#edf9f6;color:#064c42;padding:15px 17px;border-radius:14px;margin-top:18px;font-size:16px;line-height:1.55}
           .vg-soon b{display:block;font-size:17px;margin-bottom:4px}
-          .vg .vg-photo{display:block;width:100%;height:auto;aspect-ratio:1.38;object-fit:cover;object-position:center 49%;border-radius:20px 20px 0 0}
+          .vg .vg-photo{display:block;width:100%;height:auto;aspect-ratio:1.38;object-fit:cover;object-position:80% 23%;border-radius:20px 20px 0 0}
           .vg .vg-deal{background:#0b2050;color:white;text-align:center;padding:20px;border-radius:0 0 20px 20px}
           .vg .vg-offer{color:#ffdb79;font-size:18px;font-weight:750;line-height:1.45}
           .vg .vg-price{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0;font-size:18px;flex-wrap:wrap}
@@ -124,7 +124,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
             .vg .vg-offer{font-size:16px;text-wrap:balance}
             .vg .vg-price{gap:8px}
             .vg .vg-price strong{font-size:36px}
-            .vg .vg-photo{aspect-ratio:2.1;object-position:50% 33%;border-radius:15px 15px 0 0}
+            .vg .vg-photo{aspect-ratio:1.85;object-position:75% 21%;border-radius:15px 15px 0 0}
             .vg h1{margin:14px 0 6px}
             .vg .vg-deal{margin-top:0;border-radius:0 0 16px 16px;padding:14px 10px}
             .vg ul{gap:7px}
@@ -148,7 +148,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
             </div>
           </div>
           <div className="vg-side">
-            <img className="vg-photo" src="/share/lrd/constables.webp" width={800} height={1000} fetchPriority="high" alt="ગુજરાત પોલીસના ગણવેશમાં બે યુવાનો" />
+            <img className="vg-photo" src="/share/lrd/vat-officers.webp" width={1000} height={1000} fetchPriority="high" alt="ગુજરાત પોલીસના ગણવેશમાં બે યુવાનો" />
             <aside id="price" className="vg-deal" {...own}>
               <OfferText id={b.id} on={<div className="vg-offer">પ્રથમ {b.offer?.seats} વિદ્યાર્થીઓ માટે ₹{b.price - (b.offer?.price ?? b.price)}ની બચત</div>} />
               <div className="vg-price"><OfferText id={b.id} on={<s>₹{b.price}</s>} /><strong><PackPrice id={b.id} was={false} /></strong><span>એક વર્ષ માટે</span></div>
@@ -357,7 +357,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
 
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd([...LRD_EN.faqs, ...LRD_FAQ]), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))),
         ...seriesLd({
-          name: `${LRD.name} – Gujarat Police LRD Mock Test Series 2027`, description: DESC, path: PATH, image: '/share/lrd/course-gu.jpg', exam: e.short, languages: ['gu', 'en'],
+          name: `${LRD.name} – Gujarat Police LRD Mock Test Series 2027`, description: DESC, path: PATH, image: '/share/lrd/vat-gu.jpg', exam: e.short, languages: ['gu', 'en'],
           tests: full.length + papersN + topic.length, updated: examUpdated(e.slug), offers: [{ price: b.price }],
         }))} />
     </div>
