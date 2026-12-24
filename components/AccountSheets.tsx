@@ -404,6 +404,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
         <p className="muted"><b>{b.short}</b> is yours {b.examWide ? 'for one year' : 'till your exam date'}. {user?.email ? <>A receipt is on its way to <b>{user.email}</b>.</> : null} See it any time in <a href="/my/#purchases">My purchases</a>.</p>
         <ul className="sheet-list">{b.perks.slice(0, 4).map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
         <button type="button" className="btn btn-gold btn-block btn-lg" onClick={() => { onClose(); try { localStorage.setItem('sro:exam', b.exam); } catch {} location.href = b.id === 'lrd-pack' ? '/test-series/gujarat-police-lrd/#plan' : '/my/?setup=1'; }}>Get my day-by-day plan</button>
+        {b.id === 'lrd-pack' && <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => { onClose(); location.href = '/books/lrd/'; }}>પુસ્તક ખોલો</button>}
         <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => { onClose(); location.href = `/test-series/${b.exam}/#mock-h`; }}>Start my first test</button>
       </div>
     );
