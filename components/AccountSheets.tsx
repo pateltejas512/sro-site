@@ -303,13 +303,18 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
   const cfg = useConfig();
   const b = choices.find((x) => x.id === id) || initial;
   const needSignIn = !user && !api.DEMO && cfg !== null; // a batch always unlocks on a Google account
-  const [coupon, setCoupon] = useState(() => api.linkCoupon());
+  const [coupon, setCoupon] = useState(() => initial.offer?.code || api.linkCoupon());
   const [cOpen, setCOpen] = useState(() => !!api.linkCoupon());
   const [off, setOff] = useState(0);
   const [cMsg, setCMsg] = useState('');
   const applyCoupon = async (code: string) => {
     if (!code.trim()) return;
-    try { const r = await api.checkCoupon(code, 'bundle', b.id); setOff(r.ok ? r.off : 0); setCMsg(r.message); } catch (e) { setCMsg((e as Error).message); }
+    try {
+      const r = await api.checkCoupon(code, 'bundle', b.id);
+      const link = api.linkCoupon();
+      if (!r.ok && code === b.offer?.code) { setCoupon(link !== code ? link : ''); if (link && link !== code) applyCoupon(link); return; } // launch seats are over
+      setOff(r.ok ? r.off : 0); setCMsg(r.message);
+    } catch (e) { setCMsg((e as Error).message); }
   };
   useEffect(() => { setOff(0); setCMsg(''); if (coupon) applyCoupon(coupon); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const toPay = Math.max(1, b.price - off);
@@ -398,7 +403,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
         <h2 id="sheet-h">{b.examWide ? 'Pack unlocked 🎉' : 'Batch unlocked 🎉'}</h2>
         <p className="muted"><b>{b.short}</b> is yours {b.examWide ? 'for one year' : 'till your exam date'}. {user?.email ? <>A receipt is on its way to <b>{user.email}</b>.</> : null} See it any time in <a href="/my/#purchases">My purchases</a>.</p>
         <ul className="sheet-list">{b.perks.slice(0, 4).map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
-        <button type="button" className="btn btn-gold btn-block btn-lg" onClick={() => { onClose(); try { localStorage.setItem('sro:exam', b.exam); } catch {} location.href = '/my/?setup=1'; }}>Get my day-by-day plan</button>
+        <button type="button" className="btn btn-gold btn-block btn-lg" onClick={() => { onClose(); try { localStorage.setItem('sro:exam', b.exam); } catch {} location.href = b.id === 'lrd-pack' ? '/test-series/gujarat-police-lrd/#plan' : '/my/?setup=1'; }}>Get my day-by-day plan</button>
         <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => { onClose(); location.href = `/test-series/${b.exam}/#mock-h`; }}>Start my first test</button>
       </div>
     );

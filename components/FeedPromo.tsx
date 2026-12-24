@@ -1,6 +1,7 @@
 // Promo card shown between MCQs (every 5 questions). Server-rendered, no JS of its own:
 // buttons use the global data-checkout / data-wa handlers. Jeet promos hide for Jeet members (html.is-jeet).
 import I3D from './I3D';
+import PackPrice from './PackPrice';
 import { IWhatsApp, ITelegram } from './Icons';
 import { SITE } from '@/lib/site';
 import { ILock } from './Icons';
@@ -35,7 +36,7 @@ export default function FeedPromo({ n, ctx }: { n: number; ctx: Ctx }) {
       <aside className="fp fp-jeet fp-plan" aria-label={own.name} data-own={`pyq:${ctx.slug}`} data-own-label={own.name} data-own-variant="compact" {...(gu ? { lang: 'gu' } : {})}>
         <I3D name={icon} size={56} />
         <div className="fp-c"><b>{t}</b><span>{d}</span></div>
-        <div className="fp-cta"><button type="button" className="btn btn-gold btn-sm" {...checkoutAttrs(ctx.slug)}><ILock size={14} /> {gu ? `જોડાઓ · ₹${own.price}` : 'Unlock all papers'}</button></div>
+        <div className="fp-cta"><button type="button" className="btn btn-gold btn-sm" {...checkoutAttrs(ctx.slug)}><ILock size={14} /> {gu ? <>જોડાઓ · <PackPrice id={own.id} /></> : 'Unlock all papers'}</button></div>
       </aside>
     );
   }

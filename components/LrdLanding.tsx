@@ -6,6 +6,9 @@ import Link from './SmartLink';
 import TrackExam from '@/components/TrackExam';
 import Breadcrumbs from './Breadcrumbs';
 import JsonLd from './JsonLd';
+import PackPrice, { OfferText } from './PackPrice';
+import LrdPlan from './LrdPlan';
+import LrdBooks, { BOOK_CH } from './LrdBooks';
 import I3D from './I3D';
 import BoardLogo from './BoardLogo';
 import ShareBar from './ShareBar';
@@ -60,7 +63,6 @@ export default function LrdLanding({ e }: { e: Exam }) {
   const papersN = pyqs.length + psi.length;
   const yrs = pyqs.map((p) => p.year).filter(Boolean);
   const span = yrs.length ? `${Math.min(...yrs)}–${Math.max(...yrs)}` : '';
-  const perMock = Math.round(b.price / target);
 
   // live counts into the course list
   const items = COURSE.filter((it) => it.id !== 'psi' || psi.length).map((it) => {
@@ -72,9 +74,11 @@ export default function LrdLanding({ e }: { e: Exam }) {
   });
 
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Test Series', path: '/test-series/' }, { name: 'Gujarat Police LRD Mock Test', path: PATH }];
-  const Cta = ({ big = false, label = `${b.short} · ₹${b.price} માં જોડાઓ` }: { big?: boolean; label?: string }) => (
-    <button type="button" className={`btn btn-gold ${big ? 'btn-lg btn-block' : ''}`} {...buy}><ILock size={16} /> {label}</button>
+  const Cta = ({ big = false, label = 'વર્દીનો વટ શરૂ કરો' }: { big?: boolean; label?: string }) => (
+    <button type="button" className={`btn btn-gold ${big ? 'btn-lg btn-block' : ''}`} {...buy}><ILock size={16} /> {label} · <PackPrice id={b.id} /></button>
   );
+  const liveItems = items.filter((it) => it.status === 'live');
+  const nextItems = items.filter((it) => it.status !== 'live');
 
   return (
     <div className="pk lrd" data-own-page={`exam:${e.slug}`}>
@@ -89,24 +93,24 @@ export default function LrdLanding({ e }: { e: Exam }) {
               <span className="pk-kicker"><IZap size={14} /> GPRB · LRD 2027 · નવી પદ્ધતિ</span>
             </div>
             <h1><span className="lrd-name">{LRD.name}</span><span className="lrd-sub" lang="en">Gujarat Police LRD Constable Mock Test Series 2027</span></h1>
-            <p className="pk-big">{target} ફુલ મોક <i>+</i> {papersN} જૂના પેપર <i>+</i> સંપૂર્ણ ગુજરાતી ઉકેલ</p>
-            <p className="pk-lead">લોકરક્ષક લેખિત પરીક્ષાની સત્તાવાર પદ્ધતિ (ભાગ A + ભાગ B, 200 પ્રશ્ન, 3 કલાક, −0.25 અને વિકલ્પ E) મુજબ બનેલો આખો કોર્સ — મોક, જૂના પેપર, ઉકેલ અને રેન્ક એક જ જગ્યાએ.</p>
+            <p className="pk-big">9 પુસ્તક <i>+</i> {target} ફુલ મોક <i>+</i> {papersN} જૂના પેપર <i>+</i> 150 દિવસનો પ્લાન</p>
+            <p className="pk-lead">મેરિટ લેખિતના 200 ગુણ પર બને છે. આ કોર્સ રોજ કહે છે કે આજે કયું પ્રકરણ વાંચવું અને કયું પેપર આપવું. 120 દિવસમાં આખો અભ્યાસક્રમ પૂરો થાય, છેલ્લા 30 દિવસ ક્રૅશ કોર્સ ચાલે.</p>
             <ul className="pk-stats" aria-label="કોર્સમાં">
-              <li><b>{full.length}<small>/{target}</small></b><span>ફુલ મોક ખુલ્લા</span></li>
+              <li><b>{BOOK_CH}</b><span>પ્રકરણ, 9 પુસ્તકમાં</span></li>
+              <li><b>{full.length < target ? <>{full.length}<small>/{target}</small></> : full.length}</b><span>ફુલ મોક, 200 પ્રશ્નના</span></li>
               <li><b>{papersN}</b><span>{psi.length ? `જૂના પેપર (LRD ${pyqs.length} + PSI ${psi.length})` : `જૂના પેપર (${span})`}</span></li>
-              <li><b>{nf(pyqQ + psiQ + full.reduce((s, m) => s + mockSize(m), 0))}+</b><span>પ્રશ્ન ઉકેલ સાથે</span></li>
-              <li><b>200<small> પ્રશ્ન</small></b><span>દરેક મોક · 180 મિનિટ</span></li>
+              <li><b>150<small> દિવસ</small></b><span>રોજનો પ્લાન, ક્રૅશ કોર્સ સાથે</span></li>
             </ul>
             <div className="pk-trust"><span><IShield size={14} /> સુરક્ષિત UPI પેમેન્ટ</span><span><IZap size={14} /> તરત અનલૉક</span><span><IAward size={14} /> રેન્ક + ભાગ A/B ચેક</span></div>
           </div>
           <aside className="pk-price" id="price" {...own}>
-            <span className="pk-ribbon">LRD 2027 માટે</span>
+            <span className="pk-ribbon"><OfferText id={b.id} on={`પહેલા ${b.offer?.seats ?? 100} વિદ્યાર્થી માટે`} off="LRD 2027 માટે" /></span>
             <I3D name="police" size={64} />
             <b className="lrd-pname">{b.short}</b>
-            <div className="pk-amt"><b>₹{b.price}</b><span>/ 1 વર્ષ</span></div>
-            <p className="pk-per">એક ફુલ મોક આશરે <b>₹{perMock}</b> — ઉપરાંત બધા જૂના પેપર ઉકેલ સાથે અને નવી સુવિધા એ જ પેકમાં.</p>
+            <div className="pk-amt"><b><PackPrice id={b.id} was={false} /></b><span><OfferText id={b.id} on={<><s>₹{b.price}</s> </>} />/ 1 વર્ષ</span></div>
+            <p className="pk-per"><OfferText id={b.id} on={<>લોન્ચ ઑફરમાં <b>₹{b.price - (b.offer?.price ?? b.price)} ઓછા</b>. {b.offer?.seats} વિદ્યાર્થી જોડાય પછી કિંમત આપોઆપ ₹{b.price} થઈ જશે.</>} off={<>પુસ્તકો, મોક, જૂના પેપર અને પ્લાન, બધું એક જ વારની ચુકવણીમાં.</>} /></p>
             <ul className="pk-list">{b.perks.map((p) => <li key={p}><ICheck size={16} /> {p}</li>)}</ul>
-            <Cta big label={`હમણાં જોડાઓ · ₹${b.price}`} />
+            <Cta big label="હમણાં જોડાઓ" />
             {freeMock && <Link className="btn btn-ghost btn-block" href={mockUrl(freeMock)}><IPlay size={15} /> મોક ટેસ્ટ 1 ફ્રીમાં આપો</Link>}
             <p className="tiny muted pk-fine">Google થી સાઇન ઇન → UPI થી ચુકવણી → તરત તમારા એકાઉન્ટ પર ખુલે, ઈમેલ પર રસીદ. એક વખતની ચુકવણી, ઓટો-રીન્યુઅલ નહીં.</p>
           </aside>
@@ -116,11 +120,26 @@ export default function LrdLanding({ e }: { e: Exam }) {
       <div className="wrap" lang="gu">
         <ShareBar path={PATH} text={`${LRD.name} – Gujarat Police LRD 2027 મોક ટેસ્ટ સીરિઝ ગુજરાતીમાં. મોક ટેસ્ટ 1 ફ્રી:`} />
 
+        <LrdBooks />
+
+        {/* the week */}
+        <section className="section lw" aria-labelledby="wk-h">
+          <div className="pk-sh"><h2 id="wk-h">તમારે ફક્ત તૈયારી કરવાની, ગોઠવણ અમારી</h2></div>
+          <ol className="lw-list">
+            <li><I3D name="calendar" size={52} /><div><em>સોમથી શનિ</em><b>આજનું કામ લખેલું તૈયાર</b><p>ભાગ A અને ભાગ B નું એક-એક પ્રકરણ, પછી તેની ટેસ્ટ અને યાદ કાર્ડ. રોજ 2.5 થી 3 કલાક.</p></div></li>
+            <li><I3D name="trophy" size={52} /><div><em>દર રવિવારે <i>આવી રહ્યું છે</i></em><b>મહામોક, આખા ગુજરાત સાથે</b><p>એક જ સમયે 200 પ્રશ્નનું પેપર અને તમારો રેન્ક. ત્યાં સુધી 30 ફુલ મોક આજથી જ ખુલ્લા છે.</p></div></li>
+            <li><I3D name="newspaper" size={52} /><div><em>દર અઠવાડિયે <i>આવી રહ્યું છે</i></em><b>કરંટ અફેર્સ PDF અને ટેસ્ટ</b><p>ગુજરાત અને ભારતના કામના બનાવ જ, પરીક્ષાના પ્રશ્ન સાથે.</p></div></li>
+            <li><I3D name="alarm" size={52} /><div><em>છેલ્લા 30 દિવસ</em><b>ક્રૅશ પ્લાન</b><p>22 ફુલ મોક અને {BOOK_CH} પ્રકરણનું “એક નજરમાં” રિવિઝન. <a href="#plan">આખો પ્લાન જુઓ</a></p></div></li>
+          </ol>
+          <div className="lw-cta" {...own}><Cta big label="હમણાં જોડાઓ" /></div>
+        </section>
+
         {/* what is inside */}
         <section className="section" aria-labelledby="in-h">
-          <div className="pk-sh"><h2 id="in-h">કોર્સમાં શું શું મળશે</h2><p>જે ચાલુ છે તે અત્યારે જ ખુલે; “ટૂંક સમયમાં” વાળી સુવિધા તૈયાર થતાં આ જ પેકમાં વધારાના પૈસા વગર ઉમેરાશે.</p></div>
+          <div className="pk-sh"><h2 id="in-h">કોર્સમાં શું શું મળશે</h2></div>
+          {([['આજે જોડાઓ, આજે જ ખુલે', liveItems], ['હવે આવી રહ્યું છે, આ જ પેકમાં વધારાના પૈસા વગર', nextItems]] as const).map(([head, list]) => <div key={head} className="lrd-part"><h3>{head}</h3>
           <ul className="lrd-grid">
-            {items.map((it) => {
+            {list.map((it) => {
               const st = STATUS[it.status];
               const body = (
                 <>
@@ -135,7 +154,19 @@ export default function LrdLanding({ e }: { e: Exam }) {
               );
               return <li key={it.id} className={`lrd-item ${st.cls}`}>{it.href?.startsWith('/books/') ? <a href={it.href} rel="nofollow" className="lrd-in">{body}</a> : it.href && it.status === 'live' ? <Link href={it.href} className="lrd-in">{body}</Link> : <div className="lrd-in">{body}</div>}</li>;
             })}
-          </ul>
+          </ul></div>)}
+        </section>
+
+        {/* 150-day plan */}
+        <section className="section card pad-lg" id="plan" aria-labelledby="plan-h">
+          <h2 id="plan-h" style={{ marginTop: 0 }}>150 દિવસનો પ્લાન: રોજ શું વાંચવું, કયું પેપર આપવું</h2>
+          <ol className="lp-steps">
+            <li><b>દિવસ 1 થી 120</b><span>રોજ ભાગ A અને ભાગ B નું એક-એક કામ, આશરે 2.5 થી 3 કલાક. દર સાતમા દિવસે આખું પેપર. 142 પ્રકરણ પૂરાં.</span></li>
+            <li><b>દિવસ 121 થી 150</b><span>ક્રૅશ કોર્સ: 22 ફુલ મોક અને બધાં પ્રકરણનું “એક નજરમાં” રિવિઝન, આશરે 5 કલાક.</span></li>
+            <li><b>મોડા શરૂ કરો છો?</b><span>પરીક્ષાને 30 દિવસ બાકી હોય તો સીધા દિવસ 121 થી શરૂ કરો.</span></li>
+          </ol>
+          <p className="small muted">પ્લાન બધા માટે ખુલ્લો છે. પ્રકરણ અને પેઇડ ટેસ્ટ પેકમાં ખુલે છે. <a href="/share/vardi-no-vat-150-day-plan.pdf" rel="nofollow"><b>પ્લાનની PDF ડાઉનલોડ કરો</b></a></p>
+          <LrdPlan />
         </section>
 
         {/* mocks */}
@@ -195,14 +226,16 @@ export default function LrdLanding({ e }: { e: Exam }) {
           <h2 id="cmp-h" style={{ marginTop: 0 }}>ફ્રી અને {b.short}</h2>
           <div className="tbl-wrap">
             <table className="tbl cmp">
-              <thead><tr><th scope="col" /><th scope="col">ફ્રી</th><th scope="col" className="us">₹{b.price}</th></tr></thead>
+              <thead><tr><th scope="col" /><th scope="col">ફ્રી</th><th scope="col" className="us"><PackPrice id={b.id} /></th></tr></thead>
               <tbody>
                 {([
+                  ['9 વિષય પુસ્તક, 142 પ્રકરણ', '—', 'બધાં'],
+                  ['150 દિવસનો પ્લાન', 'હા', 'હા'],
                   ['ફુલ મોક ટેસ્ટ', freeMock ? 'મોક 1' : '—', `બધા ${target}`],
                   ['જૂના પેપરના પ્રશ્ન અને વિકલ્પ', 'બધા', 'બધા'],
                   ['જૂના પેપરના જવાબ અને સંપૂર્ણ ઉકેલ', free ? `${free.year} નું પેપર` : '—', `બધા ${papersN} પેપર`],
                   ['રીયલ એક્ઝામ મોડ, રેન્ક, ભાગ A/B 40% ચેક', '1 મોક + 1 પેપર', 'દરેક ટેસ્ટ'],
-                  ['વિષયવાર ટેસ્ટ, નોટ્સ, 150 દિવસનો પ્લાન, દર અઠવાડિયે કરંટ અફેર્સ', '—', 'તૈયાર થતાં ઉમેરાશે'],
+                  ['વિષયવાર ટેસ્ટ, નોટ્સ, દર અઠવાડિયે કરંટ અફેર્સ', '—', 'તૈયાર થતાં ઉમેરાશે'],
                   ['દર રવિવારે મહામોક અને શારીરિક કસોટી ગાઇડ', 'ટૂંક સમયમાં · ફ્રી', 'ટૂંક સમયમાં · ફ્રી'],
                 ] as const).map(([k, a, p]) => <tr key={k}><th scope="row">{k}</th><td>{a}</td><td className="us">{p}</td></tr>)}
               </tbody>
@@ -244,7 +277,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
           <div className="pk-sh"><h2 id="how-h">1 મિનિટમાં જોડાઓ</h2></div>
           <ol className="pk-steps">
             <li><b>1</b><div><h3>Google થી સાઇન ઇન</h3><p>એક ટેપ. પેક આ એકાઉન્ટ પર દરેક ફોન અને કમ્પ્યુટરમાં ખુલે.</p></div></li>
-            <li><b>2</b><div><h3>₹{b.price} UPI થી ચૂકવો</h3><p>Google Pay, PhonePe, Paytm કે કોઈ પણ UPI એપ — અથવા કાર્ડ / નેટ બેંકિંગ. Razorpay થી સુરક્ષિત.</p></div></li>
+            <li><b>2</b><div><h3><PackPrice id={b.id} was={false} /> UPI થી ચૂકવો</h3><p>Google Pay, PhonePe, Paytm કે કોઈ પણ UPI એપ — અથવા કાર્ડ / નેટ બેંકિંગ. Razorpay થી સુરક્ષિત.</p></div></li>
             <li><b>3</b><div><h3>તૈયારી શરૂ</h3><p>બધું તરત ખુલે, ઈમેલ પર રસીદ આવે. 1 વર્ષ માટે, ઓટો-રીન્યુઅલ નહીં.</p></div></li>
           </ol>
         </section>
@@ -266,15 +299,15 @@ export default function LrdLanding({ e }: { e: Exam }) {
         {/* final CTA */}
         <section className="section pk-final pk-sell" {...own}>
           <I3D name="trophy" size={72} />
-          <h2>વર્દી પહેરવાની તૈયારી આજથી</h2>
-          <p>{target} ફુલ મોક · {papersN} જૂના પેપર ઉકેલ સાથે · ભાગ A/B 40% ચેક · ₹{b.price} માં 1 વર્ષ</p>
-          <Cta big label={`${b.short} · ₹${b.price}`} />
+          <h2>દિવસ 1 આજે જ શરૂ થઈ શકે</h2>
+          <p>9 પુસ્તક · {target} ફુલ મોક · {papersN} જૂના પેપર ઉકેલ સાથે · 150 દિવસનો પ્લાન · 1 વર્ષ</p>
+          <Cta big />
         </section>
       </div>
 
       <div className="buybar" {...own} data-own-variant="compact">
         <I3D name="police" size={34} />
-        <div className="grow"><b>{LRD.name} · ₹{b.price}</b><div className="tiny muted">{target} મોક + {papersN} પેપર · 1 વર્ષ · તરત અનલૉક</div></div>
+        <div className="grow"><b>{LRD.name} · <PackPrice id={b.id} /></b><div className="tiny muted"><OfferText id={b.id} on={`પહેલા ${b.offer?.seats ?? 100} વિદ્યાર્થી માટે · 1 વર્ષ`} off="પુસ્તકો, મોક, પેપર · 1 વર્ષ" /></div></div>
         <button type="button" className="btn btn-gold" {...buy}>જોડાઓ</button>
       </div>
 

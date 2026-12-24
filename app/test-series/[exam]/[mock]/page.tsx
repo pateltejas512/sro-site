@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import I3D from '@/components/I3D';
+import PackPrice from '@/components/PackPrice';
 import BoardLogo from '@/components/BoardLogo';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import MockQuestion from '@/components/MockQuestion';
@@ -225,7 +226,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
                   </ul>
                   <div className="row mw-cta">
                     {ownPrice ? <button type="button" className="btn btn-primary btn-lg" {...buyAttrs}>Buy this test · ₹{ownPrice}</button> : null}
-                    {!ownPrice && <button type="button" className="btn btn-primary btn-lg" {...allAttrs}>{allLabel}</button>}
+                    {!ownPrice && <button type="button" className="btn btn-primary btn-lg" {...allAttrs}>{pack ? <>{allLabel.split(' · ₹')[0]} · <PackPrice id={pack.id} /></> : allLabel}</button>}
                   </div>
                   <div className="bb-trust"><span>Pay by UPI in 10 seconds</span><span>Unlocks instantly</span><span>Secure Razorpay</span></div>
                 </div>
