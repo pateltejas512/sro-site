@@ -26,7 +26,9 @@ const TITLE = 'Gujarat Police LRD Mock Test 2027 in Gujarati – 30 Mocks + PYQ'
 const DESC = 'Gujarat Police LRD constable mock test 2027 in Gujarati: 30 full mocks in the new GPRB pattern, LRD papers 2012–2026 with solutions, Part A/B check. Mock 1 free.';
 
 export function lrdMeta(e: Exam) {
-  return meta({ title: TITLE, description: DESC, path: PATH, image: e.seriesImage });
+  const image = '/share/lrd/lrd349-white.jpg';
+  const m = meta({ title: TITLE, description: DESC, path: PATH, image });
+  return { ...m, openGraph: { ...m.openGraph, images: [{ url: SITE.url + image, width: 1200, height: 630, alt: TITLE }] } };
 }
 
 const nf = (n: number) => n.toLocaleString('en-IN');
@@ -94,7 +96,15 @@ export default function LrdLanding({ e }: { e: Exam }) {
             </div>
             <h1><span className="lrd-name">{LRD.name}</span><span className="lrd-sub" lang="en">Gujarat Police LRD Constable Mock Test Series 2027</span></h1>
             <p className="pk-big">9 પુસ્તક <i>+</i> {target} ફુલ મોક <i>+</i> {papersN} જૂના પેપર <i>+</i> 150 દિવસનો પ્લાન</p>
-            <img className="lrd-art" src="/share/lrd/hero.webp" width={1314} height={787} fetchPriority="high" alt="વર્દીનો વટ 2027 નાં નવ વિષય પુસ્તક અને ફોન પર આકૃતિવાળો ઉકેલ" />
+            <OfferText id={b.id} off={<img className="lrd-art" src="/share/lrd/hero.webp" width={1314} height={787} fetchPriority="high" alt="વર્દીનો વટ 2027 નાં નવ વિષય પુસ્તક અને ફોન પર આકૃતિવાળો ઉકેલ" />} on={
+              <button type="button" {...buy} className="lrd-art" style={{ background: '#fff', border: 0, padding: 0, cursor: 'pointer', borderRadius: 12, overflow: 'hidden', marginInline: 'auto' }}
+                aria-label="વર્દીનો વટ 2027 હમણાં ખરીદો • પ્રથમ 100 વિદ્યાર્થીઓ માટે ₹799 ને બદલે ₹349">
+                <picture style={{ display: 'block' }}>
+                  <source media="(min-width: 768px)" srcSet="/share/lrd/lrd349-white.jpg" width={1200} height={630} />
+                  <img src="/share/lrd/lrd349-white.webp" width={1314} height={787} fetchPriority="high" style={{ display: 'block', width: '100%', height: 'auto' }} alt="SarkariResultOut અને MockExam • ગુજરાત પોલીસ LRD 2027" />
+                </picture>
+              </button>
+            } />
             <p className="pk-lead">મેરિટ લેખિતના 200 ગુણ પર બને છે. આ કોર્સ રોજ કહે છે કે આજે કયું પ્રકરણ વાંચવું અને કયું પેપર આપવું. 120 દિવસમાં આખો અભ્યાસક્રમ પૂરો થાય, છેલ્લા 30 દિવસ ક્રૅશ કોર્સ ચાલે.</p>
             <ul className="pk-stats" aria-label="કોર્સમાં">
               <li><b>{BOOK_CH}</b><span>પ્રકરણ, 9 પુસ્તકમાં</span></li>
@@ -314,7 +324,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
 
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd([...LRD_EN.faqs, ...LRD_FAQ]), itemListLd(full.map((m) => ({ name: m.title, path: mockUrl(m) }))),
         ...seriesLd({
-          name: `${LRD.name} – Gujarat Police LRD Mock Test Series 2027`, description: DESC, path: PATH, image: e.seriesImage, exam: e.short, languages: ['gu', 'en'],
+          name: `${LRD.name} – Gujarat Police LRD Mock Test Series 2027`, description: DESC, path: PATH, image: '/share/lrd/lrd349-white.jpg', exam: e.short, languages: ['gu', 'en'],
           tests: full.length + papersN + topic.length, updated: examUpdated(e.slug), offers: [{ price: b.price }],
         }))} />
     </div>
