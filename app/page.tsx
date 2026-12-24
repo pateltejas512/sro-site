@@ -1,4 +1,6 @@
 // Homepage — bright, app-like, mobile first. Follows the exam the student picked (components/home/exam-pref.ts).
+import { LrdSlide, LrdCard } from '@/components/home/LrdOffer';
+import PackPrice from '@/components/PackPrice';
 import Link from '@/components/SmartLink';
 import JsonLd from '@/components/JsonLd';
 import type { ReactNode } from 'react';
@@ -152,6 +154,7 @@ export default function Home() {
 
         {/* 1 · Offers — SRO Jeet first, then banners uploaded in Studio */}
         <Banners label="Offers">
+          <LrdSlide />
           <Slide tone="blue" art={<I3D name="crown2-lg" size={112} eager className="drop-shadow-xl md:size-[210px]" />}
             chip="Launch offer · every exam" title="SRO Jeet" price={jeet.price} was={499} per="/year"
             points={['All PYQ solutions', 'All-India rank', 'Real exam mode']}
@@ -194,6 +197,9 @@ export default function Home() {
 
         {/* 3 · Your exam */}
         <div className="mt-5"><ForYou cards={cards} quick={quick} /></div>
+
+        {/* 3b · LRD course */}
+        <LrdCard />
 
         {/* 4 · Exams by board, with official logos */}
         <section aria-labelledby="cat-h" className="mt-8">
@@ -239,7 +245,7 @@ export default function Home() {
                       {b.perks.slice(0, 3).map((p) => <li key={p}><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>{p}</span></li>)}
                     </ul>
                     <div className="srs-foot">
-                      <div className="srs-price"><b>₹{b.price}</b>{b.was && b.was > b.price ? <><s>₹{b.was}</s><em>Save ₹{b.was - b.price}</em></> : <span>· one-time payment</span>}</div>
+                      <div className="srs-price"><b>{b.offer ? <PackPrice id={b.id} /> : `₹${b.price}`}</b>{b.was && b.was > b.price ? <><s>₹{b.was}</s><em>Save ₹{b.was - b.price}</em></> : <span>· one-time payment</span>}</div>
                       <button type="button" data-checkout="bundle" data-bundle={b.id} className="pq-btn-gold srs-buy">Buy now</button>
                     </div>
                   </article>
