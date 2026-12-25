@@ -70,6 +70,16 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       }
       const opt = t.closest<HTMLButtonElement>('button.opt');
       if (!opt) return;
+      // cancelled by the board: a tap opens the solution, nothing is right or wrong and nothing is counted
+      const cx = opt.closest<HTMLElement>('article[data-cx]');
+      if (cx) {
+        const own = cx.classList.contains('is-own');
+        if (cx.dataset.buy && !own) { location.href = cx.dataset.buy; return; }
+        if (!allowAnswer(cx.dataset.q!, own)) return;
+        cx.querySelectorAll('button.opt').forEach((b) => b.setAttribute('aria-pressed', String(b === opt)));
+        cx.querySelectorAll('details.sol').forEach((d) => d.setAttribute('open', ''));
+        return;
+      }
       const card = opt.closest<HTMLElement>('article[data-ans],article[data-ansl]');
       if (!card) return;
       if (!ansOf(card)) { if (card.dataset.buy) location.href = card.dataset.buy; return; } // locked and not bought → the pack page
@@ -114,6 +124,8 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
     const onToggle = (ev: Event) => {
       const d = ev.target as HTMLDetailsElement;
       if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('sol')) return;
+      const cx = d.closest<HTMLElement>('article[data-cx]');
+      if (cx) { const own = cx.classList.contains('is-own'); if (!(cx.dataset.buy && !own) && !allowAnswer(cx.dataset.q!, own)) d.open = false; return; }
       const card = d.closest<HTMLElement>('article[data-ans],article[data-ansl]');
       if (!card || saved[card.dataset.q!] || !ansOf(card)) return;
       if (!allowAnswer(card.dataset.q!, card.classList.contains('is-own'))) d.open = false;

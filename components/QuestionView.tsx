@@ -12,6 +12,7 @@ import { paperOf, examOf, relatedQuestions, neighbours, stemText, truncate, pape
 import { LANG_INFO } from '@/lib/langs';
 import { meta, graph, breadcrumbLd, quizLd, paywallLd } from '@/lib/seo';
 import { coverOf } from '@/lib/covers';
+import { isCancelled } from '@/lib/cancelled';
 
 const SOLVED: Partial<Record<Lang, [string, string, string]>> = {
   en: ['[Solved]', 'Answer', 'Asked in'],
@@ -31,7 +32,7 @@ export function questionMeta(q: Question, lang: Lang) {
     image: coverOf(p) ?? '/icon-512.png',
     description: isLockedPaper(q.examSlug, q.paperSlug)
       ? truncate(plain(`${t.options.map((o, i) => `(${'ABCD'[i]}) ${o}`).join(' ')} — ${asked}: ${paperOf(q).title}. Answer + step-by-step solution in Gujarati & English.`), 158)
-      : truncate(plain(`${ans}: ${q.answer}. ${t.options['ABCD'.indexOf(q.answer)]}. ${t.quick} ${asked}: ${paperOf(q).title}.`), 158),
+      : truncate(plain(`${isCancelled(q) ? '' : `${ans}: ${q.answer}. ${t.options['ABCD'.indexOf(q.answer)]}. `}${t.quick} ${asked}: ${paperOf(q).title}.`), 158),
     path, type: 'article', languages: hreflangs(q), locale: LANG_INFO[lang].locale.replace('-', '_'),
     noindex: !indexableQ(q, lang),
   });

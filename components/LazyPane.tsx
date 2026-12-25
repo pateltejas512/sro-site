@@ -6,7 +6,7 @@ import AnswerText from './AnswerText';
 import { useEffect, useRef, useState } from 'react';
 import Md, { Inline, Stem } from './Md';
 import { asset } from './I3D';
-import { ICheckCircle } from './Icons';
+import { ICheckCircle, IFlag } from './Icons';
 import FullSolution from './FullSolution';
 import { qui } from '@/lib/qui';
 import SolLock from './SolLock';
@@ -26,7 +26,7 @@ const load = (id: string) => {
   return cache.get(id)!;
 };
 
-export default function LazyPane({ id, lang, answer, lock = '' }: { id: string; lang: string; answer: string; lock?: string }) {
+export default function LazyPane({ id, lang, answer, lock = '', off = false }: { id: string; lang: string; answer: string; lock?: string; off?: boolean }) {
   const ui = qui(lang);
   const ref = useRef<HTMLDivElement>(null);
   const [t, setT] = useState<T | null>(null);
@@ -62,7 +62,8 @@ export default function LazyPane({ id, lang, answer, lock = '' }: { id: string; 
             <summary>{ui.view}</summary>
             {lock ? <div className="sol-body lock-only"><SolLock exam={lock} compact /></div> : null}
             <div className={`sol-body${lock ? ' own-only' : ''}`}>
-              <div className="answer-line"><ICheckCircle size={18} /> {ui.ans}: <AnswerText answer={answer} options={t.options} /></div>
+              {off ? <div className="answer-line is-off"><IFlag size={18} /> {ui.off}</div>
+                : <div className="answer-line"><ICheckCircle size={18} /> {ui.ans}: <AnswerText answer={answer} options={t.options} /></div>}
               {t.quick && <div className="callout concept"><div><b>{ui.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
               {t.formula && <div className="formula" aria-label={ui.formula}>{t.formula.join('\n')}</div>}
               <FullSolution id={id} lang={lang} />

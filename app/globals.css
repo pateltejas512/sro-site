@@ -1165,6 +1165,7 @@ p { color: inherit; }
 .q-stem { font-weight: 600; letter-spacing: -0.006em; }
 .opt { font-weight: 500; }
 .answer-line { font-weight: 700; }
+.answer-line.is-off { color: #7a4300; background: var(--gold-50); }
 .meta, .kpi, .facts, .tbl td, .score-pill, .rp-foot, .price { font-variant-numeric: tabular-nums; }
 .q-stem, .opt > span:last-child, .sol-body, .detail, .upd-t, .dq-stem { overflow-wrap: anywhere; }
 

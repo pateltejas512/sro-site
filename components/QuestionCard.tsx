@@ -10,6 +10,7 @@ import LazyPane from './LazyPane';
 import FullSolution from './FullSolution';
 import { qui as ui } from '@/lib/qui';
 import SolLock from './SolLock';
+import { isCancelled } from '@/lib/cancelled';
 import { isLockedPaper, buyUrlOf, lockKeyOf } from '@/lib/locks';
 
 const KEYS = ['A', 'B', 'C', 'D'] as const;
@@ -33,12 +34,15 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
   // Locked PYQ (lib/locks.ts): answer, reason and solution only for buyers. The card is marked data-lock; once the
   // student is known to own the exam (components/owned.ts) it gets .is-own and the .own-only parts show.
   const lock = isLockedPaper(q.examSlug, q.paperSlug) ? lockKeyOf(q.examSlug, q.subject) : ''; // "exam" or "exam|tech" (Tier batches)
-  const ansAttr = lock ? { 'data-lock': lock, 'data-ansl': rightKeys(q), 'data-buy': buyUrlOf(q.examSlug) } : { 'data-ans': rightKeys(q) };
+  // Cancelled by the board: no option is marked right or wrong, and the card says so (lib/cancelled.ts).
+  const off = isCancelled(q);
+  const ansAttr = off ? { 'data-cx': '1', ...(lock ? { 'data-lock': lock, 'data-buy': buyUrlOf(q.examSlug) } : {}) } : lock ? { 'data-lock': lock, 'data-ansl': rightKeys(q), 'data-buy': buyUrlOf(q.examSlug) } : { 'data-ans': rightKeys(q) };
   return (
     <article className={`q card${lock ? ' is-locked' : ''}`} id={mode === 'paper' ? `q${q.qNo}` : `q-${q.slug}`} data-q={q.id} {...ansAttr} translate="no">
       <div className="q-head">
         <span className="q-no">Q{number ?? q.qNo}</span>
         <span className={`chip ${q.difficulty === 'Easy' ? 'good' : q.difficulty === 'Hard' ? 'bad' : 'warn'}`}>{q.difficulty}</span>
+        {off && <span className="chip gold">{ui(langs[0]).offTag}</span>}
         {mode !== 'list' && <Link href={topicUrl(q)} className="chip">{q.topic}</Link>}
         <div className="q-tools no-print">
           {langs.length > 1 && (
@@ -78,7 +82,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
       {langs.map((l, i) => {
         // Long lists ship only the first language; the others load on demand (see LazyPane).
         if (i > 0 && mode !== 'page' && q.lazyLangs) {
-          return <LazyPane key={l} id={q.id} lang={l} answer={rightKeys(q)} lock={lock} />;
+          return <LazyPane key={l} id={q.id} lang={l} answer={rightKeys(q)} lock={lock} off={off} />;
         }
         const t = q.text[l]!;
         const u = ui(l);
@@ -90,7 +94,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
             <ul className="opts">
               {t.options.map((o, k) => (
                 <li key={k}>
-                  <button type="button" className={`opt${open && isRight(q, KEYS[k]) ? (lock ? ' own-correct' : ' is-correct') : ''}`} data-k={KEYS[k]}>
+                  <button type="button" className={`opt${open && !off && isRight(q, KEYS[k]) ? (lock ? ' own-correct' : ' is-correct') : ''}`} data-k={KEYS[k]}>
                     <span className="k">{KEYS[k]}</span><span><Inline text={o} /></span>
                   </button>
                 </li>
@@ -100,7 +104,8 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
               <summary>{open ? u.full : u.view}</summary>
               {lock ? <div className="sol-body lock-only"><SolLock exam={lock} compact /></div> : null}
               <div className={`sol-body${lock ? ' own-only' : ''}`}>
-                <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: <AnswerText answer={rightKeys(q)} options={t.options} /></div>
+                {off ? <div className="answer-line is-off"><IFlag size={18} /> {u.off}</div>
+                  : <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: <AnswerText answer={rightKeys(q)} options={t.options} /></div>}
                 {mode !== 'paper' && <div className="callout concept"><div><b>{u.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
                 {mode !== 'paper' && t.formula && <div className="formula" aria-label={u.formula}>{t.formula.map((f, i) => <div key={i}><Inline text={/\$|\\\(/.test(f) ? f : `$${f}$`} /></div>)}</div>}
                 {open ? (
@@ -123,7 +128,8 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
       })}
 
       <div className="q-foot">
-        <span className="verified"><IShield /> Verified · {q.verifiedBy.replace(/^SRO\b/, SITE.name)}</span>
+        {off ? <span className="muted">Cancelled in the official final answer key</span>
+          : <span className="verified"><IShield /> Verified · {q.verifiedBy.replace(/^SRO\b/, SITE.name)}</span>}
         {mode === 'paper' && <Link href={questionUrl(q)}>Open as a page →</Link>}
         {mode === 'list' && <Link href={questionUrl(q)}>Solution page →</Link>}
         <a href={`/request-paper/?report=${encodeURIComponent(q.id)}#rq`} className="muted" rel="nofollow"><IFlag /> Report</a>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { Exam, Paper, Question } from './types';
 import { SITE, seoText, truncate, questionUrlIn, defaultLang, paperUrl, examUrl, examOf, paperOf, plain, chapterInfo } from './data';
 import type { Lang } from './langs';
+import { isCancelled } from './cancelled';
 
 export const abs = (path: string) => `${SITE.url}${path}`;
 
@@ -65,7 +66,8 @@ export function quizLd(qs: Question[], about: string, subject: string, path: str
     educationalAlignment: [{ '@type': 'AlignmentObject', alignmentType: 'educationalSubject', targetName: subject }],
     publisher: { '@id': `${SITE.url}/#org` },
     // Google reads the first questions; keeping the list short keeps big chapter/paper pages light.
-    hasPart: qs.slice(0, 20).map((q) => questionLd(q, lang)),
+    // A question the board cancelled has no accepted answer, so it is left out.
+    hasPart: qs.filter((q) => !isCancelled(q)).slice(0, 20).map((q) => questionLd(q, lang)),
   };
 }
 
