@@ -1,11 +1,13 @@
 """One teacher's voice (Supertonic 3, voice M1) and a speech reader that listens to every clip. Both run on the machine itself, nothing is sent out."""
 import re, subprocess, unicodedata
 import jiwer, numpy as np, sherpa_onnx
+from words import norm
 
 LETTER = {'gu': ['એ', 'બી', 'સી', 'ડી'], 'hi': ['ए', 'बी', 'सी', 'डी'], 'en': ['A', 'B', 'C', 'D']}
 RIGHT = {'gu': 'સાચો જવાબ છે, ', 'hi': 'सही जवाब है, ', 'en': 'The right answer is, '}
 SID, STEPS, FRAME = 5, 8, 120
 K = dict(zip('कखगघङचछजझञटठडढणतथदधनपफबभमयरलळवशषसह', 'kkggnccjjnttddnttddnppbbmyrllvsssh'))
+URDU = dict(zip('کكگخغقچجزذظژٹتطثسصشڈدضڑنںپفبمرلہحهھعءآایىےۓئؤوةٔ', 'kkgkgkcjjjjjtttssssdddrnnppbmrl' + ' ' * 18))
 SAME = (('ी', 'ि'), ('ू', 'ु'), ('ई', 'इ'), ('ऊ', 'उ'), ('ै', 'े'), ('ौ', 'ो'), ('ॉ', 'ो'), ('ॅ', 'े'), ('ऐ', 'ए'), ('औ', 'ओ'), ('ऑ', 'ओ'), ('ळ', 'ल'), ('ष', 'श'), ('ण', 'न'))
 
 
@@ -41,11 +43,16 @@ def bones(t):
 
 def differ(said, heard, l):
     """Share of wrong letters, None when the answer came in a script that cannot be compared."""
-    if re.search(r'[\u0600-\u06ff]', heard):
-        return None
-    e = jiwer.cer(plain(said) or ' ', plain(heard) or ' ')
-    a, b = bones(said), bones(heard)
-    return min(e, jiwer.cer(a, b or ' ')) if len(a) > 2 and l != 'en' else e
+    if re.search(r'[\u0600-\u06ff]', heard):  # Urdu letters: only the consonants that are the same in both can be compared
+        a, b = (re.sub('[vy]', '', x) for x in (bones(said), bones(''.join(URDU.get(c, c) for c in heard))))
+        return jiwer.cer(a, b or ' ') if len(a) > 5 else None
+    e = 1.
+    for h in (heard, norm(heard, l) or heard):  # the reader may write 1905 for the spoken year
+        e = min(e, jiwer.cer(plain(said) or ' ', plain(h) or ' '))
+        a, b = bones(said), bones(h)
+        if len(a) > 2:
+            e = min(e, jiwer.cer(a, b or ' '))
+    return e
 
 
 class Teacher:
