@@ -1,87 +1,106 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as api from '@/lib/api';
-import type { PStudio } from '@/lib/api';
+import type { AffMe, GTests, PStudio } from '@/lib/api';
+import { ToolGrid } from './ToolGrid';
 import { PACKS, packPath, packPrice, daysTo, type L3 } from '@/lib/partnerPacks';
 import { bundleById } from '@/lib/bundles';
 import { useOffer } from '@/components/PackPrice';
 import { SITE } from '@/lib/site';
 import { ANGLES, post, reels, textOfQ, type Angle, type Beat, type Price, type Where } from './copy';
-import { SIZES, TONES, blobOf, drawPoster, type Size } from './poster';
+import { TONES } from './tones';
+import { SIZES, blobOf, drawPoster, type Size } from './poster';
 import { useKit } from './kit';
+import type { Tool } from './words';
+import ReelMaker from './Reel';
+import Stories from './Stories';
+import GroupTest from './GroupTest';
+import MyPage from './MyPage';
 import { Card, Chip, CopyBtn, Glyph, Rail, btn, shortUrl, type T } from './ui';
 
 const WHERE: { k: Where; n: string }[] = [{ k: 'whatsapp', n: 'WhatsApp' }, { k: 'telegram', n: 'Telegram' }, { k: 'instagram', n: 'Instagram' }, { k: 'youtube', n: 'YouTube' }];
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
 const load = (k: string) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 
-export default function Create({ d, setD, code, lang, t, angle, setAngle, pack: exam, setPack }: { d: PStudio; setD: (d: PStudio) => void; code: string; lang: L3; t: T; angle: Angle; setAngle: (a: Angle) => void; pack: string; setPack: (e: string) => void }) {
+export default function Create({ d, setD, me, lang, t, tool, setTool, angle, setAngle, pack: exam, setPack }: { d: PStudio; setD: (d: PStudio) => void; me: AffMe; lang: L3; t: T; tool: Tool; setTool: (x: Tool) => void; angle: Angle; setAngle: (a: Angle) => void; pack: string; setPack: (e: string) => void }) {
+  const code = me.code;
   const pack = PACKS.find((p) => p.exam === exam)!;
   const offer = useOffer(pack.bundle), b = bundleById(pack.bundle)!;
   const price: Price = useMemo(() => (offer && b.offer ? { now: b.offer.price, then: b.price, seats: b.offer.seats } : { now: packPrice(pack) }), [offer, b, pack]);
-  const [where, setWhere] = useState<Where>('whatsapp');
-  const [view, setView] = useState<'poster' | 'caption' | 'script'>('poster');
+  const [spot, setSpot] = useState<Where>('whatsapp');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const { q, next, ready } = useKit(exam, lang);
+  const [by, setBy] = useState('');
+  const [gt, setGt] = useState<GTests | null>(null);
+  useEffect(() => { setBy(load('sro:pby')); }, []);
+  const wantGt = tool === 'group' || tool === 'reel' || tool === 'page';
+  useEffect(() => { if (wantGt && !gt) api.affTests().then(setGt).catch(() => setGt({ tests: [], base: d.base })); }, [wantGt, gt, d.base]);
+  const { q, next, three, ready } = useKit(exam, lang);
+  const where: Where = tool === 'reel' || tool === 'story' || tool === 'script' ? 'instagram' : tool === 'quiz' ? 'telegram' : spot;
   const mine = d.links.find((l) => !l.archived && l.platform === where && l.target === packPath(pack));
   const url = mine ? d.base + mine.k : `${SITE.url}${packPath(pack)}?${new URLSearchParams({ ref: code, utm_source: where, utm_medium: 'partner' })}`;
-  const needsQ = angle === 'question' || angle === 'answer';
+  const needsQ = tool === 'story' || tool === 'quiz' || ((tool === 'poster' || tool === 'caption') && (angle === 'question' || angle === 'answer'));
   const angles = ANGLES.filter((a) => a.key !== 'count' || daysTo(pack));
   useEffect(() => { if (angle === 'count' && !daysTo(pack)) setAngle('question'); }, [angle, pack, setAngle]);
-  const text = useMemo(() => post(angle, where, lang, pack, price, url, q), [angle, where, lang, pack, price, url, q]);
+  const cap = tool === 'quiz' ? 'question' : tool === 'reel' || tool === 'story' || tool === 'script' ? (q ? 'question' : 'free') : angle;
+  const text = useMemo(() => post(cap, where, lang, pack, price, url, q), [cap, where, lang, pack, price, url, q]);
   const [edit, setEdit] = useState(text);
   useEffect(() => setEdit(text), [text]);
-  const make = async () => { setBusy(true); setErr(''); try { setD(await api.affLink({ name: WHERE.find((w) => w.k === where)!.n, platform: where, place: where === 'instagram' ? 'bio' : '', target: packPath(pack) }, d.days)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
+  const make = async () => { setBusy(true); setErr(''); try { setD(await api.affLink({ name: where === 'instagram' ? 'Instagram' : WHERE.find((w) => w.k === where)!.n, platform: where, place: where === 'instagram' ? 'bio' : '', target: packPath(pack) }, d.days)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
+  const openTest = gt?.tests.find((x) => x.open && x.exam === exam) ?? gt?.tests.find((x) => x.open) ?? null;
+  const head = <Card><ToolGrid t={t} on={tool} pick={setTool} /></Card>;
+  if (tool === 'group') return <div className="flex flex-col gap-4">{head}<GroupTest {...{ lang, t, setPack }} d={gt} setD={setGt} pack={exam} /></div>;
+  if (tool === 'page') return <div className="flex flex-col gap-4">{head}<MyPage {...{ lang, t }} test={gt?.tests.find((x) => x.open) ?? null} name={me.name ?? ''} /></div>;
+  const none = needsQ && !q;
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <Card className="flex flex-col gap-4 lg:self-start">
-        <Rail label={t('whichPack')}>{PACKS.map((p) => <Chip key={p.exam} on={p.exam === exam} onClick={() => setPack(p.exam)}>{p.short[lang]}</Chip>)}</Rail>
-        <div>
-          <Rail label={t('what')}>{angles.map((a) => <Chip key={a.key} on={a.key === angle} onClick={() => setAngle(a.key)}>{a.name[lang]}</Chip>)}</Rail>
-          <p className="m-0 mt-2 text-[0.84rem] text-muted">{ANGLES.find((a) => a.key === angle)!.why[lang]}</p>
-          {needsQ && ready && (q ? <button type="button" className={btn.text} onClick={next}>{t('another')}</button> : <p className="m-0 mt-2 text-[0.86rem] font-semibold text-[#8a5200]">{t('noQ')}</p>)}
+    <div className="flex flex-col gap-4">
+      {head}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <Card className="flex flex-col gap-4 lg:self-start">
+          <Rail label={t('whichPack')}>{PACKS.map((p) => <Chip key={p.exam} on={p.exam === exam} onClick={() => setPack(p.exam)}>{p.short[lang]}</Chip>)}</Rail>
+          {(tool === 'poster' || tool === 'caption') && <div><Rail label={t('what')}>{angles.map((a) => <Chip key={a.key} on={a.key === angle} onClick={() => setAngle(a.key)}>{a.name[lang]}</Chip>)}</Rail><p className="m-0 mt-2 text-[0.84rem] text-muted">{ANGLES.find((a) => a.key === angle)!.why[lang]}</p></div>}
+          {(needsQ || tool === 'reel' || tool === 'script') && ready && (q ? <div className="rounded-xl bg-[#fff8f0] p-3"><p className="m-0 text-[0.9rem] font-semibold leading-snug">{textOfQ(q, lang).s}</p><button type="button" className={btn.text} onClick={next}>{t('another')}</button></div> : needsQ && <p className="m-0 text-[0.86rem] font-semibold text-[#8a5200]">{t('noQ')}</p>)}
+          {(tool === 'poster' || tool === 'caption') && <Rail label={t('place')}>{WHERE.map((w) => <Chip key={w.k} on={w.k === where} onClick={() => setSpot(w.k)}><Glyph p={w.k} size={24} />{w.n}</Chip>)}</Rail>}
+          <div className="rounded-xl bg-[#f7f8fc] p-3">
+            <span className="block text-[0.78rem] font-semibold text-muted">{t('linkUsed')}</span>
+            <b className="block truncate text-[0.88rem] text-ink">{mine ? `${mine.name}: ${shortUrl(d.base, mine.k)}` : url.replace(/^https?:\/\//, '')}</b>
+            {!mine && <button type="button" className={`${btn.line} mt-2 w-full`} onClick={make} disabled={busy}>{busy ? t('making') : t('makeFor')}</button>}
+            {err && <p className="m-0 mt-2 text-[0.84rem] font-semibold text-omr" role="alert">{err}</p>}
+          </div>
+          {tool !== 'caption' && tool !== 'script' && tool !== 'quiz' && <label className="block text-[0.82rem] font-semibold text-muted">{t('pageName')}<input value={by} onChange={(e) => { setBy(e.target.value); save('sro:pby', e.target.value); }} maxLength={40} placeholder="@yourpage" autoComplete="off" className="mt-1 block !min-h-11 w-full !rounded-xl !border !border-solid !border-[#cfd5e4] !bg-paper !px-3 text-[1rem] font-normal text-text" /></label>}
+        </Card>
+        <div className="flex min-w-0 flex-col gap-3">
+          {none ? <Card><p className="m-0 text-[0.9rem] text-muted">{ready ? t('noQ') : t('making')}</p></Card>
+            : tool === 'poster' ? <Poster {...{ angle, lang, pack, price, q, url, t }} by={by.trim()} text={edit} />
+            : tool === 'reel' ? <ReelMaker {...{ lang, pack, price, q, three, url, t }} by={by.trim()} text={text} test={openTest} testUrl={openTest && gt ? gt.base + openTest.k : ''} onNeedTest={() => setTool('group')} />
+            : tool === 'story' ? <Stories {...{ lang, pack, price, url, t }} q={q!} by={by.trim()} />
+            : tool === 'script' ? <Scripts {...{ lang, t }} list={reels(lang, pack, q)} /> : null}
+          {tool === 'quiz' && q && <Quiz {...{ q, lang, t }} />}
+          {(tool === 'caption' || tool === 'reel' || tool === 'quiz') && !none && (
+            <Card title={tool === 'caption' ? undefined : t('caption')}>
+              <textarea value={edit} onChange={(e) => setEdit(e.target.value)} rows={tool === 'reel' ? 8 : 13} aria-label={t('caption')} className="block w-full resize-y rounded-xl border border-solid border-[#cfd5e4] bg-paper p-3 text-[1rem] leading-relaxed text-text" />
+              {where === 'instagram' && <p className="m-0 mt-2 text-[0.84rem] text-muted">{t('igNote')}</p>}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <CopyBtn text={edit} t={t} className={btn.main} />
+                {where === 'whatsapp' && <a className={btn.line} href={'https://wa.me/?text=' + encodeURIComponent(edit)} target="_blank" rel="noopener">{t('sendWa')}</a>}
+                {where === 'telegram' && <a className={btn.line} href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(edit.replace(url, '').replace(/\n{3,}/g, '\n\n'))}`} target="_blank" rel="noopener">{t('sendTg')}</a>}
+              </div>
+            </Card>
+          )}
         </div>
-        <Rail label={t('place')}>{WHERE.map((w) => <Chip key={w.k} on={w.k === where} onClick={() => setWhere(w.k)}><Glyph p={w.k} size={24} />{w.n}</Chip>)}</Rail>
-        <div className="rounded-xl bg-[#f7f8fc] p-3">
-          <span className="block text-[0.78rem] font-semibold text-muted">{t('linkUsed')}</span>
-          <b className="block truncate text-[0.88rem] text-ink">{mine ? `${mine.name}: ${shortUrl(d.base, mine.k)}` : url.replace(/^https?:\/\//, '')}</b>
-          {!mine && <button type="button" className={`${btn.line} mt-2 w-full`} onClick={make} disabled={busy}>{busy ? t('making') : t('makeFor')}</button>}
-          {err && <p className="m-0 mt-2 text-[0.84rem] font-semibold text-omr" role="alert">{err}</p>}
-        </div>
-      </Card>
-      <div className="flex min-w-0 flex-col gap-3">
-        <div className="grid grid-cols-3 rounded-xl border border-line bg-paper p-1" role="group" aria-label={t('create')}>
-          {(['poster', 'caption', 'script'] as const).map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`min-h-11 rounded-[9px] text-[0.88rem] font-semibold ${view === v ? 'bg-[#fff3ea] text-[#8f3208]' : 'text-muted'}`}>{t(v)}</button>)}
-        </div>
-        {view === 'poster' && (needsQ && !q ? <Card><p className="m-0 text-[0.9rem] text-muted">{ready ? t('noQ') : t('making')}</p></Card> : <Poster {...{ angle, lang, pack, price, q, url, t }} text={edit} />)}
-        {view === 'caption' && (
-          <Card>
-            <textarea value={edit} onChange={(e) => setEdit(e.target.value)} rows={13} aria-label={t('caption')} className="block w-full resize-y rounded-xl border border-solid border-[#cfd5e4] bg-paper p-3 text-[1rem] leading-relaxed text-text" />
-            {where === 'instagram' && <p className="m-0 mt-2 text-[0.84rem] text-muted">{t('igNote')}</p>}
-            <div className="mt-3 flex flex-wrap gap-2">
-              <CopyBtn text={edit} t={t} className={btn.main} />
-              {where === 'whatsapp' && <a className={btn.line} href={'https://wa.me/?text=' + encodeURIComponent(edit)} target="_blank" rel="noopener">{t('sendWa')}</a>}
-              {where === 'telegram' && <a className={btn.line} href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(edit.replace(url, '').replace(/\n{3,}/g, '\n\n'))}`} target="_blank" rel="noopener">{t('sendTg')}</a>}
-            </div>
-          </Card>
-        )}
-        {view === 'caption' && where === 'telegram' && needsQ && q && <Quiz {...{ q, lang, t }} />}
-        {view === 'script' && <Scripts {...{ lang, t }} list={reels(lang, pack, q)} />}
       </div>
     </div>
   );
 }
 
-function Poster({ angle, lang, pack, price, q, url, t, text }: { angle: Angle; lang: L3; pack: (typeof PACKS)[number]; price: Price; q: ReturnType<typeof useKit>['q']; url: string; t: T; text: string }) {
+function Poster({ angle, lang, pack, price, q, url, by, t, text }: { angle: Angle; lang: L3; pack: (typeof PACKS)[number]; price: Price; q: ReturnType<typeof useKit>['q']; url: string; by: string; t: T; text: string }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState<Size>('post');
   const [tone, setTone] = useState<number | null>(null);
-  const [by, setBy] = useState('');
   const [can, setCan] = useState(false);
-  useEffect(() => { setBy(load('sro:pby')); setCan('canShare' in navigator); }, []);
+  useEffect(() => { setCan('canShare' in navigator); }, []);
   const tn = tone ?? pack.tone;
-  useEffect(() => { const id = setTimeout(() => { if (cv.current) drawPoster(cv.current, { angle, lang, pack, price, q, url, by: by.trim(), size, tone: tn }).catch(() => {}); }, 60); return () => clearTimeout(id); }, [angle, lang, pack, price, q, url, by, size, tn]);
+  useEffect(() => { const id = setTimeout(() => { if (cv.current) drawPoster(cv.current, { angle, lang, pack, price, q, url, by, size, tone: tn }).catch(() => {}); }, 60); return () => clearTimeout(id); }, [angle, lang, pack, price, q, url, by, size, tn]);
   const file = async () => new File([await blobOf(cv.current!)], `${pack.exam}-${angle}-${size}.png`, { type: 'image/png' });
   const down = async () => { const u = URL.createObjectURL(await file()); const a = document.createElement('a'); a.href = u; a.download = `${pack.exam}-${angle}-${size}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
   const share = async () => { const f = await file(); try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text }); else await down(); } catch {} };
@@ -93,7 +112,6 @@ function Poster({ angle, lang, pack, price, q, url, t, text }: { angle: Angle; l
       <div className="mt-4 flex flex-col gap-3">
         <Rail label={t('size')}>{([['post', 'Post 4:5'], ['story', 'Story 9:16'], ['square', 'Square 1:1']] as [Size, string][]).map(([k, n]) => <Chip key={k} on={size === k} onClick={() => setSize(k)}>{n}</Chip>)}</Rail>
         <div role="group" aria-label={t('colour')}><span className="mb-1.5 block text-[0.82rem] font-semibold text-muted">{t('colour')}</span><div className="flex gap-2">{TONES.map((x, i) => <button key={x.name} type="button" aria-label={x.name} aria-pressed={tn === i} onClick={() => setTone(i)} className={`size-11 rounded-full border-[3px] ${tn === i ? 'border-text' : 'border-paper ring-1 ring-[#cfd5e4]'}`} style={{ background: `linear-gradient(135deg, ${x.c[1]} 50%, ${x.c[2]} 50%)` }} />)}</div></div>
-        <label className="block text-[0.82rem] font-semibold text-muted">{t('pageName')}<input value={by} onChange={(e) => { setBy(e.target.value); save('sro:pby', e.target.value); }} maxLength={40} placeholder="@yourpage" autoComplete="off" className="mt-1 block !min-h-11 w-full !rounded-xl !border !border-solid !border-[#cfd5e4] !bg-paper !px-3 text-[1rem] font-normal text-text" /></label>
       </div>
     </Card>
   );

@@ -5,7 +5,7 @@
 import { orderSource } from './attrib';
 
 const once = new Set<string>();
-const anon = () => {
+export const anon = () => {
   try {
     let a = localStorage.getItem('sro:anon');
     if (!a) { a = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('sro:anon', a); }

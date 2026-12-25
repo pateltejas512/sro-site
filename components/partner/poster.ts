@@ -4,32 +4,27 @@ import qrcode from 'qrcode-generator';
 import { SITE } from '@/lib/site';
 import { asset } from '@/components/I3D';
 import { textOfQ, parts, type Angle, type KitQ, type Price } from './copy';
+import { TONES } from './tones';
 import type { L3, Pack } from '@/lib/partnerPacks';
 
 export type Size = 'post' | 'story' | 'square';
 export const SIZES: Record<Size, [number, number]> = { post: [1080, 1350], story: [1080, 1920], square: [1080, 1080] };
-/** back top, back bottom, main, deep text, soft fill */
-export const TONES: { name: string; c: [string, string, string, string, string] }[] = [
-  { name: 'Khaki', c: ['#fff1cf', '#f6cf86', '#a8480f', '#2e1a08', '#fff6e2'] },
-  { name: 'Coral', c: ['#ffe4da', '#ffb59c', '#c2362b', '#33100c', '#fff1ec'] },
-  { name: 'Lilac', c: ['#ece6ff', '#c3b3fb', '#5a35b8', '#1d1247', '#f5f1ff'] },
-  { name: 'Teal', c: ['#d9f4ef', '#93dccf', '#0b6f66', '#06302c', '#eefaf7'] },
-];
-export interface Spec { angle: Angle; lang: L3; pack: Pack; price: Price; q: KitQ | null; url: string; by: string; size: Size; tone: number }
+export interface Spec { angle: Angle; lang: L3; pack: Pack; price: Price; q: KitQ | null; url: string; by: string; size: Size; tone: number; /** story: leave a clear space for Instagram's own sticker, and no QR (nobody can scan their own screen) */ gap?: 'quiz' | 'link' }
 
 const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let fam = '', body = '';
-async function fonts(sample: string) {
+export async function fonts(sample: string) {
   const extra = [css('--font-anek-gu'), css('--font-anek-hi')].filter(Boolean).join(', ');
   fam = [css('--font-anek'), extra, 'system-ui', 'sans-serif'].filter(Boolean).join(', ');
   body = [css('--font-inter'), extra, 'system-ui', 'sans-serif'].filter(Boolean).join(', ');
   const one = (f: string, w: number) => document.fonts.load(`${w} 40px ${f}`, sample + 'Aa0₹અक');
   await Promise.all([css('--font-anek'), css('--font-anek-gu'), css('--font-anek-hi'), css('--font-inter')].filter(Boolean).flatMap((f) => [one(f, 700), one(f, 500)])).catch(() => {});
 }
-const img = (src: string) => new Promise<HTMLImageElement | null>((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+export const fams = () => ({ head: fam, body });
+export const loadImg = (src: string) => new Promise<HTMLImageElement | null>((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 
-type Ctx = CanvasRenderingContext2D;
-function wrap(c: Ctx, text: string, w: number): string[] {
+export type Ctx = CanvasRenderingContext2D;
+export function wrap(c: Ctx, text: string, w: number): string[] {
   const out: string[] = [];
   let line = '';
   for (const word of text.split(/\s+/)) {
@@ -50,13 +45,13 @@ export function drawQr(c: Ctx, text: string, x: number, y: number, s: number, da
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect(x + (k + 2) * m, y + (r + 2) * m, m + 0.6, m + 0.6);
 }
 
-export async function drawPoster(cv: HTMLCanvasElement, s: Spec): Promise<void> {
+export async function drawPoster(cv: HTMLCanvasElement, s: Spec): Promise<{ y: number; h: number } | null> {
   const [W, H] = SIZES[s.size];
   const [c1, c2, main, deep, soft] = TONES[s.tone % TONES.length].c;
   const story = s.size === 'story';
   const text = parts(s.angle, s.lang, s.pack, s.price, s.q);
   await fonts(text.h + text.b.join(''));
-  const mark = await img(asset('/brand-mark.webp'));
+  const mark = await loadImg(asset('/brand-mark.webp'));
   const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; // drawn aside, so a slow older drawing never shows half
   const c = tmp.getContext('2d')!;
   c.textBaseline = 'alphabetic';
@@ -78,9 +73,10 @@ export async function drawPoster(cv: HTMLCanvasElement, s: Spec): Promise<void> 
   c.fillStyle = deep; for (let y = y0 + 48; y < y1 - 44; y += 34) c.fillRect(X + 26, y, 22, 9); // OMR timing marks
   const ix = X + 84, iw = SW - 84 - 48;
 
+  const hole = s.gap === 'quiz' ? 520 : s.gap === 'link' ? 190 : 0;
   const opts = s.angle === 'question' && s.q ? textOfQ(s.q, s.lang).o : null;
   const ans = s.angle === 'answer' && s.q ? { ...textOfQ(s.q, s.lang), a: 'ABCD'.indexOf(s.q.a) } : null;
-  const rows = ans ? ans.o : opts ?? text.b;
+  const rows = s.gap === 'quiz' ? [] : ans ? ans.o : opts ?? text.b;
   const stem = opts || ans ? (ans ?? textOfQ(s.q!, s.lang)).s : '';
   const note = ans?.q && ans.q.length <= 190 ? ans.q : '';
   const plan = (k: number) => { // sizes at scale k → total height
@@ -94,7 +90,7 @@ export async function drawPoster(cv: HTMLCanvasElement, s: Spec): Promise<void> 
     const total = h.length * hs * 1.18 + (st.length ? 26 * k + st.length * ss * 1.28 : 0) + 40 * k + rowH.reduce((a, b) => a + b + gap, 0) + (nt.length ? nt.length * ns * 1.35 + 56 * k : 0);
     return { hs, ss, rs, ns, h, st, bub, rw, nt, gap, rowH, total };
   };
-  const room = y1 - y0 - 112;
+  const room = y1 - y0 - 112 - hole;
   let k = story ? 1.24 : 1.08, p = plan(k);
   while (p.total > room && k > 0.42) { k -= 0.03; p = plan(k); }
   const spare = Math.max(0, room - p.total);
@@ -120,17 +116,18 @@ export async function drawPoster(cv: HTMLCanvasElement, s: Spec): Promise<void> 
 
   // foot: what to do, address, QR
   const fy = bottom - footH; round(c, X, fy, SW, footH, 40); c.fillStyle = main; c.fill();
-  const qs = footH - 44; drawQr(c, s.url, X + SW - qs - 22, fy + 22, qs, '#111');
+  const qs = s.gap ? 0 : footH - 44; if (qs) drawQr(c, s.url, X + SW - qs - 22, fy + 22, qs, '#111');
   const fw = SW - qs - 100;
   const cta = { gu: 'મોક ટેસ્ટ 1 ફ્રી આપો', hi: 'मॉक टेस्ट 1 फ्री दें', en: 'Take Mock Test 1 free' }[s.lang];
   let fs = 54; c.font = `700 ${fs}px ${fam}`; while (c.measureText(cta).width > fw && fs > 30) { fs -= 2; c.font = `700 ${fs}px ${fam}`; }
-  c.fillStyle = '#fff'; c.fillText(cta, X + 44, fy + footH * 0.37);
+  c.fillStyle = '#fff'; c.fillText(cta, X + 44, fy + footH * (s.gap ? 0.36 : 0.29));
   const addr = s.url.replace(/^https?:\/\//, '').replace(/\?.*$/, '').replace(/\/$/, '');
   let as = 36; c.font = `600 ${as}px ${body}`; while (c.measureText(addr).width > fw && as > 20) { as--; c.font = `600 ${as}px ${body}`; }
-  c.fillText(addr, X + 44, fy + footH * 0.6);
-  c.globalAlpha = 0.85; c.font = `500 26px ${fam}`;
-  c.fillText({ gu: 'ખાનગી પ્રેક્ટિસ વેબસાઇટ, સરકારી નથી. #ad', hi: 'निजी प्रैक्टिस वेबसाइट, सरकारी नहीं। #ad', en: 'Private practice website, not government. #ad' }[s.lang], X + 44, fy + footH * 0.82);
-  c.globalAlpha = 1;
+  c.fillText(addr, X + 44, fy + footH * (s.gap ? 0.59 : 0.48));
+  c.font = `500 ${s.gap ? 38 : 34}px ${fam}`;
+  const ad = { gu: 'ખાનગી પ્રેક્ટિસ વેબસાઇટ, સરકારી નથી. #ad', hi: 'निजी प्रैक्टिस वेबसाइट, सरकारी नहीं। #ad', en: 'Private practice website, not government. #ad' }[s.lang];
+  wrap(c, ad, fw).forEach((l, i) => c.fillText(l, X + 44, fy + footH * (s.gap ? 0.83 : 0.69) + i * 42));
   cv.width = W; cv.height = H; cv.getContext('2d')!.drawImage(tmp, 0, 0);
+  return hole ? { y: (y1 - hole - 36) / H, h: hole / H } : null;
 }
 export const blobOf = (cv: HTMLCanvasElement) => new Promise<Blob>((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error('The image could not be made.'))), 'image/png'));

@@ -6,7 +6,8 @@ import * as api from '@/lib/api';
 import type { AffMe, PStudio } from '@/lib/api';
 import { PACKS, packPath, type L3 } from '@/lib/partnerPacks';
 import type { Angle } from './copy';
-import { tr, type Go } from './words';
+import { tr, type Go, type Tool } from './words';
+import HowItWorks from './HowItWorks';
 import Today from './Today';
 import Links from './Links';
 import Money from './Money';
@@ -26,11 +27,12 @@ export default function Studio({ me, setMe }: { me: AffMe; setMe: (m: AffMe) => 
   const [lang, setLang] = useState<L3>('en');
   const [tab, setTab] = useState<Tab>('today');
   const [angle, setAngle] = useState<Angle>('question');
+  const [tool, setTool] = useState<Tool>('reel');
   const [pack, setPack] = useState(PACKS[0].exam);
   const t = useMemo(() => tr(lang), [lang]);
   useEffect(() => {
     try { const l = localStorage.getItem('sro:plang') || localStorage.getItem('sro:lang'); if (l === 'gu' || l === 'hi' || l === 'en') setLang(l); } catch {}
-    const read = () => { const h = location.hash.slice(1); if ((TABS as readonly string[]).includes(h)) setTab(h as Tab); };
+    const read = () => { const h = location.hash.slice(1).split('/')[0]; if ((TABS as readonly string[]).includes(h)) setTab(h as Tab); };
     read(); window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
   }, []);
@@ -42,7 +44,7 @@ export default function Studio({ me, setMe }: { me: AffMe; setMe: (m: AffMe) => 
   useEffect(() => { const p = PACKS.find((x) => packPath(x) === best); if (p && !picked) setPack(p.exam); }, [best, picked]);
   const choose = (e: string) => { setPicked(true); setPack(e); };
   const show = (x: Tab) => { setTab(x); history.replaceState(null, '', '#' + x); const el = document.getElementById('studio'); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' }); };
-  const go = (g: Go) => { if (g.tab === 'create') setAngle(g.angle); show(g.tab); };
+  const go = (g: Go) => { if (g.tab === 'create') { if (g.angle) setAngle(g.angle); setTool(g.tool ?? 'caption'); } show(g.tab); };
 
   if (me.blocked) return <p className="mt-6 rounded-xl bg-omr-soft p-4 font-semibold text-omr">Your partner account is on hold. Please contact support.</p>;
   return (
@@ -64,10 +66,11 @@ export default function Studio({ me, setMe }: { me: AffMe; setMe: (m: AffMe) => 
           : !d ? <Wait />
           : tab === 'today' ? <Today {...{ d, me, lang, t, go, pack }} setPack={choose} />
           : tab === 'links' ? <Links {...{ d, setD, lang, t }} />
-          : tab === 'create' ? <Create {...{ d, setD, lang, t, angle, setAngle, pack }} code={me.code} setPack={choose} />
+          : tab === 'create' ? <Create {...{ d, setD, lang, t, angle, setAngle, tool, setTool, me, pack }} setPack={choose} />
           : tab === 'results' ? <Results {...{ d, me, lang, t }} />
           : <Money {...{ me, setMe, d, lang, t }} />}
       </div>
+      {(tab === 'today' || tab === 'money') && <HowItWorks lang={lang} />}
     </div>
   );
 }

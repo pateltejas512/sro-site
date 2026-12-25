@@ -15,5 +15,6 @@ export function useKit(exam: string, lang: L3) {
   const all = pool?.e === exam ? pool.qs : [];
   const own = all.filter((x) => x.t[lang]); // questions in the chosen language; every question only when there are none
   const qs = own.length ? own : all;
-  return { q: qs.length ? qs[(dayNo() + step) % qs.length] : null, next: useCallback(() => setStep((s) => s + 1), []), ready: pool?.e === exam };
+  const from = qs.length ? (dayNo() + step) % qs.length : 0;
+  return { q: qs.length ? qs[from] : null, three: qs.length >= 3 ? [0, 1, 2].map((i) => qs[(from + i) % qs.length]) : qs, next: useCallback(() => setStep((s) => s + 1), []), ready: pool?.e === exam };
 }

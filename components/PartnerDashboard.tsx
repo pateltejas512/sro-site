@@ -5,6 +5,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import * as api from '@/lib/api';
 import type { AffMe, User } from '@/lib/api';
 import Bubbles from './partner/Bubbles';
+import ReelDemo from './partner/ReelDemo';
+import HowItWorks from './partner/HowItWorks';
 import dynamic from 'next/dynamic';
 
 const Studio = dynamic(() => import('./partner/Studio'), { loading: () => <div className="mt-3 h-[70vh] animate-pulse rounded-[22px] bg-paper" aria-label="Loading" /> });
@@ -50,43 +52,67 @@ export default function PartnerDashboard({ items }: { items: ShareItem[] }) {
   return (
     <>
       {!user && <Hero />}
+      {!user && <Tour />}
       {!user && <Levels />}
       {user && !me && !err && <div className="mt-3 h-[70vh] animate-pulse rounded-[22px] bg-paper" aria-label="Loading" />}
       {err && <p className="mt-6 rounded-xl bg-omr-soft p-4 font-semibold text-omr" role="alert">{err}</p>}
       {user && me && <Studio me={me} setMe={setMe} />}
       {!user && <Promote items={items} />}
-      {user ? <details className="mt-6 rounded-[20px] border border-line bg-paper px-4 py-3"><summary className="min-h-8 cursor-pointer font-semibold">How MockExam Partner works</summary><HowItWorks bare /></details> : <HowItWorks />}
+      {!user && <HowItWorks lang="en" />}
     </>
   );
 }
 
 function Hero() {
+  return (
+    <header className="mt-2 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#fff3dc,#ffcf9e)] px-5 pt-6 md:grid md:grid-cols-[1.2fr_1fr] md:gap-6 md:px-10 md:pt-10">
+      <div className="md:self-center md:pb-10">
+        <p className="m-0 font-semibold text-[#8f3208]">MockExam Partner</p>
+        <h1 className="m-0 mt-1.5 text-[1.7rem] font-[780] leading-[1.12] md:text-[2.9rem]">Share test series. Earn up to 45% on every sale.</h1>
+        <p className="m-0 mt-3 max-w-[50ch] text-[1rem] leading-relaxed">Make a reel in one tap, run a live test for your group, and see where each buyer stops. You earn 20% from the first sale.</p>
+        <button type="button" data-login="Sign in to get your partner link and start earning." className="mt-5 inline-flex min-h-[52px] items-center rounded-2xl bg-[#c94a12] px-6 text-[1.02rem] font-bold text-paper hover:bg-[#ad3e0d]">Get my partner link, free</button>
+      </div>
+      <figure className="mx-auto mb-0 mt-6 w-[230px] md:mt-0 md:w-[270px]"><ReelDemo /><figcaption className="sr-only">Example reel made by the tool: a question, a five second timer and the answer</figcaption></figure>
+    </header>
+  );
+}
+
+const Tick = ({ children }: { children: ReactNode }) => <li className="flex gap-2.5"><span aria-hidden="true" className="mt-[3px] grid size-5 shrink-0 place-items-center rounded-full bg-[#c94a12] text-paper"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg></span><span>{children}</span></li>;
+function Tour() {
   const row = (n: string, v: number, w = false) => (
     <li className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 px-3 py-2.5 ${w ? 'rounded-xl bg-omr-soft' : ''}`}>
-      <span className="text-[0.84rem] font-semibold">{n}</span><b className="font-[family-name:var(--font-display)] tabular-nums">{v}</b>
-      <Bubbles share={v / 100} color={w ? 'var(--color-omr)' : 'var(--color-ink)'} />
-      {w && <span className="col-span-2 text-[0.78rem] font-semibold text-omr">People stop here. Post the price and answers to doubts.</span>}
+      <span className="text-[0.86rem] font-semibold">{n}</span><b className="font-[family-name:var(--font-display)] tabular-nums">{v}</b>
+      <Bubbles share={v / 100} color={w ? 'var(--color-omr)' : 'var(--color-ink)'} /><span />
+      {w && <span className="col-span-2 text-[0.8rem] font-semibold text-omr">People stop here. Post the price and answers to doubts.</span>}
     </li>
   );
+  const board: [string, number, string][] = [['Asha', 10, '2:14'], ['Kiran', 9, '2:51'], ['Meet', 9, '3:05'], ['Jinal', 8, '2:40']];
   return (
-    <header className="mt-2 grid items-center gap-6 rounded-[26px] bg-[linear-gradient(120deg,#fff3dc,#ffd9b0)] p-5 md:grid-cols-[1.15fr_1fr] md:p-9">
-      <div>
-        <p className="m-0 font-semibold text-[#8f3208]">MockExam Partner</p>
-        <h1 className="m-0 mt-1.5 text-[1.5rem] font-[780] leading-[1.15] md:text-[2.5rem]">Share test series. Earn up to 45% on every sale.</h1>
-        <p className="m-0 mt-3 max-w-[52ch] text-[0.98rem] leading-relaxed">Get your own short links, ready posters and daily questions for Instagram, Telegram and WhatsApp. See how far each visitor gets, and what to fix when they stop. You earn 20% from the first sale.</p>
-        <button type="button" data-login="Sign in to get your partner link and start earning." className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-[#c94a12] px-5 font-bold text-paper hover:bg-[#ad3e0d]">Get my partner link, free</button>
+    <section aria-labelledby="tour-h" className="mt-10">
+      <h2 id="tour-h" className="m-0 text-[1.35rem] font-bold md:text-[1.8rem]">What you can do with it</h2>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <article className="rounded-[24px] bg-[#e6f6f2] p-5 md:p-7">
+          <h3 className="m-0 text-[1.2rem] font-bold">A live test for your own group</h3>
+          <p className="m-0 mt-1.5 text-[0.95rem] leading-relaxed">Send one link. Members write their name, answer 5 to 20 real exam questions and see their rank. Each one can post a score card that brings the next player.</p>
+          <ol className="m-0 mt-4 list-none divide-y divide-line rounded-[18px] bg-paper p-0 px-4" aria-label="Example board">{board.map(([n, s, t], i) => <li key={n} className="flex items-center gap-3 py-2.5 text-[0.94rem]"><span className={`grid size-8 place-items-center rounded-full text-[0.82rem] font-bold ${['bg-[#ffd35c] text-[#4a3200]', 'bg-[#d9dfea] text-[#2b3550]', 'bg-[#f0b98c] text-[#4d2408]'][i] ?? 'bg-[#f2f3f8] text-muted'}`}>{i + 1}</span><b className="flex-1">{n}</b><span className="tabular-nums"><b>{s}</b>/10</span><span className="w-10 text-right text-[0.84rem] tabular-nums text-muted">{t}</span></li>)}</ol>
+        </article>
+        <article className="rounded-[24px] bg-[#fff0e4] p-5 md:p-7">
+          <h3 className="m-0 text-[1.2rem] font-bold">See where buyers stop</h3>
+          <p className="m-0 mt-1.5 text-[0.95rem] leading-relaxed">Every step from your link to the payment, and what to post to fix the weak one.</p>
+          <ol className="m-0 mt-4 list-none rounded-[18px] bg-paper p-1.5" aria-label="Example numbers">{row('Opened your link', 100)}{row('Tried a test', 45)}{row('Opened the buy page', 30)}{row('Reached payment', 6, true)}{row('Bought', 4)}</ol>
+        </article>
+        <article className="rounded-[24px] border border-line bg-paper p-5 md:col-span-2 md:p-7">
+          <h3 className="m-0 text-[1.2rem] font-bold">Ready to post, in Gujarati, Hindi and English</h3>
+          <ul className="m-0 mt-3 grid list-none gap-x-6 gap-y-3 p-0 text-[0.95rem] leading-snug sm:grid-cols-2 lg:grid-cols-3"><Tick>Reel videos with timer and sound, made on your phone</Tick><Tick>Story sets with space for Quiz and Link stickers</Tick><Tick>Posters with your page name and QR code</Tick><Tick>WhatsApp and Telegram messages, and Telegram quiz lines</Tick><Tick>Reel scripts with a teleprompter</Tick><Tick>Your own page for the Instagram bio</Tick></ul>
+        </article>
       </div>
-      <figure className="m-0 rounded-[20px] bg-paper p-3 shadow-[var(--shadow-lift)]">
-        <figcaption className="px-3 pb-1 pt-1 text-[0.8rem] text-muted">Example: what a partner sees</figcaption>
-        <ol className="m-0 list-none p-0">{row('Opened your link', 100)}{row('Tried a test', 45)}{row('Opened the buy page', 30)}{row('Reached payment', 6, true)}{row('Bought', 4)}</ol>
-      </figure>
-    </header>
+    </section>
   );
 }
 
 function Promote({ items }: { items: ShareItem[] }) {
   return (
-    <section aria-labelledby="pr-h" className="mt-8">
+    <section aria-labelledby="pr-h" className="mt-10">
       <h2 id="pr-h" className="m-0 text-[1.2rem] font-bold">What you can share</h2>
       <ul className="m-0 mt-3 grid list-none gap-3 p-0 md:grid-cols-2">
         {items.map((it) => (
@@ -99,7 +125,7 @@ function Promote({ items }: { items: ShareItem[] }) {
 
 export function Levels({ current, sales = 0, compact = false, title = 'Partner levels', you = 'You', note }: { current?: string; sales?: number; compact?: boolean; title?: string; you?: string; note?: (at: number) => string }) {
   return (
-    <section aria-labelledby="lv-h" className={compact ? '' : 'mt-6'}>
+    <section aria-labelledby="lv-h" className={compact ? '' : 'mt-10'}>
       <h2 id="lv-h" className="m-0 text-[1.2rem] font-bold">{title}</h2>
       <ol className={`m-0 mt-3 grid list-none grid-cols-2 gap-3 p-0 ${compact ? '' : 'md:grid-cols-4'}`}>
         {LEVELS.map((l) => {
@@ -146,32 +172,5 @@ export function PayoutForm({ me, setMe, w }: { me: AffMe; setMe: (m: AffMe) => v
       <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-ink bg-paper font-bold text-ink" disabled={busy}>{busy ? w.saving : w.save}</button>
       <p className="m-0 text-[0.75rem] text-muted">{w.safe}</p>
     </form>
-  );
-}
-
-function HowItWorks({ bare = false }: { bare?: boolean }) {
-  const qa: [string, string][] = [
-    ['Who can become a partner?', 'Any student with a MockExam account. Sign in with Google and your partner link is ready — no form, no fee.'],
-    ['What do I earn?', 'A share of every paid test series bought through your link: 20% as Starter, 30% as Elite (100+ sales), 35% as Super Elite (500+) and 45% as Legend (1,000+). Commission is worked out on the price without GST.'],
-    ['When does a sale count?', 'When someone opens your link and buys within 30 days, or signs up through your link and buys within 30 days. Buying through your own link does not count. SRO Jeet plans do not earn commission.'],
-    ['When can I withdraw?', 'Each sale is on hold for 7 days, then it becomes withdrawable. Withdraw any time once you have ₹500 or more. Money is sent to your UPI ID within 3 working days.'],
-    ['Is TDS deducted?', 'As per income tax rules, TDS (2% with PAN, 20% without) is deducted once your commission in a financial year goes above ₹20,000. Add your PAN to keep it at 2%.'],
-    ['Can I see who bought?', 'You see each buyer’s first two letters and part of their email, like “ra•••@gmail.com”. People who have not bought stay anonymous: you see how far they got, not who they are. Full emails and phone numbers are never shown.'],
-    ['Why is a sale “being checked”?', 'If the buyer used the same phone or computer as you, our team looks at the sale before it unlocks. Buying for yourself does not earn commission.'],
-    ['What if I change my UPI ID?', 'Withdrawals wait 24 hours after a change and you get an email, so nobody else can move your money.'],
-    ['Do I have to say it is a partner link?', 'Yes. Advertising rules in India (ASCI) ask you to tell people when you earn from a link. Our ready messages and posters already carry “#ad”; please keep it.'],
-  ];
-  return (
-    <section aria-labelledby="hw-h" className={bare ? '' : 'mt-8'}>
-      <h2 id="hw-h" className={bare ? 'sr-only' : 'm-0 text-[1.2rem] font-bold'}>How MockExam Partner works</h2>
-      <div className="mt-3 divide-y divide-line rounded-[22px] border border-line bg-paper">
-        {qa.map(([q, a]) => (
-          <details key={q} className="group px-5 py-4">
-            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 font-semibold">{q}<span aria-hidden="true" className="text-xl text-muted group-open:rotate-45">+</span></summary>
-            <p className="m-0 mt-2 leading-relaxed text-muted">{a}</p>
-          </details>
-        ))}
-      </div>
-    </section>
   );
 }

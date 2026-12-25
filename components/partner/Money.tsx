@@ -17,7 +17,7 @@ const M = {
   wait: { en: 'Your UPI ID was changed. For your safety, withdrawals open in {x} h.', hi: 'आपका UPI ID बदला गया है। सुरक्षा के लिए {x} घंटे बाद निकाल सकेंगे।', gu: 'તમારો UPI ID બદલાયો છે. સુરક્ષા માટે {x} કલાક પછી ઉપાડી શકાશે.' },
   add: { en: 'Add your UPI details first.', hi: 'पहले UPI की जानकारी भरें।', gu: 'પહેલાં UPI ની વિગત ભરો.' }, more: { en: '{x} more to reach {min}.', hi: '{min} तक पहुँचने में {x} बाकी।', gu: '{min} સુધી પહોંચવા {x} બાકી.' },
   level: { en: '{n}: you earn {r}%', hi: '{n}: आपको {r}% मिलता है', gu: '{n}: તમને {r}% મળે છે' }, next: { en: '{k} more sales to become {n} and earn {r}%.', hi: '{k} बिक्री और, फिर {n} बनकर {r}% मिलेगा।', gu: 'હજી {k} વેચાણ, પછી {n} બનીને {r}% મળશે.' }, top: { en: 'This is the top level.', hi: 'यह सबसे ऊपर का लेवल है।', gu: 'આ સૌથી ઉપરનું લેવલ છે.' },
-  levels: { en: 'Partner levels', hi: 'पार्टनर लेवल', gu: 'પાર્ટનર લેવલ' }, you: { en: 'You', hi: 'आप', gu: 'તમે' }, first: { en: 'From your first sale', hi: 'पहली बिक्री से', gu: 'પહેલા વેચાણથી' }, after: { en: 'After {x} sales', hi: '{x} बिक्री के बाद', gu: '{x} વેચાણ પછી' }, list: { en: 'Withdrawals', hi: 'निकाले गए पैसे', gu: 'ઉપાડેલા પૈસા' },
+  levels: { en: 'Partner levels', hi: 'पार्टनर लेवल', gu: 'પાર્ટનર લેવલ' }, you: { en: 'You', hi: 'आप', gu: 'તમે' }, first: { en: 'From your first sale', hi: 'पहली बिक्री से', gu: 'પહેલા વેચાણથી' }, after: { en: 'After {x} sales', hi: '{x} बिक्री के बाद', gu: '{x} વેચાણ પછી' }, mail: { en: 'Email me when I make a sale', hi: 'बिक्री होने पर मुझे ईमेल करें', gu: 'વેચાણ થાય ત્યારે મને ઈમેલ કરો' }, list: { en: 'Withdrawals', hi: 'निकाले गए पैसे', gu: 'ઉપાડેલા પૈસા' },
 } satisfies Record<string, Record<L3, string>>;
 const PAY: Record<L3, PayWords> = {
   en: { name: 'Name as on your bank account', upi: 'UPI ID', pan: 'PAN', keep: 'leave empty to keep it', noPan: 'without PAN, TDS is 20% instead of 2%', none: 'no PAN', save: 'Save payout details', saving: 'Saving…', edit: 'Edit payout details', safe: 'Only you and the MockExam accounts team can see these details.' },
@@ -43,6 +43,7 @@ export default function Money({ me, setMe, d, lang, t }: { me: AffMe; setMe: (m:
         {!me.canWithdraw && !me.open && why && <p className="m-0 mt-2 text-[0.84rem] text-muted">{why}</p>}
         {msg && <p className="m-0 mt-2 text-[0.88rem] font-semibold" role="status">{msg}</p>}
         <PayoutForm me={me} setMe={setMe} w={PAY[lang]} />
+        <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-3 text-[0.9rem] font-semibold"><input type="checkbox" checked={me.alerts !== false} onChange={(e) => api.affAlerts(e.target.checked).then(setMe).catch(() => {})} className="size-5 accent-[#c94a12]" />{x('mail')}</label>
       </Card>
       <div className="flex flex-col gap-4">
         <Card title={x('level', { n: me.tier.name, r: me.tier.rate })}>

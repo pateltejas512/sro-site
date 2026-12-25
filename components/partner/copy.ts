@@ -91,7 +91,7 @@ export function reels(l: L3, p: Pack, q: KitQ | null): { name: string; beats: Be
     ] }] : []),
     { name: T('Screen recording', 'स्क्रीन रिकॉर्डिंग', 'સ્ક્રીન રેકોર્ડિંગ'), beats: [
       { t: '0–3 s', say: T(`I gave a full ${e} mock test on my phone. Look.`, `मैंने फ़ोन पर ${e} का पूरा मॉक टेस्ट दिया। देखो।`, `મેં ફોન પર ${e} ની આખી મોક ટેસ્ટ આપી. જુઓ.`), show: T('Your phone in your hand', 'हाथ में आपका फ़ोन', 'હાથમાં તમારો ફોન') },
-      { t: '3–12 s', say: T('It has the same timer and negative marking as the exam.', 'इसमें परीक्षा जैसा टाइमर और नेगेटिव मार्किंग है।', 'આમાં પરીક્ષા જેવું જ ટાઇમર અને નેગેટિવ માર્કિંગ છે.'), show: T('Record the test screen, answer two questions', 'टेस्ट स्क्रीन रिकॉर्ड करें, दो सवाल हल करें', 'ટેસ્ટની સ્ક્રીન રેકોર્ડ કરો, બે પ્રશ્ન કરો') },
+      { t: '3–12 s', say: T('It has the same timer and negative marking as the exam.', 'इसमें परीक्षा जैसा टाइमर और नेगेटिव मार्किंग है।', 'આમાં પરીક્ષા જેવું જ ટાઇમર અને નેગેટિવ માર્કિંગ છે.'), show: T('Record the test screen, answer two questions', 'टेस्ट स्क्रीन रिकॉर्ड करें, दो सवाल हल करें', 'ટેસ્ટની સ્ક્રીન રેકોર્ડ કરો, બે પ્રશ્નના જવાબ આપો') },
       { t: '12–20 s', say: T('At the end it shows which topics are weak. This is my real score.', 'अंत में दिखता है कौन से टॉपिक कमज़ोर हैं। यह मेरा असली स्कोर है।', 'છેલ્લે બતાવે છે કે કયા ટૉપિક નબળા છે. આ મારો સાચો સ્કોર છે.'), show: T('Your own result page. Use your real score only', 'आपका अपना रिज़ल्ट। सिर्फ असली स्कोर दिखाएँ', 'તમારું પોતાનું પરિણામ. ફક્ત સાચો સ્કોર બતાવો') },
       { t: '20–25 s', say: T('Mock Test 1 is free. The link is in my bio.', 'मॉक टेस्ट 1 फ्री है। लिंक बायो में है।', 'મોક ટેસ્ટ 1 ફ્રી છે. લિંક બાયોમાં છે.'), show: T('Your bio link', 'आपका बायो लिंक', 'તમારી બાયો લિંક') },
     ] },

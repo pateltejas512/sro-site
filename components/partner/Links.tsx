@@ -20,7 +20,7 @@ export const SPOTS: { p: string; place: string; n: Record<L3, string>; members?:
 ];
 
 export default function Links({ d, setD, lang, t }: { d: PStudio; setD: (d: PStudio) => void; lang: L3; t: T }) {
-  const live = d.links.filter((l) => !l.archived), old = d.links.filter((l) => l.archived);
+  const live = d.links.filter((l) => !l.archived && l.place !== 'test'), old = d.links.filter((l) => l.archived);
   const [pack, setPack] = useState(PACKS[0].exam);
   const [spots, setSpots] = useState<number[]>([]);
   const [names, setNames] = useState<Record<number, string>>({});
@@ -91,7 +91,7 @@ function Row({ l, d, t, lang, onQr, onArchive }: { l: PLink; d: PStudio; t: T; l
     <li className="rounded-[20px] border border-line bg-paper p-4">
       <div className="flex items-center gap-3">
         <Glyph p={l.platform} size={40} />
-        <div className="min-w-0 flex-1"><b className="block truncate text-[0.95rem]">{l.name}</b><span className="block truncate text-[0.8rem] text-muted">{pack?.short[lang] ?? l.target}</span></div>
+        <div className="min-w-0 flex-1"><b className="block truncate text-[0.95rem]">{l.name}</b><span className="block truncate text-[0.8rem] text-muted">{pack?.short[lang] ?? (l.target === '/bio/' ? t('page') : l.target)}</span></div>
         <button type="button" className={btn.text} onClick={onArchive}>{t('hide')}</button>
       </div>
       <p className="m-0 mt-3 select-all truncate rounded-lg bg-[#f7f8fc] px-3 py-2.5 text-[0.86rem] font-semibold text-ink">{shortUrl(d.base, l.k)}</p>

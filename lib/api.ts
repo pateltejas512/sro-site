@@ -278,7 +278,7 @@ export interface AffPayout { id: number; gross: number; tds: number; net: number
 export interface AffMe {
   code: string; blocked: boolean; tier: AffTier; next: AffTier | null; tiers: AffTier[];
   totals: { pending: number; available: number; processing: number; paid: number; lifetime: number; revenue: number; sales: number; clicks: number };
-  min: number; hold: number; gst: number; canWithdraw: boolean; open: boolean; upiWait?: number;
+  min: number; hold: number; gst: number; canWithdraw: boolean; open: boolean; upiWait?: number; alerts?: boolean; name?: string;
   profile: { name: string; upi: string; pan: string; hasPan: boolean } | null;
   sales: AffSale[]; payouts: AffPayout[];
 }
@@ -288,7 +288,7 @@ function demoAff(): AffMe {
   const names = ['Ra**** P.', 'Ni**** S.', 'Kr**** M.', 'Ha**** D.', 'Po**** J.', 'Ja**** R.'];
   const sales: AffSale[] = Array.from({ length: 6 }, (_, i) => ({ at: new Date(Date.now() - i * 86400000 * 1.7).toISOString().slice(0, 19).replace('T', ' '), title: i % 2 ? 'VS-JE Tier 1 + Tier 2 Combo' : 'GSSSB CCE 2.0 Selection Pack', buyer: names[i], email: ['ra', 'ni', 'kr', 'ha', 'po', 'ja'][i] + '•••@gmail.com', link: ['Police group', 'Insta bio', ''][i % 3], amount: i % 2 ? 399 : 249, commission: i % 2 ? 67.63 : 42.2, rate: 20, status: i < 2 ? 'pending' : i < 5 ? 'approved' : 'paid' }));
   return {
-    code: readDemo()?.refCode || 'SRODEMO', blocked: false, tier: { key: 'starter', name: 'Starter', rate: 20, from: 0 }, next: { key: 'elite', name: 'Elite', rate: 30, at: 100, left: 76 }, tiers: TIERS,
+    code: readDemo()?.refCode || 'SRODEMO', name: readDemo()?.name, alerts: true, blocked: false, tier: { key: 'starter', name: 'Starter', rate: 20, from: 0 }, next: { key: 'elite', name: 'Elite', rate: 30, at: 100, left: 76 }, tiers: TIERS,
     totals: { pending: 109.83, available: 552.4, processing: 0, paid: 42.2, lifetime: 704.43, revenue: 6880, sales: 24, clicks: 318 },
     min: 500, hold: 7, gst: 18, canWithdraw: !!saved, open: false, profile: saved, sales, payouts: [{ id: 1, gross: 42.2, tds: 0, net: 42.2, status: 'paid', utr: '••••4821', at: '2026-11-20 10:00:00', paidAt: '2026-11-21 09:30:00' }],
   };
@@ -354,6 +354,54 @@ export async function affLink(l: PLinkIn, days = 30): Promise<PStudio> {
     return demoStudio(days);
   }
   return call<PStudio>('/aff/link', { ...l, days });
+}
+/* Group tests (a partner's own live test for their group) and the partner's page. Scores and time are the server's. */
+export interface GTest { k: string; title: string; exam: string; lang: 'gu' | 'hi' | 'en'; n: number; ends: string; open: boolean; plays: number; avg: number | null }
+export interface GTests { tests: GTest[]; base: string }
+export interface GRow { id?: number; name: string; score: number; ms: number; hidden?: boolean }
+export interface GReport { k: string; board: Required<GRow>[]; qs: { s: string; a: string; right: number | null }[] }
+export interface GInfo { k: string; title: string; by: string; exam: string; lang: 'gu' | 'hi' | 'en'; n: number; secs: number; ends: string; open: boolean; plays: number; board: GRow[] }
+export interface GStart { ticket: string; secs: number; qs: { s: string; o: string[] }[] }
+export interface GResult { name: string; score: number; ms: number; first: boolean; rank: number; plays: number; board: GRow[]; review: { s: string; o: string[]; a: string; p: string; q: string; from: string }[] }
+export interface PPage { handle: string; name: string; line: string; packs: string[]; links: Partial<Record<'instagram' | 'telegram' | 'youtube' | 'whatsapp', string>>; tone: number }
+export interface PBio extends PPage { test: { k: string; title: string; n: number; plays: number; ends: string } | null }
+
+const inH = (h: number) => new Date(Date.now() + h * 36e5).toISOString().slice(0, 19).replace('T', ' ');
+const DEMO_Q: { s: string; o: string[]; a: string; q: string }[] = [
+  { s: 'ગુજરાતની સ્થાપના કયા દિવસે થઈ હતી?', o: ['1 મે, 1956', '1 મે, 1960', '15 ઑગસ્ટ, 1947', '26 જાન્યુઆરી, 1950'], a: 'B', q: 'બૃહદ્ મુંબઈ રાજ્યના વિભાજનથી 1 મે, 1960 ના રોજ ગુજરાત અને મહારાષ્ટ્ર અલગ રાજ્ય બન્યાં.' },
+  { s: 'ભારતના બંધારણનો કયો અનુચ્છેદ સમાનતાનો અધિકાર આપે છે?', o: ['અનુચ્છેદ 14', 'અનુચ્છેદ 19', 'અનુચ્છેદ 21', 'અનુચ્છેદ 32'], a: 'A', q: 'અનુચ્છેદ 14 કાયદા સમક્ષ સમાનતા આપે છે.' },
+  { s: '200 ના 15% કેટલા થાય?', o: ['25', '30', '35', '40'], a: 'B', q: '200 × 15 ÷ 100 = 30.' },
+  { s: 'સરદાર સરોવર ડેમ કઈ નદી પર છે?', o: ['તાપી', 'સાબરમતી', 'નર્મદા', 'મહી'], a: 'C', q: 'સરદાર સરોવર ડેમ નર્મદા નદી પર કેવડિયા પાસે છે.' },
+  { s: 'કમ્પ્યુટરમાં 1 KB બરાબર કેટલા બાઇટ?', o: ['1000', '1024', '512', '2048'], a: 'B', q: 'દ્વિઅંકી ગણતરીમાં 1 KB = 2¹⁰ = 1024 બાઇટ.' },
+];
+const DEMO_BOARD: GRow[] = [['Asha', 5, 41200], ['Kiran', 5, 52800], ['Meet', 4, 39900], ['Jinal', 4, 61000], ['Harsh', 3, 48700], ['Pooja', 3, 70100]].map(([name, score, ms]) => ({ name, score, ms }) as GRow);
+const demoTests = (): GTests => ({ base: 'https://sarkariresultout.com/go/', tests: [...(() => { try { return JSON.parse(localStorage.getItem('sro:demo-gt') || '[]'); } catch { return []; } })(), { k: 'demo5', title: 'રવિવારની LRD ટેસ્ટ', exam: 'gujarat-police-lrd', lang: 'gu', n: 5, ends: inH(31), open: true, plays: 64, avg: 3.4 }] });
+export async function affTests(): Promise<GTests> { return DEMO ? demoTests() : call<GTests>('/aff/tests'); }
+export async function affTestNew(p: { title: string; exam: string; lang: string; n: number; hours: number }): Promise<GTests> {
+  if (DEMO) { await wait(300); try { const c = JSON.parse(localStorage.getItem('sro:demo-gt') || '[]'); localStorage.setItem('sro:demo-gt', JSON.stringify([{ ...p, k: 'n' + Math.random().toString(36).slice(2, 6), ends: inH(p.hours), open: true, plays: 0, avg: null }, ...c])); } catch {} return demoTests(); }
+  return call<GTests>('/aff/tests', p);
+}
+export async function affTestReport(k: string): Promise<GReport> {
+  if (DEMO) return { k, board: DEMO_BOARD.map((r, i) => ({ ...r, id: i + 1, hidden: false })) as Required<GRow>[], qs: DEMO_Q.map((q, i) => ({ s: q.s, a: q.o['ABCD'.indexOf(q.a)], right: [91, 64, 78, 88, 42][i] })) };
+  return call<GReport>(`/aff/test?k=${encodeURIComponent(k)}`);
+}
+export const affTestHide = (k: string, play: number, hide: boolean): Promise<GReport> => (DEMO ? affTestReport(k) : call<GReport>('/aff/test', { k, play, hide }));
+export const affTestClose = (k: string): Promise<GTests> => (DEMO ? affTests() : call<GTests>('/aff/test', { k, close: true }));
+export async function affPage(): Promise<{ page: PPage | null; base: string }> { return DEMO ? { page: (() => { try { return JSON.parse(localStorage.getItem('sro:demo-page') || 'null'); } catch { return null; } })(), base: 'https://sarkariresultout.com/u/' } : call('/aff/page'); }
+export async function affPageSave(p: PPage): Promise<{ page: PPage | null; base: string }> { if (DEMO) { await wait(300); try { localStorage.setItem('sro:demo-page', JSON.stringify(p)); } catch {} return affPage(); } return call('/aff/page', p); }
+export const affAlerts = (on: boolean): Promise<AffMe> => (DEMO ? Promise.resolve({ ...demoAff(), alerts: on }) : call<AffMe>('/aff/alerts', { on }));
+export async function testInfo(c: string): Promise<GInfo> {
+  if (DEMO) { await wait(200); return { k: c, title: 'રવિવારની LRD ટેસ્ટ', by: 'Ravi Exam Guide', exam: 'gujarat-police-lrd', lang: 'gu', n: 5, secs: 150, ends: inH(31), open: true, plays: 64, board: DEMO_BOARD }; }
+  return call<GInfo>(`/test?c=${encodeURIComponent(c)}`);
+}
+export async function testStart(c: string, name: string, anon: string): Promise<GStart> { if (DEMO) { await wait(250); return { ticket: name, secs: 150, qs: DEMO_Q.map(({ s, o }) => ({ s, o })) }; } return call<GStart>('/test/start', { c, name, anon }); }
+export async function testSubmit(ticket: string, picks: string): Promise<GResult> {
+  if (DEMO) { await wait(300); const score = DEMO_Q.filter((q, i) => q.a === picks[i]).length; const board = [...DEMO_BOARD, { name: ticket, score, ms: 47000 }].sort((a, b) => b.score - a.score || a.ms - b.ms); return { name: ticket, score, ms: 47000, first: true, rank: board.findIndex((r) => r.name === ticket) + 1, plays: 65, board, review: DEMO_Q.map((q, i) => ({ ...q, p: picks[i], from: 'LRD' })) }; }
+  return call<GResult>('/test/submit', { ticket, picks });
+}
+export async function bio(u: string): Promise<PBio> {
+  if (DEMO) { await wait(150); const p = (await affPage()).page; return { ...(p ?? { handle: u, name: 'Ravi Exam Guide', line: 'રોજ એક પ્રશ્ન, દર રવિવારે ટેસ્ટ', packs: ['gujarat-police-lrd', 'gsssb-cce'], links: { instagram: 'https://www.instagram.com/ravi', telegram: 'https://t.me/ravi_exam' }, tone: 0 }), test: { k: 'demo5', title: 'રવિવારની LRD ટેસ્ટ', n: 5, plays: 64, ends: inH(31) } }; }
+  return call<PBio>(`/bio?u=${encodeURIComponent(u)}`);
 }
 export function affClick(code: string, item: string) {
   if (DEMO) return Promise.resolve();
