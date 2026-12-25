@@ -1,6 +1,6 @@
 # Question voices
 
-`.github/workflows/voice.yml` gives every published question a voice: question, four options, right answer, by one male teacher in English, Hindi and Gujarati.
+`.github/workflows/voice.yml` gives every published question a voice: question, four options, right answer, by one male teacher in English, Hindi, Gujarati and Marathi.
 
 1. `run.py` asks the MockExam App plugin (1.2.0 or newer) which questions have no voice, with the same `SRO_DEPLOY_KEY` as the website update.
 2. `words.py` turns the text into spoken words (years, numbers, units). Questions with a formula, a table or a picture are left out.

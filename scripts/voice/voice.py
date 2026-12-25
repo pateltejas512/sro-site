@@ -4,7 +4,8 @@ import jiwer, numpy as np, sherpa_onnx
 from words import norm
 
 LETTER = {'gu': ['એ', 'બી', 'સી', 'ડી'], 'hi': ['ए', 'बी', 'सी', 'डी'], 'en': ['A', 'B', 'C', 'D']}
-RIGHT = {'gu': 'સાચો જવાબ છે, ', 'hi': 'सही जवाब है, ', 'en': 'The right answer is, '}
+LETTER['mr'] = LETTER['hi']
+RIGHT = {'gu': 'સાચો જવાબ છે, ', 'hi': 'सही जवाब है, ', 'mr': 'बरोबर उत्तर आहे, ', 'en': 'The right answer is, '}
 SID, STEPS, FRAME = 5, 8, 120
 K = dict(zip('कखगघङचछजझञटठडढणतथदधनपफबभमयरलळवशषसह', 'kkggnccjjnttddnttddnppbbmyrllvsssh'))
 URDU = dict(zip('کكگخغقچجزذظژٹتطثسصشڈدضڑنںپفبمرلہحهھعءآایىےۓئؤوةٔ', 'kkgkgkcjjjjjtttssssdddrnnppbmrl' + ' ' * 18))
