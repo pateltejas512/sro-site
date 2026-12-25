@@ -21,7 +21,7 @@ export type How = 'tracked' | 'account' | 'said' | 'unknown';
 export interface SaleSrc { src: string; label: string; orders: number; buyers: number; revenue: number; how: Record<How, number> }
 export interface Sources { days: number; platforms: SrcRow[]; groups: LinkRow[]; landing: Record<string, { path: string; n: number }[]>; sales: { rows: SaleSrc[]; how: Record<How, number> } }
 export interface Sales {
-  total: number; revenue: number; buyers: number; pages: number;
+  total: number; revenue: number; buyers: number; pages: number; free?: number;
   items: { key: string; name: string; n: number; revenue: number }[];
   rows: { id: number; at: string; user: number | null; name: string; email: string; phone: string; item: string; amount: number; coupon: string; src: string; group: string; landing: string; payment: string; buys: number; ad: string; how: How; tests: number; after: number; lastTest: string | null; avg: number | null; seen: string | null }[];
 }
@@ -60,6 +60,13 @@ export interface FunnelStep { key: string; label: string; n: number; pct: number
 export interface Funnel { days: number; steps: FunnelStep[]; revenue: number; worst: { key: string; label: string; lost: number; fix: string } | null }
 export interface Timing { days: number; visits: number[][]; sales: number[][]; bestHour: number; bestDay: number }
 export interface Recover { days: number; total: number; value: number; pages: number; rows: { id: number; user: number | null; name: string; email: string; phone: string; item: string; amount: number; coupon: string; at: string; src: string; group: string; tries: number }[] }
+
+export interface CouponRow { code: string; note: string; off: string; on: string; state: 'live' | 'finished' | 'ended' | 'off'; used: number; max: number; ends: string | null; n: number; free: number; revenue: number; open: number; last: string | null }
+export interface Coupons {
+  days: number; kpi: { uses: number; free: number; revenue: number; students: number; live: number };
+  personal: { made: number; used: number; revenue: number }; rows: CouponRow[]; total: number; pages: number;
+  uses: { id: number; code: string; at: string; user: number | null; name: string; email: string; phone: string; item: string; amount: number }[];
+}
 
 export type FbStatus = 'new' | 'working' | 'published' | 'spam';
 export interface FeedbackRow { id: number; about: string; board: string; detail: string; stars: number; score: string; text: string; user: number | null; name: string; email: string; phone: string; files: number; status: FbStatus; at: string }
@@ -110,6 +117,7 @@ export const dash = {
   funnel: (days: Days, by: { grp?: string; ad?: string; src?: string }) => get<Funnel>('/funnel', { days, ...by }),
   timing: (days: Days, src?: string) => get<Timing>('/timing', { days, src }),
   recover: (days: Days, p = 1) => get<Recover>('/recover', { days, p }),
+  coupons: (days: Days, code = '', p = 1) => get<Coupons>('/coupons', { days, code, p }),
   tests: (days: Days, q: { q?: string; sort?: string; p?: number }) => get<Tests>('/tests', { days, ...q }),
   test: (paper: string, q: { q?: string; p?: number }) => get<TestDetail>('/test', { paper, ...q }),
   students: (q: { q?: string; src?: string; buyers?: number; p?: number }) => get<Students>('/students', q),
@@ -232,6 +240,18 @@ function demo(path: string, q: Record<string, string | number | undefined>): unk
   if (path === '/recover') {
     const rows = NAMES.slice(2, 11).map((n, i) => ({ id: 500 + i, user: i % 3 === 2 ? null : 200 + i, name: i % 3 === 2 ? 'Guest' : n, email: i % 3 === 2 ? '' : mail(n), phone: '98' + String(25000000 + i * 1234567).slice(0, 8), item: ITEMS[i % 5][0], amount: ITEMS[i % 5][1], coupon: i === 1 ? 'CCE50' : '', at: iso(i * 210 + 25), src: SRCS[(i + 2) % 6], group: GROUPS[(i + 2) % 6], tries: i === 0 ? 3 : 1 }));
     return { days, total: 23, value: 6180, pages: 1, rows } satisfies Recover;
+  }
+  if (path === '/coupons') {
+    const rows: CouponRow[] = [
+      { code: 'LRD799', note: '', off: '₹800 off', on: 'Test series', state: 'finished', used: 1, max: 1, ends: null, n: 1, free: 1, revenue: 0, open: 0, last: iso(35) },
+      { code: 'VARDI100', note: 'LRD launch 349, first 100', off: '₹450 off', on: 'lrd-pack', state: 'live', used: 41, max: 100, ends: null, n: 41, free: 0, revenue: 14309, open: 12, last: iso(180) },
+      { code: 'JEET50', note: '', off: '₹50 off', on: 'SRO Jeet', state: 'live', used: 10, max: 10000, ends: null, n: 7, free: 0, revenue: 2093, open: 3, last: iso(2900) },
+      { code: 'CCE249', note: 'Giveaway winner', off: '₹249 off', on: 'Test series', state: 'live', used: 0, max: 1, ends: iso(-1440 * 2).slice(0, 10), n: 0, free: 0, revenue: 0, open: 0, last: null },
+      { code: 'MGVCL50', note: 'MGVCL JE mock, 1 student', off: '₹50 off', on: 'Test series', state: 'ended', used: 1, max: 3, ends: iso(1440 * 6).slice(0, 10), n: 1, free: 0, revenue: 449, open: 0, last: iso(9000) },
+    ];
+    const all = NAMES.map((n, i) => ({ id: 700 + i, code: i === 0 ? 'LRD799' : i % 4 === 3 ? 'JEET50' : 'VARDI100', at: iso(i * 170 + 35), user: 100 + i, name: n, email: mail(n), phone: i % 3 ? '' : '98' + String(24000000 + i * 1234567).slice(0, 8), item: i % 4 === 3 ? 'SRO Jeet · 1 year' : 'વર્દીનો વટ 2027 · LRD Pack', amount: i === 0 ? 0 : i % 4 === 3 ? 299 : 349 }));
+    const uses = q.code ? all.filter((x) => x.code === q.code) : all;
+    return { days, kpi: { uses: 50, free: 1, revenue: 16851, students: 49, live: 3 }, personal: { made: 30, used: 2, revenue: 538 }, rows, total: uses.length, pages: 1, uses } satisfies Coupons;
   }
   if (path === '/feedback') {
     const fb = q.kind !== 'requests';

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { dash, DashError, type Days } from '@/lib/dash';
 import { DEMO } from '@/lib/api';
-import { AdsView, LinksView, OverviewView, FeedbackView, RecoverView, SalesView, SourcesView, StudentSheet, StudentsView, TestsView } from './Views';
+import { AdsView, CouponsView, LinksView, OverviewView, FeedbackView, RecoverView, SalesView, SourcesView, StudentSheet, StudentsView, TestsView } from './Views';
 
 const TABS = [
   { k: 'overview', label: 'Overview', ic: 'M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z' },
@@ -11,6 +11,7 @@ const TABS = [
   { k: 'links', label: 'Group links', ic: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' },
   { k: 'ads', label: 'Ads', ic: 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13' },
   { k: 'sales', label: 'Purchases', ic: 'M4 5h2l2.4 10.2a1 1 0 0 0 1 .8h8.3a1 1 0 0 0 1-.8L20 8H7M10 20h.01M17 20h.01' },
+  { k: 'coupons', label: 'Coupons', ic: 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v2M14 11v2M14 15v2' },
   { k: 'recover', label: 'Recover', ic: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 8v4l3 2' },
   { k: 'tests', label: 'Tests & ranks', ic: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3' },
   { k: 'feedback', label: 'Feedback', ic: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h5' },
@@ -116,6 +117,7 @@ export default function Dashboard() {
           {tab === 'links' && <LinksView days={days} site={site} />}
           {tab === 'ads' && <AdsView days={days} go={go} />}
           {tab === 'recover' && <RecoverView days={days} openStudent={setStudent} />}
+          {tab === 'coupons' && <CouponsView days={days} openStudent={setStudent} />}
           {tab === 'sales' && <SalesView days={days} filter={salesFilter} setFilter={setSalesFilter} openStudent={setStudent} />}
           {tab === 'tests' && <TestsView days={days} openStudent={setStudent} />}
           {tab === 'students' && <StudentsView openStudent={setStudent} />}

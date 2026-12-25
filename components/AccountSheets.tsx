@@ -114,7 +114,8 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
   const plan = isMock
     ? { id: 'mock', name: item!.title, short: 'This test', price: item!.price, per: '1 test · 1 year', i3d: 'ticket', tagline: '', yes: ['Full test with every question', 'All-India rank & percentile', 'Solutions and section analysis', 'Unlimited re-attempts for a year'] } as unknown as NonNullable<ReturnType<typeof planById>>
     : planById(planId as PlanId)!;
-  const total = Math.max(1, plan.price - off);
+  const total = Math.max(0, plan.price - off); // ₹0 = a code that covers everything (the server decides)
+  const [free, setFree] = useState(false);
 
   useEffect(() => { if (user && !user.phone && !direct) setTimeout(() => phoneRef.current?.focus(), 250); }, [user, direct]);
   // Lock → payment: as soon as we know who is paying, open Razorpay (once).
@@ -148,6 +149,9 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
     } catch (e) { if (code.trim()) setCMsg((e as Error).message); }
   }
 
+  // The code ran out between Apply and the tap: show the real price first, never open a payment for more than was shown.
+  const codeGone = () => { setOff(0); setCMsg(''); setErr(`${coupon} is already used up. Check the new price above.`); setStep('form'); };
+
   async function pay() {
     setErr('');
     // signed-in buyers may leave it empty: Razorpay asks for the number itself
@@ -160,6 +164,8 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
         if (!user) { setStep('otp'); return; }
         api.emitUser(u); setResult(u); setStep('done'); return;
       }
+      if (order.free) { setFree(true); window.dispatchEvent(new Event('sro:paid')); if (order.user) { api.emitUser(order.user); setResult(order.user); } setStep('done'); return; }
+      if (off && order.amount >= plan.price * 100) { codeGone(); return; }
       if (!(await api.loadRazorpay())) throw new Error('Could not open payment. Check your internet and try again.');
       const RZP = (window as unknown as { Razorpay: new (o: unknown) => { open(): void; on(ev: string, f: (r: { error?: { description?: string } }) => void): void } }).Razorpay;
       const rzp = new RZP({
@@ -192,7 +198,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
       <div className="sheet-body center">
         <div className="burst" aria-hidden="true"><img src={asset('/i3d/party.webp')} width={96} height={96} alt="" /></div>
         <h2 id="sheet-h">{isMock ? 'Test unlocked 🎉' : 'Welcome to SRO Jeet'}</h2>
-        <p className="muted">{isMock ? `${plan.name} is yours for a year.` : `${plan.name} is active${result?.planUntil ? ` till ${fmt(result.planUntil)}` : ''}.`} {result?.email ? <>A receipt is on its way to <b>{result.email}</b>.</> : 'Razorpay has sent your payment receipt.'} You can see it any time in <a href="/my/#purchases">My purchases</a>.</p>
+        <p className="muted">{isMock ? `${plan.name} is yours for a year.` : `${plan.name} is active${result?.planUntil ? ` till ${fmt(result.planUntil)}` : ''}.`} {free ? 'Your code covered the full price, nothing to pay.' : result?.email ? <>A receipt is on its way to <b>{result.email}</b>.</> : 'Razorpay has sent your payment receipt.'} You can see it any time in <a href="/my/#purchases">My purchases</a>.</p>
         <ul className="sheet-list">{plan.yes.slice(0, 4).map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
         <button type="button" className="btn btn-primary btn-block btn-lg" onClick={() => { onClose(); if (isMock) location.href = `/test-series/${item!.key}/test/`; }}>{isMock ? 'Start the test now' : 'Start my first SRO Jeet test'}</button>
         {!isMock && <a className="btn btn-gold btn-block" style={{ marginTop: 8 }} href="/my/?setup=1">Get my day-by-day plan</a>}
@@ -271,7 +277,7 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
       <div className="sum">
         <div className="row between"><span>{plan.name}</span><span>₹{plan.price}{plan.was ? <s className="muted"> ₹{plan.was}</s> : null}</span></div>
         {off > 0 && <div className="row between ok"><span>Coupon {coupon}</span><span>−₹{off}</span></div>}
-        <div className="row between tot"><span>To pay</span><span>₹{total}</span></div>
+        <div className="row between tot"><span>To pay</span><span>{total ? `₹${total}` : '₹0 · Free'}</span></div>
       </div>
 
       {err && <p className="err" role="alert">{err}</p>}
@@ -284,13 +290,15 @@ function Checkout({ initial, exam, item, direct, user, onClose }: { initial: Pla
         </div>
       ) : (
         <button type="button" className="btn btn-primary btn-block btn-lg pay" onClick={pay} disabled={step === 'paying' || (!user && !api.DEMO && cfg === null)}>
-          {step === 'paying' ? <span className="spin" aria-hidden="true" /> : <IZap />} {step === 'paying' ? 'Opening payment…' : `Pay ₹${total} with UPI`}
+          {step === 'paying' ? <span className="spin" aria-hidden="true" /> : <IZap />} {total ? (step === 'paying' ? 'Opening payment…' : `Pay ₹${total} with UPI`) : step === 'paying' ? 'Unlocking…' : 'Unlock free'}
         </button>
       )}
-      <div className="upi-row" aria-label="Pay with Google Pay, PhonePe, Paytm, BHIM, cards or net banking">
-        <span>GPay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span><span>Card</span><span>NetBanking</span>
-      </div>
-      <div className="trust"><span><ILock size={13} /> 100% secure · Razorpay</span><span><IShield size={13} /> Unlocks instantly on your account</span></div>
+      {total > 0 && <>
+        <div className="upi-row" aria-label="Pay with Google Pay, PhonePe, Paytm, BHIM, cards or net banking">
+          <span>GPay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span><span>Card</span><span>NetBanking</span>
+        </div>
+        <div className="trust"><span><ILock size={13} /> 100% secure · Razorpay</span><span><IShield size={13} /> Unlocks instantly on your account</span></div>
+      </>}
     </div>
   );
 }
@@ -322,7 +330,8 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
     } catch (e) { if (code.trim()) setCMsg((e as Error).message); }
   };
   useEffect(() => { setOff(0); setCMsg(''); if (coupon || user) applyCoupon(coupon); }, [id, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const toPay = Math.max(1, b.price - off);
+  const toPay = Math.max(0, b.price - off); // ₹0 = a code that covers everything (the server decides)
+  const [free, setFree] = useState(false);
   const onSignedIn = useCallback(() => setErr(''), []);
   const onGErr = useCallback((m: string) => setErr(m), []);
   const autoPaid = useRef(false);
@@ -349,6 +358,9 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
     pay();
   }, [direct, who, checkedFor, step]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The code ran out between Apply and the tap: show the real price first, never open a payment for more than was shown.
+  const codeGone = () => { setOff(0); setCMsg(''); setErr(`${coupon} is already used up. Check the new price above.`); setStep('form'); };
+
   async function pay() {
     setErr('');
     if (phone && !api.validPhone(phone)) { setErr('Enter a valid 10-digit mobile number, or leave it empty.'); return; }
@@ -356,6 +368,8 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
     try {
       const order = await api.createOrder('bundle', phone, off || (direct && coupon) ? coupon : undefined, api.refCode(), b.id, b.price);
       if (api.DEMO) { setStep('done'); return; }
+      if (order.free) { setFree(true); if (order.user) api.emitUser(order.user); window.dispatchEvent(new Event('sro:paid')); setStep('done'); return; }
+      if (off && order.amount >= b.price * 100) { codeGone(); return; }
       if (!(await api.loadRazorpay())) throw new Error('Could not open payment. Check your internet and try again.');
       const RZP = (window as unknown as { Razorpay: new (o: unknown) => { open(): void; on(ev: string, f: (r: { error?: { description?: string } }) => void): void } }).Razorpay;
       const rzp = new RZP({
@@ -406,7 +420,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
       <div className="sheet-body center">
         <div className="burst" aria-hidden="true"><img src={asset('/i3d/party.webp')} width={96} height={96} alt="" /></div>
         <h2 id="sheet-h">{b.examWide ? 'Pack unlocked 🎉' : 'Batch unlocked 🎉'}</h2>
-        <p className="muted"><b>{b.short}</b> is yours {b.examWide ? 'for one year' : 'till your exam date'}. {user?.email ? <>A receipt is on its way to <b>{user.email}</b>.</> : null} See it any time in <a href="/my/#purchases">My purchases</a>.</p>
+        <p className="muted"><b>{b.short}</b> is yours {b.examWide ? 'for one year' : 'till your exam date'}. {free ? 'Your code covered the full price, nothing to pay.' : user?.email ? <>A receipt is on its way to <b>{user.email}</b>.</> : null} See it any time in <a href="/my/#purchases">My purchases</a>.</p>
         <ul className="sheet-list">{b.perks.slice(0, 4).map((f) => <li key={f}><ICheck size={15} /> {f}</li>)}</ul>
         <button type="button" className="btn btn-gold btn-block btn-lg" onClick={() => { onClose(); try { localStorage.setItem('sro:exam', b.exam); } catch {} location.href = b.id === 'lrd-pack' ? '/test-series/gujarat-police-lrd/#plan' : '/my/?setup=1'; }}>Get my day-by-day plan</button>
         {b.id === 'lrd-pack' && <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => { onClose(); location.href = '/books/lrd/'; }}>પુસ્તક ખોલો</button>}
@@ -440,7 +454,7 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
         <div className="row between"><span>{b.short}</span><span>₹{b.price}{b.was ? <s className="muted"> ₹{b.was}</s> : null}</span></div>
         {b.was ? <div className="row between ok"><span>You save</span><span>₹{b.was - b.price}</span></div> : null}
         {off ? <div className="row between ok"><span>Coupon {coupon}</span><span>−₹{off}</span></div> : null}
-        <div className="row between tot"><span>To pay</span><span>₹{toPay}</span></div>
+        <div className="row between tot"><span>To pay</span><span>{toPay ? `₹${toPay}` : '₹0 · Free'}</span></div>
       </div>
       {cOpen ? (
         <div className="fld">
@@ -457,13 +471,15 @@ function BundleCheckout({ initial, direct, user, onClose }: { initial: Bundle; d
         </div>
       ) : (
         <button type="button" className="btn btn-primary btn-block btn-lg pay" onClick={pay} disabled={step === 'paying' || (!user && !api.DEMO)}>
-          {step === 'paying' ? <span className="spin" aria-hidden="true" /> : <IZap />} {step === 'paying' ? 'Opening payment…' : `Pay ₹${toPay} with UPI`}
+          {step === 'paying' ? <span className="spin" aria-hidden="true" /> : <IZap />} {toPay ? (step === 'paying' ? 'Opening payment…' : `Pay ₹${toPay} with UPI`) : step === 'paying' ? 'Unlocking…' : 'Unlock free'}
         </button>
       )}
-      <div className="upi-row" aria-label="Pay with Google Pay, PhonePe, Paytm, BHIM, cards or net banking">
-        <span>GPay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span><span>Card</span><span>NetBanking</span>
-      </div>
-      <div className="trust"><span><ILock size={13} /> 100% secure · Razorpay</span><span><IShield size={13} /> Unlocks after payment is verified</span></div>
+      {toPay > 0 && <>
+        <div className="upi-row" aria-label="Pay with Google Pay, PhonePe, Paytm, BHIM, cards or net banking">
+          <span>GPay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span><span>Card</span><span>NetBanking</span>
+        </div>
+        <div className="trust"><span><ILock size={13} /> 100% secure · Razorpay</span><span><IShield size={13} /> Unlocks after payment is verified</span></div>
+      </>}
     </div>
   );
 }
