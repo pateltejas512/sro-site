@@ -10,6 +10,7 @@
 //   practice = 10 questions for every 10% of accuracy to win (10 to 50)
 // Topics need at least 3 questions (one test) so one slip does not top the list.
 
+import { isRight } from './answer';
 export interface BoostRow { topic: string; chapter?: string; seen: number; right: number; wrong: number; papers?: number }
 export interface Boost { topic: string; chapter?: string; seen: number; right: number; wrong: number; acc: number | null; now: number; target: number; gain: number; practice: number }
 
@@ -36,7 +37,7 @@ export function boost(rows: BoostRow[], mark = 1, negative = 0, limit = 5, minSe
 }
 
 /** Rows for one finished test: each question's topic and whether it was right, wrong or skipped. */
-export function rowsOf(qs: { topic: string; chapter?: string; answer: string; id: string }[], ans: Record<string, string | undefined>): BoostRow[] {
+export function rowsOf(qs: { topic: string; chapter?: string; answer: string; answer2?: string; id: string }[], ans: Record<string, string | undefined>): BoostRow[] {
   const m = new Map<string, BoostRow>();
   for (const q of qs) {
     const k = q.topic || q.chapter || '';
@@ -44,7 +45,7 @@ export function rowsOf(qs: { topic: string; chapter?: string; answer: string; id
     const r = m.get(k) ?? { topic: k, chapter: q.chapter, seen: 0, right: 0, wrong: 0, papers: 1 };
     r.seen++;
     const a = ans[q.id];
-    if (a) a === q.answer ? r.right++ : r.wrong++;
+    if (a) isRight(q, a) ? r.right++ : r.wrong++;
     m.set(k, r);
   }
   return [...m.values()];

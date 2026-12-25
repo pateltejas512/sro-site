@@ -1,3 +1,5 @@
+import { isRight, rightKeys } from '@/lib/answer';
+import AnswerText from './AnswerText';
 import Link from '@/components/SmartLink';
 import type { Question, Lang } from '@/lib/types';
 import { LANG_SHORT, langsOf, questionUrl, topicUrl, chapterInfo, chapterUrlOf, subtopicAnchor, paperUrl, paperOf, examOf, truncate, stemText, SITE } from '@/lib/data';
@@ -34,7 +36,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
   const lock = isLockedPaper(q.examSlug, q.paperSlug) ? lockKeyOf(q.examSlug, q.subject) : ''; // "exam" or "exam|tech" (Tier batches)
   // Cancelled by the board: no option is marked right or wrong, and the card says so (lib/cancelled.ts).
   const off = isCancelled(q);
-  const ansAttr = off ? { 'data-cx': '1', ...(lock ? { 'data-lock': lock, 'data-buy': buyUrlOf(q.examSlug) } : {}) } : lock ? { 'data-lock': lock, 'data-ansl': q.answer, 'data-buy': buyUrlOf(q.examSlug) } : { 'data-ans': q.answer };
+  const ansAttr = off ? { 'data-cx': '1', ...(lock ? { 'data-lock': lock, 'data-buy': buyUrlOf(q.examSlug) } : {}) } : lock ? { 'data-lock': lock, 'data-ansl': rightKeys(q), 'data-buy': buyUrlOf(q.examSlug) } : { 'data-ans': rightKeys(q) };
   return (
     <article className={`q card${lock ? ' is-locked' : ''}`} id={mode === 'paper' ? `q${q.qNo}` : `q-${q.slug}`} data-q={q.id} {...ansAttr} translate="no">
       <div className="q-head">
@@ -80,11 +82,10 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
       {langs.map((l, i) => {
         // Long lists ship only the first language; the others load on demand (see LazyPane).
         if (i > 0 && mode !== 'page' && q.lazyLangs) {
-          return <LazyPane key={l} id={q.id} lang={l} answer={q.answer} lock={lock} off={off} />;
+          return <LazyPane key={l} id={q.id} lang={l} answer={rightKeys(q)} lock={lock} off={off} />;
         }
         const t = q.text[l]!;
         const u = ui(l);
-        const correct = t.options[KEYS.indexOf(q.answer)];
         const detailed = t.detailed ?? (l !== q.primaryLang ? q.text[q.primaryLang]?.detailed : undefined);
         const borrowed = !t.detailed && !!detailed;
         return (
@@ -93,7 +94,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
             <ul className="opts">
               {t.options.map((o, k) => (
                 <li key={k}>
-                  <button type="button" className={`opt${open && !off && KEYS[k] === q.answer ? (lock ? ' own-correct' : ' is-correct') : ''}`} data-k={KEYS[k]}>
+                  <button type="button" className={`opt${open && !off && isRight(q, KEYS[k]) ? (lock ? ' own-correct' : ' is-correct') : ''}`} data-k={KEYS[k]}>
                     <span className="k">{KEYS[k]}</span><span><Inline text={o} /></span>
                   </button>
                 </li>
@@ -104,7 +105,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
               {lock ? <div className="sol-body lock-only"><SolLock exam={lock} compact /></div> : null}
               <div className={`sol-body${lock ? ' own-only' : ''}`}>
                 {off ? <div className="answer-line is-off"><IFlag size={18} /> {u.off}</div>
-                  : <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: {q.answer}. <Inline text={correct} /></div>}
+                  : <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: <AnswerText answer={rightKeys(q)} options={t.options} /></div>}
                 {mode !== 'paper' && <div className="callout concept"><div><b>{u.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
                 {mode !== 'paper' && t.formula && <div className="formula" aria-label={u.formula}>{t.formula.map((f, i) => <div key={i}><Inline text={/\$|\\\(/.test(f) ? f : `$${f}$`} /></div>)}</div>}
                 {open ? (

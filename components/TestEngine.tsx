@@ -1,4 +1,5 @@
 'use client';
+import { isRight } from '@/lib/answer';
 import { SITE } from '@/lib/site';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { attempts, logAttempt, markActive, touchRecent, revision, recordRevision } from '@/lib/local';
@@ -10,7 +11,7 @@ import { track } from '@/lib/track';
 
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
-export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; slug: string; figure?: string; /** difficulty from the editors: 1 easy, 2 moderate, 3 hard */ d?: 1 | 2 | 3; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
+export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; /** second option the board accepted */ answer2?: K; slug: string; figure?: string; /** difficulty from the editors: 1 easy, 2 moderate, 3 hard */ d?: 1 | 2 | 3; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
 export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; /** OMR option E "Not attempted" (GPRB): E = 0 marks, a question with no option marked = −negative */ optionE?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string; /** qualifying check: each part needs 40% of its marks (lib/pass.ts) */ passParts?: { name: string; from: number; to: number }[] }
 
 import BoardLogo, { type LogoBoard } from './BoardLogo';
@@ -149,7 +150,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
       const c = ch.get(x.chapter) ?? { n: 0, r: 0, w: 0, t: 0 };
       c.n++; c.t += s.spent[x.id] ?? 0;
       const a = s.ans[x.id];
-      if (a) { if (a === x.answer) { right++; c.r++; } else { wrong++; c.w++; } }
+      if (a) { if (isRight(x, a)) { right++; c.r++; } else { wrong++; c.w++; } }
       ch.set(x.chapter, c);
     });
     const skipped = qs.length - right - wrong;
@@ -161,7 +162,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const per = Math.ceil(qs.length / blocks);
     const trend = Array.from({ length: blocks }, (_, b) => {
       const part = qs.slice(b * per, (b + 1) * per);
-      const att = part.filter((x) => s.ans[x.id]); const ok = att.filter((x) => s.ans[x.id] === x.answer).length;
+      const att = part.filter((x) => s.ans[x.id]); const ok = att.filter((x) => isRight(x, s.ans[x.id])).length;
       const secs = att.reduce((t2, x) => t2 + (s.spent[x.id] ?? 0), 0);
       return { x: `Q${b * per + 1}-${Math.min(qs.length, (b + 1) * per)}`, y: att.length ? (ok / att.length) * 100 : null, att: att.length, ok, secs, n: part.length };
     });
@@ -173,7 +174,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const parts = ranges ? ranges.map(([name, a, b]) => {
       const part = qs.filter((x) => x.qNo > a && x.qNo <= b);
       let pr = 0, pw = 0, pb = 0;
-      part.forEach((x) => { const v = s.ans[x.id]; if (v) { if (v === x.answer) pr++; else pw++; } else if (!s.e?.[x.id]) pb++; });
+      part.forEach((x) => { const v = s.ans[x.id]; if (v) { if (isRight(x, v)) pr++; else pw++; } else if (!s.e?.[x.id]) pb++; });
       const sc = pr - (pw + (paper.optionE ? pb : 0)) * paper.negative, need = part.length * 0.4;
       return { name, sc, max: part.length, need, ok: sc >= need };
     }).filter((p) => p.max > 0) : null;
@@ -213,7 +214,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
       for (const q of qs) {
         const a = s.ans[q.id];
         if (!a || !q.slug) continue;
-        const ok = a === q.answer;
+        const ok = isRight(q, a);
         if (ok && !box[q.id]) continue;
         const st = (q.text[paper.langs[0]] ?? Object.values(q.text)[0])?.stem ?? '';
         recordRevision({ id: q.id, url: `/question/${q.slug}/`, text: st.slice(0, 140), topic: q.topic || q.chapter }, ok);
@@ -329,7 +330,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
       R.skipped > 0 && !R.blank && `${R.skipped} question${R.skipped > 1 ? 's were' : ' was'} left unattempted — review them in Solutions.`,
       `You spent ${Math.round(avg)} s per attempted question against an ideal of ${Math.round(ideal)} s.`,
     ].filter(Boolean) as string[];
-    const list = qs.filter((x) => { const a = s.ans[x.id]; return filter === 'right' ? a === x.answer : filter === 'wrong' ? a && a !== x.answer : filter === 'skip' ? !a : true; });
+    const list = qs.filter((x) => { const a = s.ans[x.id]; return filter === 'right' ? isRight(x, a) : filter === 'wrong' ? a && !isRight(x, a) : filter === 'skip' ? !a : true; });
     const slow = [...qs].sort((a, b) => (s.spent[b.id] ?? 0) - (s.spent[a.id] ?? 0)).slice(0, 6);
     const maxT = Math.max(1, ...slow.map((x) => s.spent[x.id] ?? 0));
     const rows = rowsOf(qs, s.ans);
@@ -459,7 +460,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
               <ol className="rs-slow">{slow.map((x) => { const a = s.ans[x.id]; return (
                 <li key={x.id}>
                   <div className="rs-sl-t"><span className="rs-sl-q">Q{x.qNo}</span><span className="rs-sl-n">{x.topic || x.chapter}</span><b className="nums">{s.spent[x.id] ?? 0}s</b></div>
-                  <i><em className={a === x.answer ? 'k-ok' : a ? 'k-bad' : 'k-skip'} style={{ width: `${((s.spent[x.id] ?? 0) / maxT) * 100}%` }} /></i>
+                  <i><em className={isRight(x, a) ? 'k-ok' : a ? 'k-bad' : 'k-skip'} style={{ width: `${((s.spent[x.id] ?? 0) / maxT) * 100}%` }} /></i>
                 </li>); })}</ol>
               <div className="rs-legend"><span><i className="k-ok" /> Correct</span><span><i className="k-bad" /> Wrong</span><span><i /> Skipped</span></div>
             </section>
@@ -473,10 +474,10 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
             <div className="stack">
               {list.map((x) => { const tx = t(x), a = s.ans[x.id], off = isCancelled(x); const qs2 = qStat[x.id]; return (
                 <div key={x.id} className="card q" lang={s.lang}>
-                  <div className="q-head"><span className="q-no">Q{x.qNo}</span>{off ? <span className="chip gold">{qui(s.lang).offTag}</span> : !a ? <span className={`chip${paper.optionE && !isE(x.id) ? ' bad' : ''}`}>{paper.optionE ? (isE(x.id) ? 'E · Not attempted' : `Blank · −${neg(paper.negative)}`) : 'Skipped'}</span> : a === x.answer ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}{qs2 && <span className={`chip rs-qp ${qs2[0] < 30 ? 'hard' : qs2[0] < 60 ? 'mid' : 'easy'}`} title={`${qs2[1]}% of students attempted it`}>{qs2[0]}% got it right</span>}<span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
+                  <div className="q-head"><span className="q-no">Q{x.qNo}</span>{off ? <span className="chip gold">{qui(s.lang).offTag}</span> : !a ? <span className={`chip${paper.optionE && !isE(x.id) ? ' bad' : ''}`}>{paper.optionE ? (isE(x.id) ? 'E · Not attempted' : `Blank · −${neg(paper.negative)}`) : 'Skipped'}</span> : isRight(x, a) ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}{qs2 && <span className={`chip rs-qp ${qs2[0] < 30 ? 'hard' : qs2[0] < 60 ? 'mid' : 'easy'}`} title={`${qs2[1]}% of students attempted it`}>{qs2[0]}% got it right</span>}<span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
                   <div className={`q-stem ${s.lang}`}><Stem text={tx.stem} /></div>
                   {x.figure && <figure className="q-fig"><img src={x.figure} alt={`Figure for question ${x.qNo}`} loading="lazy" /></figure>}
-                  <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = off ? '' : k === x.answer ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: off ? 'var(--ink-2)' : k === x.answer ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>
+                  <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = off ? '' : isRight(x, k) ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: off ? 'var(--ink-2)' : isRight(x, k) ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>
                   <div className="callout concept" style={{ marginTop: 12 }}>{I('brain', 24)}<div><b>Solution</b><div><Inline text={tidyQuick(tx.quick)} /></div></div></div>
                   {/* the whole step-by-step solution right here — never a "Full solution" link to open */}
                   {tx.detailed ? <div className="steps" style={{ marginTop: 10 }}><Md text={tx.detailed} /></div> : x.slug ? <div style={{ marginTop: 10 }}><FullSolution id={x.id} lang={s.lang} onView /></div> : null}

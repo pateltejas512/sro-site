@@ -11,7 +11,7 @@ export function GET() {
     .filter((q) => !q.figureMissing && !Object.values(q.text).some((t) => t!.options.some((o) => o.includes('](')) || t!.stem.includes('](')))
     .filter((q) => q.figure || !Object.values(q.text).some((t) => VISUAL.test(t!.stem)))
     .map((q) => ({
-      id: q.id, u: questionUrl(q), ex: getExam(q.examSlug)!.short, tp: q.topic, a: q.answer, ...(q.figure ? { f: q.figure } : {}),
+      id: q.id, u: questionUrl(q), ex: getExam(q.examSlug)!.short, tp: q.topic, a: q.answer, ...(q.answer2 ? { a2: q.answer2 } : {}), ...(q.figure ? { f: q.figure } : {}),
       t: Object.fromEntries(Object.entries(q.text).map(([l, t]) => [l, { s: strip(t!.stem), o: t!.options.map(strip), q: strip(t!.quick) }])),
     }));
   return Response.json(pool);

@@ -1,3 +1,5 @@
+import { rightKeys } from '@/lib/answer';
+import AnswerText from './AnswerText';
 import type { Question } from '@/lib/types';
 import { LANG_SHORT, langsOf } from '@/lib/data';
 import { ICheckCircle } from './Icons';
@@ -14,7 +16,7 @@ const KEYS = ['A', 'B', 'C', 'D'] as const;
 export default function MockQuestion({ q, n, locked }: { q: Question; n: number; locked?: React.ReactNode }) {
   const langs = langsOf(q);
   return (
-    <article className="q card" id={`q${n}`} data-q={q.id} data-ans={q.answer} translate="no">
+    <article className="q card" id={`q${n}`} data-q={q.id} data-ans={rightKeys(q)} translate="no">
       <div className="q-head">
         <span className="q-no">Q{n}</span>
         <span className="chip">{q.subject}</span>
@@ -49,7 +51,7 @@ export default function MockQuestion({ q, n, locked }: { q: Question; n: number;
             <details className="sol">
               <summary>{u.view}</summary>
               <div className="sol-body">
-                <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: {q.answer}. <Inline text={t.options[KEYS.indexOf(q.answer)]} /></div>
+                <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: <AnswerText answer={rightKeys(q)} options={t.options} /></div>
                 {t.quick && <Md text={t.quick} className="md-quick" />}
                 {t.detailed && <Md text={t.detailed} />}
                 {t.tip && <div className="callout tip"><div><b>{u.tip}</b><Inline text={t.tip} /></div></div>}

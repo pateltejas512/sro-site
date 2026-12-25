@@ -1,6 +1,7 @@
 'use client';
 // Concept Fix player: a short, adaptive set of real PYQs on one topic, opened from the test result.
 // URL: /practice-set/?k=<topic file key>&n=<count>&x=<ids to skip>&lv=<start level>&b=<back url>&bt=<back label>
+import { answerLabel, isRight } from '@/lib/answer';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { asset } from './I3D';
 import { Inline, Stem } from './Md';
@@ -54,14 +55,14 @@ export default function PracticeSet() {
 
   const q = set[i];
   const done = set.filter((x) => pick[x.id]).length;
-  const answers = set.filter((x) => pick[x.id]).map((x) => pick[x.id] === x.a);
+  const answers = set.filter((x) => pick[x.id]).map((x) => isRight(x, pick[x.id]));
   // only languages that every question of this set really has (a switch never falls back silently)
   const has = (x: PQ, l: string) => !!x.t[l]?.s?.trim();
   const langs = useMemo(() => ['gu', 'en', 'hi'].filter((l) => set.length > 0 && set.every((x) => has(x, l))), [set]);
 
   const choose = (key: string) => {
     if (!q || pick[q.id] || !file) return;
-    const ok = key === q.a;
+    const ok = isRight(q, key);
     setPick((p) => ({ ...p, [q.id]: key }));
     const nm = learn(m, q, ok);
     setM(nm); saveMastery(file.key, nm); markActive();
@@ -113,7 +114,7 @@ export default function PracticeSet() {
   if (isEnd) {
     const right = answers.filter(Boolean).length, total = answers.length, acc = Math.round((right / Math.max(1, total)) * 100);
     const clear = cleared(answers);
-    const wrongQs = set.filter((x) => pick[x.id] && pick[x.id] !== x.a);
+    const wrongQs = set.filter((x) => pick[x.id] && !isRight(x, pick[x.id]));
     return (
       <div className="cf-wrap">
         {head}
@@ -138,7 +139,7 @@ export default function PracticeSet() {
 
   const tx = q.t[lang] ?? Object.values(q.t)[0];
   const my = pick[q.id];
-  const isFollow = i > 0 && extra > 0 && set.slice(0, i).some((x) => pick[x.id] && pick[x.id] !== x.a && (x.c || x.st || 'g') === (q.c || q.st || 'g'));
+  const isFollow = i > 0 && extra > 0 && set.slice(0, i).some((x) => pick[x.id] && !isRight(x, pick[x.id]) && (x.c || x.st || 'g') === (q.c || q.st || 'g'));
   return (
     <div className="cf-wrap">
       {head}
@@ -154,13 +155,13 @@ export default function PracticeSet() {
         <ul className="cf-opts">
           {tx.o.map((o, j) => {
             const key = KEYS[j];
-            const cls = my ? (key === q.a ? ' is-correct' : key === my ? ' is-wrong' : ' is-dim') : '';
+            const cls = my ? (isRight(q, key) ? ' is-correct' : key === my ? ' is-wrong' : ' is-dim') : '';
             return <li key={key}><button type="button" className={`cf-opt${cls}`} disabled={!!my} onClick={() => choose(key)} aria-label={`Option ${key}`}><span className="k">{key}</span><span className="tx"><Inline text={o} /></span></button></li>;
           })}
         </ul>
         {my && (
-          <div className={`cf-sol ${my === q.a ? 'ok' : 'bad'}`} aria-live="polite">
-            <b>{my === q.a ? 'Correct!' : `Answer: ${q.a}`}</b>
+          <div className={`cf-sol ${isRight(q, my) ? 'ok' : 'bad'}`} aria-live="polite">
+            <b>{isRight(q, my) ? 'Correct!' : `Answer: ${answerLabel(q)}`}</b>
             <div><Inline text={tx.q} /></div>
             <a href={q.u} target="_blank" rel="noopener">{q.lk ? 'Full solution (SRO Jeet)' : 'Full step-by-step solution'} ↗</a>
           </div>

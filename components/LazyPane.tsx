@@ -2,6 +2,7 @@
 // Another language of a question on paper/chapter pages. Only the page's own language is in the HTML;
 // the others (≈1–2 KB JSON each, /i18n/q/<id>.json, cached) load the moment a student switches language.
 // This keeps long paper pages 2–3× lighter than shipping every language pane up front.
+import AnswerText from './AnswerText';
 import { useEffect, useRef, useState } from 'react';
 import Md, { Inline, Stem } from './Md';
 import { asset } from './I3D';
@@ -62,7 +63,7 @@ export default function LazyPane({ id, lang, answer, lock = '', off = false }: {
             {lock ? <div className="sol-body lock-only"><SolLock exam={lock} compact /></div> : null}
             <div className={`sol-body${lock ? ' own-only' : ''}`}>
               {off ? <div className="answer-line is-off"><IFlag size={18} /> {ui.off}</div>
-                : <div className="answer-line"><ICheckCircle size={18} /> {ui.ans}: {answer}. <Inline text={t.options[KEYS.indexOf(answer as 'A')] ?? ''} /></div>}
+                : <div className="answer-line"><ICheckCircle size={18} /> {ui.ans}: <AnswerText answer={answer} options={t.options} /></div>}
               {t.quick && <div className="callout concept"><div><b>{ui.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
               {t.formula && <div className="formula" aria-label={ui.formula}>{t.formula.join('\n')}</div>}
               <FullSolution id={id} lang={lang} />
