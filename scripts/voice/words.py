@@ -11,6 +11,7 @@ def _vocab(l):
     return c|({chr(i) for i in range(97,123)} if l=='en' else {chr(i) for i in (range(0x0a80,0x0b00) if l=='gu' else range(0x0900,0x0980))}|{chr(i) for i in (*range(65,91),*range(97,123))})
 VOC={l:_vocab(l) for l in('gu','hi','en')}
 ix={'gu':0,'hi':1,'en':2}
+WORD=set('NOT ALL AND OR ONLY NONE BOTH TRUE ANY ARE IS THE OF TO IN ON AT BY AS MOST LEAST SAME FOR WITH ONE TWO BEST ODD LAST NEXT RAM ROM RAW'.split())  # written big, but words
 PT={'gu':'પોઇન્ટ','hi':'दशमलव','en':'point'};HUN={'gu':'સો','hi':'सौ'}
 def n2(n,l):
     if l=='en':
@@ -37,7 +38,7 @@ def norm(t,l):
         t=t.replace('?', '?')
     else:
         ok=not re.search(r'[#=+×÷√²³<>^*/Ωμπ\u0900-\u0aff]',t)
-        t=re.sub(r'\b[A-Z]{2,4}\b',lambda m:' '.join(m[0]),t).lower()
+        t=re.sub(r'\b[A-Z]{2,4}\b',lambda m:m[0] if m[0] in WORD else ' '.join(m[0]),t).lower()
     t=re.sub(r'\s*,(\s*,)+',',',t);t=re.sub(r'\s+',' ',t).strip(' ,-');t=re.sub(r'\s+([,.?])',r'\1',t)
     if set(t)-VOC[l]:ok=False
     return t if ok and t else None
