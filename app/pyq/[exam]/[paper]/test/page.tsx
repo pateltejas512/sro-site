@@ -49,7 +49,7 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
     examSlug: e.slug,
     ...(() => { const pp = passPartsFor(e.slug, p.slug, qs.length); return pp ? { passParts: pp } : {}; })(),
     questions: qs.map((q) => ({
-      id: q.id, qNo: q.qNo, section: (parts.length > 1 && partOfQ(parts, q.qNo)?.name) || q.section, chapter: q.chapter, topic: q.topic, answer: q.answer, slug: q.slug,
+      id: q.id, qNo: q.qNo, section: (parts.length > 1 && partOfQ(parts, q.qNo)?.name) || q.section, chapter: q.chapter, topic: q.topic, answer: q.answer, ...(q.answer2 ? { answer2: q.answer2 } : {}), slug: q.slug,
       ...(q.figure ? { figure: q.figure } : {}),
       ...(q.difficulty ? { d: (({ Easy: 1, Moderate: 2, Hard: 3 } as const)[q.difficulty] ?? 2) as 1 | 2 | 3 } : {}),
       text: Object.fromEntries(Object.entries(q.text).map(([l, t]) => [l, { stem: t!.stem.replace(/\*\*/g, ''), options: t!.options.map((o) => o.replace(/\*\*/g, '')), quick: t!.quick.replace(/\*\*/g, '') }])),

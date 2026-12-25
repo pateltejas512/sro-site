@@ -29,6 +29,7 @@ export interface Question {
   concept?: string; // the exact idea tested, e.g. "Direction and Magnitude of Induced EMF"
   difficulty: Difficulty;
   answer: OptionKey;
+  answer2?: OptionKey; // the board accepted this option too (compare picks with isRight from lib/answer.ts)
   verifiedBy: string;
   primaryLang: Lang;
   figureMissing?: boolean; // question refers to a figure not yet uploaded

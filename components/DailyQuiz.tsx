@@ -1,5 +1,6 @@
 'use client';
 // Daily Quiz: same 10 PYQs for everyone on a date, one per screen, instant feedback, streak + WhatsApp challenge.
+import { answerLabel, isRight } from '@/lib/answer';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { asset } from './I3D';
 import { markActive, streak, today, logAttempt } from '@/lib/local';
@@ -32,7 +33,7 @@ export default function DailyQuiz() {
   useEffect(() => { if (state !== 'play') return; const t = setInterval(() => setSecs(Math.round((Date.now() - t0.current) / 1000)), 1000); return () => clearInterval(t); }, [state]);
 
   const qs = useMemo(() => (pool ? pick(pool, date) : []), [pool, date]);
-  const score = qs.filter((q) => ans[q.id] === q.a).length;
+  const score = qs.filter((q) => isRight(q, ans[q.id])).length;
 
   if (!pool) return <div className="card pad-lg dq-skel" aria-busy="true">Loading today&apos;s quiz…</div>;
   if (!qs.length) return <div className="card pad-lg">Today&apos;s quiz is being prepared. Please check back at 7 AM.</div>;
@@ -69,7 +70,7 @@ export default function DailyQuiz() {
         <ol className="dq-review">
           {qs.map((q, n) => {
             const tx = q.t[lang] ?? q.t.en ?? Object.values(q.t)[0]!;
-            const ok = ans[q.id] === q.a;
+            const ok = isRight(q, ans[q.id]);
             return (
               <li key={q.id} className={ok ? 'ok' : 'no'}>
                 <span className="dq-n">{ok ? <ICheck size={14} /> : '✕'}</span>
@@ -96,7 +97,7 @@ export default function DailyQuiz() {
   return (
     <div className="card dq-play" lang={lang}>
       <div className="dq-top">
-        <div className="dq-bar" aria-hidden="true">{qs.map((x, n) => <i key={x.id} className={n === i ? 'cur' : ans[x.id] ? (ans[x.id] === x.a ? 'ok' : 'no') : ''} />)}</div>
+        <div className="dq-bar" aria-hidden="true">{qs.map((x, n) => <i key={x.id} className={n === i ? 'cur' : ans[x.id] ? (isRight(x, ans[x.id]) ? 'ok' : 'no') : ''} />)}</div>
         <div className="row between small muted"><span>Question {i + 1} of {qs.length} · {q.ex} · {q.tp}</span><span className="nums">⏱ {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</span></div>
       </div>
       <p className="dq-stem">{tx.s}</p>
@@ -104,11 +105,11 @@ export default function DailyQuiz() {
       <div className="dq-opts">
         {tx.o.map((o, n) => {
           const k = K[n];
-          const cls = chosen ? (k === q.a ? 'ok' : k === chosen ? 'no' : '') : '';
+          const cls = chosen ? (isRight(q, k) ? 'ok' : k === chosen ? 'no' : '') : '';
           return <button key={k} type="button" className={`dq-o ${cls}`} disabled={!!chosen} onClick={() => setAns({ ...ans, [q.id]: k })}><span className="k">{k}</span>{o}</button>;
         })}
       </div>
-      {chosen && <p className={`dq-ex ${chosen === q.a ? 'ok' : 'no'}`}><b>{chosen === q.a ? 'Correct!' : `Answer: ${q.a}`}</b> {tx.q}</p>}
+      {chosen && <p className={`dq-ex ${isRight(q, chosen) ? 'ok' : 'no'}`}><b>{isRight(q, chosen) ? 'Correct!' : `Answer: ${answerLabel(q)}`}</b> {tx.q}</p>}
       <div className="row between">
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => (i ? setI(i - 1) : setState('intro'))}>Back</button>
         {i < qs.length - 1

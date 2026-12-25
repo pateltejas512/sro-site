@@ -21,14 +21,14 @@ const strip = (s: string) => s.replace(/\*\*/g, '');
 const DIFF: Record<string, 1 | 2 | 3> = { Easy: 1, Moderate: 2, Hard: 3 };
 
 /** What one practice question carries to the browser. */
-export interface PQ { id: string; u: string; a: string; d: 1 | 2 | 3; y?: number; ex: string; e: string; st?: string; c?: string; f?: string; lk?: 1; t: Record<string, { s: string; o: string[]; q: string }> }
+export interface PQ { id: string; u: string; a: string; a2?: string; d: 1 | 2 | 3; y?: number; ex: string; e: string; st?: string; c?: string; f?: string; lk?: 1; t: Record<string, { s: string; o: string[]; q: string }> }
 export interface PracticeFile { key: string; topic: string; chapter: string; subject: string; url: string; qs: PQ[] }
 
 export function practiceFile(g: TopicGroup): PracticeFile {
   const qs = g.questions
     .filter((q) => !q.figureMissing)
     .map((q: Question): PQ => ({
-      id: q.id, u: questionUrl(q), a: q.answer, d: DIFF[q.difficulty] ?? 2, ...(q.year ? { y: q.year } : {}),
+      id: q.id, u: questionUrl(q), a: q.answer, ...(q.answer2 ? { a2: q.answer2 } : {}), d: DIFF[q.difficulty] ?? 2, ...(q.year ? { y: q.year } : {}),
       ex: getExam(q.examSlug)?.short ?? '', e: q.examSlug,
       ...(q.subtopic ? { st: q.subtopic } : {}), ...(q.concept ? { c: q.concept } : {}), ...(q.figure ? { f: q.figure } : {}), ...(q.locked ? { lk: 1 as const } : {}),
       t: Object.fromEntries(Object.entries(q.text).map(([l, t]) => [l, { s: strip(t!.stem), o: t!.options.map(strip), q: strip(t!.quick) }])),

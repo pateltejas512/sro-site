@@ -17,8 +17,9 @@
 //   fixing silly slips (+1 + negative each), skipping blind guesses (+negative each, they were wrong),
 //   attempting the easy ones they skipped (+1 × 0.7 each: easy is not certain).
 
+import { isRight } from './answer';
 export type MistakeType = 'silly' | 'guess' | 'trap' | 'gap' | 'tough';
-export interface IQ { id: string; qNo: number; topic: string; section?: string; answer: string; d?: 1 | 2 | 3 }
+export interface IQ { id: string; qNo: number; topic: string; section?: string; answer: string; answer2?: string; d?: 1 | 2 | 3 }
 export interface Inputs { qs: IQ[]; ans: Record<string, string | undefined>; spent: Record<string, number>; stat: Record<string, [number, number]>; negative: number; ideal: number; /** option-E papers (GPRB): questions left with no option, which cost −negative */ blank?: Record<string, boolean> }
 
 export const easeOf = (q: IQ, stat: Inputs['stat']) => (stat[q.id] && stat[q.id][1] > 0 ? stat[q.id][0] : q.d === 1 ? 70 : q.d === 3 ? 25 : q.d === 2 ? 50 : 50);
@@ -26,13 +27,13 @@ export const easeOf = (q: IQ, stat: Inputs['stat']) => (stat[q.id] && stat[q.id]
 export function classify(i: Inputs) {
   const { qs, ans, spent, stat, ideal } = i;
   const topic = new Map<string, { r: number; seen: number }>();
-  for (const q of qs) { const t = topic.get(q.topic) ?? { r: 0, seen: 0 }; t.seen++; if (ans[q.id] === q.answer) t.r++; topic.set(q.topic, t); }
+  for (const q of qs) { const t = topic.get(q.topic) ?? { r: 0, seen: 0 }; t.seen++; if (isRight(q, ans[q.id])) t.r++; topic.set(q.topic, t); }
   const wrong: { q: IQ; type: MistakeType; secs: number; ease: number }[] = [];
   const missed: { q: IQ; ease: number }[] = [];
   for (const q of qs) {
     const a = ans[q.id], secs = spent[q.id] ?? 0, ease = easeOf(q, stat);
     if (!a) { if (ease >= 60) missed.push({ q, ease }); continue; }
-    if (a === q.answer) continue;
+    if (isRight(q, a)) continue;
     const tp = topic.get(q.topic)!;
     const type: MistakeType =
       ease >= 60 && secs <= ideal ? 'silly'
@@ -65,7 +66,7 @@ export function timeSplit(i: Inputs) {
   for (const q of i.qs) {
     const k = q.section || 'Questions'; const v = secs.get(k) ?? { t: 0, m: 0, n: 0 };
     const t = i.spent[q.id] ?? 0; const a = i.ans[q.id];
-    const m = !a ? (i.blank?.[q.id] ? -i.negative : 0) : a === q.answer ? 1 : -i.negative;
+    const m = !a ? (i.blank?.[q.id] ? -i.negative : 0) : isRight(q, a) ? 1 : -i.negative;
     v.t += t; v.m += m; v.n++; T += t; M += Math.max(0, m); secs.set(k, v);
   }
   return [...secs].map(([name, v]) => ({ name, n: v.n, time: T ? v.t / T : 0, marks: M ? Math.max(0, v.m) / M : 0, raw: v }));
@@ -75,7 +76,7 @@ export interface Badge { id: string; icon: string; name: string; why: string }
 /** Badges this attempt earned. history: earlier attempts' score % (newest first, this one excluded). */
 export function badges(i: Inputs, r: { right: number; wrong: number; score: number; used: number }, history: number[], streakDays: number): Badge[] {
   const total = i.qs.length, att = r.right + r.wrong, acc = att ? r.right / att : 0, pct = total ? r.score / total : 0;
-  const tough = i.qs.filter((q) => i.ans[q.id] === q.answer && easeOf(q, i.stat) < 35).length;
+  const tough = i.qs.filter((q) => isRight(q, i.ans[q.id]) && easeOf(q, i.stat) < 35).length;
   const out: Badge[] = [];
   if (att >= Math.max(3, total * 0.5) && acc >= 0.8) out.push({ id: 'sharp', icon: '🎯', name: 'Sharpshooter', why: `${Math.round(acc * 100)}% accuracy` });
   if (att >= 3 && r.used / Math.max(1, att) <= i.ideal * 0.7 && acc >= 0.6) out.push({ id: 'speed', icon: '⚡', name: 'Speed + accuracy', why: `${Math.round(r.used / Math.max(1, att))}s per question` });
@@ -98,7 +99,7 @@ export function areas(i: Inputs & { qs: IQx[] }, by: 'section' | 'chapter' = 'se
     const k = (by === 'section' ? q.section : q.chapter) || q.topic || 'Questions';
     const v = m.get(k) ?? { n: 0, att: 0, right: 0, wrong: 0, blank: 0, secs: 0, exp: 0, has: 0 };
     const a = i.ans[q.id]; v.n++; v.secs += i.spent[q.id] ?? 0;
-    if (a) { v.att++; if (a === q.answer) v.right++; else v.wrong++; } else if (i.blank?.[q.id]) v.blank++;
+    if (a) { v.att++; if (isRight(q, a)) v.right++; else v.wrong++; } else if (i.blank?.[q.id]) v.blank++;
     const st = i.stat[q.id];
     if (st && st[1] > 0) { v.has++; v.exp += st[0] / 100 - i.negative * Math.max(0, st[1] - st[0]) / 100; }
     m.set(k, v);
@@ -120,7 +121,7 @@ export function byDifficulty(i: Inputs) {
   return rows.map(([name, test]) => {
     const qs = i.qs.filter((q) => test(easeOf(q, i.stat)));
     const att = qs.filter((q) => i.ans[q.id]);
-    const right = att.filter((q) => i.ans[q.id] === q.answer).length;
+    const right = att.filter((q) => isRight(q, i.ans[q.id])).length;
     const secs = att.reduce((s, q) => s + (i.spent[q.id] ?? 0), 0);
     return { name, n: qs.length, att: att.length, right, acc: att.length ? right / att.length : null, avgSecs: att.length ? secs / att.length : 0 };
   }).filter((r) => r.n > 0);
@@ -129,7 +130,7 @@ export function byDifficulty(i: Inputs) {
 export type Level = 'vstrong' | 'strong' | 'weak' | 'vweak' | 'none';
 export function topicLevels(i: Inputs) {
   const m = new Map<string, { n: number; right: number; wrong: number }>();
-  for (const q of i.qs) { const v = m.get(q.topic || 'General') ?? { n: 0, right: 0, wrong: 0 }; v.n++; const a = i.ans[q.id]; if (a) { if (a === q.answer) v.right++; else v.wrong++; } m.set(q.topic || 'General', v); }
+  for (const q of i.qs) { const v = m.get(q.topic || 'General') ?? { n: 0, right: 0, wrong: 0 }; v.n++; const a = i.ans[q.id]; if (a) { if (isRight(q, a)) v.right++; else v.wrong++; } m.set(q.topic || 'General', v); }
   return [...m].map(([topic, v]) => {
     const att = v.right + v.wrong, acc = att ? v.right / att : null, cover = att / v.n;
     const level: Level = acc === null ? 'none' : acc >= 0.8 && cover >= 0.5 ? 'vstrong' : acc >= 0.6 ? 'strong' : acc >= 0.35 ? 'weak' : 'vweak';
@@ -141,5 +142,5 @@ export function speed(i: Inputs) {
   const avg = (f: (q: IQ) => boolean) => { const xs = i.qs.filter(f).map((q) => i.spent[q.id] ?? 0); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; };
   const used = i.qs.reduce((s, q) => s + (i.spent[q.id] ?? 0), 0);
   const att = i.qs.filter((q) => i.ans[q.id]).length;
-  return { right: avg((q) => i.ans[q.id] === q.answer), wrong: avg((q) => !!i.ans[q.id] && i.ans[q.id] !== q.answer), skipped: avg((q) => !i.ans[q.id] && (i.spent[q.id] ?? 0) > 0), perMin: used ? att / (used / 60) : 0 };
+  return { right: avg((q) => isRight(q, i.ans[q.id])), wrong: avg((q) => !!i.ans[q.id] && !isRight(q, i.ans[q.id])), skipped: avg((q) => !i.ans[q.id] && (i.spent[q.id] ?? 0) > 0), perMin: used ? att / (used / 60) : 0 };
 }

@@ -2,6 +2,7 @@
 // Building blocks of the test result screen (TestEngine): rank + leaderboard data, share bar, leaderboard,
 // interactive accuracy chart, chapter bars, time and attempt bars. Mobile first: nothing here may be wider than
 // the phone, every row truncates instead of wrapping into columns.
+import { isRight } from '@/lib/answer';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as api from '@/lib/api';
 import { SITE } from '@/lib/site';
@@ -216,7 +217,7 @@ export function SplitBar({ parts }: { parts: { label: string; v: number; cls: st
 }
 
 /* ---------- Performance chart: drag a finger (or mouse) across it ---------- */
-export type ChartQ = { id: string; qNo: number; answer: string; topic: string };
+export type ChartQ = { id: string; qNo: number; answer: string; answer2?: string; topic: string };
 type Mode = 'acc' | 'score' | 'time';
 /**
  * Three views of one attempt, all scrubbable:
@@ -246,7 +247,7 @@ export function PerfChart({ qs, ans, spent, stat, negative, ideal, blank }: { qs
       const per = Math.ceil(qs.length / blocks);
       const pts = Array.from({ length: Math.ceil(qs.length / per) }, (_, b) => {
         const part = qs.slice(b * per, (b + 1) * per);
-        const att = part.filter((q) => ans[q.id]); const ok = att.filter((q) => ans[q.id] === q.answer).length;
+        const att = part.filter((q) => ans[q.id]); const ok = att.filter((q) => isRight(q, ans[q.id])).length;
         const st = part.map((q) => stat[q.id]).filter(Boolean) as [number, number][];
         const avg = st.length ? st.reduce((s, x) => s + (x[1] ? (x[0] / x[1]) * 100 : 0), 0) / st.length : null;
         return { label: `Q${b * per + 1}–${b * per + part.length}`, you: att.length ? (ok / att.length) * 100 : null, avg, note: att.length ? `${ok} of ${att.length} attempted right · ${part.length - att.length} skipped` : `All ${part.length} skipped` };
@@ -257,16 +258,16 @@ export function PerfChart({ qs, ans, spent, stat, negative, ideal, blank }: { qs
       let you = 0, avg = 0;
       const pts = qs.map((q) => {
         const a = ans[q.id];
-        if (a) you += a === q.answer ? 1 : -negative; else if (blank?.[q.id]) you -= negative;
+        if (a) you += isRight(q, a) ? 1 : -negative; else if (blank?.[q.id]) you -= negative;
         const st = stat[q.id];
         if (st) avg += st[0] / 100 - negative * Math.max(0, st[1] - st[0]) / 100;
-        return { label: `Q${q.qNo}`, you: Math.round(you * 100) / 100, avg: hasAvg ? Math.round(avg * 100) / 100 : null, note: !a ? (blank?.[q.id] ? `Blank −${negative}` : 'Skipped') : a === q.answer ? 'Correct +1' : `Wrong −${negative}` };
+        return { label: `Q${q.qNo}`, you: Math.round(you * 100) / 100, avg: hasAvg ? Math.round(avg * 100) / 100 : null, note: !a ? (blank?.[q.id] ? `Blank −${negative}` : 'Skipped') : isRight(q, a) ? 'Correct +1' : `Wrong −${negative}` };
       });
       const max = Math.max(1, ...pts.map((p) => Math.max(p.you, p.avg ?? 0)));
       const min = Math.min(0, ...pts.map((p) => Math.min(p.you, p.avg ?? 0)));
       return { pts, max, min, unit: '' };
     }
-    const pts = qs.map((q) => { const a = ans[q.id]; return { label: `Q${q.qNo}`, you: spent[q.id] ?? 0, avg: Math.round(ideal), note: `${q.topic || 'Question'} · ${!a ? 'skipped' : a === q.answer ? 'correct' : 'wrong'}`, ok: !a ? 0 : a === q.answer ? 1 : -1 } as { label: string; you: number; avg: number; note: string; ok: number }; });
+    const pts = qs.map((q) => { const a = ans[q.id]; return { label: `Q${q.qNo}`, you: spent[q.id] ?? 0, avg: Math.round(ideal), note: `${q.topic || 'Question'} · ${!a ? 'skipped' : isRight(q, a) ? 'correct' : 'wrong'}`, ok: !a ? 0 : isRight(q, a) ? 1 : -1 } as { label: string; you: number; avg: number; note: string; ok: number }; });
     return { pts, max: Math.max(ideal * 1.6, ...pts.map((p) => p.you)), unit: 's' };
   }, [mode, qs, ans, spent, stat, negative, ideal, hasAvg, blank]);
 
@@ -392,8 +393,8 @@ export function ConceptFix({ rows, exam, back, backLabel }: { rows: FixRow[]; ex
 
 /* ---------- Smart analysis from All-India stats ---------- */
 export function SmartPicks({ qs, ans, stat, onOpen }: { qs: ChartQ[]; ans: Record<string, string | undefined>; stat: Record<string, [number, number]>; onOpen: (filter: 'wrong' | 'right') => void }) {
-  const easyMissed = qs.filter((q) => stat[q.id] && stat[q.id][0] >= 60 && ans[q.id] !== q.answer).sort((a, b) => stat[b.id][0] - stat[a.id][0]);
-  const toughWon = qs.filter((q) => stat[q.id] && stat[q.id][0] <= 35 && ans[q.id] === q.answer).sort((a, b) => stat[a.id][0] - stat[b.id][0]);
+  const easyMissed = qs.filter((q) => stat[q.id] && stat[q.id][0] >= 60 && !isRight(q, ans[q.id])).sort((a, b) => stat[b.id][0] - stat[a.id][0]);
+  const toughWon = qs.filter((q) => stat[q.id] && stat[q.id][0] <= 35 && isRight(q, ans[q.id])).sort((a, b) => stat[a.id][0] - stat[b.id][0]);
   if (!easyMissed.length && !toughWon.length) return null;
   return (
     <div className="rs-two">
