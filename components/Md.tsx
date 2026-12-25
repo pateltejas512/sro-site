@@ -126,7 +126,7 @@ function Figure({ alt, src }: { alt: string; src: string }) {
         alt={alt}
         loading="lazy"
         decoding="async"
-        style={{ display: 'block', width: '100%', height: 'auto', maxWidth: 720, borderRadius: 12, border: '1px solid rgba(127,127,127,.25)', background: '#fff' }}
+        style={{ display: 'block', width: '100%', height: 'auto', maxWidth: 440, margin: '0 auto', borderRadius: 12, border: '1px solid rgba(127,127,127,.25)', background: '#fff' }}
       />
     </figure>
   );
@@ -246,11 +246,14 @@ export const dropBareImgs = (t: string) =>
  *  options are wrong, ✅ verify). Any other heading stays a plain section, so old solutions look the same. */
 const KINDS: [string, string][] = [['🎯', 'ask'], ['💡', 'concept'], ['🧩', 'steps'], ['⚡', 'short'], ['🔁', 'alt'], ['⚠', 'trap'], ['🧠', 'memo'], ['📚', 'bonus'], ['❌', 'wrong'], ['✅', 'check'], ['📘', 'learn'], ['✏', 'practice']];
 const kindOf = (h: string) => KINDS.find(([m]) => h.startsWith(m))?.[1];
+/** Gujarati solutions: the parts a student looks for first get their own quiet style, by the words of the heading. */
+const PARTS: [RegExp, string][] = [[/^(કયું સૂત્ર|કયો નિયમ|સૂત્ર)/, 'rule'], [/^શૉર્ટકટ/, 'short'], [/^યાદ રાખો/, 'keep'], [/^આ પણ પૂછાઈ શકે/, 'more']];
+const partOf = (h: string) => PARTS.find(([r]) => r.test(h))?.[1];
 
 type SecT = { h: string; body: string; k?: string };
 function Sec({ h, body, k }: SecT) {
   return (
-    <section className={k ? `md-sec sk sk-${k}` : 'md-sec'}>
+    <section className={k ? `md-sec sk sk-${k}` : partOf(h) ? `md-sec mp mp-${partOf(h)}` : 'md-sec'}>
       <p className="dh"><b>{h}</b></p>
       {body && <Block text={body} />}
     </section>

@@ -3827,3 +3827,29 @@ a.lrd-in:hover { border-color: #9aa1f0; }
 .lb-in-btn { border: 0; background: none; padding: 10px 0; min-height: 44px; font: inherit; font-weight: 700; font-size: .92rem; color: #a5380a; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .lb-b li a.own-on { color: #a5380a; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 28px; align-items: center; }
 :root[data-theme='dark'] .lb-in-btn, :root[data-theme='dark'] .lb-b li a.own-on { color: #ffd27a; }
+
+/* Full solutions read like a good textbook page: white ground, navy headings, one ruled box for the formula,
+   compact equations, numbered shortcuts, and the related questions as a clean list. */
+.sol, .sol[open] { background: var(--surface); }
+.sol-body .detail { color: #263246; font-size: 1rem; line-height: 1.72; }
+.sol-body .detail .md-sec { margin-top: 20px; }
+.sol-body .detail .md-sec > .dh { margin: 0 0 6px !important; font-size: 1.08rem; line-height: 1.4; color: var(--brand); }
+.sol-body .detail .md-sec > p:not(.dh) { margin: 0 0 10px; }
+.sol-body .detail :is(p:not(.dh), li, td, th) > b { color: var(--ink); }
+.sol-body .detail .md-sec > .dh > b { color: inherit; font-weight: 750; }
+.sol-body .math-block { margin: 4px 0 10px; padding: 0; overflow-x: auto; overflow-y: hidden; }
+.sol-body .math-block .katex-display { margin: 0; padding: 4px 0; }
+.sol-body .math-block .katex { font-size: 1.14em; }
+.sol-body .md-table { font-size: .95em; }
+.sol-body .md-table thead th { background: var(--brand-50); color: var(--brand-ink); text-align: left; }
+.sol-body .md-table th, .sol-body .md-table td { padding: 8px 11px; }
+.sol-body .detail .mp-rule { border: 1.5px solid var(--brand); border-radius: 10px; padding: 13px 15px 6px; }
+.sol-body .detail .mp-rule .math-block .katex { font-size: 1.24em; }
+.sol-body .detail .mp-short { background: #fff8ea; border-radius: 10px; padding: 13px 15px 5px; }
+.sol-body .detail .mp-short > .dh, .sol-body .detail .mp-keep > .dh { color: #8a4b00; }
+.sol-body .detail .mp-short ol > li { margin-bottom: 9px; }
+.sol-body .detail .mp-more ol { list-style: none; padding: 0; margin: 0; counter-reset: st; }
+.sol-body .detail .mp-more ol > li { counter-increment: st; position: relative; padding: 10px 0 10px 30px; margin: 0; border-top: 1px solid var(--line); }
+.sol-body .detail .mp-more ol > li::before { content: counter(st) '.'; position: absolute; left: 2px; top: 10px; font-weight: 750; color: var(--brand); }
+.sol-body .detail .mp-more ol > li > b:last-of-type { color: var(--good); }
+@media (max-width: 640px) { .sol-body .detail { font-size: .97rem; } .sol-body .detail .mp-rule, .sol-body .detail .mp-short { padding-left: 12px; padding-right: 12px; } }
