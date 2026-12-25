@@ -4,7 +4,7 @@
 // so a 200-question paper does not ship 200 long solutions up front.
 import { useEffect, useRef, useState } from 'react';
 import Md, { Inline } from './Md';
-import I3D, { asset } from './I3D';
+import { asset } from './I3D';
 import { qui } from '@/lib/qui';
 import SolLock from './SolLock';
 import { pyqSolution, myAccess } from '@/lib/api';
@@ -70,7 +70,7 @@ export default function FullSolution({ id, lang, withQuick = false, eager = fals
       {sol === null && !busy && <p className="muted small" style={{ margin: 0 }}>{ui.retry}</p>}
       {sol && (
         <>
-          {quick && <div className="callout concept"><I3D name="brain" size={26} /><div><b>{ui.quick}</b><Md text={quick} className="md-quick" /></div></div>}
+          {quick && <div className="callout concept"><div><b>{ui.quick}</b><Md text={quick} className="md-quick" /></div></div>}
           {formula && <div className="formula" aria-label={ui.formula}>{formula.map((f, i) => <div key={i}><Inline text={/\$|\\\(/.test(f) ? f : `$${f}$`} /></div>)}</div>}
           {detailed && (
             <section className="steps" aria-label={ui.steps}>
@@ -81,7 +81,7 @@ export default function FullSolution({ id, lang, withQuick = false, eager = fals
           )}
           {sol.i?.map((src) => (<figure key={src} className="sol-img"><img src={src} alt={ui.diagramAlt} loading="lazy" decoding="async" width={720} height={405} /></figure>))}
           {sol.L && <SolLock exam={sol.L} compact={!withQuick} />}
-          {tip && <div className="callout tip"><I3D name="target" size={26} /><div><b>{ui.tip}</b><Inline text={tip} /></div></div>}
+          {tip && <div className="callout tip"><div><b>{ui.tip}</b><Inline text={tip} /></div></div>}
         </>
       )}
     </div>
