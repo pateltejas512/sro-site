@@ -50,6 +50,7 @@ November core update and December spam update. The cause was ~40,000 thin, auto-
   Don't benchmark, compare old and new, or re-run passing checks unless Tejas asks.
 - **Risky change, check as much as you need to:** payments, prices and who gets access; login; redirects, slugs,
   sitemap, robots; database or plugin migrations; any bug that is hard to reproduce.
+- **Every solution follows `docs/SOLUTIONS.md`** (the format Tejas approved on 25 Dec 2026): PYQ, mock, book, every exam, new and old.
 - **Questions, answer keys and solutions are never a quick pass.** Nobody reviews them after you. Check every key
   against the official final key where one exists, and every fact, figure, option and translation. A fresh helper that
   did not write the paper reviews it, and you fix what it finds before upload.

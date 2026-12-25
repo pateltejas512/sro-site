@@ -96,11 +96,11 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
               ))}
             </ul>
             <details className="sol" open={open}>
-              <summary><I3D name="bulb" size={22} /> {open ? u.full : u.view}</summary>
+              <summary>{open ? u.full : u.view}</summary>
               {lock ? <div className="sol-body lock-only"><SolLock exam={lock} compact /></div> : null}
               <div className={`sol-body${lock ? ' own-only' : ''}`}>
                 <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: {q.answer}. <Inline text={correct} /></div>
-                {mode !== 'paper' && <div className="callout concept"><I3D name="brain" size={26} /><div><b>{u.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
+                {mode !== 'paper' && <div className="callout concept"><div><b>{u.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
                 {mode !== 'paper' && t.formula && <div className="formula" aria-label={u.formula}>{t.formula.map((f, i) => <div key={i}><Inline text={/\$|\\\(/.test(f) ? f : `$${f}$`} /></div>)}</div>}
                 {open ? (
                   <>
@@ -109,7 +109,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
                     {!PREVIEW && q.solutionImages?.map((src) => (
                       <figure key={src} className="sol-img"><img src={src} alt={`Solution diagram – ${truncate(stemText(q, l), 80)}`} loading="lazy" decoding="async" width={720} height={405} /></figure>
                     ))}
-                    {t.tip && <div className="callout tip"><I3D name="target" size={26} /><div><b>{u.tip}</b><Inline text={t.tip} /></div></div>}
+                    {t.tip && <div className="callout tip"><div><b>{u.tip}</b><Inline text={t.tip} /></div></div>}
                     {q.locked && <FullSolution id={q.id} lang={l} eager />}
                   </>
                 ) : (

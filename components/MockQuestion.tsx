@@ -2,7 +2,6 @@ import type { Question } from '@/lib/types';
 import { LANG_SHORT, langsOf } from '@/lib/data';
 import { ICheckCircle } from './Icons';
 import Md, { Inline, Stem } from './Md';
-import I3D from './I3D';
 import { qui as ui } from '@/lib/qui';
 
 const KEYS = ['A', 'B', 'C', 'D'] as const;
@@ -48,12 +47,12 @@ export default function MockQuestion({ q, n, locked }: { q: Question; n: number;
               <div className="sol-lock no-print">{locked}</div>
             ) : (
             <details className="sol">
-              <summary><I3D name="bulb" size={22} /> {u.view}</summary>
+              <summary>{u.view}</summary>
               <div className="sol-body">
                 <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: {q.answer}. <Inline text={t.options[KEYS.indexOf(q.answer)]} /></div>
                 {t.quick && <Md text={t.quick} className="md-quick" />}
                 {t.detailed && <Md text={t.detailed} />}
-                {t.tip && <div className="callout tip"><I3D name="target" size={26} /><div><b>{u.tip}</b><Inline text={t.tip} /></div></div>}
+                {t.tip && <div className="callout tip"><div><b>{u.tip}</b><Inline text={t.tip} /></div></div>}
               </div>
             </details>
             )}

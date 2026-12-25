@@ -117,6 +117,8 @@ function joinDisplayMath(text: string): string {
     .replace(/\\\[([\s\S]+?)\\\]/g, (_m, t: string) => `\\[${t.replace(/\s*\n\s*/g, ' ').trim()}\\]`);
 }
 
+/** Figures drawn for the phone (files named …-q012-1.png) stay small on a laptop too; wide technical drawings keep 720 px. */
+const SMALL_FIG = /-q\d{3}-\d+(-\d+)?\.(png|webp)$/;
 function Figure({ alt, src }: { alt: string; src: string }) {
   return (
     <figure className="sol-fig" style={{ margin: '12px 0' }}>
@@ -126,7 +128,7 @@ function Figure({ alt, src }: { alt: string; src: string }) {
         alt={alt}
         loading="lazy"
         decoding="async"
-        style={{ display: 'block', width: '100%', height: 'auto', maxWidth: 720, borderRadius: 12, border: '1px solid rgba(127,127,127,.25)', background: '#fff' }}
+        style={{ display: 'block', width: '100%', height: 'auto', maxWidth: SMALL_FIG.test(src) ? 440 : 720, margin: '0 auto', borderRadius: 12, border: '1px solid rgba(127,127,127,.25)', background: '#fff' }}
       />
     </figure>
   );
@@ -246,11 +248,20 @@ export const dropBareImgs = (t: string) =>
  *  options are wrong, ✅ verify). Any other heading stays a plain section, so old solutions look the same. */
 const KINDS: [string, string][] = [['🎯', 'ask'], ['💡', 'concept'], ['🧩', 'steps'], ['⚡', 'short'], ['🔁', 'alt'], ['⚠', 'trap'], ['🧠', 'memo'], ['📚', 'bonus'], ['❌', 'wrong'], ['✅', 'check'], ['📘', 'learn'], ['✏', 'practice']];
 const kindOf = (h: string) => KINDS.find(([m]) => h.startsWith(m))?.[1];
+/** The parts a student looks for first (formula or rule, shortcuts, what to remember, related questions) get their own
+ *  quiet style, by the words of the heading. The guide for writers is docs/SOLUTIONS.md. */
+const PARTS: [RegExp, string][] = [
+  [/^(કયું સૂત્ર|કયો નિયમ|સૂત્ર|कौन[- ]सा (सूत्र|नियम)|सूत्र|Which (formula|rule)|Formula\b)/i, 'rule'],
+  [/^(શૉર્ટકટ|શોર્ટકટ|ઝડપી ટ્રિક|शॉर्टकट|Shortcuts?\b|Quick Trick)/i, 'short'],
+  [/^(યાદ રાખો|याद रखें|Remember\b)/i, 'keep'],
+  [/^(આ પણ પૂછાઈ શકે|यह भी पूछा जा सकता है|Could also be asked)/i, 'more'],
+];
+const partOf = (h: string) => PARTS.find(([r]) => r.test(h))?.[1];
 
 type SecT = { h: string; body: string; k?: string };
 function Sec({ h, body, k }: SecT) {
   return (
-    <section className={k ? `md-sec sk sk-${k}` : 'md-sec'}>
+    <section className={k ? `md-sec sk sk-${k}` : partOf(h) ? `md-sec mp mp-${partOf(h)}` : 'md-sec'}>
       <p className="dh"><b>{h}</b></p>
       {body && <Block text={body} />}
     </section>
