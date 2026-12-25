@@ -44,6 +44,7 @@ export function captureSource() {
   try {
     const q = new URLSearchParams(location.search);
     const ref = (q.get('ref') || '').toUpperCase();
+    const pl = (q.get('pl') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8); // which of the partner's links (/go/<pl>)
     const grp = (q.get('g') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 16);
     const cpn = (q.get('coupon') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
     if (cpn) write('sro:coupon', { c: cpn, t: Date.now() }); // offer links: ?coupon=DIWALI30
@@ -76,10 +77,8 @@ export function captureSource() {
     };
     write('sro:src', src);
     if (!read('sro:src1')) write('sro:src1', src);
-    try { sessionStorage.removeItem('sro:v'); } catch {} // a new arrival in the same session is its own visit
-    countVisit();
     if (ref && /^[A-Z0-9]{4,16}$/.test(ref)) {
-      write('sro:refx', { code: ref, t: Date.now() });
+      write('sro:refx', { code: ref, t: Date.now(), ...(pl ? { l: pl } : {}) });
       localStorage.setItem('sro:ref', ref);
       const k = `sro:clk:${ref}:${location.pathname}`;
       if (!sessionStorage.getItem(k)) {
@@ -87,10 +86,20 @@ export function captureSource() {
         import('./api').then(({ affClick }) => affClick(ref, location.pathname)).catch(() => {});
       }
     }
+    try { sessionStorage.removeItem('sro:v'); } catch {} // a new arrival in the same session is its own visit
+    countVisit();
   } catch {}
 }
 
-const strip = (x: Src | null) => (x ? JSON.stringify({ s: x.s, m: x.m, c: x.c, l: x.l, r: x.r, g: x.g, a: x.a, d: x.d, e: x.e, k: x.k }) : '');
+const partner = (): { code: string; t: number; l?: string } | null => {
+  try { const x = JSON.parse(localStorage.getItem('sro:refx') || 'null') as { code: string; t: number; l?: string } | null; return x && Date.now() - x.t < KEEP ? x : null; } catch { return null; }
+};
+
+/** p / q = partner code and link of the last partner click (30 days): Partner Studio counts each step for that link. */
+const strip = (x: Src | null) => {
+  const p = partner();
+  return x || p ? JSON.stringify({ s: x?.s, m: x?.m, c: x?.c, l: x?.l, r: x?.r, g: x?.g, a: x?.a, d: x?.d, e: x?.e, k: x?.k, p: p?.code, q: p?.l }) : '';
+};
 
 /** Sent with sign-in: the very first visit. */
 export const firstSource = () => strip(read('sro:src1'));
@@ -103,7 +112,7 @@ export const orderSource = () => {
 
 /** Partner code for an order: the last partner link clicked in the past 30 days. */
 export const partnerCode = (): string | undefined => {
-  const x = (() => { try { return JSON.parse(localStorage.getItem('sro:refx') || 'null') as { code: string; t: number } | null; } catch { return null; } })();
-  if (x && Date.now() - x.t < KEEP) return x.code;
+  const x = partner();
+  if (x) return x.code;
   try { return localStorage.getItem('sro:ref') || undefined; } catch { return undefined; }
 };
