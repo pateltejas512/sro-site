@@ -14,7 +14,8 @@ const KEY = process.env.SRO_DEPLOY_KEY;
 const API = SITE + 'wp-json/sro-studio/v1/deploy/';
 if (!KEY) throw new Error('SRO_DEPLOY_KEY is not set (GitHub → Settings → Secrets → Actions).');
 
-const SKIP = new Set(['studio-build.json']); // written by the server at the end
+// studio-build.json is written by the server at the end; moved-questions.json is only for the old-pages step below
+const SKIP = new Set(['studio-build.json', 'moved-questions.json']);
 const files = {};
 (function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -83,6 +84,17 @@ try {
   await flush();
   await call('finish', { version: build.version, stamp: build.stamp || '', questions: build.questions || 0, changed: sent });
   console.log(`Done. ${sent} files updated on ${SITE}`);
+  // Pages that are not in the build any more: the server redirects them to the page that replaced them (Studio 4.13+).
+  // The website is already live here, so a problem in this step never fails the deploy.
+  try {
+    const f = path.join(OUT, 'moved-questions.json');
+    const moved = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+    const res = await fetch(API + 'old-pages', { method: 'POST', headers: { 'X-SRO-Deploy-Key': KEY, 'User-Agent': 'SRO-Build', 'Content-Type': 'application/json' }, body: JSON.stringify({ total: all.length, moved }) });
+    const r = await res.json().catch(() => ({}));
+    console.log(res.status === 404 ? 'Old pages: update the SRO Studio plugin to 4.13 to redirect them.' : `Old pages: ${r.message || res.status}`);
+  } catch (e) {
+    console.log(`Old pages: skipped (${e.message})`);
+  }
 } catch (e) {
   console.error('Deploy failed:', e.message);
   try { await call('fail', { message: e.message }); } catch {}

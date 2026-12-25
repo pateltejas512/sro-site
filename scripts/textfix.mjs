@@ -14,7 +14,8 @@ const openQuote = (s) => { const m = s.match(/^['"‘“]/); if (!m) return fals
 export function joinSplitWords(text) {
   if (!text || !/[\u0A80-\u0AFF]/.test(text)) return text;
   return text
-    .replace(/([\u0A85-\u0A94]\u0A82) (?=[\u0A95-\u0AB9])/g, '$1')
+    // "ઉં" at the end of a word is a whole word (ઘઉં માટે, જાઉં છું): keep that space
+    .replace(/((?:[\u0A85-\u0A88\u0A8A-\u0A94]|(?<![\u0A80-\u0AFF])\u0A89)\u0A82) (?=[\u0A95-\u0AB9])/g, '$1')
     .replace(/(^|[^\u0A80-\u0AFF])(છૂ|છુ) (?=ટ|પાય)/g, '$1$2');
 }
 

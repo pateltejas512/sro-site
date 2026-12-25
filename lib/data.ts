@@ -109,6 +109,12 @@ function partABlocks(list: Question[]): Question[] {
   return fix.size ? list.map((q) => { const f = fix.get(q.id); if (!f) return q; const sub = getSubject(slugify(f.subject))!; const keep = sub.chapters.some((c) => c.name === q.topic || c.topics?.includes(q.topic)); return { ...q, subject: f.subject, section: f.section ?? f.subject, chapter: '', topic: keep ? q.topic : '' }; }) : list;
 }
 const studioQuestions = partABlocks((ST.questions ?? []).filter((q) => !baseIds.has(q.id) && !isMockQ(q)).map(normSubject)).map(normTopic).map((q) => (takenSlug.has(q.id) ? { ...q, slug: takenSlug.get(q.id)! } : baseSlugs.has(q.slug) ? { ...q, slug: `${q.slug}-${q.id.slice(-4).toLowerCase()}` } : q));
+/** Studio address → live address of the questions that kept an older address (see takenSlug). The deploy sends this
+ *  list along, so a page that was once open under the Studio address redirects to the live one. */
+export const movedQuestions = (): Record<string, string> => {
+  const live = new Map(studioQuestions.map((q) => [q.id, q.slug]));
+  return Object.fromEntries((ST.questions ?? []).filter((q) => live.has(q.id) && live.get(q.id) !== q.slug).map((q) => [q.slug, live.get(q.id)!]));
+};
 /* Locked PYQs (lib/locks.ts: every paper but each exam's free sample): the public site keeps question, options,
    answer and the one-line reason only. */
 const solvedLocked: Record<string, number> = {};
