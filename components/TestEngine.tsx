@@ -19,6 +19,8 @@ import AttemptHistory from './AttemptHistory';
 import { SyllabusWeb, SectionSummary, DifficultySpeed, TopicMap } from './ResultAnalysis';
 import { useRankAndBoard, ShareBar, Leaderboard, ChapterBars, SplitBar, PerfChart, ConceptFix, SmartPicks, demoStats, type FixRow } from './ResultParts';
 import { boost, rowsOf } from '@/lib/booster';
+import { isCancelled } from '@/lib/cancelled';
+import { qui } from '@/lib/qui';
 import FeedbackBox from './FeedbackBox';
 
 const KEYS: K[] = ['A', 'B', 'C', 'D'];
@@ -469,12 +471,12 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           <div>
             <div className="rs-filters" role="group" aria-label="Filter solutions">{([['all', `All`, qs.length], ['wrong', `Wrong`, R.wrong], ['right', `Correct`, R.right], ['skip', `Skipped`, R.skipped]] as const).map(([k, l, n]) => (<button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}<small>{n}</small></button>))}</div>
             <div className="stack">
-              {list.map((x) => { const tx = t(x), a = s.ans[x.id]; const qs2 = qStat[x.id]; return (
+              {list.map((x) => { const tx = t(x), a = s.ans[x.id], off = isCancelled(x); const qs2 = qStat[x.id]; return (
                 <div key={x.id} className="card q" lang={s.lang}>
-                  <div className="q-head"><span className="q-no">Q{x.qNo}</span>{!a ? <span className={`chip${paper.optionE && !isE(x.id) ? ' bad' : ''}`}>{paper.optionE ? (isE(x.id) ? 'E · Not attempted' : `Blank · −${neg(paper.negative)}`) : 'Skipped'}</span> : a === x.answer ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}{qs2 && <span className={`chip rs-qp ${qs2[0] < 30 ? 'hard' : qs2[0] < 60 ? 'mid' : 'easy'}`} title={`${qs2[1]}% of students attempted it`}>{qs2[0]}% got it right</span>}<span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
+                  <div className="q-head"><span className="q-no">Q{x.qNo}</span>{off ? <span className="chip gold">{qui(s.lang).offTag}</span> : !a ? <span className={`chip${paper.optionE && !isE(x.id) ? ' bad' : ''}`}>{paper.optionE ? (isE(x.id) ? 'E · Not attempted' : `Blank · −${neg(paper.negative)}`) : 'Skipped'}</span> : a === x.answer ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}{qs2 && <span className={`chip rs-qp ${qs2[0] < 30 ? 'hard' : qs2[0] < 60 ? 'mid' : 'easy'}`} title={`${qs2[1]}% of students attempted it`}>{qs2[0]}% got it right</span>}<span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
                   <div className={`q-stem ${s.lang}`}><Stem text={tx.stem} /></div>
                   {x.figure && <figure className="q-fig"><img src={x.figure} alt={`Figure for question ${x.qNo}`} loading="lazy" /></figure>}
-                  <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = k === x.answer ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: k === x.answer ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>
+                  <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = off ? '' : k === x.answer ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: off ? 'var(--ink-2)' : k === x.answer ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>
                   <div className="callout concept" style={{ marginTop: 12 }}>{I('brain', 24)}<div><b>Solution</b><div><Inline text={tidyQuick(tx.quick)} /></div></div></div>
                   {/* the whole step-by-step solution right here — never a "Full solution" link to open */}
                   {tx.detailed ? <div className="steps" style={{ marginTop: 10 }}><Md text={tx.detailed} /></div> : x.slug ? <div style={{ marginTop: 10 }}><FullSolution id={x.id} lang={s.lang} onView /></div> : null}
