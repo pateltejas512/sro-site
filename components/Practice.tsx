@@ -20,11 +20,12 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
     try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
     const cards = Array.from(document.querySelectorAll<HTMLElement>('article[data-ans],article[data-ansl]'));
     // locked PYQ (QuestionCard data-lock): the answer counts only once the student owns the exam (.is-own)
+    // one letter, or two when the board accepted both options ("DC")
     const ansOf = (c: HTMLElement) => c.dataset.ans || (c.classList.contains('is-own') ? c.dataset.ansl || '' : '');
 
     const recount = () => {
       let right = 0, wrong = 0;
-      cards.forEach((c) => { const p = saved[c.dataset.q!]; const a = ansOf(c); if (p && a) p === a ? right++ : wrong++; });
+      cards.forEach((c) => { const p = saved[c.dataset.q!]; const a = ansOf(c); if (p && a) a.includes(p) ? right++ : wrong++; });
       setScore({ right, wrong });
       if (recent && right + wrong > 0) touchRecent({ ...recent, done: right + wrong, total });
     };
@@ -33,15 +34,15 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       if (!ans) return;
       card.querySelectorAll<HTMLButtonElement>('button.opt').forEach((b) => {
         const k = b.dataset.k!;
-        b.classList.toggle('is-correct', k === ans);
-        b.classList.toggle('is-wrong', k === pick && pick !== ans);
+        b.classList.toggle('is-correct', ans.includes(k));
+        b.classList.toggle('is-wrong', k === pick && !ans.includes(pick));
         b.setAttribute('aria-pressed', String(k === pick));
         b.querySelector('.mark')?.remove();
-        if (k === pick || k === ans) {
+        if (k === pick || ans.includes(k)) {
           const m = document.createElement('span');
           m.className = 'mark';
-          m.style.color = k === ans ? 'var(--good)' : 'var(--bad)';
-          m.textContent = k === ans ? (k === pick ? '✓ Correct' : '✓ Answer') : '✗ Your pick';
+          m.style.color = ans.includes(k) ? 'var(--good)' : 'var(--bad)';
+          m.textContent = ans.includes(k) ? (k === pick ? '✓ Correct' : '✓ Answer') : '✗ Your pick';
           b.appendChild(m);
         }
       });
@@ -81,7 +82,7 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}
       paint(card, opt.dataset.k!);
       const b = card.querySelector<HTMLButtonElement>('button[data-bm]');
-      const correct = opt.dataset.k === ansOf(card);
+      const correct = ansOf(card).includes(opt.dataset.k!);
       const wasDue = (revision()[id]?.due ?? '9999') <= today();
       trackAnswer(correct, wasDue);
       if (b) recordRevision({ id, url: b.dataset.url!, text: b.dataset.text!, topic: b.dataset.topic! }, correct);

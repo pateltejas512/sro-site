@@ -18,7 +18,7 @@ const DOUBT = /supplied|intended|ambigu|disput|provisional|closest|official key|
 const mix = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 export function GET(_req: Request, { params }: { params: { key: string } }) {
   const pool = questionsForExam(params.key.replace(/\.json$/, ''))
-    .filter((q) => !q.figure && !q.figureMissing && 'ABCD'.includes(q.answer) && !Object.values(q.text).some((t) => DOUBT.test(t!.quick)))
+    .filter((q) => !q.figure && !q.figureMissing && 'ABCD'.includes(q.answer) && !q.answer2 && !Object.values(q.text).some((t) => DOUBT.test(t!.quick)))
     .map((q) => ({
       id: q.id, u: questionUrl(q), a: q.answer, from: askedIn(q),
       t: Object.fromEntries((['gu', 'hi', 'en'] as const).flatMap((l) => {

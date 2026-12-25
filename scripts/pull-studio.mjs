@@ -38,6 +38,7 @@ for (const q of data.questions) {
   slugs.add(q.slug);
   if (!paperKeys.has(`${q.examSlug}/${q.paperSlug}`)) problems.push(`${q.id}: paper ${q.examSlug}/${q.paperSlug} is not published`);
   if (!['A', 'B', 'C', 'D'].includes(q.answer)) problems.push(`${q.id}: no answer`);
+  if (q.answer2 && (!['A', 'B', 'C', 'D'].includes(q.answer2) || q.answer2 === q.answer)) problems.push(`${q.id}: second accepted answer is wrong`);
   for (const [l, t] of Object.entries(q.text || {})) if (!t.stem || (t.options || []).length !== 4) problems.push(`${q.id}: ${l} text incomplete`);
 }
 if (problems.length) {
