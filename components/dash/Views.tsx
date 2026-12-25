@@ -1,7 +1,7 @@
 'use client';
 // The dashboard's sections. Each loads its own data for the chosen period.
-import { useEffect, useState, type ReactNode } from 'react';
-import { dash, PLATFORM, platformLabel, type AdRow, type Ads, type Days, type Funnel, type LinkRow, type Overview, type FbStatus, type Feedback, type FeedbackRow, type Recover, type Sales, type Sources, type Student, type Students, type TestDetail, type Tests, type Timing } from '@/lib/dash';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { dash, PLATFORM, platformLabel, type AdRow, type Ads, type Coupons, type Days, type Funnel, type LinkRow, type Overview, type FbStatus, type Feedback, type FeedbackRow, type Recover, type Sales, type Sources, type Student, type Students, type TestDetail, type Tests, type Timing } from '@/lib/dash';
 import { AreaChart, Bars, Card, Delta, Dot, Empty, FunnelChart, Heat, Kpi, Pager, Search, Skel, Src, Tbl, dayOfWeek, dur, hourName, inr, num, pct, stamp, when } from './ui';
 
 function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
@@ -323,8 +323,8 @@ export function SalesView({ days, filter, setFilter, openStudent }: { days: Days
   return (
     <div className="db-stack">
       <div className="db-kpis k3">
-        <Kpi label="Purchases" value={s ? num(s.total) : '…'} sub="paid orders" />
-        <Kpi label="Revenue" value={s ? inr(s.revenue) : '…'} sub={s && s.total ? `avg ${inr(s.revenue / s.total)}` : ''} tone="gold" />
+        <Kpi label="Purchases" value={s ? num(s.total) : '…'} sub={s?.free ? `${num(s.free)} free with a code` : 'paid orders'} />
+        <Kpi label="Revenue" value={s ? inr(s.revenue) : '…'} sub={s && s.total > (s.free ?? 0) ? `avg ${inr(s.revenue / (s.total - (s.free ?? 0)))}` : ''} tone="gold" />
         <Kpi label="Buyers" value={s ? num(s.buyers) : '…'} sub="different students" />
       </div>
       {s && s.items.length > 0 && (
@@ -355,7 +355,7 @@ export function SalesView({ days, filter, setFilter, openStudent }: { days: Days
                   </span>
                 </span>
                 <span className="db-sales-src"><Src src={r.src} group={r.group} />{r.how && r.how !== 'tracked' && <small className={`db-how-t h-${r.how}`}>{HOW[r.how]}</small>}{r.ad && <small>ad: {r.ad}</small>}{r.landing && <small>landed on {r.landing}</small>}</span>
-                <span className="db-sales-amt"><b>{inr(r.amount)}</b><small title="Razorpay payment id">{r.payment}</small></span>
+                <span className="db-sales-amt"><b>{r.amount ? inr(r.amount) : 'Free'}</b><small title="Razorpay payment id">{r.payment}</small></span>
               </li>
             ))}
           </ul>
@@ -829,6 +829,71 @@ export function RecoverView({ days, openStudent }: { days: Days; openStudent: (i
   );
 }
 
+
+/* ---------- Coupons ---------- */
+const CP_STATE: Record<Coupons['rows'][number]['state'], string> = { live: 'Live', finished: 'All used', ended: 'Date over', off: 'Switched off' };
+const day = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+export function CouponsView({ days, openStudent }: { days: Days; openStudent: (id: number) => void }) {
+  const [code, setCode] = useState('');
+  const [p, setP] = useState(1);
+  const { data, err } = useLoad(() => dash.coupons(days, code, p), [days, code, p]);
+  const list = useRef<HTMLDivElement>(null);
+  const pick = (c: string) => { setCode(c === code ? '' : c); setP(1); if (c !== code) list.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  if (err) return <Err msg={err} />;
+  const c: Coupons | null = data;
+  return (
+    <div className="db-stack">
+      <div className="db-kpis">
+        <Kpi label="Times a code was used" value={c ? num(c.kpi.uses) : '…'} sub={c ? `by ${num(c.kpi.students)} student${c.kpi.students === 1 ? '' : 's'}` : ''} />
+        <Kpi label="Unlocked free (₹0)" value={c ? num(c.kpi.free) : '…'} sub="the code covered the full price" />
+        <Kpi label="Earned with codes" value={c ? inr(c.kpi.revenue) : '…'} tone="gold" />
+        <Kpi label="Codes live now" value={c ? num(c.kpi.live) : '…'} sub={c ? `${num(c.rows.length)} made in all` : ''} />
+      </div>
+      <Card title="Your codes" sub="Uses and uses left are for all time; money is for the period above. Tap a code to see who used it." action={<a className="db-btn sm" href="/wp-admin/admin.php?page=sro-growth-coupons">New code</a>}>
+        {!c ? <Skel h={260} /> : c.rows.length ? (
+          <ul className="db-cp">
+            {c.rows.map((x) => (
+              <li key={x.code}>
+                <button type="button" aria-pressed={code === x.code} onClick={() => pick(x.code)}>
+                  <span className="db-cp-h"><b>{x.code}</b><i className={`db-cp-s ${x.state}`}>{CP_STATE[x.state]}</i></span>
+                  <span className="db-cp-d">{x.off} · {x.on}{x.ends ? ` · till ${day(x.ends)}` : ''}{x.note ? <small>{x.note}</small> : null}</span>
+                  <span className="db-cp-u">
+                    <span><b>{num(x.used)}</b>{x.max ? ` of ${num(x.max)} used` : ' used, no limit'}</span>
+                    {x.max > 0 && <em>{x.used >= x.max ? 'none left' : `${num(x.max - x.used)} left`}</em>}
+                    {x.max > 0 && <span className="db-cp-b" aria-hidden="true"><i style={{ width: `${Math.min(100, (100 * x.used) / x.max)}%` }} /></span>}
+                  </span>
+                  <span className="db-cp-m"><b>{x.n > 0 && x.free === x.n ? 'Free' : inr(x.revenue)}</b><small>{x.last ? `last used ${when(x.last)}` : 'not used yet'}{x.open ? ` · ${num(x.open)} stopped at payment` : ''}</small></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : <Empty>No codes yet. Make one in WordPress → MockExam Growth → Coupons &amp; offers.</Empty>}
+        {c && c.personal.made > 0 && <p className="db-cp-n">Personal 10% codes from the reminder email: {num(c.personal.made)} sent in all, {num(c.personal.used)} used in this period, {inr(c.personal.revenue)} earned.</p>}
+      </Card>
+      <div ref={list} className="db-cp-list">
+        <Card title={code ? `Who used ${code}` : 'Who used a code'} sub={c ? `${num(c.total)} in this period` : ''} action={code ? <button type="button" className="db-fchip" onClick={() => pick(code)}>Show all codes ✕</button> : undefined}>
+          {!c ? <Skel h={240} /> : c.uses.length ? (
+            <ul className="db-sales">
+              {c.uses.map((r) => (
+                <li key={r.id}>
+                  <button type="button" className="db-sales-who" onClick={() => r.user && openStudent(r.user)} disabled={!r.user}>
+                    <span className="db-av" aria-hidden="true">{r.name.charAt(0)}</span>
+                    <span><b>{r.name}</b><small>{r.email || 'no email'}{r.phone ? ` · ${r.phone}` : ''}</small></span>
+                  </button>
+                  <span className="db-sales-what"><b>{r.item}</b><small>{stamp(r.at)}</small></span>
+                  <span className="db-sales-src"><code className="db-cp-c">{r.code}</code></span>
+                  <span className="db-sales-amt"><b>{r.amount ? inr(r.amount) : 'Free'}</b></span>
+                </li>
+              ))}
+            </ul>
+          ) : <Empty>{code ? `Nobody used ${code} in this period. Choose “All time” above to see older uses.` : 'No code was used in this period.'}</Empty>}
+          {c && <Pager page={p} pages={c.pages} go={setP} />}
+        </Card>
+      </div>
+    </div>
+  );
+}
 
 /* ---------- feedback & paper requests ---------- */
 

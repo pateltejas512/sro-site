@@ -26,7 +26,7 @@ export function getConfig(): Promise<Config> {
 }
 
 export interface User { id: number; name: string; phone?: string; email?: string; plan: PlanId | 'free'; planUntil?: string; refCode: string; askSource?: boolean }
-export interface Order { orderId: string; keyId: string; amount: number; currency: 'INR'; plan: PlanId; name: string; contact: string }
+export interface Order { orderId: string; keyId: string; amount: number; currency: 'INR'; plan: PlanId; name: string; contact: string; /** the coupon covered the whole price: unlocked already, no Razorpay */ free?: boolean; user?: User | null }
 
 const DEMO_KEY = 'sro:demo-user';
 const readDemo = (): User | null => { try { return JSON.parse(localStorage.getItem(DEMO_KEY) || 'null'); } catch { return null; } };

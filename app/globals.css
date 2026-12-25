@@ -3541,6 +3541,35 @@ body:has(.db-root) { background: #F4F5FA; }
 .db-rec .db-sales-who { grid-area: auto; }
 .db-kpi-v { overflow-wrap: anywhere; }
 
+/* coupons */
+.db-cp { list-style: none; margin: 0; padding: 0; }
+.db-cp li { border-top: 1px solid #F0F2F8; }
+.db-cp li:first-child { border-top: 0; }
+.db-cp li > button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'h m' 'd m' 'u u'; gap: 5px 14px; padding: 14px 10px; margin: 0; border: 0; border-radius: 12px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.db-cp li > button:hover { background: #F8F9FD; }
+.db-cp li > button[aria-pressed='true'] { background: #F3F4FB; box-shadow: inset 0 0 0 1.5px var(--navy); }
+.db-cp-h { grid-area: h; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.db-cp-h b { font-size: 1rem; letter-spacing: .02em; }
+.db-cp-s { font-style: normal; font-size: .7rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #EEF0F6; color: #4B5470; }
+.db-cp-s.live { background: #E3F5EA; color: var(--good); }
+.db-cp-s.finished { background: #FFF1D2; color: #7A4B00; }
+.db-cp-d { grid-area: d; font-size: .82rem; color: var(--mut); min-width: 0; overflow-wrap: anywhere; }
+.db-cp-d small { display: block; font-size: .76rem; }
+.db-cp-u { grid-area: u; display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: .84rem; margin-top: 3px; }
+.db-cp-u em { font-style: normal; color: var(--mut); }
+.db-cp-b { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: #EDEFF7; overflow: hidden; }
+.db-cp-b i { display: block; height: 100%; border-radius: 99px; background: var(--gold); }
+.db-cp-m { grid-area: m; text-align: right; max-width: 150px; }
+.db-cp-m b { display: block; color: var(--good); }
+.db-cp-m small { display: block; font-size: .74rem; color: var(--mut); line-height: 1.4; }
+.db-cp-n { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid #F0F2F8; font-size: .8rem; color: var(--mut); }
+.db-cp-c { justify-self: start; align-self: flex-start; padding: 3px 9px; border-radius: 8px; background: #F4F5FA; font-size: .76rem; font-weight: 700; }
+.db-cp-list { scroll-margin-top: 80px; }
+@media (min-width: 900px) {
+  .db-cp li > button { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 160px; grid-template-areas: 'h u m' 'd u m'; align-items: center; }
+  .db-cp-u { margin: 0; }
+}
+
 /* ===== dashboard v3: ad links on every platform, cost setup, sale sources ===== */
 .db-callout.is-plan { background: #EEF2FF; border-color: #C7D2FE; margin: 0; }
 .db-est { margin: 0; font-size: .74rem; color: #92400E; background: #FFFBEB; padding: 8px 10px; border-radius: 10px; }

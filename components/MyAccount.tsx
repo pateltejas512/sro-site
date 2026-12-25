@@ -103,7 +103,7 @@ export default function MyAccount() {
           </button>
           {showPay && (
             <div className="tbl-wrap" style={{ marginTop: 10 }}><table className="tbl"><thead><tr><th>Item</th><th className="num">Amount</th><th className="num">Date</th></tr></thead>
-              <tbody>{orders.map((o) => <tr key={o.payment + o.date}><td>{o.title}<div className="tiny muted">{o.payment}</div></td><td className="num">{rupees(o.amount)}</td><td className="num">{fmt(o.date)}</td></tr>)}</tbody></table></div>
+              <tbody>{orders.map((o) => <tr key={o.payment + o.date}><td>{o.title}<div className="tiny muted">{o.payment}</div></td><td className="num">{o.amount ? rupees(o.amount) : 'Free'}</td><td className="num">{fmt(o.date)}</td></tr>)}</tbody></table></div>
           )}
         </section>
       )}
