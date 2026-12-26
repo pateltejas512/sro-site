@@ -19,7 +19,7 @@ const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === '1';
 let all: Promise<Record<string, Record<string, T>>> | null = null;
 const load = (id: string) => {
   if (PREVIEW) {
-    all ??= fetch(asset('/i18n/all.json')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    all ??= fetch(asset('/i18n/q/all.json')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     return all.then((a) => a[id] ?? {});
   }
   if (!cache.has(id)) cache.set(id, fetch(asset(`/i18n/q/${id}.json`)).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
@@ -63,10 +63,11 @@ export default function LazyPane({ id, lang, answer, lock = '', off = false }: {
             {lock ? <div className="sol-body lock-only"><SolLock exam={lock} compact /></div> : null}
             <div className={`sol-body${lock ? ' own-only' : ''}`}>
               {off ? <div className="answer-line is-off"><IFlag size={18} /> {ui.off}</div>
-                : <div className="answer-line"><ICheckCircle size={18} /> {ui.ans}: <AnswerText answer={answer} options={t.options} /></div>}
+                : lock ? <><div className="answer-line" data-al><ICheckCircle size={18} /> {ui.ans}: <span data-al-t /></div><p className="al-why" data-al-q /></>
+                  : <div className="answer-line"><ICheckCircle size={18} /> {ui.ans}: <AnswerText answer={answer} options={t.options} /></div>}
               {t.quick && <div className="callout concept"><div><b>{ui.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
               {t.formula && <div className="formula" aria-label={ui.formula}>{t.formula.join('\n')}</div>}
-              <FullSolution id={id} lang={lang} />
+              <FullSolution id={id} lang={lang} withQuick={!!lock} />
             </div>
           </details>
         </>

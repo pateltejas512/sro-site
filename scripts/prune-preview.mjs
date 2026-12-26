@@ -22,6 +22,4 @@ for (const l of ['gu', 'hi']) {
   // a handful of translated question pages is enough to demo /hi/ and /gu/ URLs
   if (fs.existsSync(g)) { let k = 0; for (const d of fs.readdirSync(g).sort()) if (!keep.has(d) || ++k > 9) fs.rmSync(path.join(g, d), { recursive: true }); }
 }
-// one combined language file instead of one per question (components/LazyPane reads it in preview builds)
-fs.rmSync(path.join(root, 'i18n', 'q'), { recursive: true, force: true });
 console.log('kept', keep.size, 'removed', removed);

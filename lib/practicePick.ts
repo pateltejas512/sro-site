@@ -12,7 +12,7 @@
 // During the set, a wrong answer pulls in one more question on the same concept (up to 3 per set),
 // so the idea is practised again right away while it is fresh.
 
-export interface PQ { id: string; u: string; a: string; d: 1 | 2 | 3; y?: number; ex: string; e: string; st?: string; c?: string; f?: string; lk?: 1; t: Record<string, { s: string; o: string[]; q: string }> }
+export interface PQ { id: string; u: string; /** not here for a sold paper's question (lk) */ a?: string; a2?: string; d: 1 | 2 | 3; y?: number; ex: string; e: string; st?: string; c?: string; f?: string; lk?: 1; t: Record<string, { s: string; o: string[]; q: string }> }
 export interface Mastery { seen: number; right: number; level: number; sets: number; clear: boolean; last: number; ok: string[]; bad: string[] }
 
 export const freshMastery = (level = 0.4): Mastery => ({ seen: 0, right: 0, level, sets: 0, clear: false, last: 0, ok: [], bad: [] });

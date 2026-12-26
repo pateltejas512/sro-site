@@ -11,7 +11,7 @@ import { chapterStat, CH_PAGE, chapterPageUrl, orderedChapter as ordered } from 
 export { CH_PAGE, chapterPageUrl, chapterPages, topicHref } from '@/lib/practice';
 import { subjectUrl, chapterUrl, topicGroupUrl, subtopicGroups, paperOf, examOf, paperUrl, SITE, formatDate, MIN_TOPIC_PAGE, MCQ_PRACTICE_INDEXED, LAST_UPDATED } from '@/lib/data';
 import type { Question } from '@/lib/types';
-import { meta, graph, breadcrumbLd, quizLd, faqLd, itemListLd, titles } from '@/lib/seo';
+import { meta, graph, breadcrumbLd, quizLds, faqLd, itemListLd, titles } from '@/lib/seo';
 
 function papersOf(qs: Question[]) {
   const m = new Map<string, { label: string; url: string; n: number; year: number }>();
@@ -145,7 +145,7 @@ export default function ChapterView({ params, page = 1 }: { params: { subject: s
       </section>}
       <JsonLd data={graph(
         breadcrumbLd(crumbs),
-        quizLd(slice.map((x) => x.q), `${name} previous year questions`, s.name, path),
+        ...quizLds(slice.map((x) => x.q), `${name} previous year questions`, s.name, path),
         itemListLd(topics.filter((t) => t.questions.length >= MIN_TOPIC_PAGE).map((t) => ({ name: `${t.topic} MCQ`, path: topicGroupUrl(t) }))),
         ...(page === 1 ? [faqLd(faqs)] : []),
       )} />

@@ -12,6 +12,7 @@ export { slugify, plain };
 
 export { SITE } from './site';
 import { SITE } from './site';
+import { cancelledText } from './cancelled';
 
 import { LANG_INFO, LANGS, LIVE_LANGS } from './langs';
 export { LANGS, LIVE_LANGS };
@@ -115,27 +116,36 @@ export const movedQuestions = (): Record<string, string> => {
   const live = new Map(studioQuestions.map((q) => [q.id, q.slug]));
   return Object.fromEntries((ST.questions ?? []).filter((q) => live.has(q.id) && live.get(q.id) !== q.slug).map((q) => [q.slug, live.get(q.id)!]));
 };
-/* Locked PYQs (lib/locks.ts: every paper but each exam's free sample): the public site keeps question, options,
-   answer and the one-line reason only. */
+/* Locked PYQs (lib/locks.ts: every paper but each exam's free sample): the public site keeps the question and its
+   options only. The answer and the reason are taken out right here, before any page or data file is made, so nothing
+   built from allQuestions can show them; buyers get them from SRO Studio (lib/pyqAnswers.ts, /pyq-ans, /pyq-sol). */
 const solvedLocked: Record<string, number> = {};
 // Every question of a locked paper is locked: answer, reason and solution are for buyers only (the page keeps the
 // question text for Google). Solved ones are counted for the "N solved" copy.
-/** First sentence of a solution (max ~180 characters): the public one-line reason of a locked question. */
+/** First sentence of a solution (max ~180 characters): the one-line reason. */
 const firstLine = (md: string) => {
   const t = (md || '').replace(/\s+/g, ' ').trim();
   const m = t.match(/^(.{20,180}?[.!?।])(\s|$)/);
   return m ? m[1] : t.length > 180 ? `${t.slice(0, 177).trimEnd()}…` : t;
 };
+const sold = new Map<string, Question>();
 const lockQ = (q: Question): Question => {
   if (!isLockedPaper(q.examSlug, q.paperSlug)) return q;
   if (Object.values(q.text).some((t) => t?.detailed)) {
     solvedLocked[q.examSlug] = (solvedLocked[q.examSlug] || 0) + 1;
     solvedLocked[`${q.examSlug}/${q.paperSlug}`] = (solvedLocked[`${q.examSlug}/${q.paperSlug}`] || 0) + 1;
   }
-  const text: Question['text'] = {};
-  for (const [l, t] of Object.entries(q.text) as [Lang, QuestionText][]) if (t) text[l] = { stem: t.stem, options: t.options, quick: firstLine(t.quick) };
-  return { ...q, text, solutionImages: undefined, locked: true };
+  const cut = (quick: (s: string) => string) => {
+    const text: Question['text'] = {};
+    for (const [l, t] of Object.entries(q.text) as [Lang, QuestionText][]) if (t) text[l] = { stem: t.stem, options: t.options, quick: quick(t.quick) };
+    return text;
+  };
+  sold.set(q.id, { ...q, text: cut(firstLine), solutionImages: undefined, locked: true });
+  // "the board cancelled this question" is not an answer: that sentence stays, the card is marked with it
+  return { ...q, answer: '', answer2: undefined, text: cut((s) => (cancelledText(s) ? firstLine(s) : '')), solutionImages: undefined, locked: true };
 };
+/** Build time only, for the small question-of-the-day pool of partners: a sold question with its answer and one-line reason. */
+export const withAnswer = (q: Question): Question => sold.get(q.id) ?? q;
 /* The free sample paper of every exam (lib/locks.ts), fixed before any question is locked:
    Studio's choice (paper.free), else PYQ_LOCKS, else the paper with the most full solutions, newest first. */
 {

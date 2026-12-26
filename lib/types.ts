@@ -28,7 +28,7 @@ export interface Question {
   subtopic?: string;
   concept?: string; // the exact idea tested, e.g. "Direction and Magnitude of Induced EMF"
   difficulty: Difficulty;
-  answer: OptionKey;
+  answer: OptionKey | ''; // '' = sold paper: the answer is not in the public site, buyers get it from SRO Studio (lib/pyqAnswers.ts)
   answer2?: OptionKey; // the board accepted this option too (compare picks with isRight from lib/answer.ts)
   verifiedBy: string;
   primaryLang: Lang;
@@ -38,7 +38,7 @@ export interface Question {
   solutionImages?: string[];
   updated?: string; // YYYY-MM-DD when this question was last published (SRO Studio)
   figure?: string; // figure/diagram image (uploaded in SRO Studio)
-  locked?: boolean; // PYQ pack (lib/locks.ts): full solution, tip and formulas are kept out of the public site
+  locked?: boolean; // PYQ pack (lib/locks.ts): answer, reason, solution, tip and formulas are kept out of the public site
   lazyLangs?: boolean; // other languages load on demand on list pages (public/i18n/q/<id>.json)
   text: Partial<Record<Lang, QuestionText>>;
 }

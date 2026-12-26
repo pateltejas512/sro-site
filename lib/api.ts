@@ -170,6 +170,22 @@ export function ownedUntil(a: Access | null, kind: string, key: string): string 
   return ok(a.all); // SRO Jeet plans
 }
 
+async function studio<T>(path: string): Promise<{ status: number; data: T | null }> {
+  if (DEMO || !STUDIO) return { status: 0, data: null };
+  try {
+    const r = await fetch(`${STUDIO}${path}`, { credentials: 'include', cache: 'no-store' });
+    return { status: r.status, data: r.ok ? ((await r.json()) as T) : null };
+  } catch { return { status: 0, data: null }; }
+}
+/** Answers of sold papers' questions for a student who owns the exam: question id → "D" or "DC". null = could not be loaded. */
+export const pyqAnswers = async (want: Record<string, string[]>): Promise<Record<string, string> | null> =>
+  (await studio<{ items: Record<string, string> }>(`/pyq-ans?q=${encodeURIComponent(Object.entries(want).map(([p, ids]) => `${p}:${ids.join(',')}`).join(';'))}`)).data?.items ?? null;
+/** The same for a whole paper (real exam mode). */
+export const paperAnswers = async (paper: string): Promise<Record<string, string> | null> =>
+  (await studio<{ items: Record<string, string> }>(`/pyq-ans?paper=${encodeURIComponent(paper)}`)).data?.items ?? null;
+/** One answer with its one-line reason (free practice sets, the question opened from a search engine). Limited per day. */
+export const oneAnswer = async (id: string): Promise<{ status: number; data: { a: string; q: Record<string, string> } | null }> => studio(`/pyq-answer?id=${encodeURIComponent(id)}`);
+
 export type PyqSol = { p: string; d: Record<string, string>; q?: Record<string, string>; t?: Record<string, string>; f?: Record<string, string[]>; i?: string[] };
 /** Full solution of a locked PYQ for a student who owns its exam (null when not owned / not available). */
 export async function pyqSolution(exam: string, key: string, id = ''): Promise<PyqSol | null> {

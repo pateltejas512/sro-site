@@ -11,7 +11,7 @@ import PrintBrand, { PrintEnd } from '@/components/PrintBrand';
 import { topicHref } from '@/lib/practice';
 import { topicPageGroups, topicGroups, topicGroupUrl, subtopicGroups, subjectUrl, chapterUrl, examOf, SITE, formatDate, MCQ_PRACTICE_INDEXED, LAST_UPDATED } from '@/lib/data';
 import { getSubject } from '@/lib/taxonomy';
-import { meta, graph, breadcrumbLd, quizLd, titles } from '@/lib/seo';
+import { meta, graph, breadcrumbLd, quizLds, titles } from '@/lib/seo';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return topicPageGroups().map((g) => ({ subject: g.subjectSlug, chapter: g.chapterSlug, topic: g.topicSlug })); }
@@ -88,7 +88,7 @@ export default function TopicPage(props: P) {
         </aside>
       </div>
       <PrintEnd />
-      <JsonLd data={graph(breadcrumbLd(crumbs), quizLd(g.questions, `${g.topic} previous year questions`, g.subject, path))} />
+      <JsonLd data={graph(breadcrumbLd(crumbs), ...quizLds(g.questions, `${g.topic} previous year questions`, g.subject, path))} />
     </div>
   );
 }

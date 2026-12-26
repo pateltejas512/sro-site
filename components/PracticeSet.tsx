@@ -5,7 +5,8 @@ import { answerLabel, isRight } from '@/lib/answer';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { asset } from './I3D';
 import { Inline, Stem } from './Md';
-import { recordRevision, markActive } from '@/lib/local';
+import { recordRevision, markActive, toast } from '@/lib/local';
+import { oneAnswer } from '@/lib/api';
 import { pickSet, followUp, learn, cleared, readMastery, saveMastery, freshMastery, type PQ, type Mastery } from '@/lib/practicePick';
 
 type File = { key: string; topic: string; chapter: string; subject: string; url: string; qs: PQ[] };
@@ -23,6 +24,7 @@ export default function PracticeSet() {
   const [lang, setLang] = useState('en');
   const [m, setM] = useState<Mastery>(freshMastery());
   const [extra, setExtra] = useState(0);
+  const [wait, setWait] = useState(''); // the option just tapped, while its answer is on its way
   const [round, setRound] = useState(0);
   const top = useRef<HTMLDivElement>(null);
 
@@ -60,8 +62,21 @@ export default function PracticeSet() {
   const has = (x: PQ, l: string) => !!x.t[l]?.s?.trim();
   const langs = useMemo(() => ['gu', 'en', 'hi'].filter((l) => set.length > 0 && set.every((x) => has(x, l))), [set]);
 
-  const choose = (key: string) => {
-    if (!q || pick[q.id] || !file) return;
+  const choose = async (key: string) => {
+    if (!q || pick[q.id] || !file || wait) return;
+    if (!q.a) { // a sold paper's question: the server gives this one answer
+      setWait(key);
+      const r = await oneAnswer(q.id);
+      setWait('');
+      if (!r.data) {
+        if (r.status !== 429) { toast('The answer could not be loaded. Check your connection and tap again.'); return; }
+        toast(document.documentElement.classList.contains('is-signed') ? 'You have used today’s free practice answers. They start again tomorrow.' : 'Today’s free practice answers are used up. Sign in to continue.');
+        return;
+      }
+      q.a = r.data.a[0];
+      if (r.data.a[1]) q.a2 = r.data.a[1];
+      for (const [l, t] of Object.entries(q.t)) t.q = r.data.q[l] ?? '';
+    }
     const ok = isRight(q, key);
     setPick((p) => ({ ...p, [q.id]: key }));
     const nm = learn(m, q, ok);
@@ -156,13 +171,13 @@ export default function PracticeSet() {
           {tx.o.map((o, j) => {
             const key = KEYS[j];
             const cls = my ? (isRight(q, key) ? ' is-correct' : key === my ? ' is-wrong' : ' is-dim') : '';
-            return <li key={key}><button type="button" className={`cf-opt${cls}`} disabled={!!my} onClick={() => choose(key)} aria-label={`Option ${key}`}><span className="k">{key}</span><span className="tx"><Inline text={o} /></span></button></li>;
+            return <li key={key}><button type="button" className={`cf-opt${cls}${wait === key ? ' is-wait' : ''}`} disabled={!!my || !!wait} aria-busy={wait === key || undefined} onClick={() => choose(key)} aria-label={`Option ${key}`}><span className="k">{key}</span><span className="tx"><Inline text={o} /></span></button></li>;
           })}
         </ul>
         {my && (
           <div className={`cf-sol ${isRight(q, my) ? 'ok' : 'bad'}`} aria-live="polite">
             <b>{isRight(q, my) ? 'Correct!' : `Answer: ${answerLabel(q)}`}</b>
-            <div><Inline text={tx.q} /></div>
+            {tx.q && <div><Inline text={tx.q} /></div>}
             <a href={q.u} target="_blank" rel="noopener">{q.lk ? 'Full solution (SRO Jeet)' : 'Full step-by-step solution'} ↗</a>
           </div>
         )}

@@ -31,12 +31,13 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
   const p = paperOf(q);
   const e = examOf(q);
   const ch = chapterInfo(q);
-  // Locked PYQ (lib/locks.ts): answer, reason and solution only for buyers. The card is marked data-lock; once the
-  // student is known to own the exam (components/owned.ts) it gets .is-own and the .own-only parts show.
+  // Locked PYQ (lib/locks.ts): answer, reason and solution only for buyers, and never in the page itself. The card is
+  // marked data-lock; once the student is known to own the exam (components/owned.ts) it gets .is-own, the answer is
+  // fetched from SRO Studio (lib/pyqAnswers.ts) into the empty answer line, and the .own-only parts show.
   const lock = isLockedPaper(q.examSlug, q.paperSlug) ? lockKeyOf(q.examSlug, q.subject) : ''; // "exam" or "exam|tech" (Tier batches)
   // Cancelled by the board: no option is marked right or wrong, and the card says so (lib/cancelled.ts).
   const off = isCancelled(q);
-  const ansAttr = off ? { 'data-cx': '1', ...(lock ? { 'data-lock': lock, 'data-buy': buyUrlOf(q.examSlug) } : {}) } : lock ? { 'data-lock': lock, 'data-ansl': rightKeys(q), 'data-buy': buyUrlOf(q.examSlug) } : { 'data-ans': rightKeys(q) };
+  const ansAttr = off ? { 'data-cx': '1', ...(lock ? { 'data-lock': lock, 'data-buy': buyUrlOf(q.examSlug) } : {}) } : lock ? { 'data-lock': lock, 'data-p': `${q.examSlug}/${q.paperSlug}`, ...(open ? { 'data-open': '1' } : {}), 'data-buy': buyUrlOf(q.examSlug) } : { 'data-ans': rightKeys(q) };
   return (
     <article className={`q card${lock ? ' is-locked' : ''}`} id={mode === 'paper' ? `q${q.qNo}` : `q-${q.slug}`} data-q={q.id} {...ansAttr} translate="no">
       <div className="q-head">
@@ -94,7 +95,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
             <ul className="opts">
               {t.options.map((o, k) => (
                 <li key={k}>
-                  <button type="button" className={`opt${open && !off && isRight(q, KEYS[k]) ? (lock ? ' own-correct' : ' is-correct') : ''}`} data-k={KEYS[k]}>
+                  <button type="button" className={`opt${open && !off && isRight(q, KEYS[k]) ? ' is-correct' : ''}`} data-k={KEYS[k]}>
                     <span className="k">{KEYS[k]}</span><span><Inline text={o} /></span>
                   </button>
                 </li>
@@ -105,8 +106,9 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
               {lock ? <div className="sol-body lock-only"><SolLock exam={lock} compact /></div> : null}
               <div className={`sol-body${lock ? ' own-only' : ''}`}>
                 {off ? <div className="answer-line is-off"><IFlag size={18} /> {u.off}</div>
-                  : <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: <AnswerText answer={rightKeys(q)} options={t.options} /></div>}
-                {mode !== 'paper' && <div className="callout concept"><div><b>{u.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
+                  : lock ? <><div className="answer-line" data-al><ICheckCircle size={18} /> {u.ans}: <span data-al-t /></div><p className="al-why" data-al-q /></>
+                    : <div className="answer-line"><ICheckCircle size={18} /> {u.ans}: <AnswerText answer={rightKeys(q)} options={t.options} /></div>}
+                {mode !== 'paper' && !lock && <div className="callout concept"><div><b>{u.quick}</b><Md text={t.quick} className="md-quick" /></div></div>}
                 {mode !== 'paper' && t.formula && <div className="formula" aria-label={u.formula}>{t.formula.map((f, i) => <div key={i}><Inline text={/\$|\\\(/.test(f) ? f : `$${f}$`} /></div>)}</div>}
                 {open ? (
                   <>
@@ -116,10 +118,10 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
                       <figure key={src} className="sol-img"><img src={src} alt={`Solution diagram – ${truncate(stemText(q, l), 80)}`} loading="lazy" decoding="async" width={720} height={405} /></figure>
                     ))}
                     {t.tip && <div className="callout tip"><div><b>{u.tip}</b><Inline text={t.tip} /></div></div>}
-                    {q.locked && <FullSolution id={q.id} lang={l} eager />}
+                    {lock && <FullSolution id={q.id} lang={l} eager withQuick />}
                   </>
                 ) : (
-                  <FullSolution id={q.id} lang={l} withQuick={mode === 'paper'} />
+                  <FullSolution id={q.id} lang={l} withQuick={mode === 'paper' || !!lock} />
                 )}
               </div>
             </details>

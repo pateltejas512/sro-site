@@ -13,7 +13,7 @@ import BoardLogo from '@/components/BoardLogo';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { ICal, IClock, IList, IGlobe, IPlay, ITelegram, IWhatsApp, IAward, ILock } from '@/components/Icons';
 import { plain, papers, getExam, getPaper, questionsForPaper, papersForExam, topicGroups, playable, paperUrl, examUrl, topicUrl, LANG_LABEL, SITE, formatDate, seoText, truncate, orderLangs, partsOf, partOfQ } from '@/lib/data';
-import { meta, graph, breadcrumbLd, quizLd, paywallLd, titles } from '@/lib/seo';
+import { meta, graph, breadcrumbLd, quizLds, paywallLd, titles } from '@/lib/seo';
 import { lockOf, isLockedPaper, freePaperOf, buyUrlOf, offerOf, unlockAttrs } from '@/lib/locks';
 import SolLock from '@/components/SolLock';
 import PaperAnalysis from '@/components/PaperAnalysis';
@@ -135,7 +135,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
         </aside>
       </div>
       <PrintEnd exam={e.short} series={`/test-series/${e.slug}/`} />
-      <JsonLd data={graph(breadcrumbLd(crumbs), quizLd(qs, p.title, qs[0].subject, paperUrl(p)), ...(locked ? [paywallLd(paperUrl(p), p.title)] : []))} />
+      <JsonLd data={graph(breadcrumbLd(crumbs), ...quizLds(qs, p.title, qs[0].subject, paperUrl(p)), ...(locked ? [paywallLd(paperUrl(p), p.title)] : []))} />
     </div>
   );
 }
