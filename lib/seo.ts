@@ -30,7 +30,7 @@ const KEYS = ['A', 'B', 'C', 'D'] as const;
 export function questionLd(q: Question, lang?: Lang) {
   const l = lang && q.text[lang] ? lang : defaultLang(q);
   const t = q.text[l] ?? seoText(q);
-  const correct = KEYS.indexOf(q.answer);
+  const correct = KEYS.indexOf(q.answer as 'A');
   const p = paperOf(q);
   return {
     '@type': 'Question',
@@ -56,6 +56,9 @@ export function questionLd(q: Question, lang?: Lang) {
   };
 }
 
+/** The quiz of a page, or nothing when none of its questions has a public answer. */
+export const quizLds = (qs: Question[], about: string, subject: string, path: string, lang?: Lang) => (qs.some((q) => !isCancelled(q) && !q.locked) ? [quizLd(qs, about, subject, path, lang)] : []);
+
 export function quizLd(qs: Question[], about: string, subject: string, path: string, lang?: Lang) {
   return {
     '@type': 'Quiz',
@@ -66,8 +69,8 @@ export function quizLd(qs: Question[], about: string, subject: string, path: str
     educationalAlignment: [{ '@type': 'AlignmentObject', alignmentType: 'educationalSubject', targetName: subject }],
     publisher: { '@id': `${SITE.url}/#org` },
     // Google reads the first questions; keeping the list short keeps big chapter/paper pages light.
-    // A question the board cancelled has no accepted answer, so it is left out.
-    hasPart: qs.filter((q) => !isCancelled(q)).slice(0, 20).map((q) => questionLd(q, lang)),
+    // A question the board cancelled has no accepted answer, and a sold paper's answer is not public: both are left out.
+    hasPart: qs.filter((q) => !isCancelled(q) && !q.locked).slice(0, 20).map((q) => questionLd(q, lang)),
   };
 }
 

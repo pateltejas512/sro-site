@@ -7,7 +7,9 @@ export function GET() {
   // (it travels as `f` and the quiz draws it under the question). Picture options stay out of the text-only quiz.
   const VISUAL = /\b(bar|pie|line)?\s*(chart|graph|diagram|figure|histogram)\b|\b(following|given|above|below) table\b|ચાર્ટ|આલેખ|આકૃતિ|કોષ્ટક|ટેબલ|ગ્રાફ|आलेख|चार्ट|ग्राफ|आकृति|तालिका|सारणी/i;
   const strip = (s: string) => s.replace(/\*\*/g, '');
+  // The answers travel with the quiz, so it is made from the free papers only; sold papers have no answer here.
   const pool = allQuestions
+    .filter((q) => !q.locked)
     .filter((q) => !q.figureMissing && !Object.values(q.text).some((t) => t!.options.some((o) => o.includes('](')) || t!.stem.includes('](')))
     .filter((q) => q.figure || !Object.values(q.text).some((t) => VISUAL.test(t!.stem)))
     .map((q) => ({

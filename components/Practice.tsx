@@ -5,6 +5,7 @@ import { trackAnswer } from '@/lib/activity';
 import { applyLang, getLang } from '@/lib/langPref';
 import { allowAnswer } from '@/lib/meter';
 import { track } from '@/lib/track';
+import { answerOf } from '@/lib/pyqAnswers';
 
 /**
  * Progressive enhancement for server-rendered question cards (~2 KB):
@@ -18,8 +19,8 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
     const key = `sro:practice:${storageKey}`;
     let saved: Record<string, string> = {};
     try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('article[data-ans],article[data-ansl]'));
-    // locked PYQ (QuestionCard data-lock): the answer counts only once the student owns the exam (.is-own)
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('article[data-ans],article[data-p]'));
+    // locked PYQ (QuestionCard data-lock): the answer arrives from the server once the student owns the exam (.is-own)
     // one letter, or two when the board accepted both options ("DC")
     const ansOf = (c: HTMLElement) => c.dataset.ans || (c.classList.contains('is-own') ? c.dataset.ansl || '' : '');
 
@@ -80,9 +81,16 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
         cx.querySelectorAll('details.sol').forEach((d) => d.setAttribute('open', ''));
         return;
       }
-      const card = opt.closest<HTMLElement>('article[data-ans],article[data-ansl]');
+      const card = opt.closest<HTMLElement>('article[data-ans],article[data-p]');
       if (!card) return;
-      if (!ansOf(card)) { if (card.dataset.buy) location.href = card.dataset.buy; return; } // locked and not bought → the pack page
+      if (!ansOf(card)) {
+        if (card.classList.contains('is-own')) { // bought: the answer is still on its way
+          answerOf(card).then((a) => { if (a && ansOf(card)) opt.click(); else toast('The answer could not be loaded. Check your connection and tap again.'); });
+          return;
+        }
+        if (card.dataset.buy) location.href = card.dataset.buy; // locked and not bought → the pack page
+        return;
+      }
       const id = card.dataset.q!;
       const reviseNow = card.dataset.revise === '1';
       if (saved[id] && !reviseNow) return; // first attempt counts, like the exam
@@ -126,7 +134,7 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('sol')) return;
       const cx = d.closest<HTMLElement>('article[data-cx]');
       if (cx) { const own = cx.classList.contains('is-own'); if (!(cx.dataset.buy && !own) && !allowAnswer(cx.dataset.q!, own)) d.open = false; return; }
-      const card = d.closest<HTMLElement>('article[data-ans],article[data-ansl]');
+      const card = d.closest<HTMLElement>('article[data-ans],article[data-p]');
       if (!card || saved[card.dataset.q!] || !ansOf(card)) return;
       if (!allowAnswer(card.dataset.q!, card.classList.contains('is-own'))) d.open = false;
     };

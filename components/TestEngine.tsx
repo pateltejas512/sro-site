@@ -11,7 +11,7 @@ import { track } from '@/lib/track';
 
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
-export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; answer: K; /** second option the board accepted */ answer2?: K; slug: string; figure?: string; /** difficulty from the editors: 1 easy, 2 moderate, 3 hard */ d?: 1 | 2 | 3; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
+export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; /** '' until the server has sent it (sold paper, components/LockedTest) */ answer: K | ''; /** second option the board accepted */ answer2?: K; slug: string; figure?: string; /** difficulty from the editors: 1 easy, 2 moderate, 3 hard */ d?: 1 | 2 | 3; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
 export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; /** OMR option E "Not attempted" (GPRB): E = 0 marks, a question with no option marked = −negative */ optionE?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string; /** qualifying check: each part needs 40% of its marks (lib/pass.ts) */ passParts?: { name: string; from: number; to: number }[] }
 
 import BoardLogo, { type LogoBoard } from './BoardLogo';
@@ -478,9 +478,9 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
                   <div className={`q-stem ${s.lang}`}><Stem text={tx.stem} /></div>
                   {x.figure && <figure className="q-fig"><img src={x.figure} alt={`Figure for question ${x.qNo}`} loading="lazy" /></figure>}
                   <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = off ? '' : isRight(x, k) ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: off ? 'var(--ink-2)' : isRight(x, k) ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>
-                  <div className="callout concept" style={{ marginTop: 12 }}>{I('brain', 24)}<div><b>Solution</b><div><Inline text={tidyQuick(tx.quick)} /></div></div></div>
+                  {tx.quick && <div className="callout concept" style={{ marginTop: 12 }}>{I('brain', 24)}<div><b>Solution</b><div><Inline text={tidyQuick(tx.quick)} /></div></div></div>}
                   {/* the whole step-by-step solution right here — never a "Full solution" link to open */}
-                  {tx.detailed ? <div className="steps" style={{ marginTop: 10 }}><Md text={tx.detailed} /></div> : x.slug ? <div style={{ marginTop: 10 }}><FullSolution id={x.id} lang={s.lang} onView /></div> : null}
+                  {tx.detailed ? <div className="steps" style={{ marginTop: 10 }}><Md text={tx.detailed} /></div> : x.slug ? <div style={{ marginTop: 10 }}><FullSolution id={x.id} lang={s.lang} onView withQuick={!tx.quick} /></div> : null}
                 </div>); })}
               {list.length === 0 && <div className="empty card">Nothing in this filter.</div>}
             </div>

@@ -22,18 +22,4 @@ for (const f of fs.readdirSync('data/i18n').filter((f) => f.endsWith('.json')).s
 fs.writeFileSync('data/live/i18n.json', JSON.stringify(out));
 console.log(`merged ${n} translations for ${Object.keys(out).length} questions; ${bad} skipped`);
 
-// Per-question language files for list pages: /i18n/q/<id>.json = every language's stem, options, quick, formula.
-// Paper and chapter pages ship only one language in the HTML and fetch these when a student switches (components/LazyPane).
-fs.rmSync('public/i18n/q', { recursive: true, force: true });
-fs.mkdirSync('public/i18n/q', { recursive: true });
-const combined = {};
-for (const [id, tr] of Object.entries(out)) {
-  const q = qs[id];
-  const all = { ...Object.fromEntries(Object.entries(q.text).map(([l, t]) => [l, { stem: t.stem, options: t.options, quick: t.quick, ...(t.formula ? { formula: t.formula } : {}) }])) };
-  for (const [l, t] of Object.entries(tr)) all[l] ??= { stem: t.stem, options: t.options, quick: t.quick };
-  fs.writeFileSync(`public/i18n/q/${id}.json`, JSON.stringify(all));
-  combined[id] = all;
-}
-// Only for the shareable preview build (scripts/prune-preview.mjs drops the per-question files there).
-fs.writeFileSync('public/i18n/all.json', JSON.stringify(combined));
-console.log(`wrote ${Object.keys(out).length} files to public/i18n/q/`);
+// The per-question language files (/i18n/q/<id>.json) are made by the build: app/i18n/q/[id]/route.ts.

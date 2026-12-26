@@ -12,7 +12,7 @@ import I3D from '@/components/I3D';
 import SolLock from '@/components/SolLock';
 import { isLockedPaper, offerOf, freePaperOf } from '@/lib/locks';
 import { mocksForExam, mockUrl } from '@/lib/data';
-import OwnSwap from '@/components/OwnSwap';
+import LockedTest from '@/components/LockedTest';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return papers.filter(playable).map((p) => ({ exam: p.examSlug, paper: p.slug })); }
@@ -55,9 +55,9 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
       text: Object.fromEntries(Object.entries(q.text).map(([l, t]) => [l, { stem: t!.stem.replace(/\*\*/g, ''), options: t!.options.map((o) => o.replace(/\*\*/g, '')), quick: t!.quick.replace(/\*\*/g, '') }])),
     })),
   };
-  const test = <PaperTest paper={data} perQ={perQ} parts={parts.map(({ slug, name, from, to }) => ({ slug, name, from, to }))} />;
-  if (!isLockedPaper(e.slug, p.slug)) return test;
-  // Real exam mode of a sold paper opens for buyers of the exam (OwnSwap); everyone else sees the offer.
+  const test = { paper: data, perQ, parts: parts.map(({ slug, name, from, to }) => ({ slug, name, from, to })) };
+  if (!isLockedPaper(e.slug, p.slug)) return <PaperTest {...test} />;
+  // Real exam mode of a sold paper opens for buyers of the exam (LockedTest); everyone else sees the offer.
   const l = offerOf(e.slug);
   const free = getPaper(e.slug, freePaperOf(e.slug) || '');
   const tests = mocksForExam(e.slug).slice(0, 6);
@@ -77,5 +77,5 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
       </div>
     </div>
   );
-  return <OwnSwap exam={e.slug} owned={test} locked={gate} />;
+  return <LockedTest exam={e.slug} locked={gate} {...test} />;
 }

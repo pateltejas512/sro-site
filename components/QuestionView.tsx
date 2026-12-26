@@ -10,7 +10,7 @@ import { IPlay, ITelegram, IArrowRight } from '@/components/Icons';
 import type { Question, Lang } from '@/lib/types';
 import { paperOf, examOf, relatedQuestions, neighbours, stemText, truncate, paperUrl, examUrl, topicUrl, subjectUrl, chapterInfo, chapterUrlOf, subtopicAnchor, questionUrl, questionUrlIn, textOf, plain, defaultLang, pageLangs, hreflangs, indexableQ, SITE, formatDate, LAST_UPDATED } from '@/lib/data';
 import { LANG_INFO } from '@/lib/langs';
-import { meta, graph, breadcrumbLd, quizLd, paywallLd } from '@/lib/seo';
+import { meta, graph, breadcrumbLd, quizLds, paywallLd } from '@/lib/seo';
 import { coverOf } from '@/lib/covers';
 import { isCancelled } from '@/lib/cancelled';
 
@@ -109,7 +109,7 @@ export default function QuestionView({ q, lang }: { q: Question; lang: Lang }) {
           <div className="promo tg"><div className="content"><h3>Daily PYQ on Telegram</h3><p>One solved question every morning.</p><a className="btn btn-white btn-sm" href={SITE.telegram} rel="noopener"><ITelegram /> Join</a></div></div>
         </aside>
       </div>
-      <JsonLd data={graph(breadcrumbLd(crumbs), quizLd([q], `${q.topic} – ${e.short} ${p.year} question`, q.subject, url, lang), ...(q.locked ? [paywallLd(url, `${q.topic} – ${e.short} ${p.year} question`)] : []))} />
+      <JsonLd data={graph(breadcrumbLd(crumbs), ...quizLds([q], `${q.topic} – ${e.short} ${p.year} question`, q.subject, url, lang), ...(q.locked ? [paywallLd(url, `${q.topic} – ${e.short} ${p.year} question`)] : []))} />
     </div>
   );
 }

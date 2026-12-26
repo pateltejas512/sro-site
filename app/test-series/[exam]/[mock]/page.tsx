@@ -53,7 +53,7 @@ function mockQuizLd(p: Paper, qs: Question[], path: string) {
     publisher: { '@id': `${SITE.url}/#org` },
     hasPart: qs.slice(0, 10).map((q) => {
       const t = q.text.en ?? q.text[q.primaryLang]!;
-      const c = KEYS.indexOf(q.answer);
+      const c = KEYS.indexOf(q.answer as 'A');
       return {
         '@type': 'Question', eduQuestionType: 'Multiple choice', learningResourceType: 'Practice problem',
         name: truncate(plain(t.stem), 110), text: plain(t.stem),

@@ -1,9 +1,9 @@
 // What is free and what is sold.
 //
 // Every exam gives ONE previous year paper fully free (the sample: full solutions + real exam mode). Every other
-// paper keeps its question, options, answer and one-line reason public (Google), while the full step-by-step
-// solution, real exam mode (timer, rank) and paper analysis are for buyers. Buyers get the solutions from SRO Studio
-// (/pyq-sol, checks the plan), so nothing locked is ever in the static files.
+// paper keeps its question and options public (Google); the answer, reason, step-by-step solution, real exam mode
+// (timer, rank) and paper analysis are for buyers. Buyers get them from SRO Studio (/pyq-ans, /pyq-sol check the
+// plan). lib/data.ts takes them out of the build and scripts/answer-guard.mjs stops a deploy that would leak one.
 //
 // What a student buys to unlock them: SRO Jeet (every exam, 1 / 3 / 6 / 12 / 24 months; lib/plans.ts).
 import { planById, DEFAULT_PLAN, type PlanId } from './plans';

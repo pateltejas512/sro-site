@@ -5,6 +5,7 @@
 // runs again when the page changes (client navigation, late-rendered parts).
 import { ownedUntil, type Access } from '@/lib/api';
 import { bundleById } from '@/lib/bundles';
+import { dropAnswer, loadAnswers } from '@/lib/pyqAnswers';
 
 const fmt = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const tick = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -71,11 +72,14 @@ export function applyOwned(a: Access | null) {
   // 0. locked PYQ cards (QuestionCard data-lock="exam"): answers and solutions show for owners only
   let changed = false;
   const gift = searchGift();
+  const mine: HTMLElement[] = [];
   document.querySelectorAll<HTMLElement>('article[data-lock]').forEach((c) => {
     const own = !!ownedUntil(a, 'pyq', c.dataset.lock || '') || (!!gift && c.dataset.q === gift);
-    if (c.classList.contains('is-own') !== own) { c.classList.toggle('is-own', own); changed = true; }
+    if (c.classList.contains('is-own') !== own) { c.classList.toggle('is-own', own); changed = true; if (!own) dropAnswer(c); }
+    if (own && c.matches('article[data-q]') && !c.dataset.cx) mine.push(c);
   });
   if (changed) window.dispatchEvent(new Event('sro:owned'));
+  if (mine.length) loadAnswers(mine, mine.some((c) => c.dataset.q === gift && !ownedUntil(a, 'pyq', c.dataset.lock || '')) ? gift : '');
   // 0b. links that lead a non-buyer to the pack page and a buyer to the paper / test itself
   //     (<a href="/test-series/exam/" data-own-link="exam:slug" data-owned-href="…" data-owned-label="…">)
   document.querySelectorAll<HTMLAnchorElement>('a[data-own-link]').forEach((l) => {

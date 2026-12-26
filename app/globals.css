@@ -1659,6 +1659,9 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--brand); }
 .q.is-locked.is-own .lock-only { display: none !important; }
 .q.is-locked.is-own .opt.own-correct { border-color: var(--good-2); background: var(--good-50); }
 .q.is-locked.is-own .opt.own-correct .k { background: var(--good-2); color: #fff; border-color: transparent; }
+/* the answer line is empty until SRO Studio has sent the buyer's answer (lib/pyqAnswers.ts) */
+.answer-line[data-al]:not(.is-in), .al-why:empty { display: none; }
+.al-why { margin: 10px 0 0; }
 .q.is-locked:not(.is-own) button.opt { cursor: pointer; }
 .q.is-locked:not(.is-own) .opts::after { content: '🔒 Answer & full solution with SRO Jeet'; display: block; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
 .q.is-locked[data-lock='gujarat-police-lrd']:not(.is-own) .opts::after { content: '🔒 જવાબ અને સંપૂર્ણ ઉકેલ: વર્દીનો વટ 2027 પેકમાં'; }
@@ -2837,6 +2840,9 @@ html { -webkit-tap-highlight-color: transparent; }
 .cf-opt.is-wrong { border-color: #ef4444; background: #fef3f3; } .cf-opt.is-wrong .k { background: #ef4444; color: #fff; }
 .cf-opt.is-dim { opacity: .6; }
 .cf-opt:disabled { cursor: default; }
+.cf-opt.is-wait { border-color: #15226b; background: #f7f8fd; } .cf-opt.is-wait .k { animation: cfwait .9s ease-in-out infinite; }
+@keyframes cfwait { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .cf-opt.is-wait .k { animation: none; } }
 .cf-sol { margin-top: 12px; padding: 12px; border-radius: 14px; font-size: .9rem; line-height: 1.5; }
 .cf-sol.ok { background: #f0fbf4; border: 1px solid #c8edd5; } .cf-sol.bad { background: #fff8ec; border: 1px solid #f6dfae; }
 .cf-sol b { display: block; margin-bottom: 4px; }
