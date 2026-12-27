@@ -1482,10 +1482,14 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--brand); }
 .q-stem .sl { display: block; }
 .q-stem .sl + .sl { margin-top: .5em; }
 .q-stem .q-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: .7em 0; padding-bottom: 2px; }
-.q-table { border-collapse: collapse; font-weight: 600; font-size: .95em; line-height: 1.4; white-space: nowrap; background: var(--surface); }
-.q-table th, .q-table td { border: 1px solid var(--line-2); padding: 6px 10px; text-align: center; min-width: 2.2em; }
-.q-table th { background: var(--surface-2); font-weight: 700; text-align: left; position: sticky; left: 0; }
+/* Long rows (match-the-following, યાદી-I / યાદી-II) wrap at spaces so every column fits the phone screen.
+   Earlier: nowrap + a sticky first column — a long Gujarati row filled the screen and the sticky column covered
+   List-II even when scrolled. Words and numbers never break in the middle; a very wide table still scrolls. */
+.q-table { border-collapse: collapse; font-weight: 600; font-size: .95em; line-height: 1.45; white-space: normal; background: var(--surface); width: 100%; }
+.q-table th, .q-table td { border: 1px solid var(--line-2); padding: 7px 10px; text-align: center; min-width: 2.2em; vertical-align: middle; overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+.q-table th { background: var(--surface-2); font-weight: 700; text-align: left; position: static; }
 .q-table tr:first-child th[scope="col"] { text-align: center; }
+@media (max-width: 480px) { .q-table th, .q-table td { padding: 6px 7px; } }
 
 /* Markdown tables inside solutions (| a | b | + |---|---|) */
 .md-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: .8em 0; }
