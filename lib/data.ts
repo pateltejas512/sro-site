@@ -51,10 +51,20 @@ const stemKey = (q: Question) => plain(Object.values(q.text)[0]?.stem ?? '').toL
 const studioPaperKeys = new Set((ST.questions ?? []).map((q) => `${q.examSlug}/${q.paperSlug}`));
 const seedByStem = new Map<string, Question>();
 for (const q of seedQuestions) if (studioPaperKeys.has(`${q.examSlug}/${q.paperSlug}`)) seedByStem.set(`${q.examSlug}/${q.paperSlug}/${stemKey(q)}`, q);
+/* Same question, but the old copy carries another number or starts in another language, so the text match misses it and
+   the paper shows it twice. Checked by hand: Studio id → old id. */
+const SAME_QUESTION: Record<string, string> = {
+  'SRO-SC150866302': 'SRO-CCE-2024-05-08-S4-Q002',
+  'SRO-SADCCF45092': 'SRO-CCE-2024-05-08-S4-Q003',
+  'SRO-SD937D39A6F': 'SRO-CCE-2024-05-08-S4-Q004',
+  'SRO-S88042E8292': 'SRO-CCE-2024-05-08-S4-Q005',
+  'SRO-S847FBF87E1': 'SRO-CCE-2024-05-08-S4-Q010',
+};
+const seedById = new Map(seedQuestions.map((q) => [q.id, q]));
 const takenSlug = new Map<string, string>(); // studio id → old slug
 const replacedSeed = new Set<string>();
 for (const q of ST.questions ?? []) {
-  const old = seedByStem.get(`${q.examSlug}/${q.paperSlug}/${stemKey(q)}`);
+  const old = seedById.get(SAME_QUESTION[q.id] ?? '') ?? seedByStem.get(`${q.examSlug}/${q.paperSlug}/${stemKey(q)}`);
   if (old && !replacedSeed.has(old.id)) { replacedSeed.add(old.id); takenSlug.set(q.id, old.slug); }
 }
 const baseQuestions: Question[] = seedQuestions.filter((q) => !replacedSeed.has(q.id));
