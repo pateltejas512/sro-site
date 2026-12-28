@@ -203,7 +203,7 @@ export default function MockPage({ params }: { params: { exam: string; mock: str
             </div>
             <div className="stack">{sample.map((q, i) => (
               <MockQuestion key={q.id} q={q} n={i + 1} locked={p.premium ? (
-                <><ILock size={15} /> <span><b>Step-by-step solution</b> is in the full test</span>{ownPrice ? <button type="button" className="btn btn-primary btn-sm" {...buyAttrs}>Unlock · ₹{ownPrice}</button> : <button type="button" className="btn btn-primary btn-sm" {...allAttrs}>Unlock · ₹{allPrice}</button>}</>
+                <><ILock size={15} /> <span><b>Step-by-step solution</b> is in the full test</span>{ownPrice ? <button type="button" className="btn btn-primary btn-sm" {...buyAttrs}>Unlock · ₹{ownPrice}</button> : <button type="button" className="btn btn-primary btn-sm" {...allAttrs} data-owned-href={start}>Unlock · ₹{allPrice}</button>}</>
               ) : undefined} />
             ))}</div></>}
 

@@ -2237,6 +2237,8 @@ a.tsh-row:hover { color: inherit; border-color: #c9d1f7; transform: translateY(-
 [data-own-swap] > .own-on { display: none !important; }
 [data-own-swap].is-own > .own-on { display: inline-flex !important; }
 [data-own-swap].is-own > .own-off { display: none !important; }
+.sg-lock > .own-off, .sg-lock > .own-on { display: inline-flex; align-items: center; gap: 4px; }
+.sg-lock.is-own { background: #1c2a74; color: #fff; }
 /* no blue flash on tap (Android Chrome) — every control has its own pressed state */
 html { -webkit-tap-highlight-color: transparent; }
 .tsh-price > .own-off { display: grid; justify-items: end; }
