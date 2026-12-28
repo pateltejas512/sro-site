@@ -202,13 +202,13 @@ export default function ExamTestSeries({ params }: { params: { exam: string } })
                         </span>
                       );
                     })()}
-                    {m.premium ? <span className="sg-lock"><ILock size={13} /> Premium</span> : <span className="sg-lock sg-free">FREE TEST</span>}
+                    {m.premium ? <span className="sg-lock" data-own-swap={`mock:${m.examSlug}/${m.slug}`}><span className="own-off"><ILock size={13} /> Premium</span><span className="own-on"><ICheck size={13} /> Unlocked</span></span> : <span className="sg-lock sg-free">FREE TEST</span>}
                   </Link>
                   <div className="sg-body">
                     <h3><Link href={mockUrl(m)}>{m.title}</Link></h3>
                     <div className="ts-facts small muted"><span><IList /> {mockSize(m)} Qs</span>{m.minutes && <span><IClock /> {m.minutes} min</span>}<span><IAward /> {neg(m.negative)}</span><span><IGlobe /> {orderLangs(m.languages).map((l) => LANG_SHORT[l]).join(' · ')}</span></div>
                     <div className="sg-foot">
-                      {!m.premium ? <Link className="btn btn-gold btn-sm" href={`${mockUrl(m)}test/`} prefetch={false} rel="nofollow"><IPlay /> Start free test</Link>  : tierBundle ? <button type="button" className="btn btn-primary btn-sm" data-checkout="bundle" data-direct="1" data-bundle={tierBundle.id}>Unlock {tierBundle.badge} · ₹{tierBundle.price}</button> : m.price ? <button type="button" className="btn btn-primary btn-sm" data-checkout="mock" data-direct="1" data-paper={`${m.examSlug}/${m.slug}`} data-price={m.price} data-title={m.title} data-exam={e.slug} data-exam-short={sn}>Unlock · ₹{m.price}</button> : <button type="button" className="btn btn-primary btn-sm" {...buy}>Unlock</button>}
+                      {!m.premium ? <Link className="btn btn-gold btn-sm" href={`${mockUrl(m)}test/`} prefetch={false} rel="nofollow"><IPlay /> Start free test</Link>  : tierBundle ? <button type="button" className="btn btn-primary btn-sm" data-checkout="bundle" data-direct="1" data-bundle={tierBundle.id} data-owned-href={`${mockUrl(m)}test/`}>Unlock {tierBundle.badge} · ₹{tierBundle.price}</button> : m.price ? <button type="button" className="btn btn-primary btn-sm" data-checkout="mock" data-direct="1" data-paper={`${m.examSlug}/${m.slug}`} data-price={m.price} data-title={m.title} data-exam={e.slug} data-exam-short={sn}>Unlock · ₹{m.price}</button> : <button type="button" className="btn btn-primary btn-sm" {...buy}>Unlock</button>}
                       <Link className="btn btn-ghost btn-sm" href={mockUrl(m)}>Details</Link>
                     </div>
                   </div>

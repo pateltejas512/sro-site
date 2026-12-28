@@ -39,7 +39,8 @@ export default function MockRunner({ paper, premium, exam, slug, total, perQ, pr
     load();
     const on = () => load(); // signed in or bought SRO Jeet in the sheet → try again
     window.addEventListener('sro:user', on);
-    return () => window.removeEventListener('sro:user', on);
+    window.addEventListener('sro:paid', on); // a batch / pack bought on this page: open the test without a reload
+    return () => { window.removeEventListener('sro:user', on); window.removeEventListener('sro:paid', on); };
   }, [load]);
 
   if (gate === 'full' && full) return <TestEngine key="full" paper={full} />;
