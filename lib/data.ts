@@ -90,12 +90,21 @@ const normTopic = (q: Question): Question => {
     another subject inside such a block was mis-tagged on import, so it takes the block's subject (when ≥60% of the
     block agrees); its chapter and topic are then read again from the question text. */
 const PART_A: [number, number][] = [[1, 30], [31, 60], [61, 80], [81, 85], [86, 90]];
+const APTITUDE = new Set(['reasoning', 'quantitative-aptitude']);
+const mainSubject = (qs: Question[]): string => {
+  const n = new Map<string, number>();
+  qs.forEach((q) => { const s = slugify(q.subject); n.set(s, (n.get(s) ?? 0) + 1); });
+  return [...n.entries()].sort((x, y) => y[1] - x[1])[0]?.[0] ?? '';
+};
 function partABlocks(list: Question[]): Question[] {
   const byPaper = new Map<string, Question[]>();
   for (const q of list) if (/^(gsssb|gpssb)-/.test(q.examSlug)) { const k = `${q.examSlug}/${q.paperSlug}`; byPaper.set(k, [...(byPaper.get(k) ?? []), q]); }
   const fix = new Map<string, { subject: string; section?: string }>();
   for (const qs of byPaper.values()) {
     if (qs.length < 200) continue;
+    // Only papers that really open with the two aptitude blocks: pen-and-paper papers of 200 questions (CCE Mains,
+    // Revenue Talati, clerks) have their own order, and there this rule turned Gujarati questions into English ones.
+    if (!PART_A.slice(0, 2).every(([a, b]) => APTITUDE.has(mainSubject(qs.filter((q) => q.qNo >= a && q.qNo <= b))))) continue;
     for (const [a, b] of PART_A) {
       const blk = qs.filter((q) => q.qNo >= a && q.qNo <= b);
       if (blk.length < b - a) continue;
