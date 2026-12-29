@@ -44,10 +44,10 @@ function MIcon({ m, size }: { m: MenuItem; size: number }) {
 }
 function DrawerLink({ m }: { m: MenuItem }) {
   const inner = (<><MIcon m={m} size={28} /><span className="grow"><b>{m.label}</b>{m.sub && <small>{m.sub}</small>}</span>{m.badge && <span className="new">{m.badge}</span>}</>);
-  return <li>{m.app ? <Link href={m.href}>{inner}</Link> : <a href={m.href}>{inner}</a>}</li>;
+  return <li>{m.app ? <Link href={m.href}>{inner}</Link> : <a href={m.href} rel={m.href === '/rank-predictor/' ? 'nofollow' : undefined}>{inner}</a>}</li>;
 }
 function DrawerTiles({ items }: { items: MenuItem[] }) {
-  return <ul className="drawer-tiles">{items.map((m) => <li key={m.href}>{m.app ? <Link href={m.href}><MIcon m={m} size={30} /><span>{m.label}</span></Link> : <a href={m.href}><MIcon m={m} size={30} /><span>{m.label}</span></a>}</li>)}</ul>;
+  return <ul className="drawer-tiles">{items.map((m) => <li key={m.href}>{m.app ? <Link href={m.href}><MIcon m={m} size={30} /><span>{m.label}</span></Link> : <a href={m.href} rel={m.href === '/rank-predictor/' ? 'nofollow' : undefined}><MIcon m={m} size={30} /><span>{m.label}</span></a>}</li>)}</ul>;
 }
 
 export function Header({ active }: { active?: string }) {
@@ -61,7 +61,7 @@ export function Header({ active }: { active?: string }) {
             n.app ? (
               <Link key={n.key} data-k={n.key} href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.label}{n.isNew && <span className="new">NEW</span>}</Link>
             ) : (
-              <a key={n.key} data-k={n.key} href={n.href}>{n.label}</a>
+              <a key={n.key} data-k={n.key} href={n.href} rel={n.href === '/rank-predictor/' ? 'nofollow' : undefined}>{n.label}</a>
             )
           )}
         </nav>
@@ -105,7 +105,7 @@ export function BottomNav({ active }: { active?: string }) {
         app ? (
           <Link key={key} data-k={key} href={href} aria-current={active === key ? 'page' : undefined}><span className="bi"><I /></span>{label}</Link>
         ) : (
-          <a key={key} data-k={key} href={href}><span className="bi"><I /></span>{label}</a>
+          <a key={key} data-k={key} href={href} rel={href === '/rank-predictor/' ? 'nofollow' : undefined}><span className="bi"><I /></span>{label}</a>
         )
       )}
     </nav>
@@ -126,7 +126,7 @@ export function Footer() {
           </div>
           <div>
             <h2 className="ftr-h">Practice</h2>
-            <ul><li><Link href="/pyq/">Previous year papers</Link></li><li><Link href="/test-series/">Mock test series</Link></li><li><Link href="/mcq/">Practice MCQs</Link></li><li><Link href="/current-affairs/">Current affairs</Link></li><li><a href="/rank-predictor/">Rank predictor</a></li><li><Link href="/jeet/">SRO Jeet</Link></li><li><a href="/request-paper/">Request a paper</a></li><li><a href="/feedback/">Feedback</a></li><li><a href="/partner/">Earn as a Partner (up to 45%)</a></li></ul>
+            <ul><li><Link href="/pyq/">Previous year papers</Link></li><li><Link href="/test-series/">Mock test series</Link></li><li><Link href="/mcq/">Practice MCQs</Link></li><li><Link href="/current-affairs/">Current affairs</Link></li><li><a href="/rank-predictor/" rel="nofollow">Rank predictor</a></li><li><Link href="/jeet/">SRO Jeet</Link></li><li><a href="/request-paper/">Request a paper</a></li><li><a href="/feedback/">Feedback</a></li><li><a href="/partner/">Earn as a Partner (up to 45%)</a></li></ul>
           </div>
           <div>
             <h2 className="ftr-h">Exams</h2>
