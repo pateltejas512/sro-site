@@ -44,6 +44,8 @@ Also copied into `pateltejas512/sro-site` under `.claude/skills` (once its PR is
 | systematic-debugging, writing-plans, verification-before-completion | obra/superpowers | 522986dabe61efd8bee711a6ffe30df679cf6195 | skills/systematic-debugging, skills/writing-plans, skills/verification-before-completion |
 | api-and-interface-design, security-and-hardening, performance-optimization, shipping-and-launch, code-review-and-quality | addyosmani/agent-skills | 702dac3bb2282d8c88c003acb15070e21331cd08 | skills/api-and-interface-design, skills/security-and-hardening, skills/performance-optimization, skills/shipping-and-launch, skills/code-review-and-quality |
 | seo-technical, seo-content, seo-schema, seo-programmatic | AgriciDaniel/claude-seo | f599db7b1f4dbc3208ae0991792fc4b52181290a | skills/seo-technical, skills/seo-content, skills/seo-schema, skills/seo-programmatic |
+| seo-geo, seo-drift (adapted: use the repo's copy) | AgriciDaniel/claude-seo | 63e1a5905c709e2149f0143d6c29b67892baa140 | skills/seo-geo, skills/seo-drift |
+| seo-audit | coreyhaines31/marketingskills | 47035bbd89c1b472dc54c011189d234d68e9c234 | skills/seo-audit |
 | ai-seo, aso, paywalls, onboarding, cro, copywriting, churn-prevention | coreyhaines31/marketingskills | 52e78c716af775e50b80f72025413872aa0b09b5 | skills/ai-seo, skills/aso, skills/paywalls, skills/onboarding, skills/cro, skills/copywriting, skills/churn-prevention |
 | humanizer | blader/humanizer | 772ddef05eaca885ea74a24eb3ff56c96a200a3b | skills/humanizer |
 
@@ -52,7 +54,7 @@ Usual picks:
 - **App screen (Flutter):** ui-ux-pro-max (`python3 scripts/search.py "<topic>" --stack flutter`), then impeccable to critique, then break-ui with long Gujarati and Hindi text. mobile-android-design explains Material 3 but its code is Compose, not Flutter.
 - **Backend:** postgresql-table-design, supabase-rls-policies, api-and-interface-design, security-and-hardening.
 - **Website:** react-best-practices, fix-layout-shift, mobile-native, performance-optimization.
-- **SEO:** seo-technical, seo-content, seo-schema, ai-seo. For the live site the sro-seo-guard skill and CLAUDE.md come first; seo-programmatic never justifies mass pages.
+- **SEO, by job:** traffic fell, a page won't rank, or positions 8–20 to push up → seo-audit. AI Overviews, ChatGPT, Perplexity (AEO/GEO) → seo-geo, with ai-seo for content format. Before a PR that touches titles, canonicals, robots, schema or page templates → seo-drift. Crawling and speed → seo-technical. Page copy → seo-content. Markup → seo-schema. For the live site the sro-seo-guard skill and CLAUDE.md come first; seo-programmatic never justifies mass pages.
 - **Sales:** paywalls, onboarding, cro, copywriting, churn-prevention; aso for the Play Store listing.
 - **Bug:** systematic-debugging. **Before a PR:** code-review-and-quality, verification-before-completion. **Before launch:** shipping-and-launch and the security audit below.
 - **English copy that sounds like AI:** humanizer.
@@ -76,7 +78,7 @@ impeccable: leave out its `scripts` launcher, which downloads a binary, and foll
 | Next.js, database and Android helper skills | wshobson/agents | dcc9d9131f7005a1b21e215919c591c916f7900f | plugins/frontend-mobile-development/skills, plugins/database-design/skills |
 | PostgreSQL query tuning | github/awesome-copilot | 72b50b3a8e3730d0d4f715cb8202740894414f74 | skills/postgresql-optimization |
 | Current browser features | GoogleChrome/modern-web-guidance | f86bda736bdb4cf7391e097b74adb0c2c8b700d0 | skills/modern-web-guidance |
-| SEO: sitemap, clusters, hreflang, drift, GEO | AgriciDaniel/claude-seo | f599db7b1f4dbc3208ae0991792fc4b52181290a | skills/seo-sitemap, skills/seo-cluster, skills/seo-hreflang, skills/seo-drift, skills/seo-geo |
+| SEO: sitemap, clusters, hreflang | AgriciDaniel/claude-seo | f599db7b1f4dbc3208ae0991792fc4b52181290a | skills/seo-sitemap, skills/seo-cluster, skills/seo-hreflang |
 | Pricing, offers, referrals, ads, launch, emails | coreyhaines31/marketingskills | 52e78c716af775e50b80f72025413872aa0b09b5 | skills/pricing, skills/offers, skills/referrals, skills/ads, skills/launch, skills/emails |
 | Instagram reels, captions, plan, audit | Jakeschincariol/instagram-agent-skill | d03c56bb598be770c60b201f94237e5d1a4268a6 | skills/ig-reel, skills/ig-caption, skills/ig-viral, skills/ig-plan |
 | Animated HTML video | heygen-com/hyperframes | a8d30d9c51ac8d176232377f297a970ff8815d0a | skills/hyperframes, skills/hyperframes-cli |

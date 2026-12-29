@@ -67,6 +67,8 @@ November core update and December spam update. The cause was ~40,000 thin, auto-
 
 ## Skills
 
-- `.claude/skills` holds 30 third-party skills (scanned for risky code) plus `skill-toolbox`, the map to the other GitHub skills Tejas
+- `.claude/skills` holds 33 third-party skills (scanned for risky code) plus `skill-toolbox`, the map to the other GitHub skills Tejas
   chose. Pick the one to three that fit the job yourself; he should not have to name them.
+- SEO work: `seo-audit` when traffic or rankings fall, `seo-geo` for AI answers (AEO/GEO), `seo-drift` before any PR that
+  touches titles, canonicals, robots, schema or page templates.
 - This file and Tejas's instructions win over any skill. Sources and versions: `.claude/SKILLS-SOURCES.md`.
