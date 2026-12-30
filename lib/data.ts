@@ -154,7 +154,9 @@ export const withAnswer = (q: Question): Question => sold.get(q.id) ?? q;
   for (const q of raw) {
     const k = `${q.examSlug}/${q.paperSlug}`;
     n.set(k, (n.get(k) ?? 0) + 1);
-    if (Object.values(q.text).some((t) => t?.detailed)) solved.set(k, (solved.get(k) ?? 0) + 1);
+    // a pack's server lock (Code Snippet "SRO · exam packs") sends "🔒" instead of the solution of every paper it sells:
+    // that is no solution, so such a paper is never picked as the free sample
+    if (Object.values(q.text).some((t) => /[\p{L}\p{N}]/u.test(t?.detailed ?? ''))) solved.set(k, (solved.get(k) ?? 0) + 1);
   }
   const list = mergeBy(basePapers, (ST.papers ?? []).filter((p) => p.kind !== 'mock'), (p) => `${p.examSlug}/${p.slug}`, hiddenPapers)
     .filter((p) => (n.get(`${p.examSlug}/${p.slug}`) ?? 0) > 0);
