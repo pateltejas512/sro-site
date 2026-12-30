@@ -138,7 +138,7 @@ export function Footer() {
           </div>
           <div>
             <h2 className="ftr-h">{SITE.name}</h2>
-            <ul><li><a href="/about-us/">About &amp; editorial policy</a></li><li><a href="/contact-us/">Contact</a></li><li><a href="/privacy-policy/">Privacy</a></li><li><a href="/terms-and-condition/">Terms</a></li><li><a href="/disclaimer/">Disclaimer</a></li></ul>
+            <ul><li><a href="/about-us/">About &amp; editorial policy</a></li><li><a href="/contact-us/">Contact</a></li><li><a href="/privacy-policy/">Privacy</a></li><li><a href="/terms-and-condition/">Terms</a></li><li><a href="/refund-policy/">Refund policy</a></li><li><a href="/disclaimer/">Disclaimer</a></li></ul>
           </div>
         </div>
         <div className="ftr-bottom">© 2026 {SITE.name}. Questions are reproduced from public examination papers for practice; every answer is checked by the {SITE.short} editorial team.</div>
