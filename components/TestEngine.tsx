@@ -472,7 +472,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
 
         {tab === 'solutions' && (
           <div>
-            <div className="rs-filters" role="group" aria-label="Filter solutions">{([['all', `All`, qs.length], ['wrong', `Wrong`, R.wrong], ['right', `Correct`, R.right], ['skip', `Skipped`, R.skipped]] as const).map(([k, l, n]) => (<button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}<small>{n}</small></button>))}</div>
+            <div className="rs-filters" role="group" aria-label="Filter solutions">{paper.langs.length > 1 && <span className="seg seg-sm rs-lang" role="group" aria-label="Solution language">{paper.langs.map((l) => <button key={l} type="button" lang={l} aria-label={LBL[l]} aria-pressed={s.lang === l} onClick={() => setS((p) => ({ ...p, lang: l }))}>{l === 'en' ? 'EN' : l === 'gu' ? 'ગુ' : l === 'hi' ? 'हि' : LBL[l]}</button>)}</span>}{([['all', `All`, qs.length], ['wrong', `Wrong`, R.wrong], ['right', `Correct`, R.right], ['skip', `Skipped`, R.skipped]] as const).map(([k, l, n]) => (<button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}<small>{n}</small></button>))}</div>
             <div className="stack">
               {list.map((x) => { const tx = t(x), a = s.ans[x.id], off = isCancelled(x); const qs2 = qStat[x.id]; return (
                 <div key={x.id} className="card q" lang={lg(x)}>

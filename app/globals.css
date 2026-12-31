@@ -2563,6 +2563,10 @@ html { -webkit-tap-highlight-color: transparent; }
 .rs-filters::-webkit-scrollbar { display: none; }
 .rs-filters button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid #dfe5f6; background: #fff; color: #1b2a5c; font-weight: 800; font-size: .84rem; cursor: pointer; }
 .rs-filters button small { font-size: .72rem; color: #5a6684; }
+/* language switch at the start of the solutions bar: same height as the filter chips */
+.rs-filters .rs-lang { flex: none; align-items: center; padding: 3px; border-radius: 999px; background: #eef1f8; }
+.rs-filters .rs-lang button { min-height: 30px; min-width: 38px; justify-content: center; padding: 0 10px; border: 0; background: transparent; color: #46527a; box-shadow: none; }
+.rs-filters .rs-lang button[aria-pressed='true'] { background: #1c2a74; color: #fff; }
 .rs-filters button[aria-pressed='true'] { background: #eef1ff; border-color: #c9d3f5; color: #1c2a74; }
 .rs-qp.easy { background: #e8f8ef; color: #0f7a43; } .rs-qp.mid { background: #fff4d6; color: #8a5a00; } .rs-qp.hard { background: #fdecec; color: #b42318; }
 .rs-tbl { padding: 6px; }
