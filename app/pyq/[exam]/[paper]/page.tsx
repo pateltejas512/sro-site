@@ -12,6 +12,7 @@ import I3D from '@/components/I3D';
 import BoardLogo from '@/components/BoardLogo';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { ICal, IClock, IList, IGlobe, IPlay, ITelegram, IWhatsApp, IAward, ILock } from '@/components/Icons';
+import { printedFirst } from '@/lib/paperLang';
 import { plain, papers, getExam, getPaper, questionsForPaper, papersForExam, topicGroups, playable, paperUrl, examUrl, topicUrl, LANG_LABEL, SITE, formatDate, seoText, truncate, orderLangs, partsOf, partOfQ } from '@/lib/data';
 import { meta, graph, breadcrumbLd, quizLds, paywallLd, titles } from '@/lib/seo';
 import { lockOf, isLockedPaper, freePaperOf, buyUrlOf, offerOf, unlockAttrs } from '@/lib/locks';
@@ -105,7 +106,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
           )}
           <PaperAnalysis p={p} qs={qs} exam={e.slug} locked={locked} testUrl={`${paperUrl(p)}test/`} />
           <h2 className="sr-only">All questions with answers</h2>
-          <div className="stack">{qs.map((q, i) => { const r = parts.length > 1 ? partOfQ(parts, q.qNo) : undefined; const first = r && (i === 0 || partOfQ(parts, qs[i - 1].qNo)?.slug !== r.slug); return (<Fragment key={q.id}>{first && <h2 id={`part-${r!.slug}`} className="part-title">{r!.name}{r!.sub ? <span className="muted small"> · {r!.sub}</span> : null}</h2>}<QuestionCard q={q} mode="paper" />{i % 5 === 4 && i < qs.length - 1 && <FeedPromo n={Math.floor(i / 5)} ctx={{ exam: e.short, slug: e.slug, url: paperUrl(p), title: p.title, ...(lock ? { pack: e.slug } : {}) }} />}</Fragment>); })}</div>
+          <div className="stack">{qs.map((q, i) => { const r = parts.length > 1 ? partOfQ(parts, q.qNo) : undefined; const first = r && (i === 0 || partOfQ(parts, qs[i - 1].qNo)?.slug !== r.slug); return (<Fragment key={q.id}>{first && <h2 id={`part-${r!.slug}`} className="part-title">{r!.name}{r!.sub ? <span className="muted small"> · {r!.sub}</span> : null}</h2>}<QuestionCard q={q} mode="paper" first={printedFirst(e.slug) ? q.primaryLang : undefined} />{i % 5 === 4 && i < qs.length - 1 && <FeedPromo n={Math.floor(i / 5)} ctx={{ exam: e.short, slug: e.slug, url: paperUrl(p), title: p.title, ...(lock ? { pack: e.slug } : {}) }} />}</Fragment>); })}</div>
           <div className="promo dark section">
             <div className="content"><h3>Ready for the real thing?</h3><p>Take this paper with a timer, palette and negative marking — then see your chapter-wise analysis.</p>{locked ? <a className="btn btn-gold btn-sm" href={buyUrlOf(e.slug)} data-own-link={`pyq:${e.slug}`} data-owned-href={`${paperUrl(p)}test/`} data-owned-label="Start Real exam mode"><IPlay /> Start Real exam mode</a> : <Link className="btn btn-gold btn-sm" href={`${paperUrl(p)}test/`} prefetch={false} rel="nofollow"><IPlay /> Start Real exam mode</Link>}</div>
             <I3D name="rocket" lg size={120} className="art" />
