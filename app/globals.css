@@ -993,6 +993,8 @@ html.is-jeet .fp-jeet:not(.fp-plan), html.is-jeet .hide-jeet { display: none !im
 .detail li { margin: 2px 0; }
 .md-quick p { margin: 4px 0 0; }
 .md-quick p:first-child { margin-top: 2px; }
+/* .callout b is the small heading; bold words inside the short answer stay in the line */
+.callout .md-quick b { display: inline; font-size: inherit; letter-spacing: inherit; margin: 0; }
 .sol-img { margin: 10px 0; }
 .sol-img img { max-width: 100%; height: auto; border-radius: var(--r-sm); border: 1px solid var(--line); background: #fff; }
 .q-stem b { font-weight: 800; }
