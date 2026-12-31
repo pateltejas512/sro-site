@@ -5,6 +5,8 @@ import { answerLabel, isRight } from '@/lib/answer';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { asset } from './I3D';
 import { Inline, Stem } from './Md';
+import { plain } from '@/lib/slug';
+import { keepsLines } from '@/lib/textfix';
 import { recordRevision, markActive, toast } from '@/lib/local';
 import { oneAnswer } from '@/lib/api';
 import { pickSet, followUp, learn, cleared, readMastery, saveMastery, freshMastery, type PQ, type Mastery } from '@/lib/practicePick';
@@ -81,7 +83,7 @@ export default function PracticeSet() {
     setPick((p) => ({ ...p, [q.id]: key }));
     const nm = learn(m, q, ok);
     setM(nm); saveMastery(file.key, nm); markActive();
-    recordRevision({ id: q.id, url: q.u, text: (q.t[lang] ?? Object.values(q.t)[0]).s.slice(0, 140), topic: file.topic }, ok);
+    recordRevision({ id: q.id, url: q.u, text: plain((q.t[lang] ?? Object.values(q.t)[0]).s).slice(0, 140), topic: file.topic }, ok);
     if (!ok && extra < 3) {
       const more = followUp(file.qs, q, new Set(set.map((x) => x.id)), new Set(nm.ok));
       if (more) { setSet((s) => [...s.slice(0, i + 1), more, ...s.slice(i + 1)]); setExtra((e) => e + 1); }
@@ -165,7 +167,7 @@ export default function PracticeSet() {
           {q.ex && <span className="cf-src">{q.ex}{q.y ? ` · ${q.y}` : ''}</span>}
           {isFollow && <span className="cf-again">One more on this idea</span>}
         </div>
-        <div className="cf-stem"><Stem text={tx.s} /></div>
+        <div className="cf-stem"><Stem text={tx.s} keep={keepsLines(file.subject)} /></div>
         {q.f && <figure className="q-fig"><img src={q.f} alt="Figure for this question" loading="lazy" /></figure>}
         <ul className="cf-opts">
           {tx.o.map((o, j) => {

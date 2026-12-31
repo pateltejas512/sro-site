@@ -5,6 +5,7 @@ import type { Question, Lang } from '@/lib/types';
 import { LANG_SHORT, langsOf, questionUrl, topicUrl, chapterInfo, chapterUrlOf, subtopicAnchor, paperUrl, paperOf, examOf, truncate, stemText, SITE } from '@/lib/data';
 import { ICheckCircle, IShield, IBookmark, IShare, IFlag } from './Icons';
 import Md, { Inline, Stem } from './Md';
+import { keepsLines } from '@/lib/textfix';
 import I3D from './I3D';
 import LazyPane from './LazyPane';
 import FullSolution from './FullSolution';
@@ -91,7 +92,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
         const borrowed = !t.detailed && !!detailed;
         return (
           <div key={l} data-lang={l} hidden={i > 0} lang={l}>
-            {mode === 'page' ? <h1 className={`q-stem ${l}`} style={{ fontSize: '1.14rem', fontWeight: 700 }}><Stem text={t.stem} /></h1> : <div className={`q-stem ${l}`}><Stem text={t.stem} /></div>}
+            {mode === 'page' ? <h1 className={`q-stem ${l}`} style={{ fontSize: '1.14rem', fontWeight: 700 }}><Stem text={t.stem} keep={keepsLines(q.subject)} /></h1> : <div className={`q-stem ${l}`}><Stem text={t.stem} keep={keepsLines(q.subject)} /></div>}
             <ul className="opts">
               {t.options.map((o, k) => (
                 <li key={k}>
