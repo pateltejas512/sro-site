@@ -89,7 +89,7 @@ export default function PaperPage({ params }: { params: { exam: string; paper: s
             <b>Practice mode</b>
             <span className="muted small hint">Tap an option — answer and solution open instantly.</span>
             <span className="grow" />
-            <Practice storageKey={`${p.examSlug}/${p.slug}`} total={qs.length} recent={{ url: paperUrl(p), title: p.title, exam: e.short }} />
+            <Practice storageKey={`${p.examSlug}/${p.slug}`} total={qs.length} unmetered={!locked} recent={{ url: paperUrl(p), title: p.title, exam: e.short }} />
           </div>
           {parts.length > 1 && (
             <section className="parts card pad no-print" aria-labelledby="parts-h">
