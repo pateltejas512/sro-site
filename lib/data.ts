@@ -99,12 +99,13 @@ const normTopic = (q: Question): Question => {
 /** GSSSB / GPSSB CBRT papers keep one fixed Part A order: Q1–30, 31–60, 61–80, 81–85, 86–90 each one subject
     (Reasoning, Quantitative Aptitude, GK, Gujarati, English — the first two swap in some papers). A question filed under
     another subject inside such a block was mis-tagged on import, so it takes the block's subject (when ≥60% of the
-    block agrees); its chapter and topic are then read again from the question text. */
+    block agrees); its chapter and topic are then read again from the question text. Data Interpretation is the exception:
+    the board asks it inside the Reasoning block, so it keeps its own subject and only the section follows the block. */
 const PART_A: [number, number][] = [[1, 30], [31, 60], [61, 80], [81, 85], [86, 90]];
 function partABlocks(list: Question[]): Question[] {
   const byPaper = new Map<string, Question[]>();
   for (const q of list) if (/^(gsssb|gpssb)-/.test(q.examSlug)) { const k = `${q.examSlug}/${q.paperSlug}`; byPaper.set(k, [...(byPaper.get(k) ?? []), q]); }
-  const fix = new Map<string, { subject: string; section?: string }>();
+  const fix = new Map<string, { subject: string; section?: string; own?: boolean }>();
   for (const qs of byPaper.values()) {
     if (qs.length < 200) continue;
     for (const [a, b] of PART_A) {
@@ -115,10 +116,10 @@ function partABlocks(list: Question[]): Question[] {
       const [maj, c] = [...n.entries()].sort((x, y) => y[1] - x[1])[0];
       if (c / blk.length < 0.6 || !getSubject(slugify(maj))) continue;
       const sec = blk.find((q) => q.subject === maj)?.section;
-      blk.filter((q) => q.subject !== maj).forEach((q) => fix.set(q.id, { subject: maj, section: sec }));
+      blk.filter((q) => q.subject !== maj).forEach((q) => fix.set(q.id, { subject: maj, section: sec, own: q.topic === 'Data Interpretation' }));
     }
   }
-  return fix.size ? list.map((q) => { const f = fix.get(q.id); if (!f) return q; const sub = getSubject(slugify(f.subject))!; const keep = sub.chapters.some((c) => c.name === q.topic || c.topics?.includes(q.topic)); return { ...q, subject: f.subject, section: f.section ?? f.subject, chapter: '', topic: keep ? q.topic : '' }; }) : list;
+  return fix.size ? list.map((q) => { const f = fix.get(q.id); if (!f) return q; if (f.own) return { ...q, section: f.section ?? f.subject }; const sub = getSubject(slugify(f.subject))!; const keep = sub.chapters.some((c) => c.name === q.topic || c.topics?.includes(q.topic)); return { ...q, subject: f.subject, section: f.section ?? f.subject, chapter: '', topic: keep ? q.topic : '' }; }) : list;
 }
 const studioQuestions = partABlocks((ST.questions ?? []).filter((q) => !baseIds.has(q.id) && !isMockQ(q)).map(normSubject)).map(normTopic).map((q) => (takenSlug.has(q.id) ? { ...q, slug: takenSlug.get(q.id)! } : baseSlugs.has(q.slug) ? { ...q, slug: `${q.slug}-${q.id.slice(-4).toLowerCase()}` } : q));
 /** Studio address → live address of the questions that kept an older address (see takenSlug). The deploy sends this
