@@ -2,11 +2,13 @@
 // and by the mock runner for questions that arrive from the API).
 import type { Question } from './types';
 import type { TQ } from '@/components/TestEngine';
+import { settle } from './figures';
 import { joinBrokenLines, joinSplitWords, keepsLines } from './textfix';
 
 const strip = (s: string) => s.replace(/\*\*/g, '');
 
-export function toTQ(q: Question, withSlug = true): TQ {
+export function toTQ(q0: Question, withSlug = true): TQ {
+  const q = settle(q0);
   return {
     id: q.id, qNo: q.qNo, section: q.section || q.subject, chapter: q.chapter, topic: q.topic, answer: q.answer, ...(q.answer2 ? { answer2: q.answer2 } : {}), slug: withSlug ? q.slug : '',
     ...(q.figure ? { figure: q.figure } : {}),

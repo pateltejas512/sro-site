@@ -2,6 +2,7 @@ import { exams as baseExams, papers as basePapers, categories as baseCategories 
 import studio from '@/data/studio/export.json';
 import { rrbJeCbt2Questions } from '@/data/rrb-je-2026-cbt2';
 import { cceQuestions } from '@/data/gsssb-cce-2024-05-08-s4';
+import { settle } from './figures';
 import liveQuestions from '@/data/live/questions.json';
 import liveI18n from '@/data/live/i18n.json';
 import type { Exam, Lang, Paper, Question, QuestionText } from './types';
@@ -181,10 +182,10 @@ export const withAnswer = (q: Question): Question => sold.get(q.id) ?? q;
   }
   setFreePapers(free);
 }
-export const allQuestions: Question[] = [...baseQuestions.map(normTopic), ...studioQuestions].map(lockQ);
+export const allQuestions: Question[] = [...baseQuestions.map(normTopic), ...studioQuestions].map(settle).map(lockQ);
 /** Locked PYQs (of an exam, or of "exam/paper") that have a full solution for buyers. */
 export const lockedSolvedCount = (key: string) => solvedLocked[key] || 0;
-const mockQs: Question[] = (ST.questions ?? []).filter(isMockQ);
+const mockQs: Question[] = (ST.questions ?? []).filter(isMockQ).map(settle);
 export const exams: Exam[] = mergeBy(baseExams, ST.exams ?? [], (e) => e.slug, hiddenExams);
 export const papers: Paper[] = mergeBy(basePapers, (ST.papers ?? []).filter((p) => p.kind !== 'mock'), (p) => `${p.examSlug}/${p.slug}`, hiddenPapers)
   .filter((p) => exams.some((e) => e.slug === p.examSlug))
