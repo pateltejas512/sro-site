@@ -1,20 +1,23 @@
 // Tiny, safe markdown for question text and solutions: **bold**, line breaks, "### " headings, "- " / "1. " lists,
-// LaTeX formulas ($...$, $$...$$, \(...\), \[...\]) typeset with KaTeX, and solution diagrams written as
-// ![alt text](https://…/image.png) on their own line.
+// LaTeX formulas ($...$, $$...$$, \(...\), \[...\]) typeset with KaTeX, sums typed as plain signs (lib/sums.ts), and
+// solution diagrams written as ![alt text](https://…/image.png) on their own line.
 // No raw HTML from content is ever injected — text renders as React text nodes; only KaTeX output is set as HTML.
 import { Fragment, type ReactNode } from 'react';
 import Tex from './Tex';
+import { drawn, mend } from '@/lib/mend';
+import { alone, cut } from '@/lib/sums';
 
 const MATH = /(\$\$[^$]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$)/g;
-const IMG = /^!\[([^\]]*)\]\(((?:https?:\/\/|\/)[^\s)]+)\)\s*$/;
+const IMG = /^!\[([^\]]*)\]\(((?:https?:\/\/|\/|data:image\/svg\+xml,)[^\s)]+)\)\s*$/;
 
-/** Text with formulas: plain parts stay text, formula parts become <Tex>. */
+/** Text with formulas: plain parts stay text, formula parts become <Tex>. A sum typed as plain signs is a formula too;
+ *  the page itself still holds the typed sum (`raw`), and KaTeX replaces it in the browser. */
 function Rich({ text }: { text: string }) {
   const parts = text.split(MATH);
   return (
     <>
       {parts.map((p, k) => {
-        if (k % 2 === 0) return p ? <Fragment key={k}>{p}</Fragment> : null;
+        if (k % 2 === 0) return p ? <Fragment key={k}>{cut(p).map((s, j) => (typeof s === 'string' ? s : <Tex key={j} tex={s.tex} raw={s.raw} />))}</Fragment> : null;
         if (p.startsWith('$$')) return <Tex key={k} tex={p.slice(2, -2).trim()} display />;
         if (p.startsWith('\\[')) return <Tex key={k} tex={p.slice(2, -2).trim()} display />;
         if (p.startsWith('\\(')) return <Tex key={k} tex={p.slice(2, -2).trim()} />;
@@ -42,7 +45,7 @@ function InlineImg({ alt, src }: { alt: string; src: string }) {
 
 /** Inline: **bold**, formulas, single line breaks and pictures on their own line. */
 export function Inline({ text }: { text: string }) {
-  const lines = dropBareImgs(text).split('\n');
+  const lines = dropBareImgs(drawn(text)).split('\n');
   return (
     <>
       {lines.map((line, i) => {
@@ -80,9 +83,10 @@ function Cell({ text }: { text: string }) {
 }
 
 /** Question text (stem): every line is its own evenly spaced row (blank lines in the source no longer make
- *  uneven gaps), and rows written as "a | b | c" become a real table (koshtak), like in the printed paper. */
-export function Stem({ text }: { text: string }) {
-  const lines = dropBareImgs(text).split('\n').map((l) => l.trimEnd());
+ *  uneven gaps), and rows written as "a | b | c" become a real table (koshtak), like in the printed paper. Sentences cut
+ *  by the paper's line ends are made whole (lib/mend.ts), except in literature (`keep`), where a poem keeps its lines. */
+export function Stem({ text, keep = false }: { text: string; keep?: boolean }) {
+  const lines = dropBareImgs(mend(text, keep)).split('\n').map((l) => l.trimEnd());
   const blocks: ReactNode[] = [];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -128,7 +132,7 @@ function Figure({ alt, src }: { alt: string; src: string }) {
         alt={alt}
         loading="lazy"
         decoding="async"
-        style={{ display: 'block', width: '100%', height: 'auto', maxWidth: SMALL_FIG.test(src) ? 440 : 720, margin: '0 auto', borderRadius: 12, border: '1px solid rgba(127,127,127,.25)', background: '#fff' }}
+        style={{ display: 'block', width: '100%', height: 'auto', maxWidth: SMALL_FIG.test(src) || src.startsWith('data:') ? 440 : 720, margin: '0 auto', borderRadius: 12, border: '1px solid rgba(127,127,127,.25)', background: '#fff' }}
       />
     </figure>
   );
@@ -169,7 +173,7 @@ function Block({ text }: { text: string }) {
       );
       continue;
     }
-    // Flow chips: ">> step → step → answer" (last chip = result, shown green)
+    // Flow chips: ">> step → step → answer" (last chip = result, shown green; a single chip is no result)
     const flow = line.match(/^\s*>>\s*(.+)$/);
     if (flow) {
       flushList();
@@ -180,7 +184,7 @@ function Block({ text }: { text: string }) {
           {chips.map((c, ci) => (
             <Fragment key={ci}>
               {ci > 0 && <span className="md-flow-arrow" aria-hidden="true">→</span>}
-              <span className={ci === chips.length - 1 ? 'md-chip md-chip-end' : 'md-chip'}><Inline text={c} /></span>
+              <span className={chips.length > 1 && ci === chips.length - 1 ? 'md-chip md-chip-end' : 'md-chip'}><Inline text={c} /></span>
             </Fragment>
           ))}
         </div>
@@ -204,7 +208,12 @@ function Block({ text }: { text: string }) {
     const ul = line.match(/^\s*[-*•]\s+(.*)$/);
     const ol = line.match(/^\s*(?:\d+|[૦-૯]+)[.)]\s+(.*)$/);
     const disp = line.trim().match(/^(?:\$\$([^$]+)\$\$|\\\[([\s\S]+)\\\])$/);
-    if (img) {
+    const sum = !img && !ul && !ol && !disp && !list && !line.includes('$') ? alone(line.replace(/\*\*/g, '')) : null;
+    if (sum) {
+      // a sum on its own line = its own centred block, like a formula
+      flushPara();
+      out.push(<div key={out.length} className="math-block"><Tex tex={sum.tex} raw={sum.raw} display /></div>);
+    } else if (img) {
       flushList();
       flushPara();
       out.push(<Figure key={out.length} alt={img[1]} src={img[2]} />);
@@ -241,7 +250,7 @@ function Block({ text }: { text: string }) {
  *  raw text, together with a "Diagram:" label that would be left empty. */
 export const dropBareImgs = (t: string) =>
   t.includes('](')
-    ? t.replace(/!\[[^\]]*\]\((?!https?:\/\/|\/)[^)]*\)/g, '').split('\n').filter((l) => !/^\s*(\*\*)?(diagram|figure)\s*:?\s*(\*\*)?\s*:?\s*$/i.test(l)).join('\n')
+    ? t.replace(/!\[[^\]]*\]\((?!https?:\/\/|\/|data:image\/svg\+xml,)[^)]*\)/g, '').split('\n').filter((l) => !/^\s*(\*\*)?(diagram|figure)\s*:?\s*(\*\*)?\s*:?\s*$/i.test(l)).join('\n')
     : t;
 /** Premium solution cards: a "### " heading that starts with one of these marks becomes a coloured card
  *  (💡 concept, 🧩 steps, ⚡ shortcut, 🔁 another method, ⚠️ trap, 🧠 memory trick, 📚 exam bonus, ❌ why other
@@ -287,7 +296,7 @@ export function tidyQuick(t: string): string {
 
 export default function Md({ text: raw, className = 'detail' }: { text: string; className?: string }) {
   const text = className.includes('md-quick') ? tidyQuick(raw) : raw;
-  const clean = dropBareImgs(text);
+  const clean = dropBareImgs(drawn(text));
   const parts = clean.split(/^### /m).filter((p, i) => i === 0 || p.indexOf('\n') >= 0 && p.slice(p.indexOf('\n') + 1).trim() !== '');
   const pre = parts.shift()!.trim();
   return (

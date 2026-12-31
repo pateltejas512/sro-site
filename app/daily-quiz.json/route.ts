@@ -10,7 +10,7 @@ export function GET() {
   // The answers travel with the quiz, so it is made from the free papers only; sold papers have no answer here.
   const pool = allQuestions
     .filter((q) => !q.locked)
-    .filter((q) => !q.figureMissing && !Object.values(q.text).some((t) => t!.options.some((o) => o.includes('](')) || t!.stem.includes('](')))
+    .filter((q) => !q.figureMissing && !Object.values(q.text).some((t) => t!.options.some((o) => o.includes('](')) || /\]\(|<svg/i.test(t!.stem)))
     .filter((q) => q.figure || !Object.values(q.text).some((t) => VISUAL.test(t!.stem)))
     .map((q) => ({
       id: q.id, u: questionUrl(q), ex: getExam(q.examSlug)!.short, tp: q.topic, a: q.answer, ...(q.answer2 ? { a2: q.answer2 } : {}), ...(q.figure ? { f: q.figure } : {}),

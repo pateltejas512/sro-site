@@ -4,6 +4,7 @@ import type { Question } from '@/lib/types';
 import { LANG_SHORT, langsOf } from '@/lib/data';
 import { ICheckCircle } from './Icons';
 import Md, { Inline, Stem } from './Md';
+import { keepsLines } from '@/lib/textfix';
 import { qui as ui } from '@/lib/qui';
 
 const KEYS = ['A', 'B', 'C', 'D'] as const;
@@ -39,7 +40,7 @@ export default function MockQuestion({ q, n, locked }: { q: Question; n: number;
         const u = ui(l);
         return (
           <div key={l} data-lang={l} hidden={i > 0} lang={l}>
-            <div className={`q-stem ${l}`}><Stem text={t.stem} /></div>
+            <div className={`q-stem ${l}`}><Stem text={t.stem} keep={keepsLines(q.subject)} /></div>
             <ul className="opts">
               {t.options.map((o, k) => (
                 <li key={k}><button type="button" className="opt" data-k={KEYS[k]}><span className="k">{KEYS[k]}</span><span><Inline text={o} /></span></button></li>

@@ -5,7 +5,7 @@ import { cceQuestions } from '@/data/gsssb-cce-2024-05-08-s4';
 import liveQuestions from '@/data/live/questions.json';
 import liveI18n from '@/data/live/i18n.json';
 import type { Exam, Lang, Paper, Question, QuestionText } from './types';
-import { slugify, plain } from './slug';
+import { slugify, plain, folded } from './slug';
 import { chapterOf, chapterSlug, getSubject, refineTopic, moveSubject, type Chapter } from './taxonomy';
 import { isLockedPaper, lockOf, setFreePapers, PYQ_LOCKS } from './locks';
 export { slugify, plain };
@@ -47,7 +47,8 @@ function mergeBy<T>(base: T[], extra: T[], key: (x: T) => string, hidden: Set<st
 }
 /* A paper re-uploaded in Studio replaces the old built-in copy of the same questions. A Studio question whose text
    matches an old one takes over its slug, so the old /question/ URL keeps its ranking; the old copy is dropped. */
-const stemKey = (q: Question) => plain(Object.values(q.text)[0]?.stem ?? '').toLowerCase().replace(/[^a-z0-9\u0900-\u0aff]+/g, '').slice(0, 60);
+// folded(), not plain(): this key decides which old address a question keeps, so it must never change.
+const stemKey = (q: Question) => folded(Object.values(q.text)[0]?.stem ?? '').toLowerCase().replace(/[^a-z0-9\u0900-\u0aff]+/g, '').slice(0, 60);
 const studioPaperKeys = new Set((ST.questions ?? []).map((q) => `${q.examSlug}/${q.paperSlug}`));
 const seedByStem = new Map<string, Question>();
 for (const q of seedQuestions) if (studioPaperKeys.has(`${q.examSlug}/${q.paperSlug}`)) seedByStem.set(`${q.examSlug}/${q.paperSlug}/${stemKey(q)}`, q);

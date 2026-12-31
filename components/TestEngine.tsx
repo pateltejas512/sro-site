@@ -6,6 +6,8 @@ import { attempts, logAttempt, markActive, touchRecent, revision, recordRevision
 import { asset } from './I3D';
 import FullSolution from './FullSolution';
 import Md, { Inline, Stem, tidyQuick } from './Md';
+import { plain } from '@/lib/slug';
+import { keepsLines } from '@/lib/textfix';
 import * as api from '@/lib/api';
 import { track } from '@/lib/track';
 
@@ -220,7 +222,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
         const ok = isRight(q, a);
         if (ok && !box[q.id]) continue;
         const st = (q.text[q.l ?? paper.langs[0]] ?? Object.values(q.text)[0])?.stem ?? '';
-        recordRevision({ id: q.id, url: `/question/${q.slug}/`, text: st.slice(0, 140), topic: q.topic || q.chapter }, ok);
+        recordRevision({ id: q.id, url: `/question/${q.slug}/`, text: plain(st).slice(0, 140), topic: q.topic || q.chapter }, ok);
       }
     }
     markActive();
@@ -477,7 +479,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
               {list.map((x) => { const tx = t(x), a = s.ans[x.id], off = isCancelled(x); const qs2 = qStat[x.id]; return (
                 <div key={x.id} className="card q" lang={lg(x)}>
                   <div className="q-head"><span className="q-no">Q{x.qNo}</span>{off ? <span className="chip gold">{qui(lg(x)).offTag}</span> : !a ? <span className={`chip${paper.optionE && !isE(x.id) ? ' bad' : ''}`}>{paper.optionE ? (isE(x.id) ? 'E · Not attempted' : `Blank · −${neg(paper.negative)}`) : 'Skipped'}</span> : isRight(x, a) ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}{qs2 && <span className={`chip rs-qp ${qs2[0] < 30 ? 'hard' : qs2[0] < 60 ? 'mid' : 'easy'}`} title={`${qs2[1]}% of students attempted it`}>{qs2[0]}% got it right</span>}<span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
-                  <div className={`q-stem ${lg(x)}`}><Stem text={tx.stem} /></div>
+                  <div className={`q-stem ${lg(x)}`}><Stem text={tx.stem} keep={keepsLines(x.section)} /></div>
                   {x.figure && <figure className="q-fig"><img src={x.figure} alt={`Figure for question ${x.qNo}`} loading="lazy" /></figure>}
                   <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = off ? '' : isRight(x, k) ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: off ? 'var(--ink-2)' : isRight(x, k) ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>
                   {tx.quick && <div className="callout concept" style={{ marginTop: 12 }}>{I('brain', 24)}<div><b>Solution</b><div><Inline text={tidyQuick(tx.quick)} /></div></div></div>}
@@ -530,7 +532,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
               {s.ans[q.id] && <span className="chip good">Answered</span>}
               {isE(q.id) && <span className="chip">E · Not attempted</span>}
             </div>
-            <div className={`q-stem ${lg(q)}`}><Stem text={tx.stem} /></div>
+            <div className={`q-stem ${lg(q)}`}><Stem text={tx.stem} keep={keepsLines(q.section)} /></div>
             {q.figure && <figure className="q-fig"><img src={q.figure} alt={`Figure for question ${s.cur + 1}`} /></figure>}
             <ul className="opts" role="radiogroup" aria-label={`Options for question ${s.cur + 1}`}>
               {tx.options.map((o, i) => { const k = KEYS[i], on = s.ans[q.id] === k; return (<li key={k}><button type="button" role="radio" aria-checked={on} className={`opt${on ? ' is-picked' : ''}`} onClick={() => pick(k)}><span className="k">{k}</span><span><Inline text={o} /></span></button></li>); })}
