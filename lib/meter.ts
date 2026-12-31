@@ -2,7 +2,8 @@ import { track } from './track';
 // Free answers meter (practice mode on paper, chapter and topic pages):
 //   not signed in → 5 answers, then "sign in" (free);
 //   signed in     → 10 more answers, then the SRO Jeet offer.
-// SRO Jeet members and owners of the exam (.is-own cards) are never metered. The same question opened again does
+// Never metered: SRO Jeet members, owners of the exam (.is-own cards) and the free sample paper of an exam
+// (Practice `unmetered`), whose page promises full solutions. The same question opened again does
 // not count twice. Kept on the device (localStorage): a nudge to sign in and buy, not a security boundary — the
 // answers and solutions that are sold never reach the browser of a non-buyer (lib/locks.ts).
 import { toast } from './local';

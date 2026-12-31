@@ -12,7 +12,7 @@ import { answerOf } from '@/lib/pyqAnswers';
  * tap an option -> instant right/wrong + solution, language switch, bookmarks,
  * streak + "continue where you left" tracking. Without JS the page is still complete.
  */
-export default function Practice({ storageKey, total, recent }: { storageKey: string; total: number; recent?: { url: string; title: string; exam: string } }) {
+export default function Practice({ storageKey, total, recent, unmetered = false }: { storageKey: string; total: number; unmetered?: boolean; recent?: { url: string; title: string; exam: string } }) {
   const [score, setScore] = useState({ right: 0, wrong: 0 });
 
   useEffect(() => {
@@ -23,6 +23,9 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
     // locked PYQ (QuestionCard data-lock): the answer arrives from the server once the student owns the exam (.is-own)
     // one letter, or two when the board accepted both options ("DC")
     const ansOf = (c: HTMLElement) => c.dataset.ans || (c.classList.contains('is-own') ? c.dataset.ansl || '' : '');
+
+    // the free sample paper of an exam promises full solutions: its answers are not counted or stopped
+    const allow = (id: string, own: boolean) => unmetered || allowAnswer(id, own);
 
     const recount = () => {
       let right = 0, wrong = 0;
@@ -76,7 +79,7 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       if (cx) {
         const own = cx.classList.contains('is-own');
         if (cx.dataset.buy && !own) { location.href = cx.dataset.buy; return; }
-        if (!allowAnswer(cx.dataset.q!, own)) return;
+        if (!allow(cx.dataset.q!, own)) return;
         cx.querySelectorAll('button.opt').forEach((b) => b.setAttribute('aria-pressed', String(b === opt)));
         cx.querySelectorAll('details.sol').forEach((d) => d.setAttribute('open', ''));
         return;
@@ -95,7 +98,7 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       const reviseNow = card.dataset.revise === '1';
       if (saved[id] && !reviseNow) return; // first attempt counts, like the exam
       track('test_start', 'practice');
-      if (!saved[id] && !allowAnswer(id, card.classList.contains('is-own'))) return; // free answers used up → sign in / SRO Jeet
+      if (!saved[id] && !allow(id, card.classList.contains('is-own'))) return; // free answers used up → sign in / SRO Jeet
       saved[id] = opt.dataset.k!;
       try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}
       paint(card, opt.dataset.k!);
@@ -133,10 +136,10 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
       const d = ev.target as HTMLDetailsElement;
       if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('sol')) return;
       const cx = d.closest<HTMLElement>('article[data-cx]');
-      if (cx) { const own = cx.classList.contains('is-own'); if (!(cx.dataset.buy && !own) && !allowAnswer(cx.dataset.q!, own)) d.open = false; return; }
+      if (cx) { const own = cx.classList.contains('is-own'); if (!(cx.dataset.buy && !own) && !allow(cx.dataset.q!, own)) d.open = false; return; }
       const card = d.closest<HTMLElement>('article[data-ans],article[data-p]');
       if (!card || saved[card.dataset.q!] || !ansOf(card)) return;
-      if (!allowAnswer(card.dataset.q!, card.classList.contains('is-own'))) d.open = false;
+      if (!allow(card.dataset.q!, card.classList.contains('is-own'))) d.open = false;
     };
     document.addEventListener('toggle', onToggle, true);
     const onPane = (ev: Event) => {
@@ -149,7 +152,7 @@ export default function Practice({ storageKey, total, recent }: { storageKey: st
     window.addEventListener('sro:owned', onOwned);
     (window as unknown as { sroReset?: () => void }).sroReset = () => { try { localStorage.removeItem(key); } catch {} location.reload(); };
     return () => { document.removeEventListener('click', onClick); document.removeEventListener('toggle', onToggle, true); window.removeEventListener('sro:pane', onPane); window.removeEventListener('sro:owned', onOwned); };
-  }, [storageKey, total, recent]);
+  }, [storageKey, total, recent, unmetered]);
 
   const done = score.right + score.wrong;
   const pct = total ? Math.round((done / total) * 100) : 0;
