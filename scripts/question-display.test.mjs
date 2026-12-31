@@ -2,7 +2,8 @@
 // Run with Node 22.18 or newer: node --test scripts/question-display.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { drawn, mend } from '../lib/mend.ts';
+import { drawn, mend, shapes } from '../lib/mend.ts';
+import { needsFig, settle } from '../lib/figures.ts';
 import { alone, cut, toTex } from '../lib/sums.ts';
 import { folded, plain } from '../lib/slug.ts';
 
@@ -60,3 +61,14 @@ test('a figure typed as code is a picture on the page and nothing in plain text'
   assert.equal(folded(t), t); // the key that keeps old addresses does not change
   assert.equal(drawn('a < b'), 'a < b');
 });
+test('a figure of one language is shown in the others, a missing one is marked, typed shapes are drawn', () => {
+  const P = 'https://example.com/a.png', o = ['1', '2', '3', '4'], q = (text, f) => settle({ text, ...(f ? { figure: f } : {}) });
+  assert.equal(q({ gu: { stem: 'આપેલ આકૃતિમાં કેટલા ત્રિકોણ છે?', options: o } }).figureMissing, true);
+  assert.equal(q({ gu: { stem: 'આપેલ આકૃતિમાં કેટલા ત્રિકોણ છે?', options: o } }, P).figureMissing, undefined);
+  const two = q({ gu: { stem: 'આપેલ આકૃતિમાં કેટલા ત્રિકોણ છે?', options: o, quick: 'x' }, en: { stem: `Count the triangles in the given figure.\n![f](${P})`, options: o } });
+  assert.ok(two.text.gu.stem.includes(P)); assert.equal(two.text.gu.quick, 'x'); assert.equal(two.figureMissing, undefined);
+  assert.equal(needsFig({ en: ['Which of the following figures has four equal sides?', 'Square', 'Circle', 'Line', 'Ray'] }), false);
+  assert.equal((shapes('[Left ●, Middle ◇, Right ▲]').match(/data:image/g) ?? []).length, 1);
+  same2('[a, b, c] ● is a point');
+});
+function same2(t) { assert.equal(shapes(t), t); }

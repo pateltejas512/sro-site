@@ -1,3 +1,4 @@
+import { FigImg } from './FigImg';
 import { rightKeys } from '@/lib/answer';
 import AnswerText from './AnswerText';
 import type { Question } from '@/lib/types';
@@ -31,8 +32,7 @@ export default function MockQuestion({ q, n, locked }: { q: Question; n: number;
         )}
       </div>
       {q.figure && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <figure className="q-fig"><img src={q.figure} alt={`Figure for question ${n}`} loading="lazy" decoding="async" /></figure>
+        <figure className="q-fig"><FigImg src={q.figure} alt={`Figure for question ${n}`} lazy /></figure>
       )}
       <p className="lang-miss no-print" hidden aria-live="polite" />
       {langs.map((l, i) => {

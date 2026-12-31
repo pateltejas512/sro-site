@@ -20,9 +20,20 @@ const gaps = (l: string) => l.split(/(!\[[^\]]*\]\([^)]*\)|\$[^$]*\$|https?:\S+)
   .replace(/([a-z]{3,}|\d)([.?!])(?=[A-Z][a-z]+ |[A-Z] )/g, '$1$2 ')
   .replace(/([\u0A80-\u0AFFa-z]) {2,}(?=[\u0A80-\u0AFFa-z])/g, '$1 ')).join('');
 
+// "[ડાબે ●, મધ્યમાં ◇, જમણે ▲]" becomes the drawing that it describes.
+const AT: [RegExp, number, number][] = [[/^(?:left|ડાબે|ડાબી બાજુ|बाएँ|बाएं|बायें)$/iu, 0, 0], [/^(?:middle|cent(?:re|er)|મધ્યમાં|વચ્ચે|मध्य में|बीच में)$/iu, 1, 1], [/^(?:right|જમણે|જમણી બાજુ|दाएँ|दाएं|दायें)$/iu, 0, 2], [/^(?:top|ઉપર|ऊपर)$/iu, 2, 0], [/^(?:bottom|નીચે|नीचे)$/iu, 2, 2]];
+const D: Record<string, string> = { '●': 'c1', '○': 'c0', '◯': 'c0', '■': 's1', '□': 's0', '◆': 'd1', '◇': 'd0', '▲': 'u1', '△': 'u0', '▼': 'v1', '▽': 'v0', '★': 'x1', '☆': 'x0' };
+const form = (k: string, x: number, y: number) => { const a = `fill="${k[1] === '1' ? '#0c1b4d' : 'none'}" stroke="#0c1b4d" stroke-width="3" stroke-linejoin="round"`, P = (p: number[][]) => `<polygon points="${p.map(([i, j]) => `${x + i},${y + j}`).join(' ')}" ${a}/>`; return k[0] === 'c' ? `<circle cx="${x}" cy="${y}" r="16" ${a}/>` : P(({ s: [[-15, -15], [15, -15], [15, 15], [-15, 15]], d: [[0, -19], [19, 0], [0, 19], [-19, 0]], u: [[0, -17], [18, 14], [-18, 14]], v: [[0, 17], [18, -14], [-18, -14]], x: Array.from({ length: 10 }, (_v, i) => { const r = i % 2 ? 8 : 19, t = (Math.PI * i) / 5; return [Math.round(r * Math.sin(t) * 10) / 10, Math.round(-r * Math.cos(t) * 10) / 10]; }) } as Record<string, number[][]>)[k[0]]); };
+export const shapes = (t: string): string => /[■□▲△▼▽◆◇●○★☆◯]/.test(t) ? t.replace(/\[([^[\]\n]{5,90})\]\s*\.?/g, (all: string, s: string) => {
+  const P = s.split(/\s*[,;]\s*/).map((p) => { const m = p.trim().match(/^(.+?)\s*[:=]?\s*([■□▲△▼▽◆◇●○★☆◯])$/u), w = m && AT.find((r) => r[0].test(m[1].trim())); return m && w ? [{ ax: w[1], n: w[2], k: D[m[2]] }] : []; }).flat();
+  if (P.length < 2 || P.length > 3 || P.length !== s.split(/\s*[,;]\s*/).length || new Set(P.map((p) => p.n)).size < P.length) return all;
+  const up = P.some((p) => p.ax === 2); if (up && P.some((p) => p.ax === 0)) return all; P.sort((a, b) => a.n - b.n);
+  const w = up ? 70 : 60 * P.length + 10, h = up ? 60 * P.length + 10 : 70, svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="6" fill="#fff" stroke="#0c1b4d" stroke-width="2"/>${P.map((p, i) => up ? form(p.k, 35, 35 + 60 * i) : form(p.k, 35 + 60 * i, 35)).join('')}</svg>`;
+  return `\n![${s.trim()}](data:image/svg+xml,${encodeURIComponent(svg).replace(/\(/g, '%28').replace(/\)/g, '%29')})\n`; }).trim() : t;
+
 /** A figure that was typed into the text as <svg> code becomes a picture: in an <img> it can run nothing. */
-export const drawn = (t: string) => (/<svg/i.test(t) ? t.replace(/<svg[\s\S]*?<\/svg>/gi, (s) =>
-  `\n![](data:image/svg+xml,${encodeURIComponent(/\sxmlns=/.test(s) ? s : s.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"')).replace(/\(/g, '%28').replace(/\)/g, '%29')})\n`) : t);
+export const drawn = (t0: string) => { const t = shapes(t0); return /<svg/i.test(t) ? t.replace(/<svg[\s\S]*?<\/svg>/gi, (s) =>
+  `\n![](data:image/svg+xml,${encodeURIComponent(/\sxmlns=/.test(s) ? s : s.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"')).replace(/\(/g, '%28').replace(/\)/g, '%29')})\n`) : t; };
 
 /** keepLines: literature (a poem keeps its lines); only the spaces and the figures are mended. */
 export function mend(text: string, keepLines = false): string {

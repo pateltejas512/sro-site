@@ -1,6 +1,7 @@
 'use client';
 // Concept Fix player: a short, adaptive set of real PYQs on one topic, opened from the test result.
 // URL: /practice-set/?k=<topic file key>&n=<count>&x=<ids to skip>&lv=<start level>&b=<back url>&bt=<back label>
+import { FigImg } from './FigImg';
 import { answerLabel, isRight } from '@/lib/answer';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { asset } from './I3D';
@@ -168,7 +169,7 @@ export default function PracticeSet() {
           {isFollow && <span className="cf-again">One more on this idea</span>}
         </div>
         <div className="cf-stem"><Stem text={tx.s} keep={keepsLines(file.subject)} /></div>
-        {q.f && <figure className="q-fig"><img src={q.f} alt="Figure for this question" loading="lazy" /></figure>}
+        {q.f && <figure className="q-fig"><FigImg src={q.f} alt="Figure for this question" lazy /></figure>}
         <ul className="cf-opts">
           {tx.o.map((o, j) => {
             const key = KEYS[j];
