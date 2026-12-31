@@ -16,7 +16,7 @@ function pageLangs(): UiLang[] {
  */
 export default function LangSwitch({ full = false }: { full?: boolean }) {
   const path = usePathname();
-  const [cur, setCur] = useState<UiLang>('en');
+  const [cur, setCur] = useState<UiLang | null>(null); // nothing marked until the student picks: papers open in their printed language
   const [avail, setAvail] = useState<UiLang[] | null>(full ? UI_LANGS.map((l) => l.code) : null);
   useEffect(() => {
     const l = getLang();
