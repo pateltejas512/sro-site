@@ -11,8 +11,8 @@ import { track } from '@/lib/track';
 
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
-export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; /** '' until the server has sent it (sold paper, components/LockedTest) */ answer: K | ''; /** second option the board accepted */ answer2?: K; slug: string; figure?: string; /** difficulty from the editors: 1 easy, 2 moderate, 3 hard */ d?: 1 | 2 | 3; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
-export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; /** OMR option E "Not attempted" (GPRB): E = 0 marks, a question with no option marked = −negative */ optionE?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string; /** qualifying check: each part needs 40% of its marks (lib/pass.ts) */ passParts?: { name: string; from: number; to: number }[] }
+export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; /** '' until the server has sent it (sold paper, components/LockedTest) */ answer: K | ''; /** second option the board accepted */ answer2?: K; slug: string; figure?: string; /** language it was printed in (PYQ papers) */ l?: L; /** difficulty from the editors: 1 easy, 2 moderate, 3 hard */ d?: 1 | 2 | 3; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
+export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; /** OMR option E "Not attempted" (GPRB): E = 0 marks, a question with no option marked = −negative */ optionE?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; /** open each question in the language it was printed in (lang '') until the student picks one */ printed?: boolean; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string; /** qualifying check: each part needs 40% of its marks (lib/pass.ts) */ passParts?: { name: string; from: number; to: number }[] }
 
 import BoardLogo, { type LogoBoard } from './BoardLogo';
 import ResultInsights from './ResultInsights';
@@ -43,8 +43,11 @@ function Cover({ c, size = 64, tag = 'PYQ', board }: { c: TPaper['cover']; size?
 
 export default function TestEngine({ paper }: { paper: TPaper }) {
   const storeKey = `sro:test:${paper.key}`;
-  const fresh = useCallback((): State => ({ stage: 'intro', cur: 0, ans: {}, mark: {}, seen: {}, spent: {}, left: paper.seconds, lang: paper.langs[0] }), [paper]);
+  const fresh = useCallback((): State => ({ stage: 'intro', cur: 0, ans: {}, mark: {}, seen: {}, spent: {}, left: paper.seconds, lang: paper.printed ? '' : paper.langs[0] }), [paper]);
   const [s, setS] = useState<State>(fresh);
+  /** the language a question is shown in: the student's choice, else the one it was printed in */
+  const lg = (x: TQ): L => (s.lang && x.text[s.lang] ? s.lang : x.l && x.text[x.l] ? x.l : x.text[paper.langs[0]] ? paper.langs[0] : Object.keys(x.text)[0]);
+  const t = (x: TQ) => x.text[lg(x)];
   const [confirm, setConfirm] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [tab, setTab] = useState<'overview' | 'chapters' | 'time' | 'solutions'>('overview');
@@ -127,7 +130,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
       const tg = e.target as HTMLElement | null; if (tg && /INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return;
       const k = e.key.toUpperCase(), cur = qs[s.cur];
       const idx = ['A', 'B', 'C', 'D'].indexOf(k) >= 0 ? ['A', 'B', 'C', 'D'].indexOf(k) : ['1', '2', '3', '4'].indexOf(k);
-      if (idx >= 0 && idx < (cur.text[s.lang] ?? Object.values(cur.text)[0]).options.length) { e.preventDefault(); setS((p) => { const ee = { ...(p.e ?? {}) }; delete ee[cur.id]; return { ...p, ans: { ...p.ans, [cur.id]: KEYS[idx] }, e: ee }; }); }
+      if (idx >= 0 && idx < t(cur).options.length) { e.preventDefault(); setS((p) => { const ee = { ...(p.e ?? {}) }; delete ee[cur.id]; return { ...p, ans: { ...p.ans, [cur.id]: KEYS[idx] }, e: ee }; }); }
       else if (paper.optionE && (k === 'E' || k === '5')) { e.preventDefault(); setS((p) => { const a = { ...p.ans }; delete a[cur.id]; return { ...p, ans: a, e: { ...(p.e ?? {}), [cur.id]: true } }; }); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); if (s.cur < qs.length - 1) setS((p) => ({ ...p, cur: p.cur + 1 })); else setConfirm(true); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); setS((p) => ({ ...p, cur: Math.max(0, p.cur - 1) })); }
@@ -216,14 +219,13 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
         if (!a || !q.slug) continue;
         const ok = isRight(q, a);
         if (ok && !box[q.id]) continue;
-        const st = (q.text[paper.langs[0]] ?? Object.values(q.text)[0])?.stem ?? '';
+        const st = (q.text[q.l ?? paper.langs[0]] ?? Object.values(q.text)[0])?.stem ?? '';
         recordRevision({ id: q.id, url: `/question/${q.slug}/`, text: st.slice(0, 140), topic: q.topic || q.chapter }, ok);
       }
     }
     markActive();
   }, [s.stage, R, paper, qs.length]);
 
-  const t = (x: TQ) => x.text[s.lang] ?? x.text[paper.langs[0]] ?? Object.values(x.text)[0];
 
   /* ---------------- Intro ---------------- */
   if (s.stage === 'intro') {
@@ -299,7 +301,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           {paper.langs.length > 1 && (
             <div className="ti-lang">
               <b>Default language</b>
-              <div className="seg" role="group" aria-label="Default language">{paper.langs.map((l) => <button key={l} type="button" aria-pressed={s.lang === l} onClick={() => setS((p) => ({ ...p, lang: l }))}>{LBL[l]}</button>)}</div>
+              <div className="seg" role="group" aria-label="Default language">{paper.printed && <button type="button" aria-pressed={s.lang === ''} onClick={() => setS((p) => ({ ...p, lang: '' }))}>As in the paper</button>}{paper.langs.map((l) => <button key={l} type="button" aria-pressed={s.lang === l} onClick={() => setS((p) => ({ ...p, lang: l }))}>{LBL[l]}</button>)}</div>
             </div>
           )}
           {!resumable && <label className="ti-ready"><input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} /><span>I have read the instructions and I am ready.</span></label>}
@@ -470,17 +472,17 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
 
         {tab === 'solutions' && (
           <div>
-            <div className="rs-filters" role="group" aria-label="Filter solutions">{([['all', `All`, qs.length], ['wrong', `Wrong`, R.wrong], ['right', `Correct`, R.right], ['skip', `Skipped`, R.skipped]] as const).map(([k, l, n]) => (<button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}<small>{n}</small></button>))}</div>
+            <div className="rs-filters" role="group" aria-label="Filter solutions">{paper.langs.length > 1 && <span className="seg seg-sm rs-lang" role="group" aria-label="Solution language">{paper.langs.map((l) => <button key={l} type="button" lang={l} aria-label={LBL[l]} aria-pressed={s.lang === l} onClick={() => setS((p) => ({ ...p, lang: l }))}>{l === 'en' ? 'EN' : l === 'gu' ? 'ગુ' : l === 'hi' ? 'हि' : LBL[l]}</button>)}</span>}{([['all', `All`, qs.length], ['wrong', `Wrong`, R.wrong], ['right', `Correct`, R.right], ['skip', `Skipped`, R.skipped]] as const).map(([k, l, n]) => (<button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}<small>{n}</small></button>))}</div>
             <div className="stack">
               {list.map((x) => { const tx = t(x), a = s.ans[x.id], off = isCancelled(x); const qs2 = qStat[x.id]; return (
-                <div key={x.id} className="card q" lang={s.lang}>
-                  <div className="q-head"><span className="q-no">Q{x.qNo}</span>{off ? <span className="chip gold">{qui(s.lang).offTag}</span> : !a ? <span className={`chip${paper.optionE && !isE(x.id) ? ' bad' : ''}`}>{paper.optionE ? (isE(x.id) ? 'E · Not attempted' : `Blank · −${neg(paper.negative)}`) : 'Skipped'}</span> : isRight(x, a) ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}{qs2 && <span className={`chip rs-qp ${qs2[0] < 30 ? 'hard' : qs2[0] < 60 ? 'mid' : 'easy'}`} title={`${qs2[1]}% of students attempted it`}>{qs2[0]}% got it right</span>}<span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
-                  <div className={`q-stem ${s.lang}`}><Stem text={tx.stem} /></div>
+                <div key={x.id} className="card q" lang={lg(x)}>
+                  <div className="q-head"><span className="q-no">Q{x.qNo}</span>{off ? <span className="chip gold">{qui(lg(x)).offTag}</span> : !a ? <span className={`chip${paper.optionE && !isE(x.id) ? ' bad' : ''}`}>{paper.optionE ? (isE(x.id) ? 'E · Not attempted' : `Blank · −${neg(paper.negative)}`) : 'Skipped'}</span> : isRight(x, a) ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}{qs2 && <span className={`chip rs-qp ${qs2[0] < 30 ? 'hard' : qs2[0] < 60 ? 'mid' : 'easy'}`} title={`${qs2[1]}% of students attempted it`}>{qs2[0]}% got it right</span>}<span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
+                  <div className={`q-stem ${lg(x)}`}><Stem text={tx.stem} /></div>
                   {x.figure && <figure className="q-fig"><img src={x.figure} alt={`Figure for question ${x.qNo}`} loading="lazy" /></figure>}
                   <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = off ? '' : isRight(x, k) ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: off ? 'var(--ink-2)' : isRight(x, k) ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>
                   {tx.quick && <div className="callout concept" style={{ marginTop: 12 }}>{I('brain', 24)}<div><b>Solution</b><div><Inline text={tidyQuick(tx.quick)} /></div></div></div>}
                   {/* the whole step-by-step solution right here — never a "Full solution" link to open */}
-                  {tx.detailed ? <div className="steps" style={{ marginTop: 10 }}><Md text={tx.detailed} /></div> : x.slug ? <div style={{ marginTop: 10 }}><FullSolution id={x.id} lang={s.lang} onView withQuick={!tx.quick} /></div> : null}
+                  {tx.detailed ? <div className="steps" style={{ marginTop: 10 }}><Md text={tx.detailed} /></div> : x.slug ? <div style={{ marginTop: 10 }}><FullSolution id={x.id} lang={lg(x)} onView withQuick={!tx.quick} /></div> : null}
                 </div>); })}
               {list.length === 0 && <div className="empty card">Nothing in this filter.</div>}
             </div>
@@ -510,7 +512,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
           <b className="cbt-qn">Q {s.cur + 1}<span>/{qs.length}</span></b>
           <span className="cbt-qt muted tiny"><Ico d="M12 7v5l3 2M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" s={13} /> {mmss(s.spent[q.id] ?? 0)}</span>
           <span className="grow" />
-          {paper.langs.length > 1 && (<div className="seg seg-sm" role="group" aria-label="Question language">{paper.langs.map((l) => <button key={l} type="button" aria-pressed={s.lang === l} onClick={() => setS((p) => ({ ...p, lang: l }))}>{LBL[l]}</button>)}</div>)}
+          {paper.langs.length > 1 && (<div className="seg seg-sm" role="group" aria-label="Question language">{paper.langs.map((l) => <button key={l} type="button" aria-pressed={(s.lang || lg(q)) === l} onClick={() => setS((p) => ({ ...p, lang: l }))}>{LBL[l]}</button>)}</div>)}
           <button type="button" className="cbt-icon" onClick={() => setFs((f) => (f + 1) % 3)} aria-label="Change text size" title="Text size"><b>A</b><small>A</small></button>
           <button type="button" className="cbt-pal-btn" onClick={() => setPaletteOpen(true)} aria-label="Open question palette"><Ico d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" s={15} /> <span>{done}/{qs.length}</span></button>
         </div>
@@ -520,7 +522,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
       </header>
 
       <div className="cbt-body">
-        <main className={`cbt-main fs${fs}`} lang={s.lang} ref={mainRef}>
+        <main className={`cbt-main fs${fs}`} lang={lg(q)} ref={mainRef}>
           <article className="cbt-q">
             <div className="cbt-q-head">
               <span className="q-no">Question {s.cur + 1}</span>
@@ -528,11 +530,11 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
               {s.ans[q.id] && <span className="chip good">Answered</span>}
               {isE(q.id) && <span className="chip">E · Not attempted</span>}
             </div>
-            <div className={`q-stem ${s.lang}`}><Stem text={tx.stem} /></div>
+            <div className={`q-stem ${lg(q)}`}><Stem text={tx.stem} /></div>
             {q.figure && <figure className="q-fig"><img src={q.figure} alt={`Figure for question ${s.cur + 1}`} /></figure>}
             <ul className="opts" role="radiogroup" aria-label={`Options for question ${s.cur + 1}`}>
               {tx.options.map((o, i) => { const k = KEYS[i], on = s.ans[q.id] === k; return (<li key={k}><button type="button" role="radio" aria-checked={on} className={`opt${on ? ' is-picked' : ''}`} onClick={() => pick(k)}><span className="k">{k}</span><span><Inline text={o} /></span></button></li>); })}
-              {paper.optionE && (<li><button type="button" role="radio" aria-checked={isE(q.id)} className={`opt opt-e${isE(q.id) ? ' is-picked' : ''}`} onClick={pickE}><span className="k">E</span><span>{s.lang === 'gu' ? 'પ્રશ્નનો પ્રયત્ન કરેલ નથી (Not attempted)' : 'Not attempted'}<small className="opt-e-note">{s.lang === 'gu' ? `0 ગુણ · કોઈ વિકલ્પ ન ભરો તો −${neg(paper.negative)}` : `0 marks · leaving it blank costs −${neg(paper.negative)}`}</small></span></button></li>)}
+              {paper.optionE && (<li><button type="button" role="radio" aria-checked={isE(q.id)} className={`opt opt-e${isE(q.id) ? ' is-picked' : ''}`} onClick={pickE}><span className="k">E</span><span>{lg(q) === 'gu' ? 'પ્રશ્નનો પ્રયત્ન કરેલ નથી (Not attempted)' : 'Not attempted'}<small className="opt-e-note">{lg(q) === 'gu' ? `0 ગુણ · કોઈ વિકલ્પ ન ભરો તો −${neg(paper.negative)}` : `0 marks · leaving it blank costs −${neg(paper.negative)}`}</small></span></button></li>)}
             </ul>
             <p className="cbt-keys tiny muted">Shortcuts: <kbd>A</kbd>–<kbd>{paper.optionE ? 'E' : 'D'}</kbd> select · <kbd>→</kbd> save &amp; next · <kbd>←</kbd> previous · <kbd>M</kbd> mark</p>
           </article>
