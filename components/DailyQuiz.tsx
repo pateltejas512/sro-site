@@ -1,5 +1,6 @@
 'use client';
 // Daily Quiz: same 10 PYQs for everyone on a date, one per screen, instant feedback, streak + WhatsApp challenge.
+import { FigImg } from './FigImg';
 import { answerLabel, isRight } from '@/lib/answer';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { asset } from './I3D';
@@ -101,7 +102,7 @@ export default function DailyQuiz() {
         <div className="row between small muted"><span>Question {i + 1} of {qs.length} · {q.ex} · {q.tp}</span><span className="nums">⏱ {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</span></div>
       </div>
       <p className="dq-stem">{tx.s}</p>
-      {q.f && <figure className="q-fig"><img src={q.f} alt={`Figure for question ${i + 1} – ${q.tp}`} decoding="async" /></figure>}
+      {q.f && <figure className="q-fig"><FigImg src={q.f} alt={`Figure for question ${i + 1} – ${q.tp}`} /></figure>}
       <div className="dq-opts">
         {tx.o.map((o, n) => {
           const k = K[n];

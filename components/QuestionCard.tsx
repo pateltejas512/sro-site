@@ -1,3 +1,4 @@
+import { FigImg } from './FigImg';
 import { isRight, rightKeys } from '@/lib/answer';
 import AnswerText from './AnswerText';
 import Link from '@/components/SmartLink';
@@ -75,8 +76,7 @@ export default function QuestionCard({ q, mode = 'paper', number, first, showTop
       )}
 
       {q.figure && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <figure className="q-fig"><img src={q.figure} alt={`${q.topic}${q.concept ? ` – ${q.concept}` : ''}: figure for question ${q.qNo}`} loading="lazy" decoding="async" /></figure>
+        <figure className="q-fig"><FigImg src={q.figure} alt={`${q.topic}${q.concept ? ` – ${q.concept}` : ''}: figure for question ${q.qNo}`} lazy /></figure>
       )}
 
       <p className="lang-miss no-print" hidden aria-live="polite" />

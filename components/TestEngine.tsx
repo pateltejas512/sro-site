@@ -1,4 +1,5 @@
 'use client';
+import { FigImg } from './FigImg';
 import { isRight } from '@/lib/answer';
 import { SITE } from '@/lib/site';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -480,7 +481,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
                 <div key={x.id} className="card q" lang={lg(x)}>
                   <div className="q-head"><span className="q-no">Q{x.qNo}</span>{off ? <span className="chip gold">{qui(lg(x)).offTag}</span> : !a ? <span className={`chip${paper.optionE && !isE(x.id) ? ' bad' : ''}`}>{paper.optionE ? (isE(x.id) ? 'E · Not attempted' : `Blank · −${neg(paper.negative)}`) : 'Skipped'}</span> : isRight(x, a) ? <span className="chip good">Correct</span> : <span className="chip bad">Wrong</span>}{qs2 && <span className={`chip rs-qp ${qs2[0] < 30 ? 'hard' : qs2[0] < 60 ? 'mid' : 'easy'}`} title={`${qs2[1]}% of students attempted it`}>{qs2[0]}% got it right</span>}<span className="muted tiny" style={{ marginLeft: 'auto' }}>{s.spent[x.id] ?? 0}s</span></div>
                   <div className={`q-stem ${lg(x)}`}><Stem text={tx.stem} keep={keepsLines(x.section)} /></div>
-                  {x.figure && <figure className="q-fig"><img src={x.figure} alt={`Figure for question ${x.qNo}`} loading="lazy" /></figure>}
+                  {x.figure && <figure className="q-fig"><FigImg src={x.figure} alt={`Figure for question ${x.qNo}`} lazy /></figure>}
                   <ul className="opts">{tx.options.map((o, i) => { const k = KEYS[i]; const cls = off ? '' : isRight(x, k) ? ' is-correct' : k === a ? ' is-wrong' : ''; return (<li key={k}><div className={`opt${cls}`}><span className="k">{k}</span><span><Inline text={o} /></span>{k === a && <span className="mark" style={{ color: off ? 'var(--ink-2)' : isRight(x, k) ? 'var(--good)' : 'var(--bad)' }}>Your answer</span>}</div></li>); })}</ul>
                   {tx.quick && <div className="callout concept" style={{ marginTop: 12 }}>{I('brain', 24)}<div><b>Solution</b><div><Inline text={tidyQuick(tx.quick)} /></div></div></div>}
                   {/* the whole step-by-step solution right here — never a "Full solution" link to open */}
@@ -533,7 +534,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
               {isE(q.id) && <span className="chip">E · Not attempted</span>}
             </div>
             <div className={`q-stem ${lg(q)}`}><Stem text={tx.stem} keep={keepsLines(q.section)} /></div>
-            {q.figure && <figure className="q-fig"><img src={q.figure} alt={`Figure for question ${s.cur + 1}`} /></figure>}
+            {q.figure && <figure className="q-fig"><FigImg src={q.figure} alt={`Figure for question ${s.cur + 1}`} /></figure>}
             <ul className="opts" role="radiogroup" aria-label={`Options for question ${s.cur + 1}`}>
               {tx.options.map((o, i) => { const k = KEYS[i], on = s.ans[q.id] === k; return (<li key={k}><button type="button" role="radio" aria-checked={on} className={`opt${on ? ' is-picked' : ''}`} onClick={() => pick(k)}><span className="k">{k}</span><span><Inline text={o} /></span></button></li>); })}
               {paper.optionE && (<li><button type="button" role="radio" aria-checked={isE(q.id)} className={`opt opt-e${isE(q.id) ? ' is-picked' : ''}`} onClick={pickE}><span className="k">E</span><span>{lg(q) === 'gu' ? 'પ્રશ્નનો પ્રયત્ન કરેલ નથી (Not attempted)' : 'Not attempted'}<small className="opt-e-note">{lg(q) === 'gu' ? `0 ગુણ · કોઈ વિકલ્પ ન ભરો તો −${neg(paper.negative)}` : `0 marks · leaving it blank costs −${neg(paper.negative)}`}</small></span></button></li>)}

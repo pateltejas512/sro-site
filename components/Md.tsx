@@ -4,6 +4,7 @@
 // No raw HTML from content is ever injected — text renders as React text nodes; only KaTeX output is set as HTML.
 import { Fragment, type ReactNode } from 'react';
 import Tex from './Tex';
+import { FIG_PART, PartImg, partWidth } from './FigImg';
 import { drawn, mend } from '@/lib/mend';
 import { alone, cut } from '@/lib/sums';
 
@@ -30,6 +31,8 @@ function Rich({ text }: { text: string }) {
 /** A picture inside question or option text, written as ![alt](https://…/image.png) on its own line
  *  (an option whose answer is a figure, like the original paper). */
 function InlineImg({ alt, src }: { alt: string; src: string }) {
+  const m = src.match(FIG_PART);
+  if (m) return <PartImg alt={alt} src={m[1]} box={m.slice(2).map(Number)} width={partWidth(m)} />;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
