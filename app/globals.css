@@ -1487,6 +1487,8 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--brand); }
 /* Long rows (match-the-following, યાદી-I / યાદી-II) wrap at spaces so every column fits the phone screen.
    Earlier: nowrap + a sticky first column — a long Gujarati row filled the screen and the sticky column covered
    List-II even when scrolled. Words and numbers never break in the middle; a very wide table still scrolls. */
+/* the underlined word of a grammar question */
+.q-under { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .q-table { border-collapse: collapse; font-weight: 600; font-size: .95em; line-height: 1.45; white-space: normal; background: var(--surface); width: 100%; }
 .q-table th, .q-table td { border: 1px solid var(--line-2); padding: 7px 10px; text-align: center; min-width: 2.2em; vertical-align: middle; overflow-wrap: normal; word-break: keep-all; hyphens: none; }
 .q-table th { background: var(--surface-2); font-weight: 700; text-align: left; position: static; }

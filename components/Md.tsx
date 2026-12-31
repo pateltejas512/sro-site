@@ -47,7 +47,7 @@ function InlineImg({ alt, src }: { alt: string; src: string }) {
 }
 
 /** Inline: **bold**, formulas, single line breaks and pictures on their own line. */
-export function Inline({ text }: { text: string }) {
+export function Inline({ text, under = false }: { text: string; under?: boolean }) {
   const lines = dropBareImgs(drawn(text)).split('\n');
   return (
     <>
@@ -61,7 +61,7 @@ export function Inline({ text }: { text: string }) {
           {i > 0 && !lines[i - 1].trim().match(IMG) && <br />}
           {line.split(/(\*\*[^*]+\*\*)/g).map((part, j) =>
             part.startsWith('**') && part.endsWith('**') && part.length > 4
-              ? <b key={j}><Rich text={part.slice(2, -2)} /></b>
+              ? <b key={j} className={under ? 'q-under' : undefined}><Rich text={part.slice(2, -2)} /></b>
               : <Rich key={j} text={part.replace(/\*\*/g, '')} />
           )}
         </Fragment>
@@ -85,10 +85,14 @@ function Cell({ text }: { text: string }) {
   return /\$[^$]+\$|\\[(\[]/.test(text) ? <Inline text={text} /> : <>{text}</>;
 }
 
+/** A question about "the underlined word" shows its **marked** word with a line under it, as in the printed paper. */
+const UNDER = /underlin|અધોરેખ|રેખાંકિત|रेखांकित/i;
+
 /** Question text (stem): every line is its own evenly spaced row (blank lines in the source no longer make
  *  uneven gaps), and rows written as "a | b | c" become a real table (koshtak), like in the printed paper. Sentences cut
  *  by the paper's line ends are made whole (lib/mend.ts), except in literature (`keep`), where a poem keeps its lines. */
 export function Stem({ text, keep = false }: { text: string; keep?: boolean }) {
+  const under = UNDER.test(text);
   const lines = dropBareImgs(mend(text, keep)).split('\n').map((l) => l.trimEnd());
   const blocks: ReactNode[] = [];
   for (let i = 0; i < lines.length; i++) {
@@ -112,7 +116,7 @@ export function Stem({ text, keep = false }: { text: string; keep?: boolean }) {
       );
       continue;
     }
-    blocks.push(<span key={blocks.length} className="sl"><Inline text={line} /></span>);
+    blocks.push(<span key={blocks.length} className="sl"><Inline text={line} under={under} /></span>);
   }
   return <>{blocks}</>;
 }
