@@ -1,4 +1,3 @@
-import { printedFirst } from '@/lib/paperLang';
 import { practiceKeysFor } from '@/lib/conceptFix';
 import { boardOfExam, boardSlugFor, getBoard } from '@/data/boards';
 import { passPartsFor } from '@/lib/pass';
@@ -31,7 +30,8 @@ export default function TestPage({ params }: { params: { exam: string; paper: st
   const qs = questionsForPaper(p);
   const parts = partsOf(p, qs);
   const perQ = p.minutes && p.totalQuestions ? (p.minutes * 60) / p.totalQuestions : 60;
-  const printed = p.languages.length > 1 && printedFirst(e.slug);
+  // open each question in the language it was printed in, when that is not simply the site's first language
+  const printed = p.languages.length > 1 && qs.some((q) => q.primaryLang !== orderLangs(p.languages)[0]);
   const data: TPaper = {
     key: `${p.examSlug}/${p.slug}`,
     title: p.title,
