@@ -4,6 +4,8 @@ Copied on 24 Dec 2026 at the commits below. Not auto-updated: to update, read th
 
 Changes from the originals: `impeccable/scripts` removed (it downloads a binary) and a note added in its SKILL.md; `ui-ux-pro-max` without tests, `validate_data.py` and two catalogue files it needs; `evals` folders removed.
 
+Added 29 Dec 2026: `seo-audit`, `seo-geo`, `seo-drift`. `seo-geo` and `seo-drift` have an "In this repo" note at the top of SKILL.md. `seo-drift/scripts/google_auth.py` is our small stand-in: the original also handles Google logins and API keys, which we don't need. The PageSpeed script and the self-installing launcher were left out.
+
 | Skill | Source | Commit | Licence |
 |---|---|---|---|
 | impeccable | pbakaus/impeccable `plugin/skills/impeccable` | `a6ee310ec2cd` | Apache-2.0 |
@@ -35,6 +37,9 @@ Changes from the originals: `impeccable/scripts` removed (it downloads a binary)
 | cro | coreyhaines31/marketingskills `skills/cro` | `52e78c716af7` | MIT |
 | copywriting | coreyhaines31/marketingskills `skills/copywriting` | `52e78c716af7` | MIT |
 | churn-prevention | coreyhaines31/marketingskills `skills/churn-prevention` | `52e78c716af7` | MIT |
+| seo-audit | coreyhaines31/marketingskills `skills/seo-audit` | `47035bbd89c1` | MIT |
+| seo-geo | AgriciDaniel/claude-seo `skills/seo-geo` | `63e1a5905c70` | MIT |
+| seo-drift | AgriciDaniel/claude-seo `skills/seo-drift` + 9 files from `scripts` | `63e1a5905c70` | MIT |
 | humanizer | blader/humanizer `skills/humanizer` | `772ddef05eac` | MIT |
 
 Licence texts: `.claude/skill-licenses/`.
