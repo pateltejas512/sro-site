@@ -15,7 +15,7 @@ import { track } from '@/lib/track';
 type L = string;
 type K = 'A' | 'B' | 'C' | 'D';
 export interface TQ { id: string; qNo: number; section: string; chapter: string; topic: string; /** '' until the server has sent it (sold paper, components/LockedTest) */ answer: K | ''; /** second option the board accepted */ answer2?: K; slug: string; figure?: string; /** language it was printed in (PYQ papers) */ l?: L; /** difficulty from the editors: 1 easy, 2 moderate, 3 hard */ d?: 1 | 2 | 3; text: Record<string, { stem: string; options: string[]; quick: string; detailed?: string }> }
-export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; /** OMR option E "Not attempted" (GPRB): E = 0 marks, a question with no option marked = −negative */ optionE?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; /** open each question in the language it was printed in (lang '') until the student picks one */ printed?: boolean; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string; /** qualifying check: each part needs 40% of its marks (lib/pass.ts) */ passParts?: { name: string; from: number; to: number }[] }
+export interface TPaper { /** questions have their own /question/ pages (PYQ): mistakes go to the revision box */ qPages?: boolean; /** OMR option E "Not attempted" (GPRB): E = 0 marks, a question with no option marked = −negative */ optionE?: boolean; key: string; title: string; examShort: string; paperUrl: string; seconds: number; negative: number; langs: L[]; /** open each question in the language it was printed in (lang '') until the student picks one */ printed?: boolean; questions: TQ[]; heldOn?: string; /** official board logo for the header */ board?: LogoBoard; examName?: string; cover: { t1: string; t2: string; t3: string; cls: string }; tag?: string; backLabel?: string; noRank?: string /* reason shown instead of the rank */; topicLinks?: Record<string, string> /* topic (lower case) → its practice page */; /** topic (lower case) → Concept Fix practice file + its size */ practice?: Record<string, { k: string; n: number }>; examSlug?: string; /** Merit Check (lib/merit.ts): starts without the instruction page; result opens with the cut-off block */ quick?: { merit: string }; /** own words for the share buttons, {s} = the score */ shareText?: string; /** the full paper after a Merit Check */ nextUrl?: string; /** qualifying check: each part needs 40% of its marks (lib/pass.ts) */ passParts?: { name: string; from: number; to: number }[] }
 
 import BoardLogo, { type LogoBoard } from './BoardLogo';
 import ResultInsights from './ResultInsights';
@@ -26,6 +26,8 @@ import { boost, rowsOf } from '@/lib/booster';
 import { isCancelled } from '@/lib/cancelled';
 import { qui } from '@/lib/qui';
 import FeedbackBox from './FeedbackBox';
+import MeritResult from './MeritResult';
+import { meritByKey, meritFor } from '@/lib/merit';
 
 const KEYS: K[] = ['A', 'B', 'C', 'D'];
 const LBL: Record<string, string> = { en: 'English', gu: 'ગુજરાતી', hi: 'हिन्दी', mr: 'मराठी', bn: 'বাংলা', ta: 'தமிழ்', te: 'తెలుగు', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ', or: 'ଓଡ଼ିଆ', ur: 'اردو' };
@@ -46,7 +48,7 @@ function Cover({ c, size = 64, tag = 'PYQ', board }: { c: TPaper['cover']; size?
 
 export default function TestEngine({ paper }: { paper: TPaper }) {
   const storeKey = `sro:test:${paper.key}`;
-  const fresh = useCallback((): State => ({ stage: 'intro', cur: 0, ans: {}, mark: {}, seen: {}, spent: {}, left: paper.seconds, lang: paper.printed ? '' : paper.langs[0] }), [paper]);
+  const fresh = useCallback((): State => ({ stage: paper.quick ? 'test' : 'intro', cur: 0, ans: {}, mark: {}, seen: {}, spent: {}, left: paper.seconds, lang: paper.printed ? '' : paper.langs[0] }), [paper]);
   const [s, setS] = useState<State>(fresh);
   /** the language a question is shown in: the student's choice, else the one it was printed in */
   const lg = (x: TQ): L => (s.lang && x.text[s.lang] ? s.lang : x.l && x.text[x.l] ? x.l : x.text[paper.langs[0]] ? paper.langs[0] : Object.keys(x.text)[0]);
@@ -322,7 +324,8 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
   if (s.stage === 'result') {
     const pctScore = Math.max(0, (R.score / qs.length) * 100);
     const verdict = pctScore >= 70 ? ['Excellent!', 'good'] : pctScore >= 45 ? ['Good attempt', 'brand'] : ['Keep going', 'warn'];
-    const shareText = `I scored ${R.score.toFixed(2)}/${qs.length} (${Math.round(R.acc)}% accuracy) in ${paper.title} on ${SITE.name}. Can you beat me? Try it free:`;
+    const merit = paper.quick ? meritByKey(paper.quick.merit) : meritFor(paper.examSlug, qs.length);
+    const shareText = paper.shareText ? paper.shareText.replace('{s}', `${Math.round(R.score * 100) / 100}/${qs.length}`) : `I scored ${R.score.toFixed(2)}/${qs.length} (${Math.round(R.acc)}% accuracy) in ${paper.title} on ${SITE.name}. Can you beat me? Try it free:`;
     const strong = R.chapters.filter((c) => c.acc !== null && c.acc >= 70 && c.r + c.w >= 1).slice(0, 3);
     const weak = R.chapters.filter((c) => c.acc !== null && c.acc < 50).slice(0, 3);
     const ideal = paper.seconds / qs.length;
@@ -362,6 +365,11 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
     const ri = { inp: { qs, ans: s.ans, spent: s.spent, stat: qStat, negative: paper.negative, ideal, blank }, score: R.score, right: R.right, wrong: R.wrong, used: R.used, paperKey: paper.key, onOpen: (f: 'wrong' | 'skip' | 'right') => { setFilter(f); openTab('solutions'); } };
     const rk = RB.board?.me ? { rank: RB.board.me.rank, total: Math.max(RB.board.total, RB.board.me.rank), percentile: RB.board.me.percentile } : RB.rank;
 
+    // after a Merit Check the cut-off comes first; after a full paper it follows the score
+    const meritBlock = merit && !review ? <MeritResult m={merit} score={R.score} total={qs.length} partsOk={!R.parts || R.parts.every((p) => p.ok)} quick={!!paper.quick} nextUrl={paper.nextUrl} /> : null;
+
+    const shareBar = <ShareBar text={shareText} url={fullUrl} card={{ title: paper.title, score: R.score, total: qs.length, right: R.right, wrong: R.wrong, acc: R.acc, rank: rk }} onRetry={restart} />;
+
     return (
       <div className="wrap rs-wrap">
         {review && (
@@ -370,6 +378,7 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
             <a href={location.pathname} className="rv-back">Back to latest result</a>
           </div>
         )}
+        {paper.quick && <>{meritBlock}{shareBar}</>}
         <section className="rs-hero">
           <div className="rs-top">
             <Cover c={paper.cover} size={56} tag={paper.tag ?? 'PYQ'} board={paper.board} />
@@ -405,14 +414,13 @@ export default function TestEngine({ paper }: { paper: TPaper }) {
               {paper.passParts?.length ? (
                 <p className="rs-cut tiny">{R.parts.length > 1 ? <>Qualifying rule: <b>40% marks in each part separately</b>. {R.parts.every((p) => p.ok) ? 'You clear both parts.' : 'Clear every part to qualify.'}</> : <>Qualifying rule: <b>40% marks</b>. {R.parts[0]?.ok ? 'You have cleared it.' : 'Aim for 40% or more.'}</>}</p>
               ) : null}
-              {paper.examSlug === 'gujarat-police-lrd' && (
-                <p className="rs-cut tiny">Last written cut-off (2026, General male): <b>125</b>. {R.score >= 125 ? 'You are above it — keep the streak.' : `You are ${(125 - R.score).toFixed(2)} marks away.`} Both parts must also clear 40%.</p>
-              )}
             </div>
           )}
         </section>
 
-        <ShareBar text={shareText} url={fullUrl} card={{ title: paper.title, score: R.score, total: qs.length, right: R.right, wrong: R.wrong, acc: R.acc, rank: rk }} onRetry={restart} />
+        {!paper.quick && meritBlock}
+
+        {!paper.quick && shareBar}
 
         <button type="button" className="rs-solcta" onClick={() => openTab('solutions')}>
           <span className="rs-solic" aria-hidden="true">{I('bookopen', 30)}</span>

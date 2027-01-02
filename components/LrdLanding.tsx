@@ -155,6 +155,7 @@ export default function LrdLanding({ e }: { e: Exam }) {
               <button type="button" className="vg-buy" {...buy}>હમણાં ખરીદો →</button>
               <div className="vg-fine">એક જ વાર ચુકવણી · ઑટો-રિન્યૂઅલ નહીં</div>
               {freeMock && <Link className="vg-free" href={mockUrl(freeMock)}><IPlay size={16} /> પહેલાં એક મોક ટેસ્ટ મફત આપો</Link>}
+              <Link className="vg-free" href="/merit-check/lrd/"><ICheck size={16} /> 25 પ્રશ્નમાં કટ⁠-⁠ઓફ સાથે સરખાવો, ફ્રી</Link>
             </aside>
           </div>
         </div>

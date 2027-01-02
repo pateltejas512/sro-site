@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { SUBJECTS } from '@/lib/taxonomy';
 import { currentAffairs } from '@/data/current-affairs';
 import { BOARDS } from '@/data/boards';
+import { MERITS, meritUrl } from '@/lib/merit';
 import { subjectStats, chapterPages, chapterPageUrl } from '@/lib/practice';
 import { exams, papers, mocks, mockUrl, allQuestions, topicPageGroups, topicGroupUrl, chapterUrl, playable, paperUrl, questionUrl, questionUrlIn, pageLangs, defaultLang, indexableQ, MCQ_PRACTICE_INDEXED, SITE, LAST_UPDATED, examUpdated, paperUpdated } from '@/lib/data';
 export const dynamic = 'force-static';
@@ -18,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     u('/partner/', 0.4),
     u('/daily-quiz/', 0.8),
     u('/jeet/', 0.7),
+    ...MERITS.map((m) => u(meritUrl(m), 0.8)),
     ...exams.map((e) => u(`/pyq/${e.slug}/`, 0.9, examUpdated(e.slug))),
     ...papers.filter(playable).map((p) => u(paperUrl(p), 0.8, paperUpdated(p))),
     u('/test-series/', 0.9),

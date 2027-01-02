@@ -142,6 +142,7 @@ export default function WaLanding({ e }: { e: Exam }) {
             ].map((p) => <li key={p}><ICheck size={16} /> {p}</li>)}</ul>
             <Cta big />
             {freeMock && <Link className="btn btn-ghost btn-block" href={mockUrl(freeMock)}><IPlay size={15} /> Try Mock Test 1 free</Link>}
+            <Link className="btn btn-ghost btn-block" href="/merit-check/work-assistant/"><ICheck size={15} /> Compare yourself with the last cut-off</Link>
             <p className="tiny muted pk-fine">Sign in with Google → pay by UPI → unlocked on your account at once, receipt by email. One-time payment, no auto-renewal.</p>
           </aside>
         </div>
