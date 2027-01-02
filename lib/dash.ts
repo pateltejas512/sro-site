@@ -245,6 +245,7 @@ function demo(path: string, q: Record<string, string | number | undefined>): unk
     const rows: CouponRow[] = [
       { code: 'LRD799', note: '', off: '₹800 off', on: 'Test series', state: 'finished', used: 1, max: 1, ends: null, n: 1, free: 1, revenue: 0, open: 0, last: iso(35) },
       { code: 'VARDI100', note: 'LRD launch 349, first 100', off: '₹450 off', on: 'lrd-pack', state: 'live', used: 41, max: 100, ends: null, n: 41, free: 0, revenue: 14309, open: 12, last: iso(180) },
+      { code: 'RANK50', note: 'RankPredictor popup and banner', off: '₹50 off', on: 'jeet-yr only', state: 'live', used: 4, max: 0, ends: null, n: 4, free: 0, revenue: 1196, open: 6, last: iso(300) },
       { code: 'JEET50', note: '', off: '₹50 off', on: 'SRO Jeet', state: 'live', used: 10, max: 10000, ends: null, n: 7, free: 0, revenue: 2093, open: 3, last: iso(2900) },
       { code: 'CCE249', note: 'Giveaway winner', off: '₹249 off', on: 'Test series', state: 'live', used: 0, max: 1, ends: iso(-1440 * 2).slice(0, 10), n: 0, free: 0, revenue: 0, open: 0, last: null },
       { code: 'MGVCL50', note: 'MGVCL JE mock, 1 student', off: '₹50 off', on: 'Test series', state: 'ended', used: 1, max: 3, ends: iso(1440 * 6).slice(0, 10), n: 1, free: 0, revenue: 449, open: 0, last: iso(9000) },
