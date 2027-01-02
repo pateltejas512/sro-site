@@ -834,6 +834,25 @@ export function RecoverView({ days, openStudent }: { days: Days; openStudent: (i
 const CP_STATE: Record<Coupons['rows'][number]['state'], string> = { live: 'Live', finished: 'All used', ended: 'Date over', off: 'Switched off' };
 const day = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
+/** The ₹50 offer on rankpredictor.net (poster and popup there, code RANK50 here): clicks that arrived, and what became of them. */
+const RP_CODE = 'RANK50';
+function RankPredictorOffer({ days, row, pick, on }: { days: Days; row: Coupons['rows'][number] | undefined; pick: (c: string) => void; on: boolean }) {
+  const { data } = useLoad(() => dash.sources(days), [days]);
+  if (!row) return null;
+  const clicks = data ? data.platforms.find((x) => x.src === 'rankpredictor')?.visitors ?? 0 : null;
+  return (
+    <Card title="SRO Jeet offer on RankPredictor" sub="Poster and popup on rankpredictor.net, ₹50 off with RANK50" action={<button type="button" className="db-btn sm" aria-pressed={on} onClick={() => pick(RP_CODE)}>{on ? 'Show all codes' : 'See who bought'}</button>}>
+      <div className="db-kpis">
+        <Kpi label="Came from RankPredictor" value={clicks === null ? '…' : num(clicks)} sub="students, any link there" />
+        <Kpi label="Stopped at payment" value={num(row.open)} sub="opened it, did not pay" />
+        <Kpi label="Bought" value={num(row.n)} sub={clicks ? `${pct((100 * row.n) / clicks)} of those who came` : 'with the code'} />
+        <Kpi label="Earned" value={inr(row.revenue)} tone="gold" />
+      </div>
+      <p className="db-cp-n"><a href="https://rankpredictor.net/wp-admin/edit.php?post_type=sro_exam&page=sro-rp-insights#offer" target="_blank" rel="noopener">How many saw and clicked the popup →</a></p>
+    </Card>
+  );
+}
+
 export function CouponsView({ days, openStudent }: { days: Days; openStudent: (id: number) => void }) {
   const [code, setCode] = useState('');
   const [p, setP] = useState(1);
@@ -850,6 +869,7 @@ export function CouponsView({ days, openStudent }: { days: Days; openStudent: (i
         <Kpi label="Earned with codes" value={c ? inr(c.kpi.revenue) : '…'} tone="gold" />
         <Kpi label="Codes live now" value={c ? num(c.kpi.live) : '…'} sub={c ? `${num(c.rows.length)} made in all` : ''} />
       </div>
+      {c && <RankPredictorOffer days={days} row={c.rows.find((x) => x.code === RP_CODE)} pick={pick} on={code === RP_CODE} />}
       <Card title="Your codes" sub="Uses and uses left are for all time; money is for the period above. Tap a code to see who used it." action={<a className="db-btn sm" href="/wp-admin/admin.php?page=sro-growth-coupons">New code</a>}>
         {!c ? <Skel h={260} /> : c.rows.length ? (
           <ul className="db-cp">
